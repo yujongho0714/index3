@@ -4587,6 +4587,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
 </div>
 
 <script type="application/json" id="dict-pack"></script><script id="dict-pack-loader">window.__dictPackReady=fetch("dict-pack.json").then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){window.__dictPackText=t;document.getElementById("dict-pack").textContent=t}).catch(function(){var e=document.getElementById("dict-pack");if(e)e.remove()});</script>
+<script src="https://yujongho0714.github.io/allinone/jd-roster.js"></script>
 <script>
     // [박제본 만들기용] 스크립트가 실행되기 전 시점(아직 아무 화면도 바뀌지 않은 상태)의 페이지 원본을
     // 통째로 보관해 둠. 로비의 "박제본 만들기"가 여기에 데이터를 끼워 넣어 새 HTML 파일을 만듭니다.
@@ -6913,6 +6914,18 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         try{
             roster = await loadRosterFromStorage();
             try{ RosterUI.updCount(); }catch(e){}
+            // 출결 앱 명단 연동: 새 원생 자동 추가, 퇴관한 원생은 퇴관한 달까지만 (기록은 이름 아래 그대로 보관)
+            if(window.JDR && !OFFLINE_BAKED && !(BAKED && BAKED.lock)){ try{ const h = document.getElementById('roster-title'); if(h) h.insertAdjacentElement('afterend', JDR.chip(null, 'margin:4px 0 8px;')); }catch(e){} }
+            if(window.JDR && !OFFLINE_BAKED && !(BAKED && BAKED.lock)) JDR.on(async L => {
+                if(!L.length) return;
+                const act = new Set(L.filter(x => !x.out).map(x => x.name));
+                let add = false;
+                act.forEach(n => { if(!roster.some(r => r.name === n) && roster.length < MAX_ROSTER){ roster.push({ name:n, gender:'' }); add = true; } });
+                if(add) await saveRosterToStorage();
+                const gone = [...new Set(L.filter(x => x.out && !act.has(x.name)).map(x => x.name))].filter(n => roster.some(r => r.name === n));
+                for(const n of gone) await commitRosterRemoval(n);
+                try{ RosterUI.updCount(); if(document.getElementById('roster-ov').style.display === 'flex') RosterUI.render(); }catch(e){}
+            });
             ranks = await loadRanksFromStorage();
             wordRankLog = await loadWordRankLogFromStorage();
             // [신규] QR코드로 들어온 "내 기록" 자동 반영 (?import=... 파라미터)
