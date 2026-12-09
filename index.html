@@ -18516,6 +18516,24 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgk-pad button{height:54px;border:0;background:#3a2f6a;color:#fff;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:18px;box-shadow:0 5px 0 #1a1440;touch-action:none;user-select:none;cursor:pointer}
 #online-ov .wgk-pad button:active{transform:translateY(3px);box-shadow:0 2px 0 #1a1440}
 #online-ov .wgk-pad .hd{background:#ffd23f;color:#2a1c00;box-shadow:0 5px 0 #b8860b}
+/* ===== 배구 ===== */
+#online-ov .wgv{background:linear-gradient(180deg,#1b3a6a,#0d1a33);color:#fff}
+#online-ov .wgv-top{display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 56px 8px}
+#online-ov .wgv-top span.l,#online-ov .wgv-top span.r{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgv-top span.l{text-align:right;color:#ff9a9a}#online-ov .wgv-top span.r{color:#9ac0ff}
+#online-ov .wgv-sc{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:34px;background:#000a;padding:0 12px}
+#online-ov .wgv-sc b{font-weight:400;color:#ffd23f}#online-ov .wgv-sc i{font-style:normal;margin:0 6px;opacity:.7}
+#online-ov .wgv-field{position:relative;margin:6px 10px 0;aspect-ratio:432/270;background:#000}
+#online-ov .wgv-field canvas{width:100%;height:100%;display:block}
+#online-ov .wgv-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:56px;color:#ffd23f;text-shadow:3px 3px 0 #000}
+#online-ov .wgv-msg.on{display:flex}
+#online-ov .wgv-tip{text-align:center;font-size:14px;padding:10px;color:#cfe0ff}
+#online-ov .wgv-tip b{font-weight:400;color:#ffd23f}
+#online-ov .wgv-pad{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1.2fr 1.4fr;gap:8px;padding:10px 12px 18px}
+#online-ov .wgv-pad button{height:80px;border:0;background:#2a4a8a;color:#fff;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:24px;box-shadow:0 6px 0 #10244a;touch-action:none;user-select:none;cursor:pointer}
+#online-ov .wgv-pad button.on{transform:translateY(4px);box-shadow:0 2px 0 #10244a}
+#online-ov .wgv-pad .j{background:#3ddc84;box-shadow:0 6px 0 #1d8a4e;color:#06301a}
+#online-ov .wgv-pad .s{background:#ffd23f;box-shadow:0 6px 0 #b8860b;color:#2a1c00}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20692,6 +20710,209 @@ window.OX_Q = [
                 el.classList.toggle('dead', !!b.dead); el.querySelector('span').textContent = `${p.name || ''} ${(b.sc || 0).toLocaleString()}`;
                 if(el.dataset.m !== b.m){ el.dataset.m = b.m || ''; drawMini(el.querySelector('canvas'), b.m); } });
         }
+    };
+})();
+
+
+/* ===== [2026-12-10] 배구 (1대1 실시간 · 방장 폰이 공을 계산 · 봇 상대 가능) ===== */
+(function(){
+    if(typeof Online === 'undefined' || !window.WG || !window.WG_GAMES || !window.WG.GM) return;
+    const WG = window.WG, GAMES = window.WG_GAMES, GM = WG.GM, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    GAMES.volley.ready = true; GAMES.volley.sub = '1대1 실시간 · 봇과도 가능';
+    /* 경기장 크기 (게임 단위) */
+    const FW = 432, FH = 270, GROUND = 232, NETX = 216, NETTOP = 150, NETW = 6, PR = 26, BR = 16;
+    const G_BALL = 0.42, G_P = 0.9, JUMP = -12.5, SPD = 4.6;
+
+    /* ---------- 방 설정 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'volley'){ if(![5, 7, 11].includes(C.qn)) C.qn = 7; C.max = 2; }
+        _rqc();
+        if(C.game !== 'volley') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '좌우로 움직이고 점프해서 공을 넘겨요. 공중에서 「스파이크」를 누르면 세게 내리꽂아요. 상대 바닥에 공이 떨어지면 1점! 혼자면 봇과 해요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">점수</div><div class="wga-seg">${[5, 7, 11].map(n => `<button type="button" class="${C.qn === n ? 'sel' : ''}" onclick="WG.qcSet('qn',${n})">${n}점</button>`).join('')}</div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>2명</b></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'volley'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">배구</span><span>1대1</span><span>${data.qn || 7}점 먼저</span>`; } };
+
+    /* ---------- 상태 ---------- */
+    const V = WG.vb = { s: null, inp: { l: 0, r: 0, j: 0, s: 0 }, sent: '', run: false };
+    function fresh(serve){
+        return { b: { x: serve === 1 ? FW - 90 : 90, y: 60, vx: 0, vy: 0, r: 0 }, p: [{ x: 90, y: GROUND, vy: 0, sp: 0 }, { x: FW - 90, y: GROUND, vy: 0, sp: 0 }], wait: 50 };
+    }
+    /* 한 칸(1/60초) 계산: 방장 폰만 */
+    function physics(S, inp){
+        if(S.wait > 0){ S.wait--; }
+        S.p.forEach((p, i) => {
+            const k = inp[i] || {};
+            p.x += ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * SPD;
+            const lo = i === 0 ? PR : NETX + NETW / 2 + PR, hi = i === 0 ? NETX - NETW / 2 - PR : FW - PR;
+            p.x = Math.max(lo, Math.min(hi, p.x));
+            if(k.j && p.y >= GROUND) p.vy = JUMP;
+            p.vy += G_P; p.y += p.vy; if(p.y >= GROUND){ p.y = GROUND; p.vy = 0; }
+            p.sp = k.s && p.y < GROUND - 10 ? 1 : 0;
+        });
+        if(S.wait > 0) return 0;
+        const b = S.b; b.vy += G_BALL; b.x += b.vx; b.y += b.vy; b.r += b.vx * 2;
+        if(b.x < BR){ b.x = BR; b.vx = Math.abs(b.vx); } if(b.x > FW - BR){ b.x = FW - BR; b.vx = -Math.abs(b.vx); }
+        if(b.y < BR){ b.y = BR; b.vy = Math.abs(b.vy); }
+        /* 네트 */
+        if(Math.abs(b.x - NETX) < NETW / 2 + BR && b.y > NETTOP - BR){
+            if(b.y < NETTOP && b.vy > 0){ b.y = NETTOP - BR; b.vy = -Math.abs(b.vy) * 0.7; }
+            else { b.x = b.x < NETX ? NETX - NETW / 2 - BR : NETX + NETW / 2 + BR; b.vx = -b.vx * 0.8; }
+        }
+        /* 선수와 부딪힘 */
+        S.p.forEach((p, i) => {
+            const cx = p.x, cy = p.y - PR, dx = b.x - cx, dy = b.y - cy, dist = Math.hypot(dx, dy);
+            if(dist < PR + BR && (S.cool || 0) <= 0){
+                const dir = i === 0 ? 1 : -1;
+                if(p.sp){ b.vx = dir * 11; b.vy = 7; S.spike = { i, at: S.t }; }
+                else { b.vx = Math.max(-7, Math.min(7, dx * 0.22 + dir * 2.2)); b.vy = -Math.max(9, 10 + Math.random() * 2.5); }
+                b.y = cy - (PR + BR) * Math.max(0.3, -dy / (dist || 1)) ; S.cool = 8; S.touch = i;
+            }
+        });
+        if(S.cool > 0) S.cool--;
+        if(b.y >= GROUND - 2){ return b.x < NETX ? 2 : 1; } // 2 = 오른쪽 득점, 1 = 왼쪽 득점
+        return 0;
+    }
+    /* 봇: 공이 떨어질 곳으로 가서 점프 */
+    function botInput(S, i){
+        const b = S.b, p = S.p[i], side = i === 0 ? (x => x < NETX) : (x => x > NETX);
+        let x = b.x, y = b.y, vx = b.vx, vy = b.vy, n = 0;
+        while(y < GROUND - PR - 10 && n++ < 200){ vy += G_BALL; x += vx; y += vy; if(x < BR || x > FW - BR) vx = -vx; }
+        const lv = (S.botLv || 'normal'), err = lv === 'easy' ? 34 : lv === 'hard' ? 6 : 16;
+        const tx = side(x) ? x + (i === 0 ? -8 : 8) + (S.botOff || 0) : (i === 0 ? 110 : FW - 110);
+        if(!S._bt || S.t - S._bt > 40){ S._bt = S.t; S.botOff = (Math.random() - 0.5) * err; }
+        const near = Math.abs(b.x - p.x) < 50 && b.y < p.y - 40 && b.y > p.y - 150 && side(b.x);
+        return { l: tx < p.x - 6 ? 1 : 0, r: tx > p.x + 6 ? 1 : 0, j: near && Math.random() < (lv === 'easy' ? 0.05 : 0.12) ? 1 : 0, s: near && lv !== 'easy' && Math.random() < 0.5 ? 1 : 0 };
+    }
+
+    /* ---------- 방장 루프 ---------- */
+    function hostLoop(){
+        const d = Online.lastData; if(!d || d.game !== 'volley' || d.status !== 'playing' || !Online.isHost){ V.host = false; return; }
+        const S = V.s, seats = d.seats || [], pl = d.players || {}, vi = d.vi || {};
+        if(srvNow() >= (d.vb0 || {}).at){
+            const inp = seats.map((id, i) => pl[id] && pl[id].cpu ? (S.botLv = pl[id].lv, botInput(S, i)) : (id === Online.myId ? V.inp : (vi[id] || {})));
+            for(let k = 0; k < 2; k++){
+                S.t = (S.t || 0) + 1;
+                const sc = physics(S, inp);
+                if(sc){
+                    S.sc[sc - 1]++; try{ Sound.play && Sound.play(sc - 1 === seats.indexOf(Online.myId) ? 'ok' : 'fail'); }catch(e){}
+                    const tgt = d.qn || 7;
+                    if(S.sc[sc - 1] >= tgt){ S.over = sc; pushState(true); finish(d, S); return; }
+                    Object.assign(S, fresh(sc - 1)); S.lastPt = sc; break;
+                }
+            }
+        }
+        if(S.t - (V.lastPush || 0) >= 5) pushState(false);
+        V.hostRaf = setTimeout(hostLoop, 33);
+    }
+    function pushState(force){
+        const S = V.s; if(!Online.roomRef || !S) return; V.lastPush = S.t;
+        const r = v => Math.round(v * 10) / 10;
+        Online.roomRef.child('vb').set({ t: S.t, b: [r(S.b.x), r(S.b.y), r(S.b.vx), r(S.b.vy)], p: S.p.map(p => [r(p.x), r(p.y), r(p.vy), p.sp]), sc: S.sc, w: S.wait, lp: S.lastPt || 0, sp: S.spike ? S.spike.at : 0 }).catch(() => {});
+    }
+    function finish(d, S){
+        const seats = d.seats || [];
+        Online.roomRef.transaction(room => {
+            if(!room || room.status !== 'playing') return;
+            seats.forEach((id, i) => { const p = room.players[id]; if(!p) return; p.score = S.sc[i]; p.ok = Math.min(10, S.sc[i]); });
+            room.status = 'ended'; room.endedAt = srvNow(); room.vw = seats[S.over - 1]; return room;
+        });
+    }
+
+    /* ---------- 내 조작 ---------- */
+    function sendInput(){
+        const d = Online.lastData; if(!d || !Online.roomRef || Online.isHost) return;
+        const k = JSON.stringify(V.inp); if(k === V.sent) return; V.sent = k;
+        Online.roomRef.child('vi/' + Online.myId).set(V.inp).catch(() => {});
+    }
+    WG.vbKey = function(k, on){ V.inp[k] = on ? 1 : 0; sendInput(); };
+    const KEYS = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ' ': 's', Enter: 's' };
+    document.addEventListener('keydown', e => { if(!document.querySelector('.wgv') || !KEYS[e.key]) return; e.preventDefault(); WG.vbKey(KEYS[e.key], true); });
+    document.addEventListener('keyup', e => { if(!document.querySelector('.wgv') || !KEYS[e.key]) return; WG.vbKey(KEYS[e.key], false); });
+
+    /* ---------- 그리기 ---------- */
+    const BG = new Image(); BG.src = A + 'bg_volley.jpg';
+    const BALL = new Image(); BALL.src = A + 'volleyball.png';
+    const avCache = {};
+    function avImg(p){ const src = p && p.av; if(!src) return null; if(!avCache[src]){ const im = new Image(); im.src = src; avCache[src] = im; } return avCache[src]; }
+    function render(){
+        const cv = $('wgv-cv'); if(!cv){ V.run = false; return; }
+        const d = Online.lastData; if(!d){ V.raf = requestAnimationFrame(render); return; }
+        const ctx = cv.getContext('2d'), sx = cv.width / FW, sy = cv.height / FH;
+        /* 방장은 자기 계산값, 손님은 받은 값에서 조금 앞을 내다봐서 부드럽게 */
+        let S = V.s;
+        if(!Online.isHost && d.vb){
+            const v = d.vb; if(V.lastT !== v.t){ V.lastT = v.t; V.rt = performance.now(); }
+            const ahead = Math.min(8, (performance.now() - (V.rt || 0)) / 16.7);
+            const bx = v.b[0] + v.b[2] * ahead, by = Math.min(GROUND, v.b[1] + v.b[3] * ahead + G_BALL * ahead * ahead / 2);
+            S = { b: { x: bx, y: by, r: (V.rr = (V.rr || 0) + v.b[2] * 0.8) }, p: v.p.map(q => ({ x: q[0], y: q[1], sp: q[3] })), sc: v.sc || [0, 0], wait: v.w };
+        }
+        ctx.imageSmoothingEnabled = false;
+        if(BG.complete && BG.naturalWidth) ctx.drawImage(BG, 0, 0, cv.width, cv.height); else { ctx.fillStyle = '#8fd0ff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#e8c27a'; ctx.fillRect(0, GROUND * sy, cv.width, cv.height); }
+        if(S){
+            const seats = d.seats || [], pl = d.players || {};
+            /* 그림자 */
+            ctx.fillStyle = 'rgba(0,0,0,.25)';
+            [S.b].concat(S.p).forEach((o, i) => { ctx.beginPath(); ctx.ellipse(o.x * sx, (GROUND + 2) * sy, (i ? 22 : 12) * sx, 4 * sy, 0, 0, Math.PI * 2); ctx.fill(); });
+            S.p.forEach((p, i) => {
+                const im = avImg(pl[seats[i]]), w = PR * 2.4 * sx, h = w * 1.25;
+                ctx.save(); ctx.translate(p.x * sx, p.y * sy); if(i === 1) ctx.scale(-1, 1);
+                if(im && im.complete && im.naturalWidth) ctx.drawImage(im, -w / 2, -h, w, h); else { ctx.fillStyle = i ? '#3a6af0' : '#f04a4a'; ctx.fillRect(-w / 3, -h * 0.8, w * 0.66, h * 0.8); }
+                ctx.restore();
+                if(p.sp){ ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x * sx, (p.y - PR) * sy, PR * 1.3 * sx, 0, Math.PI * 2); ctx.stroke(); }
+                if(seats[i] === Online.myId){ ctx.fillStyle = '#ffd23f'; ctx.beginPath(); const tx = p.x * sx, ty = (p.y - PR * 2.6) * sy; ctx.moveTo(tx - 6, ty - 8); ctx.lineTo(tx + 6, ty - 8); ctx.lineTo(tx, ty); ctx.fill(); }
+            });
+            const b = S.b, bw = BR * 2.2 * sx;
+            ctx.save(); ctx.translate(b.x * sx, b.y * sy); ctx.rotate((b.r || 0) * Math.PI / 180);
+            if(BALL.complete && BALL.naturalWidth) ctx.drawImage(BALL, -bw / 2, -bw / 2, bw, bw); else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, bw / 2, 0, Math.PI * 2); ctx.fill(); }
+            ctx.restore();
+            const sc = S.sc || [0, 0], el = $('wgv-sc'); if(el) el.innerHTML = `<b>${sc[0]}</b><i>:</i><b>${sc[1]}</b>`;
+            const w = $('wgv-msg'); if(w){ const at = (d.vb0 || {}).at || 0, cd = Math.ceil((at - srvNow()) / 1000); w.textContent = cd > 0 ? cd : (S.wait > 0 && (S.sc[0] + S.sc[1]) > 0 ? '득점!' : ''); w.classList.toggle('on', !!w.textContent); }
+        }
+        if(d.status === 'playing') V.raf = requestAnimationFrame(render); else V.run = false;
+    }
+
+    /* ---------- 게임 연결 ---------- */
+    GM.volley = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 2);
+            if(ord.length !== 2) return toast('배구는 2명이 해요 (봇도 돼요)');
+            const now = srvNow();
+            const upd = { status: 'playing', seats: ord, vb0: { at: now + 3500 }, vb: null, vi: null, vw: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/out'] = null; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(d){
+            if(!V.host || V.hostSid !== d.startedAt){ V.host = true; V.hostSid = d.startedAt; V.s = Object.assign(fresh(Math.random() < 0.5 ? 0 : 1), { sc: [0, 0], t: 0 }); clearTimeout(V.hostRaf); hostLoop(); }
+        },
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: d.vw === id ? '승리' : '' })).sort((a, b) => b.v - a.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-volley';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            const seats = d.seats || [], pl = d.players || {}, amP = seats.includes(Online.myId);
+            $('online-content').innerHTML = `<div class="wg-scr wgv">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgv-top"><span class="l">${esc((pl[seats[0]] || {}).name || '')}</span><span class="wgv-sc" id="wgv-sc"><b>0</b><i>:</i><b>0</b></span><span class="r">${esc((pl[seats[1]] || {}).name || '')}</span></div>
+                <div class="wgv-field pxbox"><canvas id="wgv-cv" width="864" height="540"></canvas><div class="wgv-msg" id="wgv-msg"></div></div>
+                <div class="wgv-tip">${amP ? `나는 <b>${seats.indexOf(Online.myId) === 0 ? '왼쪽' : '오른쪽'}</b> · 노란 화살표가 나예요 · ${d.qn || 7}점 먼저 내면 승리` : '관전 중이에요'}</div>
+                ${amP ? `<div class="wgv-pad"><button type="button" data-k="l" aria-label="왼쪽">&lt;</button><button type="button" data-k="r" aria-label="오른쪽">&gt;</button><button type="button" data-k="j" class="j">점프</button><button type="button" data-k="s" class="s">스파이크</button></div>` : ''}
+            </div>`;
+            WG.fit();
+            const pad = document.querySelector('.wgv-pad');
+            if(pad){ const on = e => { const b = e.target.closest('button'); if(!b) return; e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); WG.vbKey(b.dataset.k, true); b.classList.add('on'); };
+                const off = e => { const b = e.target.closest('button'); if(!b) return; WG.vbKey(b.dataset.k, false); b.classList.remove('on'); };
+                pad.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => pad.addEventListener(ev, off)); }
+            V.inp = { l: 0, r: 0, j: 0, s: 0 }; V.sent = '';
+            cancelAnimationFrame(V.raf); V.run = true; V.raf = requestAnimationFrame(render);
+        },
+        update: function(){}
     };
 })();
 </script>
