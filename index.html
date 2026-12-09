@@ -18324,6 +18324,109 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgr-rw-items .g-e i{color:#c58cff}#online-ov .wgr-rw-items .g-u i{color:#ffd23f}#online-ov .wgr-rw-items .g-l i{color:#7dff8a}#online-ov .wgr-rw-items .g-m i,#online-ov .wgr-rw-items .g-a i{color:#ff7a5a}
 #online-ov .wgw-ban-ic{grid-column:1;grid-row:1/3;width:52px;height:52px;margin:-4px 0}
 #online-ov .wgw-ban-top{grid-column:2}
+/* ===== 게임 고르기 (A안) ===== */
+#online-ov .wgp .wgp-bg{position:absolute;inset:0;background:url(assets/arcade/bg_arcade.jpg) center/cover;opacity:.5;z-index:-1}
+#online-ov .wgp{background:linear-gradient(180deg,rgba(18,10,28,.7),rgba(18,10,28,.92))}
+#online-ov .wgp .wgb-head h1{flex:1}
+#online-ov .wgp-body{flex:1;overflow-y:auto;padding:4px 0 18px}
+#online-ov .wgp-feat{display:flex;gap:12px;align-items:center;width:calc(100% - 36px);margin:10px 18px;padding:12px;background:linear-gradient(180deg,#2d4cb0,#1a2c70);color:#fff;font-family:inherit;text-align:left;cursor:pointer}
+#online-ov .wgp-feat img{width:90px;flex:none}
+#online-ov .wgp-feat span{display:flex;flex-direction:column;gap:3px}
+#online-ov .wgp-feat b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:24px}
+#online-ov .wgp-feat small{font-size:14px;color:#cfe0ff}
+#online-ov .wgp-feat i{font-style:normal;font-size:12px;color:#ffd23f}
+#online-ov .wgp-sec{display:flex;align-items:baseline;gap:8px;margin:16px 18px 8px}
+#online-ov .wgp-sec b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:18px;color:#ffd23f;text-shadow:1px 1px 0 #000}
+#online-ov .wgp-sec small{font-size:12px;color:#c9b8dc}
+#online-ov .wgp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 18px}
+#online-ov .wgp-tile{display:flex;align-items:center;gap:8px;padding:8px;background:rgba(43,34,54,.95);color:#f4ecff;font-family:inherit;text-align:left;cursor:pointer;min-height:76px}
+#online-ov .wgp-tile img{width:56px;height:56px;object-fit:contain;flex:none}
+#online-ov .wgp-tile span{display:flex;flex-direction:column;min-width:0}
+#online-ov .wgp-tile b{font-weight:400;font-size:16px;white-space:nowrap}
+#online-ov .wgp-tile small{font-size:11px;color:#c9b8dc;line-height:1.25}
+#online-ov .wgp-tile em{font-style:normal;font-size:11px;color:#ff9aa8}
+#online-ov .wgp-tile.soon{opacity:.55}
+#online-ov .wgb-gic{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:4px}
+#online-ov .wgq-hero{display:flex;gap:10px;align-items:center;padding:10px;background:#121c42;border:3px solid #2d4290;border-radius:12px;margin-top:4px}
+#online-ov .wgq-hero img{width:64px;height:64px;object-fit:contain;flex:none}
+#online-ov .wgq-hero b{display:block;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:20px}
+#online-ov .wgq-hero small{display:block;font-size:13px;color:#aab8e8;line-height:1.35}
+/* ===== 올라올라 ===== */
+#online-ov .wgo{background:#0d0a14;--sub:#b8a8d0}
+#online-ov .wgo-q{position:relative;z-index:3;margin:12px 12px 0;padding:10px 12px;background:#0a1230;box-shadow:0 0 0 3px #000,0 0 0 5px #7fa0ff,0 6px 0 5px #000}
+#online-ov .wgo-q.in{animation:wgAtkIn .35s}
+#online-ov .wgo-h{display:flex;justify-content:space-between;font-size:13px;color:#9fb4ff;padding-right:40px}
+#online-ov .wgo-h b{font-weight:400;color:#ffd23f}
+#online-ov .wgo-q p{font-size:19px;line-height:1.3;margin:5px 0 7px;color:#fff}
+#online-ov .wgo-ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#online-ov .wgo-ch span{background:#22336d;padding:6px 8px;font-size:15px;color:#e8edff}
+#online-ov .wgo-ch span i{font-style:normal;color:#ffd23f;margin-right:5px}
+#online-ov .wgo-ch span.ok{background:#1d8a4e;color:#fff}
+#online-ov .wgo-ch span.no{background:#8a1d2e;color:#fff}
+#online-ov .wgo-tm{height:8px;background:#060b20;margin-top:8px}
+#online-ov .wgo-tm i{display:block;height:100%;background:#ffd23f;transition:width .2s linear}
+#online-ov .wgo-tm i.low{background:#ff4d6a}
+#online-ov .wgo-stage-wrap{flex:1;min-height:0;display:flex;justify-content:center;padding:8px 0}
+#online-ov .wgo-stage{position:relative;height:100%;aspect-ratio:720/1139;max-width:100%;background:url(assets/arcade/bg_olla.jpg) center/100% 100% no-repeat;box-shadow:0 0 0 3px #000;overflow:hidden}
+#online-ov .wgo-bk{position:absolute;width:19%;transform:translateY(-100%);transition:top .9s cubic-bezier(.3,1.4,.5,1),left .6s;text-align:center;z-index:2}
+#online-ov .wgo-bk.me{z-index:3}
+#online-ov .wgo-bw{position:relative;width:100%;aspect-ratio:200/214}
+#online-ov .wgo-b{position:absolute;left:0;bottom:0;width:100%}
+#online-ov .wgo-av{position:absolute;left:21%;bottom:30%;width:58%;height:auto;image-rendering:pixelated;z-index:0}
+#online-ov .wgo-b{z-index:2;clip-path:inset(52% 0 0 0)}
+#online-ov .wgo-bb{position:absolute;left:0;bottom:0;width:100%;z-index:0}
+#online-ov .wgo-bw .wgo-av{z-index:1}
+#online-ov .wgo-bw::before{content:'';position:absolute;inset:0;background:url(assets/arcade/olla_basket_white.png) center/100% 100% no-repeat;clip-path:inset(0 0 58% 0);z-index:2;opacity:0}
+#online-ov .wgo-n{display:inline-block;max-width:140%;white-space:nowrap;font-size:11px;background:rgba(0,0,0,.75);color:#fff;padding:0 4px;margin-top:-2px}
+#online-ov .wgo-n em{font-style:normal;background:#ffd23f;color:#2a1c00;margin-left:3px;padding:0 3px}
+#online-ov .wgo-bk.me .wgo-n{background:#ffd23f;color:#2a1c00}
+#online-ov .wgo-bk.out{opacity:.45;filter:grayscale(1)}
+#online-ov .wgo-mk{position:absolute;right:-6px;top:0;font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:22px;text-shadow:2px 2px 0 #000;animation:wgUp 1.6s forwards}
+#online-ov .wgo-mk.o{color:#5aff8a}#online-ov .wgo-mk.x{color:#ff6a6a}
+#online-ov .wgo-ans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 14px}
+#online-ov .wgo-ans button{height:56px;border:0;background:#ffd23f;color:#2a1c00;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:26px;box-shadow:0 5px 0 #b8860b;cursor:pointer}
+#online-ov .wgo-ans button.sel{background:#7fd8ff;box-shadow:0 5px 0 #2a7aa0}
+#online-ov .wgo-ans button.ok{background:#3ddc84;box-shadow:0 5px 0 #1d8a4e}
+#online-ov .wgo-ans button:disabled:not(.sel):not(.ok){opacity:.5}
+#online-ov .wgo-ans.out button{opacity:.3}
+#online-ov .wgo-spec{text-align:center;padding:14px;color:#b8a8d0}
+#online-ov .wgo-x{position:absolute;right:16px;top:16px;z-index:9;width:34px;height:30px}
+/* ===== 초성 골든벨 ===== */
+#online-ov .wgg{background:linear-gradient(180deg,#3b2a1a,#1f160e);color:#f4ecdc}
+#online-ov .wgg-board{position:relative;margin:12px 8px 0;aspect-ratio:1100/591;max-height:34%;background:url(assets/arcade/ui_chalkboard.png) center/100% 100% no-repeat;flex:none}
+#online-ov .wgg-bt{position:absolute;left:12%;right:12%;top:14%;bottom:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f4f4e8}
+#online-ov .wgg-bt.in{animation:wgAtkIn .4s}
+#online-ov .wgg-bt small{font-size:13px;opacity:.85}
+#online-ov .wgg-bt .big{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:46px;letter-spacing:12px;color:#fffbe0;text-shadow:0 0 3px rgba(255,255,255,.5)}
+#online-ov .wgg-bt .ok{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:38px;color:#ffe76a}
+#online-ov .wgg-info{display:flex;justify-content:space-between;margin:6px 14px 0;font-size:14px;color:#e9d8b8}
+#online-ov .wgg-info b{font-weight:400;color:#ffd23f}
+#online-ov .wgg-seats{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:12px;align-content:start}
+#online-ov .wgg .seat{background:#5a3d22;box-shadow:0 0 0 3px #000,inset 0 -5px 0 #3a2614;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#online-ov .wgg .seat.me{background:#7a5a2a}
+#online-ov .wgg .seat.out{opacity:.5}
+#online-ov .wgg-av{width:34px;height:auto;image-rendering:pixelated}
+#online-ov .wgg .seat .nm{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#online-ov .wgg .sl{width:92%;text-align:center;font-size:13px;padding:3px 0;background:#23412c;color:#e8f5e0;box-shadow:inset 0 0 0 2px #142a1a}
+#online-ov .wgg .sl.wait{background:#3a2a1a;color:#b8a080}
+#online-ov .wgg .sl.o{background:#1d5a2c;color:#fff}
+#online-ov .wgg .sl.x{background:#6a1a1a;color:#ffd0d0}
+#online-ov .wgg .mk{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:15px}
+#online-ov .wgg .mk.o{color:#5aff8a}#online-ov .wgg .mk.x{color:#ff6a6a}
+#online-ov .wgg .sc{font-size:11px;color:#e9d8b8}
+#online-ov .wgg-in{display:flex;gap:8px;padding:10px 12px 14px}
+#online-ov .wgg-in .wg-in{flex:1;height:52px;font-size:20px;background:#1a120a;border-color:#8a6a3a;color:#fff}
+#online-ov .wgg-in .wga-go{width:90px;height:52px;flex:none}
+/* 결과 */
+#online-ov .wgq-end .wgr-list{padding-top:4px}
+#online-ov .wgq-res{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 0 10px}
+#online-ov .wgq-res img{width:84px;height:84px;object-fit:contain}
+#online-ov .wgq-res b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:30px;color:#e8edff}
+#online-ov .wgq-res.win b{color:#ffd23f}
+#online-ov .wgq-av{width:30px;height:auto;image-rendering:pixelated}
+#online-ov .wgq-rw{display:flex;justify-content:space-around;margin:6px 18px;padding:10px;background:var(--p,#152454);font-size:16px}
+#online-ov .wgq-rw b{font-weight:400;color:#ffd23f}
+#online-ov .wgq-wait{flex:2;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub)}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -18458,17 +18561,14 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
         const ord = r.order || [], pl = r.players || {}, host = pl[r.hostId] || {};
         return { code, t: r.title || ((host.name || '') + '의 방'), m: r.mode || 'shiri', r: r.rounds || 5, c: ord.length, x: r.max || 8,
             l: !!r.pw, s: r.status || 'waiting', h: host.name || '', hb: host.rankBadge || '', hl: host.rankLevel || 1, at: r.lobbyAt || r.createdAt || 0,
-            sp: Object.keys(r.spec || {}).length };
+            sp: Object.keys(r.spec || {}).length, g: r.game || 'word', qn: r.qn || 0 };
     };
     WG.drawRooms = function(msg){
         const box = $('wg-rooms'); if(!box) return;
         const list = WG.rooms.filter(r => {
             if(WG.filter === 'all') return true;
-            const t = (MODES.find(m => String(r.m).startsWith(m.v === 'kung-item' ? 'kung-item' : m.v)) || {}).tab;
-            if(WG.filter === 'kung') return String(r.m).startsWith('kung');
-            if(WG.filter === 'cho') return String(r.m).startsWith('chosung');
-            if(WG.filter === 'shiri') return r.m === 'shiri' || r.m === 'any';
-            return t === WG.filter;
+            const cat = ((window.WG_GAMES || {})[r.g || 'word'] || { cat: 'word' }).cat;
+            return cat === WG.filter;
         }).sort((a, b) => (a.s === 'waiting' ? 0 : 1) - (b.s === 'waiting' ? 0 : 1) || (b.at || 0) - (a.at || 0));
         const cnt = $('wg-online'); if(cnt){ const ppl = WG.rooms.reduce((a, r) => a + (r.c || 0) + (r.sp || 0), 0); cnt.textContent = `방 ${WG.rooms.length} · ${ppl}명`; }
         if(msg){ box.innerHTML = `<div class="wgb-empty">${esc(msg)}</div>`; return; }
@@ -18476,12 +18576,13 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
         box.innerHTML = list.map(r => {
             const playing = r.s === 'playing', full = r.c >= r.x;
             const st = playing ? '게임 중' : (full ? '꽉 참' : '대기 중');
-            const label = (ONLINE_MODE_LABEL[r.m] || '끝말잇기').replace(' · 모든 단어', '');
+            const GM = (window.WG_GAMES || {})[r.g || 'word'];
+            const label = (r.g && r.g !== 'word' && GM) ? GM.nm + (r.qn ? ' · ' + r.qn + '문제' : '') : (ONLINE_MODE_LABEL[r.m] || '끝말잇기').replace(' · 모든 단어', '');
             return `<button type="button" class="wgb-room pxbox ${playing ? 'is-play' : ''}" onclick="WG.tryJoin('${esc(r.code)}')">
                 <span class="wgb-room-top"><span class="wgb-no">No.${esc(r.code)}</span><span class="wgb-st ${playing ? 'p' : (full ? 'f' : 'w')}">${st}</span></span>
                 <span class="wgb-room-mid">${r.hb ? `<img class="wgb-hb" src="${esc(r.hb)}" alt="">` : ''}<span class="wgb-host">${esc(r.h)}<small>${r.hl || 1}계급 방장</small></span></span>
                 <span class="wgb-room-bot"><span class="wgb-title">${r.l ? '<svg class="wgb-lock" viewBox="0 0 13 14" aria-label="비밀방"><rect x="1" y="6" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>' : ''}${esc(r.t)}</span>
-                <span class="wgb-meta"><span>${esc(label)} · ${r.r}R</span><b>${r.c}/${r.x}</b></span></span>
+                <span class="wgb-meta"><span>${GM && GM.ic ? `<img class="wgb-gic" src="${GM.ic}" alt="">` : ''}${esc(label)}${r.g && r.g !== 'word' ? '' : ' · ' + r.r + 'R'}</span><b>${r.c}/${r.x}</b></span></span>
             </button>`;
         }).join('');
     };
@@ -18506,10 +18607,10 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
                 <button type="button" class="wgb-me-nm" onclick="OnlineUI.W.role='lobby'; OnlineUI.wName()"><b>${esc(name)}</b><small>${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}${rk.level}계급${wl}</small><em>이름 바꾸기</em></button>
                 <button type="button" class="wgb-rank pxbox" onclick="OnlineUI.renderRanking()">랭킹</button>
             </div>
-            <div class="wgb-tabs">${[['all', '전체'], ['shiri', '끝말'], ['kung', '쿵쿵따'], ['cho', '초성']].map(t => `<button type="button" class="wgb-tab pxbox ${WG.filter === t[0] ? 'sel' : ''}" data-k="${t[0]}" onclick="WG.setFilter('${t[0]}')">${t[1]}</button>`).join('')}</div>
+            <div class="wgb-tabs">${[['all', '전체'], ['word', '끝말'], ['quiz', '퀴즈'], ['board', '보드·액션']].map(t => `<button type="button" class="wgb-tab pxbox ${WG.filter === t[0] ? 'sel' : ''}" data-k="${t[0]}" onclick="WG.setFilter('${t[0]}')">${t[1]}</button>`).join('')}</div>
             <div class="wgb-grid" id="wg-rooms"><div class="wgb-empty">방 목록을 불러오는 중…</div></div>
             <div class="wgb-act">
-                <button type="button" class="wgb-big pxbox o" onclick="WG.renderCreate()">방 만들기</button>
+                <button type="button" class="wgb-big pxbox o" onclick="WG.pickGame()">방 만들기</button>
                 <button type="button" class="wgb-big pxbox c" onclick="WG.quickJoin()">빠른 입장</button>
                 <button type="button" class="wgb-big pxbox d" onclick="WG.codePop()">번호 입장</button>
             </div>
@@ -18650,10 +18751,10 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
         this.ensureMyId(); this.myName = name; this.rememberName(name);
         const me = Object.assign(WG.me(name), { ready: true });
         const now = srvNow();
-        const room = { status: 'waiting', kind: o.raid ? 'raid' : 'user', bossLv: o.raid || null, mode: ONLINE_MODE_LABEL[o.mode] ? o.mode : 'shiri', noOnepan: !!o.noOnepan,
+        const room = { status: 'waiting', kind: o.raid ? 'raid' : 'user', bossLv: o.raid || null, game: o.game || 'word', qn: o.qn || null, bm: o.bm || null, mode: ONLINE_MODE_LABEL[o.mode] ? o.mode : 'shiri', noOnepan: !!o.noOnepan,
             eoDia: !!EO_OPTS.dia, eoVerb: !!EO_OPTS.verb, rounds: Math.min(6, Math.max(3, o.rounds || 5)), hostId: this.myId,
             players: { [this.myId]: me }, order: [this.myId], createdAt: now, lobbyAt: now,
-            title: o.title, pw: o.pw || '', max: o.raid ? Math.min(4, Math.max(1, o.max || 4)) : Math.min(8, Math.max(2, o.max || 8)), bonus: o.bonus !== false };
+            title: o.title, pw: o.pw || '', max: o.raid ? Math.min(4, Math.max(1, o.max || 4)) : Math.min(o.game && o.game !== 'word' ? 12 : 8, Math.max(2, o.max || 8)), bonus: o.bonus !== false };
         for(let k = 0; k < 8; k++){
             const code = String(1000 + Math.floor(Math.random() * 9000));
             let ok = false;
@@ -18849,6 +18950,8 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
         if(ord.length < 2) return OnlineUI.err('2명 이상 모여야 시작할 수 있어요 (봇도 돼요)');
         const notReady = ord.filter(id => id !== d.hostId && pl[id] && !pl[id].cpu && !pl[id].ready);
         if(notReady.length) return OnlineUI.err(notReady.map(id => pl[id].name).join(', ') + ' 님이 아직 준비 안 했어요');
+        const G = d.game && d.game !== 'word' && WG.GM && WG.GM[d.game];
+        if(G) return G.start(d);
         Online.startGame();
     };
 
@@ -18900,9 +19003,10 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
                 <div class="wga-tag ${tcls}">${tag}</div></div>`);
         }
         const specIds = Object.keys(spec);
-        const chips = [ONLINE_MODE_LABEL[data.mode] || '끝말잇기', (data.rounds || 5) + '라운드', isEoMode(data.mode) ? '모든 단어' : '일반 단어'];
-        if(data.noOnepan) chips.push('한방금지');
-        if(data.bonus !== false) chips.push('족보 보너스');
+        const GMeta = data.game && data.game !== 'word' && (window.WG_GAMES || {})[data.game];
+        const chips = GMeta ? [GMeta.nm, (data.qn || 15) + '문제'].concat(data.game === 'bell' ? [data.bm === 'gold' ? '틀리면 탈락' : '점수제'] : []) : [ONLINE_MODE_LABEL[data.mode] || '끝말잇기', (data.rounds || 5) + '라운드', isEoMode(data.mode) ? '모든 단어' : '일반 단어'];
+        if(!GMeta && data.noOnepan) chips.push('한방금지');
+        if(!GMeta && data.bonus !== false) chips.push('족보 보너스');
         const notReady = ord.filter(id => id !== data.hostId && pl[id] && !pl[id].cpu && !pl[id].ready).length;
         let foot;
         if(host){
@@ -19430,6 +19534,545 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 
     const _close = OnlineUI.close.bind(OnlineUI);
     OnlineUI.close = function(){ if(W.on){ W.on = false; clearInterval(W.tick); WG.wbFeedStop(); } const ov = $('online-ov'); if(ov) ov.classList.remove('wgraid'); _close(); };
+})();
+
+
+/* ===== [2026-12-09] 오락실 문제 은행 (초등학생 수준) =====
+   OLLA_Q: [문제, [보기 4개], 정답 번호(0부터)]
+   BELL_Q: [정답 단어, 힌트]  · 초성만 같으면 사전에 있는 다른 단어도 정답 */
+window.OLLA_Q = [
+ ["태권도에서 가장 높은 띠 색은?", ["빨간 띠","검은 띠","파란 띠","노란 띠"], 1],
+ ["태권도를 하는 사람이 입는 옷은?", ["도복","한복","교복","잠옷"], 0],
+ ["태권도는 어느 나라의 무술일까요?", ["일본","중국","대한민국","태국"], 2],
+ ["태권도장에 들어갈 때 하는 인사는?", ["박수","경례","악수","손 흔들기"], 1],
+ ["태권도 품새에서 '태극 1장'의 다음은?", ["태극 2장","고려","금강","태극 8장"], 0],
+ ["태권도 경기에서 머리를 차면 몸통보다 점수가?", ["더 낮다","같다","더 높다","점수가 없다"], 2],
+ ["우리나라의 수도는?", ["부산","서울","인천","대구"], 1],
+ ["우리나라 국기의 이름은?", ["태극기","일장기","성조기","오성홍기"], 0],
+ ["태극기 가운데 원의 위쪽 색은?", ["파란색","검은색","빨간색","노란색"], 2],
+ ["우리나라의 꽃(국화)은?", ["장미","무궁화","해바라기","진달래"], 1],
+ ["한글을 만든 왕은?", ["세종대왕","이순신","광개토대왕","정조"], 0],
+ ["거북선을 만들어 나라를 지킨 장군은?", ["강감찬","을지문덕","이순신","김유신"], 2],
+ ["10월 9일은 무슨 날일까요?", ["어린이날","한글날","광복절","개천절"], 1],
+ ["어린이날은 몇 월 며칠?", ["5월 5일","3월 1일","6월 6일","8월 15일"], 0],
+ ["우리나라에서 가장 높은 산은?", ["설악산","지리산","한라산","북한산"], 2],
+ ["제주도는 어떤 곳일까요?", ["섬","사막","산꼭대기","강"], 0],
+ ["설날에 먹는 음식은?", ["송편","떡국","팥죽","냉면"], 1],
+ ["추석에 빚어 먹는 떡은?", ["송편","떡국","꿀떡","인절미"], 0],
+ ["동지에 먹는 음식은?", ["떡국","팥죽","삼계탕","김밥"], 1],
+ ["1년은 몇 달일까요?", ["10달","11달","12달","13달"], 2],
+ ["일주일은 며칠일까요?", ["5일","6일","7일","8일"], 2],
+ ["하루는 몇 시간일까요?", ["12시간","24시간","48시간","60시간"], 1],
+ ["1시간은 몇 분일까요?", ["30분","60분","100분","120분"], 1],
+ ["2 더하기 3은?", ["4","5","6","7"], 1],
+ ["9 빼기 4는?", ["3","4","5","6"], 2],
+ ["3 곱하기 4는?", ["7","10","12","14"], 2],
+ ["7 곱하기 8은?", ["54","56","58","64"], 1],
+ ["20 나누기 4는?", ["4","5","6","8"], 1],
+ ["100은 10이 몇 개일까요?", ["5개","10개","20개","100개"], 1],
+ ["삼각형의 꼭짓점은 몇 개일까요?", ["2개","3개","4개","5개"], 1],
+ ["사각형의 변은 몇 개일까요?", ["3개","4개","5개","6개"], 1],
+ ["주사위의 면은 몇 개일까요?", ["4개","5개","6개","8개"], 2],
+ ["가장 큰 수는?", ["99","109","190","91"], 2],
+ ["짝수가 아닌 것은?", ["2","4","7","10"], 2],
+ ["동전 500원짜리 2개는 얼마?", ["500원","1000원","1500원","2000원"], 1],
+ ["거미의 다리는 몇 개일까요?", ["4개","6개","8개","10개"], 2],
+ ["곤충의 다리는 몇 개일까요?", ["4개","6개","8개","10개"], 1],
+ ["알을 낳지 않는 동물은?", ["닭","거북","개구리","강아지"], 3],
+ ["올챙이가 자라면 무엇이 될까요?", ["물고기","개구리","나비","거북"], 1],
+ ["애벌레가 자라면 무엇이 될까요?", ["나비","개구리","새","거미"], 0],
+ ["바다에 사는 가장 큰 동물은?", ["상어","고래","문어","오징어"], 1],
+ ["목이 가장 긴 동물은?", ["코끼리","기린","말","낙타"], 1],
+ ["코가 가장 긴 동물은?", ["코끼리","하마","곰","사자"], 0],
+ ["'동물의 왕'이라고 불리는 동물은?", ["호랑이","사자","곰","늑대"], 1],
+ ["캥거루가 사는 나라는?", ["미국","호주","중국","브라질"], 1],
+ ["판다가 즐겨 먹는 것은?", ["대나무","당근","생선","바나나"], 0],
+ ["펭귄은 무엇일까요?", ["물고기","새","포유류","곤충"], 1],
+ ["박쥐는 무엇일까요?", ["새","곤충","포유류","파충류"], 2],
+ ["겨울잠을 자는 동물은?", ["곰","강아지","닭","고양이"], 0],
+ ["낙타 등의 혹에 들어 있는 것은?", ["물","지방","공기","돌"], 1],
+ ["꿀을 만드는 곤충은?", ["개미","꿀벌","나비","잠자리"], 1],
+ ["식물이 햇빛으로 양분을 만드는 일을 무엇이라 할까요?", ["광합성","소화","호흡","증발"], 0],
+ ["식물에서 물을 빨아들이는 곳은?", ["꽃","잎","뿌리","열매"], 2],
+ ["해바라기는 무엇을 따라 고개를 돌릴까요?", ["달","해","바람","별"], 1],
+ ["물이 얼면 무엇이 될까요?", ["수증기","얼음","구름","모래"], 1],
+ ["물이 끓는 온도는 몇 도일까요?", ["50도","80도","100도","200도"], 2],
+ ["물이 어는 온도는 몇 도일까요?", ["0도","10도","50도","100도"], 0],
+ ["지구가 도는 별(항성)은?", ["달","해","화성","목성"], 1],
+ ["밤하늘에서 모양이 바뀌어 보이는 것은?", ["해","달","북극성","구름"], 1],
+ ["태양계에서 가장 큰 행성은?", ["지구","화성","목성","금성"], 2],
+ ["우리가 사는 행성은?", ["화성","지구","금성","토성"], 1],
+ ["고리가 예쁜 것으로 유명한 행성은?", ["토성","수성","화성","지구"], 0],
+ ["무지개 색은 모두 몇 가지일까요?", ["5가지","6가지","7가지","8가지"], 2],
+ ["빨강과 노랑을 섞으면?", ["초록","주황","보라","파랑"], 1],
+ ["파랑과 노랑을 섞으면?", ["초록","주황","보라","빨강"], 0],
+ ["빨강과 파랑을 섞으면?", ["초록","주황","보라","노랑"], 2],
+ ["자석에 잘 붙는 것은?", ["나무","종이","철","유리"], 2],
+ ["소리가 나는 것은 물체가 무엇을 해서일까요?", ["떨려서","녹아서","굳어서","빛나서"], 0],
+ ["우리 몸에서 피를 온몸으로 보내는 곳은?", ["폐","심장","위","뇌"], 1],
+ ["숨을 쉴 때 공기가 들어가는 곳은?", ["폐","심장","간","콩팥"], 0],
+ ["우리 몸에서 음식을 녹이는(소화하는) 곳은?", ["위","폐","뼈","머리카락"], 0],
+ ["손가락은 한 손에 몇 개일까요?", ["4개","5개","6개","10개"], 1],
+ ["귀로 하는 일은?", ["보기","듣기","맛보기","냄새 맡기"], 1],
+ ["코로 하는 일은?", ["듣기","냄새 맡기","보기","만지기"], 1],
+ ["건강하려면 손을 씻을 때 몇 초 이상 씻을까요?", ["3초","5초","30초","1초"], 2],
+ ["횡단보도에서 초록불이 켜지면?", ["멈춘다","건넌다","뛴다","눕는다"], 1],
+ ["신호등에서 멈추라는 뜻의 색은?", ["초록","빨강","파랑","보라"], 1],
+ ["불이 나면 거는 번호는?", ["112","119","114","120"], 1],
+ ["경찰서에 거는 번호는?", ["112","119","114","100"], 0],
+ ["자동차를 탈 때 꼭 해야 하는 것은?", ["안전띠 매기","창문 열기","노래 부르기","눕기"], 0],
+ ["'안녕하세요'는 어떤 말일까요?", ["인사말","욕","노래","숫자"], 0],
+ ["'고맙습니다'와 뜻이 비슷한 말은?", ["미안합니다","감사합니다","안녕히 가세요","괜찮아요"], 1],
+ ["'크다'의 반대말은?", ["높다","작다","길다","넓다"], 1],
+ ["'뜨겁다'의 반대말은?", ["차갑다","따뜻하다","덥다","맵다"], 0],
+ ["'빠르다'의 반대말은?", ["느리다","빠듯하다","급하다","세다"], 0],
+ ["'위'의 반대말은?", ["옆","아래","앞","뒤"], 1],
+ ["'많다'의 반대말은?", ["크다","적다","길다","높다"], 1],
+ ["'가다'의 반대말은?", ["오다","보다","하다","자다"], 0],
+ ["받침이 없는 글자는?", ["강","산","나","밥"], 2],
+ ["'ㄱ' 다음에 오는 자음은?", ["ㄷ","ㄴ","ㄹ","ㅁ"], 1],
+ ["한글 자음은 모두 몇 개일까요? (기본 자음)", ["10개","14개","19개","24개"], 1],
+ ["한글 기본 모음은 몇 개일까요?", ["5개","10개","14개","21개"], 1],
+ ["'사과'를 영어로 하면?", ["banana","apple","grape","melon"], 1],
+ ["'고양이'를 영어로 하면?", ["dog","cat","cow","pig"], 1],
+ ["'빨간색'을 영어로 하면?", ["red","blue","green","black"], 0],
+ ["숫자 '3'을 영어로 하면?", ["two","three","four","five"], 1],
+ ["'학교'를 영어로 하면?", ["house","school","park","store"], 1],
+ ["축구 한 팀은 경기장에 몇 명이 뛸까요?", ["5명","9명","11명","15명"], 2],
+ ["농구공을 넣는 곳은?", ["골대 그물","바구니처럼 생긴 링","홀컵","네트 위"], 1],
+ ["야구에서 공을 던지는 사람은?", ["타자","투수","포수","심판"], 1],
+ ["올림픽 오륜기의 고리는 몇 개일까요?", ["3개","4개","5개","6개"], 2],
+ ["피아노 건반의 색은 무엇과 무엇일까요?", ["빨강과 파랑","흰색과 검은색","노랑과 초록","금색과 은색"], 1],
+ ["'도레미파솔라시' 다음 음은?", ["레","도","파","미"], 1],
+ ["눈사람을 만들 수 있는 계절은?", ["봄","여름","가을","겨울"], 3],
+ ["벚꽃이 피는 계절은?", ["봄","여름","가을","겨울"], 0],
+ ["단풍이 드는 계절은?", ["봄","여름","가을","겨울"], 2],
+ ["가장 더운 계절은?", ["봄","여름","가을","겨울"], 1],
+ ["해가 뜨는 방향은?", ["동쪽","서쪽","남쪽","북쪽"], 0],
+ ["해가 지는 방향은?", ["동쪽","서쪽","남쪽","북쪽"], 1],
+ ["지구에서 가장 넓은 바다는?", ["대서양","인도양","태평양","북극해"], 2],
+ ["세계에서 가장 넓은 나라는?", ["미국","중국","러시아","캐나다"], 2],
+ ["에펠탑이 있는 나라는?", ["영국","프랑스","이탈리아","독일"], 1],
+ ["피라미드가 유명한 나라는?", ["이집트","인도","멕시코","그리스"], 0],
+ ["자유의 여신상이 있는 나라는?", ["미국","영국","캐나다","호주"], 0],
+ ["스시(초밥)로 유명한 나라는?", ["중국","일본","태국","베트남"], 1],
+ ["김치의 주재료로 가장 많이 쓰는 채소는?", ["배추","오이","당근","감자"], 0],
+ ["우유를 주는 동물은?", ["닭","소","오리","양파"], 1],
+ ["달걀을 낳는 동물은?", ["소","닭","돼지","말"], 1],
+ ["바나나의 익은 색은?", ["보라","노랑","파랑","검정"], 1],
+ ["수박 속 색은 보통?", ["노랑","빨강","파랑","흰색"], 1],
+ ["연필로 쓴 글씨를 지우는 것은?", ["자","지우개","풀","가위"], 1],
+ ["종이를 자를 때 쓰는 것은?", ["풀","가위","자","크레파스"], 1],
+ ["시계의 짧은 바늘이 가리키는 것은?", ["분","시","초","날짜"], 1],
+ ["비가 그친 뒤 하늘에 생기는 것은?", ["무지개","눈","번개","안개"], 0],
+ ["번개가 친 다음 들리는 소리는?", ["천둥","바람","파도","새소리"], 0],
+ ["낮에 하늘이 파란 까닭과 관계있는 것은?", ["햇빛","달빛","별빛","전등"], 0]
+];
+window.BELL_Q = [
+ ["바다","물고기가 사는 아주 넓은 물"],["하늘","구름과 해가 떠 있는 위쪽"],["나무","줄기와 가지, 잎이 있는 식물"],["사과","빨갛고 아삭한 과일"],
+ ["포도","송이송이 달린 보라색 과일"],["수박","여름에 먹는 큰 초록 과일"],["딸기","씨가 겉에 콕콕 박힌 빨간 과일"],["바나나","길쭉하고 노란 과일"],
+ ["우유","소에게서 얻는 하얀 음료"],["김치","배추로 담그는 매운 반찬"],["라면","끓는 물에 끓여 먹는 꼬불꼬불한 면"],["피자","치즈를 얹어 굽는 둥근 음식"],
+ ["학교","선생님과 친구들이 공부하는 곳"],["교실","학교에서 수업하는 방"],["칠판","분필로 글씨를 쓰는 판"],["연필","나무 속에 심이 든 필기도구"],
+ ["가방","책과 물건을 넣어 메는 것"],["시계","시간을 알려 주는 물건"],["안경","눈이 잘 보이게 쓰는 것"],["우산","비 올 때 펴서 쓰는 것"],
+ ["신발","발에 신는 것"],["모자","머리에 쓰는 것"],["장갑","손에 끼는 것"],["양말","발에 신는 얇은 것"],
+ ["도복","태권도 할 때 입는 하얀 옷"],["발차기","태권도에서 다리로 하는 공격"],["품새","정해진 순서로 하는 태권도 동작"],["겨루기","두 사람이 태권도로 맞서는 것"],
+ ["관장","태권도장의 가장 높은 선생님"],["사범","태권도를 가르치는 선생님"],["격파","송판이나 기와를 깨는 것"],["줄넘기","줄을 돌리며 뛰어넘는 운동"],
+ ["축구","발로 공을 차서 골을 넣는 운동"],["야구","방망이로 공을 치는 운동"],["농구","공을 링에 넣는 운동"],["수영","물속에서 팔다리로 나아가는 운동"],
+ ["호랑이","줄무늬가 있는 큰 고양이과 동물"],["사자","갈기가 멋진 동물의 왕"],["기린","목이 아주 긴 동물"],["토끼","귀가 길고 깡충깡충 뛰는 동물"],
+ ["거북","등에 딱딱한 껍데기가 있는 느린 동물"],["고래","바다에 사는 아주 큰 동물"],["펭귄","날지 못하는 남극의 새"],["강아지","멍멍 짖는 아기 개"],
+ ["고양이","야옹 하고 우는 동물"],["다람쥐","도토리를 좋아하는 작은 동물"],["코끼리","코가 아주 긴 동물"],["원숭이","바나나를 좋아하는 동물"],
+ ["나비","꽃 사이를 날아다니는 곤충"],["개미","줄 지어 다니는 작은 곤충"],["거미","거미줄을 치는 다리 8개 동물"],["꿀벌","꽃에서 꿀을 모으는 곤충"],
+ ["구름","하늘에 둥둥 떠 있는 하얀 것"],["무지개","비 온 뒤 뜨는 일곱 빛깔"],["바람","나뭇잎을 흔드는 공기의 움직임"],["번개","비 올 때 번쩍 하는 빛"],
+ ["태양","낮에 빛나는 해"],["지구","우리가 사는 별"],["우주","별과 행성이 있는 끝없는 공간"],["별빛","밤하늘의 별이 내는 빛"],
+ ["봄비","봄에 내리는 비"],["여름","가장 더운 계절"],["가을","단풍이 드는 계절"],["겨울","눈이 오는 추운 계절"],
+ ["눈사람","눈을 굴려 만든 사람"],["썰매","눈 위에서 미끄러져 타는 것"],["단풍","가을에 빨갛게 물든 잎"],["새싹","땅에서 막 돋아난 어린 잎"],
+ ["엄마","나를 낳아 주신 분"],["아빠","엄마와 함께 나를 키워 주시는 분"],["친구","함께 놀고 공부하는 사이"],["동생","나보다 어린 형제"],
+ ["가족","함께 사는 엄마 아빠 형제"],["선물","생일에 받는 기쁜 것"],["생일","태어난 날"],["케이크","생일에 촛불을 꽂는 빵"],
+ ["자동차","바퀴 넷으로 도로를 달리는 탈것"],["기차","철길을 달리는 긴 탈것"],["비행기","하늘을 나는 탈것"],["자전거","페달을 밟아 가는 두 바퀴 탈것"],
+ ["버스","많은 사람이 함께 타는 큰 차"],["유람선","사람들이 구경하며 타는 큰 배"],["로켓","우주로 날아가는 탈것"],["소방차","불을 끄러 가는 빨간 차"],
+ ["경찰","나쁜 사람을 잡고 우리를 지키는 사람"],["의사","아픈 사람을 고쳐 주는 사람"],["요리사","음식을 만드는 사람"],["가수","노래를 부르는 사람"],
+ ["병원","아플 때 가는 곳"],["공원","나무와 놀이터가 있는 곳"],["시장","물건을 사고파는 곳"],["도서관","책을 빌려 읽는 곳"],
+ ["태극기","우리나라 국기"],["한글","세종대왕이 만든 글자"],["무궁화","우리나라 꽃"],["한복","우리나라 전통 옷"],
+ ["떡국","설날에 먹는 음식"],["송편","추석에 먹는 떡"],["불고기","양념한 고기를 구운 음식"],["비빔밥","여러 나물을 넣고 비빈 밥"],
+ ["피아노","흰 건반 검은 건반이 있는 악기"],["기타","줄을 튕겨 소리 내는 악기"],["장구","허리가 잘록한 우리나라 북"],["노래","입으로 부르는 음악"],
+ ["그림","크레파스나 물감으로 그린 것"],["색종이","접기 놀이를 하는 색깔 종이"],["풍선","바람을 넣어 부풀리는 것"],["인형","사람이나 동물 모양 장난감"],
+ ["로봇","사람처럼 움직이는 기계"],["컴퓨터","자판과 화면이 있는 기계"],["전화","멀리 있는 사람과 이야기하는 기계"],["사진","카메라로 찍은 그림"],
+ ["거울","내 모습이 비치는 것"],["침대","잠을 자는 가구"],["의자","앉는 가구"],["책상","공부할 때 쓰는 탁자"],
+ ["보물","아주 귀한 물건"],["해적","배를 타고 보물을 찾는 사람들"],["공룡","아주 옛날에 살았던 큰 동물"],["드래곤","불을 뿜는 서양 전설 속 용"],
+ ["마법","신기한 일을 일으키는 힘"],["요정","날개가 달린 작은 전설 속 존재"],["왕자","왕의 아들"],["공주","왕의 딸"]
+];
+
+
+/* ===== [2026-12-09] 오락실: 게임 고르기(A안) · 올라올라 · 초성 골든벨 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG) return;
+    const WG = window.WG, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const GAMES = window.WG_GAMES = {
+        word:  { nm: '끝말잇기 대전', ic: A + 'arc_wordchain.png', cat: 'word', ready: true, sub: '끝말 · 쿵쿵따 · 초성 · 아이템전' },
+        olla:  { nm: '올라올라', ic: A + 'arc_olla.png', cat: 'quiz', ready: true, sub: '맞히면 띠 사다리 위로' },
+        bell:  { nm: '초성 골든벨', ic: A + 'arc_bell.png', cat: 'quiz', ready: true, sub: '칠판에 쓰고 한꺼번에 공개' },
+        ox:    { nm: 'OX 서바이벌', ic: A + 'arc_ox.png', cat: 'quiz', ready: false, sub: '맞는 쪽에 서기' },
+        omok:  { nm: '오목', ic: A + 'arc_omok.png', cat: 'board', ready: false, sub: '다섯 개 먼저' },
+        blocks:{ nm: '블록 대전', ic: A + 'arc_blocks.png', cat: 'board', ready: false, sub: '줄 지워 공격' },
+        volley:{ nm: '배구', ic: A + 'arc_volley.png', cat: 'board', ready: false, sub: '1대1 실시간' },
+        cards: { nm: '원카드', ic: A + 'arc_cards.png', cat: 'board', ready: false, sub: '2~4명' }
+    };
+    const GM = WG.GM = {};
+    const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
+
+    /* ======================= 게임 고르기 (A안) ======================= */
+    WG.pickGame = function(){
+        OnlineUI._view = 'home'; WG.stopLobbyWatch();
+        const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); WG.applyTheme();
+        const tile = k => { const g = GAMES[k]; return `<button type="button" class="wgp-tile pxbox ${g.ready ? '' : 'soon'}" onclick="WG.gameSet('${k}')"><img src="${g.ic}" alt=""><span><b>${g.nm}</b><small>${g.sub}</small>${g.ready ? '' : '<em>준비 중</em>'}</span></button>`; };
+        $('online-content').innerHTML = `<div class="wg-scr wg-b wgp">
+            <div class="wgp-bg"></div>
+            <header class="wgb-head"><button type="button" class="wgb-ib pxbox" onclick="WG.renderLobby()" aria-label="로비로">&lt;</button><h1>무슨 게임 할까?</h1></header>
+            <div class="wgp-body">
+                <button type="button" class="wgp-feat pxbox" onclick="WG.gameSet('word')"><img src="${GAMES.word.ic}" alt=""><span><b>끝말잇기 대전</b><small>${GAMES.word.sub}</small><i>RPG 모드 · 보스 레이드도 여기서</i></span></button>
+                <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
+                <div class="wgp-grid">${['olla', 'bell', 'ox'].map(tile).join('')}</div>
+                <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
+                <div class="wgp-grid">${['omok', 'blocks', 'volley', 'cards'].map(tile).join('')}</div>
+            </div>
+        </div>`;
+        WG.fit();
+    };
+    WG.gameSet = function(k){
+        const g = GAMES[k]; if(!g) return;
+        if(!g.ready) return toast(g.nm + '은(는) 곧 나와요');
+        if(k === 'word'){ WG.cr.kind = 'user'; WG.cr.game = 'word'; return WG.renderCreate(); }
+        WG.qc = Object.assign({ game: k, title: WG.myName() + '의 ' + g.nm, max: 8, qn: k === 'bell' ? 10 : 15, bm: 'score', pwOn: false, pw: '' }, (WG.qc && WG.qc.game === k) ? WG.qc : {});
+        WG.renderQuizCreate();
+    };
+    /* 끝말잇기 방 만들기에서 뒤로 → 게임 고르기 */
+    const _cr = WG.renderCreate;
+    WG.renderCreate = function(){ _cr.apply(this, arguments); const b = document.querySelector('.wg-a .wga-back'); if(b) b.setAttribute('onclick', 'WG.pickGame()'); };
+
+    WG.renderQuizCreate = function(){
+        const C = WG.qc, g = GAMES[C.game];
+        const tg = (k, on, nm) => `<button type="button" class="wga-tog ${on ? 'on' : ''}" onclick="WG.qcSet('${k}', ${!on})" aria-pressed="${on}"><span>${nm}</span><i></i></button>`;
+        $('online-content').innerHTML = `<div class="wg-scr wg-a">
+            <header class="wga-head"><button type="button" class="wga-back" onclick="WG.pickGame()" aria-label="게임 고르기로"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>${g.nm} 방 만들기</h1></header>
+            <div class="wga-body">
+                <div class="wgq-hero"><img src="${g.ic}" alt=""><span><b>${g.nm}</b><small>${C.game === 'olla' ? '4지선다 문제를 맞히면 띠 사다리를 한 칸 올라가고, 틀리면 내려가요. 맨 아래로 떨어지면 탈락, 꼭대기에 먼저 닿거나 가장 높이 있으면 우승!' : '칠판에 뜬 초성을 보고 단어를 써요. 쓴 답은 채팅에 안 보이고 「제출 완료」만 떠요. 시간이 끝나면 모두의 답이 한꺼번에 공개!'}</small></span></div>
+                <label class="wg-lbl" for="wga-title">방 이름</label>
+                <input id="wga-title" class="wg-in" maxlength="16" value="${esc(C.title)}" oninput="WG.qc.title=this.value">
+                <div class="wga-row2">
+                    <div><div class="wg-lbl">문제 수</div><div class="wga-seg">${(C.game === 'olla' ? [10, 15, 20] : [5, 10, 15]).map(n => `<button type="button" class="${C.qn === n ? 'sel' : ''}" onclick="WG.qcSet('qn',${n})">${n}</button>`).join('')}</div></div>
+                    <div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(12, C.max + 1)})">+</button></div></div>
+                </div>
+                ${C.game === 'bell' ? `<div class="wg-lbl">방식</div><div class="wga-grid2"><button type="button" class="wga-opt ${C.bm === 'score' ? 'sel' : ''}" onclick="WG.qcSet('bm','score')">점수제 (끝까지)</button><button type="button" class="wga-opt ${C.bm === 'gold' ? 'sel' : ''}" onclick="WG.qcSet('bm','gold')">골든벨 (틀리면 탈락)</button></div>` : ''}
+                <div class="wga-togs">${tg('pwOn', C.pwOn, '비밀번호 걸기')}${C.pwOn ? `<input id="wga-pw" class="wg-in" maxlength="8" placeholder="비밀번호 (8자까지)" value="${esc(C.pw)}" oninput="WG.qc.pw=this.value">` : ''}</div>
+            </div>
+            <div class="wga-foot"><button type="button" class="wga-go" onclick="WG.qcGo()">방 만들기</button></div>
+        </div>`;
+        WG.fit();
+    };
+    WG.qcSet = function(k, v){ const t = $('wga-title'); if(t) WG.qc.title = t.value; const p = $('wga-pw'); if(p) WG.qc.pw = p.value; WG.qc[k] = v; WG.renderQuizCreate(); };
+    WG.qcGo = async function(){
+        const C = WG.qc, t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
+        if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
+        try{ Sound.unlock(); }catch(e){}
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || GAMES[C.game].nm, pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: C.game, qn: C.qn, bm: C.game === 'bell' ? C.bm : null });
+    };
+
+    /* ======================= 공통: 화면 연결 · 방장 진행 · 결과 ======================= */
+    const _render = OnlineUI.render.bind(OnlineUI);
+    OnlineUI.render = function(data, prev, force){
+        const G = data && data.game && data.game !== 'word' && GM[data.game];
+        if(!G || data.status === 'waiting'){ hostStop(); const ov = $('online-ov'); if(ov) ov.classList.remove('wgq'); return _render(data, prev, force); }
+        if($('online-ov').style.display === 'none' && !force){ this._view = null; return; }
+        try{ this.stopTicker && this.stopTicker(); }catch(e){}
+        if(data.status === 'playing'){
+            if(Online.isHost) hostStart();
+            if(this._view !== 'gm-' + data.game || force) G.build(data);
+            G.update(data, prev);
+            return;
+        }
+        hostStop();
+        if(data.status === 'ended' && (this._view !== 'gm-end' || force)){
+            const wasPlaying = this._view === 'gm-' + data.game;
+            if(wasPlaying){ G.update(data, prev); setTimeout(() => { const d2 = Online.lastData; if(d2 && d2.status === 'ended') WG.gmEnded(d2); }, 2600); this._view = 'gm-wait'; }
+            else if(this._view !== 'gm-wait') WG.gmEnded(data);
+        }
+    };
+    function hostStart(){ if(!WG._gmHost) WG._gmHost = setInterval(() => { const d = Online.lastData; const G = d && GM[d.game]; if(!G || d.status !== 'playing' || !Online.isHost){ hostStop(); return; } try{ G.tick(d); }catch(e){ console.warn(e); } }, 400); }
+    function hostStop(){ if(WG._gmHost){ clearInterval(WG._gmHost); WG._gmHost = null; } }
+    const alive = d => (d.seats || d.order || []).filter(id => (d.players || {})[id] && !(d.players[id].out));
+    WG.gmAlive = alive;
+    const botBusy = {};
+
+    /* 전적 · 보상 (게임마다 같은 방식) */
+    WG.stat = function(game, f){
+        let s = {}; try{ s = JSON.parse(localStorage.getItem('wg_stats') || '{}'); }catch(e){}
+        const g = s[game] = s[game] || {}; f(g); try{ localStorage.setItem('wg_stats', JSON.stringify(s)); }catch(e){}
+        (async () => { try{ const db = await fbReady(); if(!db) return; const nm = WG.myName(); await db.ref('ranking/' + key(nm) + '/g/' + game).transaction(cur => { cur = cur || {}; f(cur); return cur; }); }catch(e){} })();
+    };
+    WG.gmEnded = function(d){
+        OnlineUI._view = 'gm-end';
+        const G = GM[d.game], pl = d.players || {}, seats = (d.seats || d.order || []).slice();
+        const rows = G.rank(d);
+        const win = rows.length && rows[0].id === Online.myId && rows[0].v > 0;
+        const rw = WG.gmReward(d, rows);
+        const host = d.hostId === Online.myId;
+        $('online-content').innerHTML = `<div class="wg-scr wg-a wgq-end">
+            <div class="wgq-res ${win ? 'win' : ''}"><img src="${GAMES[d.game].ic}" alt=""><b>${win ? '우승!' : GAMES[d.game].nm + ' 결과'}</b></div>
+            <div class="wgr-list">${rows.map((r, i) => { const p = pl[r.id] || {}; return `<div class="wgr-row pxbox ${r.id === Online.myId ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}"><span class="wgr-no">${i + 1}</span>${WG.avHTML(p, 'wgq-av')}<span class="wgr-nm">${esc(p.name || '')}<small>${esc(r.sub)}</small></span><span class="wgr-wdl"><span><b>${r.v}</b>${G.unit}</span></span></div>`; }).join('')}</div>
+            ${rw ? `<div class="wgq-rw pxbox"><span>골드 <b>+${rw.gold.toLocaleString()}</b></span><span>경험치 <b>+${rw.exp.toLocaleString()}</b></span></div>` : ''}
+            <div class="wga-foot wga-foot2">${host ? `<button type="button" class="wga-go" onclick="WG.gmAgain()">대기실로</button>` : `<span class="wgq-wait">방장이 대기실로 돌아가면 다시 해요</span>`}<button type="button" class="wga-sub" onclick="Online.leave()">나가기</button></div>
+        </div>`;
+        WG.fit();
+    };
+    WG.gmReward = function(d, rows){
+        if(!(d.seats || []).includes(Online.myId)) return null;
+        const k = 'wg_gm_' + d.game + '_' + (d.startedAt || 0) + '_' + Online.code;
+        try{ const o = localStorage.getItem(k); if(o) return JSON.parse(o); }catch(e){}
+        const me = (d.players || {})[Online.myId] || {}, ok = me.ok || 0;
+        const win = rows.length && rows[0].id === Online.myId && rows[0].v > 0;
+        const out = { gold: 50 + ok * 30 + (win ? 300 : 0), exp: 20 + ok * 15 + (win ? 100 : 0) };
+        WG.reward(out.gold, out.exp);
+        WG.stat(d.game, g => { g.p = (g.p || 0) + 1; if(win) g.w = (g.w || 0) + 1; const best = rows.find(r => r.id === Online.myId); if(best && (best.v || 0) > (g.best || 0)) g.best = best.v; });
+        try{ localStorage.setItem(k, JSON.stringify(out)); }catch(e){}
+        return out;
+    };
+    WG.gmAgain = async function(){
+        if(!Online.isHost || !Online.roomRef) return;
+        const d = Online.lastData || {}, upd = { status: 'waiting', ol: null, oa: null, bl: null, ba: null, typing: null, pauseUntil: null, endedAt: null };
+        (d.order || []).forEach(id => { const p = (d.players || {})[id]; if(p && !p.cpu && id !== d.hostId) upd['players/' + id + '/ready'] = false; });
+        try{ await Online.roomRef.update(upd); }catch(e){}
+    };
+
+    /* ======================= 올라올라 ======================= */
+    const OL_MS = 12000, OL_TOP = 7, OL_GAP = 3200;
+    const BELT = ['white', 'white', 'yellow', 'green', 'blue', 'red', 'black', 'black'];
+    const FLOOR_Y = [0.995, 0.935, 0.81, 0.69, 0.565, 0.445, 0.32, 0.195];
+    function olPick(used){
+        const Q = window.OLLA_Q || []; let k = 0;
+        for(let t = 0; t < 50; t++){ k = Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
+        const q = Q[k], order = shuffle([0, 1, 2, 3]);
+        return { k, t: q[0], c: order.map(i => q[1][i]), a: order.indexOf(q[2]) };
+    }
+    GM.olla = {
+        unit: '층',
+        start: async function(d){
+            const now = srvNow(), ord = (d.order || []).slice(), q = olPick([]);
+            const upd = { status: 'playing', seats: ord, ol: { n: d.qn || 15, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + OL_MS, ph: 'q' }, oa: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/fl'] = 2; upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(d){
+            const o = d.ol; if(!o) return; const now = srvNow(), al = alive(d), oa = d.oa || {};
+            if(o.ph === 'q'){
+                /* 봇 답 */
+                al.forEach(id => { const p = d.players[id]; if(!p.cpu || oa[id] != null || botBusy[id + o.i] || now < o.at) return; botBusy[id + o.i] = 1;
+                    const lv = p.lv || 'normal', pr = lv === 'easy' ? 0.55 : lv === 'hard' ? 0.9 : 0.72;
+                    setTimeout(() => { const k = Math.random() < pr ? o.q.a : [0, 1, 2, 3].filter(x => x !== o.q.a)[Math.floor(Math.random() * 3)]; Online.roomRef && Online.roomRef.child('oa/' + id).transaction(c => c == null ? k : undefined); }, 1500 + Math.random() * (OL_MS - 4000)); });
+                const all = al.length && al.every(id => oa[id] != null);
+                if(now >= o.dl || (all && now >= o.at + 1500)){
+                    if(WG._olBusy === o.i) return; WG._olBusy = o.i;
+                    Online.roomRef.transaction(room => {
+                        if(!room || !room.ol || room.ol.ph !== 'q' || room.ol.i !== o.i) return;
+                        const A2 = room.oa || {}; let top = false;
+                        (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
+                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0);
+                            p.fl = (p.fl || 1) + (ok ? 1 : -1); if(ok){ p.ok = (p.ok || 0) + 1; }
+                            if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; top = true; } p.score = p.fl; });
+                        room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || null;
+                        return room;
+                    });
+                }
+                return;
+            }
+            if(o.ph === 'r' && now >= o.nextAt){
+                if(WG._olNext === o.i) return; WG._olNext = o.i;
+                const startN = (d.seats || []).length;
+                const end = o.top || o.i + 1 >= o.n || !al.length || (startN >= 2 && al.length <= 1);
+                Online.roomRef.transaction(room => {
+                    if(!room || !room.ol || room.ol.ph !== 'r' || room.ol.i !== o.i) return;
+                    if(end){ room.status = 'ended'; room.ol.ph = 'end'; room.endedAt = srvNow(); return room; }
+                    const q = olPick(room.ol.used || []); const now2 = srvNow();
+                    room.ol.i++; room.ol.q = q; room.ol.used = (room.ol.used || []).concat(q.k).slice(-200); room.ol.at = now2 + 600; room.ol.dl = now2 + 600 + OL_MS; room.ol.ph = 'q'; room.ol.top = null; room.oa = null;
+                    return room;
+                });
+            }
+        },
+        rank: function(d){
+            const pl = d.players || {};
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).fl || 0, ok: (pl[id] || {}).ok || 0, sub: `${(pl[id] || {}).ok || 0}문제 맞힘${(pl[id] || {}).out ? ' · 탈락' : ''}` }))
+                .sort((a, b) => b.v - a.v || b.ok - a.ok);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-olla';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            const amP = (d.seats || []).includes(Online.myId);
+            $('online-content').innerHTML = `<div class="wg-scr wgo">
+                <div class="wgo-q pxbox" id="wgo-q"></div>
+                <div class="wgo-stage-wrap"><div class="wgo-stage" id="wgo-stage"></div></div>
+                ${amP ? `<div class="wgo-ans" id="wgo-ans">${[0, 1, 2, 3].map(k => `<button type="button" data-k="${k}" onclick="WG.olAns(${k})">${k + 1}</button>`).join('')}</div>` : '<div class="wgo-spec">관전 중이에요</div>'}
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+            </div>`;
+            WG.fit(); clearInterval(WG._olT); WG._olT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'olla' || d2.status !== 'playing'){ clearInterval(WG._olT); return; } WG.olTimer(d2); }, 200);
+        },
+        update: function(d, prev){
+            const o = d.ol || {}, pl = d.players || {}, me = Online.myId, oa = d.oa || {}, q = o.q || { c: [] };
+            const box = $('wgo-q'); if(!box) return;
+            const reveal = o.ph === 'r' || o.ph === 'end';
+            const sig = o.i + ':' + o.ph;
+            if(box.dataset.sig !== sig){
+                box.dataset.sig = sig;
+                box.innerHTML = `<div class="wgo-h"><span>문제 <b>${(o.i || 0) + 1}</b> / ${o.n}</span><span>남은 사람 <b>${alive(d).length}</b>명</span></div>
+                    <p>${esc(q.t || '')}</p>
+                    <div class="wgo-ch">${q.c.map((c, k) => `<span class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}"><i>${k + 1}</i>${esc(c)}</span>`).join('')}</div>
+                    <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
+                if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; try{ Sound.play && Sound.play('ok'); }catch(e){} WG.reward(30, 15); }
+                    else if(mine && mine.lr != null && mine.lr !== 1){ try{ Sound.play && Sound.play('fail'); }catch(e){} } }
+            }
+            const ans = $('wgo-ans');
+            if(ans){ const mk = oa[me]; ans.querySelectorAll('button').forEach(b => { const k = +b.dataset.k; b.classList.toggle('sel', mk === k); b.classList.toggle('ok', reveal && k === q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null; }); ans.classList.toggle('out', !!(pl[me] || {}).out); }
+            /* 바구니 */
+            const st = $('wgo-stage'); if(!st) return;
+            const seats = d.seats || [], byFl = {};
+            seats.forEach(id => { const p = pl[id] || {}; const f = p.out ? 0 : (p.fl == null ? 1 : p.fl); (byFl[f] = byFl[f] || []).push(id); });
+            const SLOT = [4, 76, 22, 58, 2, 78, 20, 60, 10, 70, 30, 50];
+            Object.keys(byFl).forEach(f => byFl[f].forEach((id, j) => {
+                const p = pl[id] || {}; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
+                if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; st.appendChild(el); }
+                const fl = +f, belt = BELT[Math.min(7, Math.max(1, fl || 1))];
+                const html = `<div class="wgo-bw"><img class="wgo-bb" src="${A}olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="${A}olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}${p.out ? '' : `<em>${fl}층</em>`}</span>${reveal && p.lr != null && !(prev && prev.ol && prev.ol.ph === 'r' && prev.ol.i === o.i) ? `<i class="wgo-mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? 'O' : 'X'}</i>` : ''}`;
+                if(el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
+                el.classList.toggle('out', !!p.out); el.classList.toggle('me', id === me);
+                el.style.left = SLOT[j % SLOT.length] + '%';
+                el.style.top = (FLOOR_Y[fl] * 100 - (j >= 4 ? 4 : 0)) + '%';
+            }));
+            st.querySelectorAll('.wgo-bk').forEach(el => { if(!seats.includes(el.dataset.pid)) el.remove(); });
+        }
+    };
+    WG.olTimer = function(d){ const o = d.ol || {}, b = $('wgo-tm'); if(!b) return; const now = srvNow(); const p = o.ph === 'q' ? Math.max(0, Math.min(1, (o.dl - now) / OL_MS)) : 0; b.style.width = (p * 100) + '%'; b.classList.toggle('low', p < 0.3); };
+    WG.olAns = function(k){
+        const d = Online.lastData; if(!d || !d.ol || d.ol.ph !== 'q' || !Online.roomRef) return;
+        const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
+        if(srvNow() < d.ol.at) return;
+        Online.roomRef.child('oa/' + Online.myId).transaction(c => c == null ? k : undefined).catch(() => {});
+        try{ Sound.play && Sound.play('tap'); }catch(e){}
+    };
+
+    /* ======================= 초성 골든벨 ======================= */
+    const BL_MS = 20000, BL_GAP = 4500;
+    function blPick(used){
+        const Q = window.BELL_Q || []; let k = 0;
+        for(let t = 0; t < 60; t++){ k = Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
+        return { k, ans: Q[k][0], cho: Cho.get(Q[k][0]), hint: Q[k][1] };
+    }
+    function blOk(v, q){
+        v = String(v || '').trim(); if(!v || !q) return false;
+        if(Cho.get(v) !== q.cho) return false;
+        if(v === q.ans) return true;
+        try{ if(typeof Profanity !== 'undefined' && Profanity.has(v)) return false; return Data.d[v] !== undefined; }catch(e){ return false; }
+    }
+    GM.bell = {
+        unit: '점',
+        start: async function(d){
+            const now = srvNow(), ord = (d.order || []).slice(), q = blPick([]);
+            const upd = { status: 'playing', seats: ord, bl: { n: d.qn || 10, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + BL_MS, ph: 'q', mode: d.bm || 'score' }, ba: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/lv2'] = null; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(d){
+            const o = d.bl; if(!o) return; const now = srvNow(), al = alive(d), ba = d.ba || {};
+            if(o.ph === 'q'){
+                al.forEach(id => { const p = d.players[id]; if(!p.cpu || ba[id] != null || botBusy[id + 'b' + o.i] || now < o.at) return; botBusy[id + 'b' + o.i] = 1;
+                    const lv = p.lv || 'normal', pr = lv === 'easy' ? 0.5 : lv === 'hard' ? 0.88 : 0.7;
+                    setTimeout(() => { let w = o.q.ans; if(Math.random() >= pr){ let pool = []; try{ pool = WordIdx.starts(o.q.ans.charAt(0)) || []; }catch(e){} w = pool.length ? pool[Math.floor(Math.random() * pool.length)] : ''; }
+                        if(w && Online.roomRef) Online.roomRef.child('ba/' + id).set(w).catch(() => {}); }, 3000 + Math.random() * (BL_MS - 6000)); });
+                const all = al.length && al.every(id => ba[id] != null);
+                if(now >= o.dl || (all && now >= o.at + 2500)){
+                    if(WG._blBusy === o.i) return; WG._blBusy = o.i;
+                    const marks = {}; al.forEach(id => { marks[id] = blOk(ba[id], o.q) ? 1 : 0; });
+                    Online.roomRef.transaction(room => {
+                        if(!room || !room.bl || room.bl.ph !== 'q' || room.bl.i !== o.i) return;
+                        const B = room.ba || {};
+                        (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
+                            const ok = marks[id] === 1 && B[id] === (ba[id]); p.lr = ok ? 1 : 0; p.lv2 = B[id] || '';
+                            if(ok){ p.ok = (p.ok || 0) + 1; p.score = (p.score || 0) + 100; }
+                            else if(room.bl.mode === 'gold') p.out = true; });
+                        room.bl.ph = 'r'; room.bl.nextAt = srvNow() + BL_GAP;
+                        return room;
+                    });
+                }
+                return;
+            }
+            if(o.ph === 'r' && now >= o.nextAt){
+                if(WG._blNext === o.i) return; WG._blNext = o.i;
+                const startN = (d.seats || []).length;
+                const end = o.i + 1 >= o.n || !al.length || (o.mode === 'gold' && startN >= 2 && al.length <= 1);
+                Online.roomRef.transaction(room => {
+                    if(!room || !room.bl || room.bl.ph !== 'r' || room.bl.i !== o.i) return;
+                    if(end){ room.status = 'ended'; room.bl.ph = 'end'; room.endedAt = srvNow(); return room; }
+                    const q = blPick(room.bl.used || []), now2 = srvNow();
+                    room.bl.i++; room.bl.q = q; room.bl.used = (room.bl.used || []).concat(q.k).slice(-200); room.bl.at = now2 + 600; room.bl.dl = now2 + 600 + BL_MS; room.bl.ph = 'q'; room.ba = null;
+                    (room.seats || []).forEach(id => { const p = room.players[id]; if(p){ p.lr = null; p.lv2 = null; } });
+                    return room;
+                });
+            }
+        },
+        rank: function(d){
+            const pl = d.players || {};
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, ok: (pl[id] || {}).ok || 0, sub: `${(pl[id] || {}).ok || 0}문제 맞힘${(pl[id] || {}).out ? ' · 탈락' : ''}` }))
+                .sort((a, b) => b.v - a.v || b.ok - a.ok);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-bell';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            const amP = (d.seats || []).includes(Online.myId);
+            $('online-content').innerHTML = `<div class="wg-scr wgg">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgg-board"><div class="wgg-bt" id="wgg-bt"></div></div>
+                <div class="wgg-info"><span id="wgg-left"></span><span id="wgg-cnt"></span></div>
+                <div class="wgg-seats" id="wgg-seats"></div>
+                ${amP ? `<form class="wgg-in" onsubmit="event.preventDefault(); WG.blSend();"><label for="wgg-in" class="wg-sr">정답 쓰기</label><input id="wgg-in" class="wg-in" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="정답 쓰기 (채팅엔 안 보여요)"><button type="submit" class="wga-go">제출</button></form>` : '<div class="wgo-spec">관전 중이에요</div>'}
+            </div>`;
+            WG.fit(); clearInterval(WG._blT); WG._blT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'bell' || d2.status !== 'playing'){ clearInterval(WG._blT); return; } WG.blTimer(d2); }, 250);
+        },
+        update: function(d, prev){
+            const o = d.bl || {}, pl = d.players || {}, me = Online.myId, ba = d.ba || {}, q = o.q || {};
+            const reveal = o.ph === 'r' || o.ph === 'end';
+            const bt = $('wgg-bt'); if(!bt) return;
+            const sig = o.i + ':' + o.ph;
+            if(bt.dataset.sig !== sig){
+                bt.dataset.sig = sig;
+                bt.innerHTML = reveal ? `<small>정답</small><div class="ok">${esc(q.ans || '')}</div><small>초성 ${esc(q.cho || '')} · 사전에 있는 다른 단어도 인정</small>`
+                    : `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 초성 맞히기${o.mode === 'gold' ? ' · 틀리면 탈락' : ''}</small><div class="big">${esc(q.cho || '')}</div><small>힌트: ${esc(q.hint || '')}</small>`;
+                bt.classList.remove('in'); void bt.offsetWidth; bt.classList.add('in');
+                if(!reveal){ const i = $('wgg-in'); if(i){ i.value = ''; i.disabled = !!(pl[me] || {}).out; } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; try{ Sound.play && Sound.play('ok'); }catch(e){} WG.reward(40, 20); } }
+            }
+            const seats = d.seats || [];
+            const cnt = $('wgg-cnt'); if(cnt) cnt.innerHTML = reveal ? `맞힌 사람 <b>${seats.filter(id => (pl[id] || {}).lr === 1).length}</b>명` : `제출 <b>${alive(d).filter(id => ba[id] != null).length}</b> / ${alive(d).length}`;
+            const box = $('wgg-seats');
+            if(box) box.innerHTML = seats.map(id => {
+                const p = pl[id] || {}, sub = ba[id] != null;
+                let slip, mk = '';
+                if(reveal && p.lr != null){ slip = `<span class="sl ${p.lr === 1 ? 'o' : 'x'}">${esc(p.lv2 || '(못 씀)')}</span>`; mk = `<span class="mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? 'O +100' : 'X'}</span>`; }
+                else if(p.out) slip = `<span class="sl wait">탈락</span>`;
+                else slip = sub ? `<span class="sl">제출 완료</span>` : `<span class="sl wait">생각 중…</span>`;
+                return `<div class="seat ${p.out ? 'out' : ''} ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgg-av')}<span class="nm">${esc(p.name || '')}</span>${slip}${mk}<span class="sc">${p.score || 0}점</span></div>`;
+            }).join('');
+        }
+    };
+    WG.blTimer = function(d){ const o = d.bl || {}, l = $('wgg-left'); if(!l) return; const s = o.ph === 'q' ? Math.max(0, Math.ceil((o.dl - srvNow()) / 1000)) : 0; l.innerHTML = o.ph === 'q' ? `남은 시간 <b>0:${String(s).padStart(2, '0')}</b>` : '다음 문제 준비 중'; };
+    WG.blSend = function(){
+        const d = Online.lastData, i = $('wgg-in'); if(!d || !d.bl || !i || !Online.roomRef) return;
+        if(d.bl.ph !== 'q' || srvNow() < d.bl.at) return;
+        const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
+        const v = String(i.value || '').trim().replace(/\s+/g, ''); if(v.length < 2) return toast('두 글자 이상 써요');
+        Online.roomRef.child('ba/' + Online.myId).set(v).then(() => { toast('제출 완료! 시간 안에는 다시 고쳐 쓸 수 있어요'); }).catch(() => {});
+        try{ Sound.play && Sound.play('tap'); }catch(e){}
+    };
 })();
 </script>
 </body></html>
