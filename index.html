@@ -18239,6 +18239,89 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgr-wdl b{font-weight:400;color:#ffd23f;font-size:16px}
 #online-ov .wgr-wdl small{font-size:12px;color:var(--sub)}
 #online-ov .wgr-note{padding:8px 18px 16px;font-size:12px;color:var(--sub);text-align:center}
+/* ===== 월드 보스 ===== */
+#online-ov .wgr{--bg:#170d1c;--p:#2a1730;--p2:#3b2142;--ln:#000;--sub:#b59ac0;--tx:#fbeeff}
+#online-ov .wgw-banwrap{padding:10px 18px 2px}
+#online-ov .wgw-ban{width:100%;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,#4a1420,#2a0a12);color:#ffe9ec;font-family:inherit;text-align:left;cursor:pointer}
+#online-ov .wgw-ban-top{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+#online-ov .wgw-ban-top b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;color:#ffcf4a;font-size:15px;letter-spacing:.5px}
+#online-ov .wgw-ban-top span{font-size:18px;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgw-ban-top em{font-style:normal;font-size:12px;color:#ff9aa8;margin-left:auto}
+#online-ov .wgw-ban-bar{grid-column:1;position:relative;height:16px;background:#12040a;box-shadow:0 0 0 2px #000}
+#online-ov .wgw-ban-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#ff5a5a,#c2182e)}
+#online-ov .wgw-ban-bar small{position:absolute;inset:0;text-align:center;font-size:11px;line-height:16px;color:#fff;text-shadow:1px 1px 0 #000}
+#online-ov .wgw-ban-go{grid-column:2;grid-row:1/3;align-self:stretch;display:flex;align-items:center;padding:0 14px;background:#ffd23f;color:#2a1c00;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:19px;box-shadow:0 4px 0 #b8860b}
+#online-ov .wgr-head{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+#online-ov .wgr-bn{flex:1;min-width:0;display:flex;flex-direction:column;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:22px;color:#ffcf4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgr-bn small{font-family:'Do Hyeon',sans-serif;font-size:13px;color:var(--sub)}
+#online-ov .wgr-hearts{display:flex;gap:4px}
+#online-ov .wgr-hearts i{width:18px;height:16px;background:#3a2232;clip-path:polygon(50% 100%,0 40%,0 15%,15% 0,35% 0,50% 18%,65% 0,85% 0,100% 15%,100% 40%)}
+#online-ov .wgr-hearts i.on{background:#ff4d6a}
+#online-ov .wgr-hpbar{position:relative;height:22px;margin:0 16px;background:#12040a;box-shadow:0 0 0 3px #000,inset 0 -4px 0 rgba(0,0,0,.4)}
+#online-ov .wgr-hpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#ff6a5a,#c2182e);transition:width .35s}
+#online-ov .wgr-hpbar i.rage{background:linear-gradient(180deg,#ffb13a,#e0451b);animation:wgRage .6s infinite alternate}
+@keyframes wgRage{to{filter:brightness(1.35)}}
+#online-ov .wgr-hpbar b{position:absolute;inset:0;text-align:center;font-weight:400;font-size:13px;line-height:22px;color:#fff;text-shadow:1px 1px 0 #000}
+#online-ov .wgr-stage{position:relative;flex:1;min-height:150px;display:flex;align-items:flex-end;justify-content:center;margin:10px 16px 0;background:radial-gradient(ellipse at 50% 85%,#4a1f3c 0,#1d0d22 70%);box-shadow:0 0 0 3px #000;overflow:hidden}
+#online-ov .wgr-boss{height:88%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;animation:wgBoss 2.4s ease-in-out infinite}
+#online-ov .wgr-boss.hit{animation:wgBossHit .35s}
+@keyframes wgBoss{50%{transform:translateY(-6px) scale(1.02)}}
+@keyframes wgBossHit{20%{transform:translateX(-8px);filter:brightness(2.2)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+#online-ov .wgr-boss-img{max-height:100%;max-width:100%;image-rendering:pixelated}
+#online-ov .wgr-boss-ph{width:150px;height:150px;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:3px dashed #7a4a7e;color:#b59ac0;font-size:15px;text-align:center}
+#online-ov .wgr-boss-ph small{font-size:12px}
+#online-ov .wgr-hits{position:absolute;inset:0;pointer-events:none}
+#online-ov .wgr-dmg{position:absolute;top:30%;max-width:96%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:30px;color:#fff;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000;animation:wgDmg 1.3s forwards;white-space:nowrap}
+#online-ov .wgr-dmg small{font-family:'Do Hyeon',sans-serif;font-size:14px;color:#ffe08a}
+#online-ov .wgr-dmg.crit{color:#ffd23f;font-size:32px}
+@keyframes wgDmg{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}15%{opacity:1;transform:translate(-50%,0) scale(1.25)}30%{transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-70px)}}
+#online-ov .wgw-feed{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#e8d6ee;pointer-events:none}
+#online-ov .wgw-feed div{background:rgba(0,0,0,.45);padding:2px 6px}
+#online-ov .wgw-feed div.me{color:#ffd23f}
+#online-ov .wgw-feed em{font-style:normal;color:#ff8a96}
+#online-ov .wgr-atk{margin:12px 16px 0;min-height:118px;padding:10px 12px;background:#0f0712;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #5a2a4a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#online-ov .wgr-atk.in{animation:wgAtkIn .3s}
+@keyframes wgAtkIn{0%{transform:scale(.85);filter:brightness(2)}100%{transform:none}}
+#online-ov .wgr-atk-lbl{font-size:13px;color:#ff8a96;letter-spacing:1px}
+#online-ov .wgr-atk.t-cho .wgr-atk-lbl{color:#7fd8ff}
+#online-ov .wgr-atk.t-kung .wgr-atk-lbl{color:#9ff07a}
+#online-ov .wgr-atk-w{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:38px;line-height:1.15;color:#fff;letter-spacing:2px}
+#online-ov .wgr-atk-w em{font-style:normal;color:#ffd23f}
+#online-ov .wgr-atk-w .cho{color:#7fd8ff;letter-spacing:8px}
+#online-ov .wgr-atk-sub{font-size:14px;color:#cdb6d4}
+#online-ov .wgr-atk-t{width:100%;height:8px;margin-top:8px;background:#2a1430}
+#online-ov .wgr-atk-t i{display:block;height:100%;background:#ffd23f}
+#online-ov .wgr-atk-t i.low{background:#ff4d6a}
+#online-ov .wgr-wait{font-size:17px;color:var(--sub)}
+#online-ov .wgw-me{display:flex;margin:12px 16px 0;background:var(--p);padding:6px 0}
+#online-ov .wgw-me span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--sub)}
+#online-ov .wgw-me b{font-weight:400;font-size:18px;color:#ffd23f}
+#online-ov .wgr-inrow{display:flex;gap:8px;padding:14px 16px 16px}
+#online-ov .wgr-inrow .wg-in{flex:1;height:54px;font-size:21px;border-color:#7a3a6a;background:#1a0b1c}
+#online-ov .wgr-inrow .wg-in.bad{animation:wgShake .35s;border-color:#ff4d6a}
+#online-ov .wgr-inrow .wga-go{width:96px;height:54px;flex:none}
+#online-ov .wga-go.ghost{background:var(--p2,#3b2142);color:var(--tx,#fff);box-shadow:0 5px 0 #000}
+#online-ov .wgw-done{display:flex;flex-direction:column;align-items:center;gap:4px}
+#online-ov .wgw-done b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:26px;color:#ff8a96}
+#online-ov .wgw-done.win b{color:#ffd23f}
+#online-ov .wgw-done span{font-size:15px}
+#online-ov .wgw-done small{font-size:12px;color:var(--sub)}
+#online-ov .wgw-done-btns{display:flex;gap:8px;width:100%;margin-top:6px}
+#online-ov .wgw-done-btns .wga-go{height:46px;font-size:18px}
+#online-ov.wgraid.wg-shake .wg-scr{animation:wgShake .35s}
+#online-ov .wg-goldpop{position:absolute;left:50%;top:40%;z-index:30;display:flex;align-items:center;gap:4px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:20px;color:#ffd23f;text-shadow:2px 2px 0 #000;pointer-events:none;animation:wgUp 1.3s forwards}
+#online-ov .wg-goldpop i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#e0a800 60%,#8a5a00);box-shadow:0 0 0 2px #000}
+#online-ov .wgw-rw{min-width:260px;display:flex;flex-direction:column;gap:6px}
+#online-ov .wgw-rw-h{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:22px;color:#ff8a96}
+#online-ov .wgw-rw-h.win{color:#ffd23f}
+#online-ov .wgw-rw-sub{font-size:14px;opacity:.8}
+#online-ov .wgr-rw-row{display:flex;justify-content:space-between;font-size:17px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+#online-ov .wgr-rw-row b{font-weight:400;color:#ffd23f}
+#online-ov .wgr-rw-items{display:flex;flex-wrap:wrap;gap:4px}
+#online-ov .wgr-rw-items span{font-size:13px;padding:2px 6px;background:rgba(0,0,0,.35)}
+#online-ov .wgr-rw-note{font-size:12px;opacity:.7}
+#online-ov .wgr-rw-items span i{font-style:normal;margin-right:4px;color:#9fb4ff}
+#online-ov .wgr-rw-items .g-e i{color:#c58cff}#online-ov .wgr-rw-items .g-u i{color:#ffd23f}#online-ov .wgr-rw-items .g-l i{color:#7dff8a}#online-ov .wgr-rw-items .g-m i,#online-ov .wgr-rw-items .g-a i{color:#ff7a5a}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -18565,10 +18648,10 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
         this.ensureMyId(); this.myName = name; this.rememberName(name);
         const me = Object.assign(WG.me(name), { ready: true });
         const now = srvNow();
-        const room = { status: 'waiting', kind: 'user', mode: ONLINE_MODE_LABEL[o.mode] ? o.mode : 'shiri', noOnepan: !!o.noOnepan,
+        const room = { status: 'waiting', kind: o.raid ? 'raid' : 'user', bossLv: o.raid || null, mode: ONLINE_MODE_LABEL[o.mode] ? o.mode : 'shiri', noOnepan: !!o.noOnepan,
             eoDia: !!EO_OPTS.dia, eoVerb: !!EO_OPTS.verb, rounds: Math.min(6, Math.max(3, o.rounds || 5)), hostId: this.myId,
             players: { [this.myId]: me }, order: [this.myId], createdAt: now, lobbyAt: now,
-            title: o.title, pw: o.pw || '', max: Math.min(8, Math.max(2, o.max || 8)), bonus: o.bonus !== false };
+            title: o.title, pw: o.pw || '', max: o.raid ? Math.min(4, Math.max(1, o.max || 4)) : Math.min(8, Math.max(2, o.max || 8)), bonus: o.bonus !== false };
         for(let k = 0; k < 8; k++){
             const code = String(1000 + Math.floor(Math.random() * 9000));
             let ok = false;
@@ -18952,6 +19035,398 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
     OnlineUI.open = function(){ document.documentElement.classList.add('wg-on'); _open(); };
 
     WG.applyTheme();
+})();
+
+
+/* ===== [2026-12-09] 월드 보스 (언제나 열림 · 5일 · 잡거나 끝나면 바로 다음 보스)
+   · 무엇을 해도 골드·경험치 (WG.reward 하나로) · 장비·큐브는 레이드 격파 보상으로만 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG) return;
+    const WG = window.WG, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+
+    /* ---------- 설정 ---------- */
+    /* atk: 보스가 주로 쓰는 공격 비율 [끝말, 초성, 쿵쿵따] */
+    const BOSSES = [
+        { nm: '고목 수호자', hp: 120000, atk: [6, 2, 2] },
+        { nm: '불꽃 마왕', hp: 180000, atk: [3, 2, 5] },
+        { nm: '심연의 군주', hp: 250000, atk: [3, 5, 2] },
+        { nm: '얼음 거인', hp: 200000, atk: [4, 3, 3] },
+        { nm: '천둥 비룡', hp: 300000, atk: [3, 3, 4] }
+    ];
+    const ATK_NM = { shiri: '끝말 공격', cho: '초성 공격', kung: '쿵쿵따 공격' };
+    const ATK_K = { shiri: 1, cho: 1.3, kung: 1.2 };
+    const DAYS = 5, HEARTS = 3, SEC = 12, GAP_MS = 1100;
+    const TIERS = [
+        { d: 1, nm: '참가', drops: 1, gold: 1000, exp: 200 },
+        { d: 1000, nm: '활약', drops: 2, gold: 2500, exp: 500 },
+        { d: 5000, nm: '영웅', drops: 3, gold: 5000, exp: 1000 },
+        { d: 15000, nm: '전설', drops: 4, gold: 9000, exp: 1800 }
+    ];
+    WG.WB = { BOSSES, TIERS };
+    const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
+
+    /* ---------- 장비는 레이드 보상으로만 ---------- */
+    function gateDrop(){
+        const L = window.LOOT; if(!L || !L.drop) return false; if(L._wgGate) return true;
+        const orig = L.drop;
+        L.drop = function(){ if(!L._raidOK) return; return orig.apply(this, arguments); };
+        L._wgGate = true; return true;
+    }
+    if(!gateDrop()){ const t = setInterval(() => { if(gateDrop()) clearInterval(t); }, 1000); setTimeout(() => clearInterval(t), 60000); }
+
+    /* ---------- 공통 보상: 어떤 게임이든 이걸로 골드·경험치 ---------- */
+    WG.goldPop = function(g, anchor){
+        const ov = $('online-ov'); if(!ov || !(g > 0)) return;
+        const e = document.createElement('div'); e.className = 'wg-goldpop'; e.innerHTML = `<i></i>+${g.toLocaleString()}`;
+        if(anchor){ try{ const r = anchor.getBoundingClientRect(), o = ov.getBoundingClientRect(), z = parseFloat(getComputedStyle(ov).zoom) || 1; e.style.left = ((r.left - o.left) / z + r.width / z / 2) + 'px'; e.style.top = ((r.top - o.top) / z) + 'px'; }catch(_){} }
+        ov.appendChild(e); setTimeout(() => e.remove(), 1400);
+    };
+    WG.reward = function(gold, exp, anchor){
+        gold = Math.max(0, Math.round(gold || 0)); exp = Math.max(0, Math.round(exp || 0));
+        try{ if(window.LOOT && gold) LOOT.addGold(gold); }catch(e){}
+        if(exp){
+            try{
+                const ok = window.RPG_GIVE_EXP && RPG_GIVE_EXP(exp);
+                if(!ok){ const nm = WG.myName(); if(nm){ wordRankLog[nm] = (wordRankLog[nm] || 0) + exp; queueSaveWordRankLog(); } }
+            }catch(e){}
+        }
+        if(gold) WG.goldPop(gold, anchor);
+    };
+    WG.wordGold = w => 20 + String(w || '').length * 10;
+    /* 유저 대전: 단어마다 골드 (경험치는 원래대로 단어 획수만큼 올라감) */
+    const _submit = Online.submitWord.bind(Online);
+    Online.submitWord = async function(v, itemIdx, opts){
+        const d = this.lastData, ok = await _submit(v, itemIdx, opts);
+        try{ if(ok && !(opts && opts.asId) && d && d.kind !== 'rpg') WG.reward(WG.wordGold(String(v || '').trim()), 0); }catch(e){}
+        return ok;
+    };
+
+    /* ---------- 서버 ---------- */
+    const W = WG.wb = { cur: null, ref: null, on: false, atk: null, hearts: HEARTS, mine: 0, hits: 0, busy: false, ended: false, used: new Set() };
+    const db = () => fbReady();
+
+    WG.wbEnsure = async function(){
+        if(W.ensuring) return; W.ensuring = true;
+        try{
+            const d = await db(); if(!d) return;
+            const now = srvNow(); let old = null;
+            await d.ref('wb/cur').transaction(cur => {
+                old = null;
+                if(cur && cur.hp > 0 && now < cur.end) return;
+                if(cur) old = { id: cur.id, nm: cur.nm, res: cur.hp <= 0 ? 'win' : 'lose', end: cur.hp <= 0 ? (cur.killAt || now) : cur.end, max: cur.max, by: cur.killBy || '' };
+                const n = cur ? ((cur.n || 0) + 1) : 0, B = BOSSES[n % BOSSES.length];
+                return { id: 'b' + now.toString(36), n, nm: B.nm, hp: B.hp, max: B.hp, at: now, end: now + DAYS * 86400000, art: Math.floor(Math.random() * 1000) };
+            });
+            if(old && old.id) await d.ref('wb/hist/' + old.id).transaction(h => h || old);
+        }catch(e){ console.warn('월드 보스 준비 실패', e); }
+        finally{ W.ensuring = false; }
+    };
+    WG.wbWatch = async function(){
+        if(W.ref) return; const d = await db(); if(!d || W.ref) return;
+        W.ref = d.ref('wb/cur');
+        W.ref.on('value', s => {
+            const v = s.val(), prev = W.cur; W.cur = v;
+            if(!v || v.hp <= 0 || srvNow() >= v.end) WG.wbEnsure();
+            WG.wbBanner();
+            if(W.on) WG.wbUpdate(prev);
+        }, () => {});
+    };
+
+    /* ---------- 로비 배너 ---------- */
+    function leftTxt(ms){
+        ms = Math.max(0, ms); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+        return h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간` : h ? `${h}시간 ${m}분` : `${m}분`;
+    }
+    WG.wbBanner = function(){
+        const box = $('wg-wb'); if(!box) return;
+        const c = W.cur;
+        if(!c || c.hp <= 0){ box.innerHTML = `<div class="wgw-ban pxbox"><span class="wgw-ban-top"><b>월드 보스</b><span>다음 보스가 나타나는 중</span></span></div>`; return; }
+        const p = Math.max(0, c.hp) / (c.max || 1);
+        box.innerHTML = `<button type="button" class="wgw-ban pxbox" onclick="WG.wbOpen()">
+            <span class="wgw-ban-top"><b>월드 보스</b><span>${esc(c.nm)}</span><em>${leftTxt(c.end - srvNow())} 남음</em></span>
+            <span class="wgw-ban-bar"><i style="width:${(p * 100).toFixed(2)}%"></i><small>${Math.max(0, c.hp).toLocaleString()} / ${(c.max || 0).toLocaleString()}</small></span>
+            <span class="wgw-ban-go">도전</span></button>`;
+    };
+    const _lobby = WG.renderLobby;
+    WG.renderLobby = function(){
+        _lobby();
+        const card = document.querySelector('.wg-b .wgb-me');
+        if(card && !$('wg-wb')){ const b = document.createElement('div'); b.id = 'wg-wb'; b.className = 'wgw-banwrap'; card.insertAdjacentElement('afterend', b); }
+        WG.wbBanner(); WG.wbWatch(); WG.wbClaim();
+    };
+
+    /* ---------- 보스 공격 고르기 ---------- */
+    function pickType(c){
+        const B = BOSSES[(c.n || 0) % BOSSES.length], w = B.atk, s = w[0] + w[1] + w[2];
+        let r = Math.random() * s; if((r -= w[0]) < 0) return 'shiri'; if((r -= w[1]) < 0) return 'cho'; return 'kung';
+    }
+    function sample(pool, test, max){
+        const out = [], n = pool.length; if(!n) return out;
+        const st = Math.floor(Math.random() * n);
+        for(let i = 0; i < n && out.length < max; i++){ const w = pool[(st + i) % n]; if(test(w)) out.push(w); }
+        return out;
+    }
+    const ctxOf = (type, tar) => ({ mode: type === 'cho' ? 'chosung' : type === 'kung' ? 'kung' : 'shiri', lastChar: tar, recent: [], used: [], noOnepan: false });
+    WG.bossAtk = function(type){
+        for(let t = 0; t < 30; t++){
+            let ch = ''; try{ ch = onlinePickStart('shiri'); }catch(e){}
+            if(!ch) continue;
+            let pool = []; try{ pool = WordIdx.follow(ch) || []; }catch(e){}
+            const lenOk = type === 'kung' ? (w => w.length === 3) : type === 'cho' ? (w => w.length === 2 || w.length === 3) : (w => w.length >= 2 && w.length <= 4);
+            const cand = sample(pool, w => {
+                if(!lenOk(w) || W.used.has(w)) return false;
+                if(Online.validate(w, ctxOf('shiri', ch), '')) return false;
+                if(type !== 'cho'){
+                    const lc = w.charAt(w.length - 1); let f = []; try{ f = WordIdx.follow(lc); }catch(e){}
+                    return type === 'kung' ? f.some(x => x.length === 3) : onlineHasFollowUp(lc);
+                }
+                return true;
+            }, 30);
+            if(cand.length){ const w = cand[Math.floor(Math.random() * cand.length)]; return { type, w, q: type === 'cho' ? Cho.get(w) : w }; }
+        }
+        return null;
+    };
+    function nextAtk(gap){
+        const c = W.cur; if(!c || !W.on || W.ended) return;
+        const A = WG.bossAtk(pickType(c)) || WG.bossAtk('shiri'); if(!A){ W.atk = null; return; }
+        W.used.add(A.w);
+        const now = Date.now(), rage = c.hp / (c.max || 1) < 0.3, ms = Math.round(SEC * 1000 * (rage ? 0.85 : 1) * (A.type === 'cho' ? 1.25 : 1));
+        W.atk = Object.assign(A, { at: now + (gap || 0), dl: now + (gap || 0) + ms });
+        WG.wbDrawAtk(true);
+    }
+    /* 받아친 단어가 맞는지 */
+    function checkAns(a, v){
+        if(a.type === 'cho'){
+            if(Cho.get(v) !== a.q) return `초성 '${a.q}'에 맞는 단어를 써요`;
+            return Online.validate(v, ctxOf('cho', a.q.charAt(0)), '');
+        }
+        const lc = a.w.charAt(a.w.length - 1);
+        return Online.validate(v, ctxOf(a.type, lc), '');
+    }
+
+    /* ---------- 데미지: 단어 + 빠르기 + 장비(단어 데미지만큼까지만) ---------- */
+    WG.gearAtk = function(){ try{ return Math.max(0, (window.LOOT && LOOT.atk && LOOT.atk()) || 0); }catch(e){ return 0; } };
+    WG.wbDamage = function(w, left, type){
+        const base = Math.round((40 + w.length * 25 + left * 60) * (ATK_K[type] || 1));
+        const gear = Math.min(base, Math.round(WG.gearAtk()));
+        const crit = w.length >= 5 || left >= 0.7;
+        return { dmg: Math.round((base + gear) * (crit ? 1.5 : 1)), crit, gear };
+    };
+
+    /* ---------- 받아치기 ---------- */
+    WG.wbHit = async function(){
+        const inp = $('wgw-in'); if(!inp || W.busy || W.ended) return;
+        const v = String(inp.value || '').trim().replace(/\s+/g, ''); if(!v) return;
+        const a = W.atk, c = W.cur;
+        const no = msg => { toast(msg); inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); };
+        if(!a || Date.now() < a.at) return no('보스의 다음 공격을 기다려요');
+        if(!c || c.hp <= 0) return no('보스가 이미 쓰러졌어요');
+        if(v === a.w && a.type !== 'cho') return no('같은 단어는 안 돼요');
+        if(W.used.has(v) && v !== a.w) return no('이번 도전에서 이미 나온 단어예요');
+        const bad = checkAns(a, v); if(bad) return no(bad);
+        const left = Math.max(0, (a.dl - Date.now()) / (a.dl - a.at)); if(left <= 0) return;
+        const R = WG.wbDamage(v, left, a.type);
+        W.busy = true; W.atk = null; W.used.add(v); inp.value = '';
+        let killed = false, dealt = 0;
+        try{
+            const d = await db(), id = c.id;
+            const res = await d.ref('wb/cur').transaction(cur => {
+                killed = false; dealt = 0;
+                if(!cur || cur.id !== id || cur.hp <= 0 || srvNow() >= cur.end) return;
+                dealt = Math.min(R.dmg, cur.hp); cur.hp -= dealt;
+                if(cur.hp <= 0){ cur.hp = 0; cur.killAt = srvNow(); cur.killBy = WG.myName(); killed = true; }
+                return cur;
+            });
+            if(res && res.committed && dealt > 0){
+                const me = WG.myName(), k = key(me);
+                d.ref('wb/dmg/' + id + '/' + k).transaction(o => { o = o || { n: me, d: 0, h: 0 }; o.n = me; o.d = (o.d || 0) + dealt; o.h = (o.h || 0) + 1; o.at = srvNow(); return o; }).catch(() => {});
+                d.ref('wb/log').push({ n: me, w: v, d: dealt, c: R.crit ? 1 : 0, at: srvNow() }).catch(() => {});
+                W.mine += dealt; W.hits++; markJoined(id);
+                try{ Online.addExp(v); }catch(e){}
+                WG.reward(WG.wordGold(v), 0, $('wgw-mine'));
+                WG.wbFx(v, dealt, R.crit);
+                try{ Sound.play && Sound.play('ok'); }catch(e){}
+                if(killed) d.ref('wb/hist/' + id).transaction(h => h || { id, nm: c.nm, res: 'win', end: srvNow(), max: c.max, by: me }).catch(() => {});
+            } else if(!killed) toast('보스가 이미 쓰러졌어요');
+        }catch(e){ toast('공격 실패: ' + (e && e.message)); }
+        W.busy = false;
+        if(W.cur && W.cur.hp > 0) nextAtk(GAP_MS); else WG.wbDone(true);
+        inp.focus();
+    };
+    function markJoined(id){ try{ const a = JSON.parse(localStorage.getItem('wg_wb_joined') || '[]'); if(!a.includes(id)){ a.push(id); localStorage.setItem('wg_wb_joined', JSON.stringify(a.slice(-20))); } }catch(e){} }
+
+    /* ---------- 화면 ---------- */
+    WG.bossArt = function(c){
+        try{
+            const M = window.RPG_MON;
+            if(M && M.bosses && M.bosses.length){ const pool = M.bosses[(c.n || 0) % M.bosses.length] || []; if(pool.length) return `<img class="wgr-boss-img" alt="" draggable="false" src="${pool[(c.art || 0) % pool.length]}">`; }
+        }catch(e){}
+        return `<div class="wgr-boss-ph">보스 그림 자리<small>${esc(c.nm || '')}</small></div>`;
+    };
+    WG.wbOpen = function(){
+        const c = W.cur; if(!c || c.hp <= 0) return toast('다음 보스를 부르는 중이에요');
+        WG.stopLobbyWatch(); OnlineUI._view = 'wb';
+        Object.assign(W, { on: true, ended: false, hearts: HEARTS, mine: 0, hits: 0, used: new Set(), atk: null });
+        const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3'); ov.classList.add('wgraid'); WG.applyTheme();
+        $('online-content').innerHTML = `<div class="wg-scr wgr">
+            <header class="wgr-head"><button type="button" class="wgb-ib pxbox" onclick="WG.wbExit()" aria-label="로비로">&lt;</button><span class="wgr-bn">${esc(c.nm)}<small>월드 보스 · <span id="wgw-left">${leftTxt(c.end - srvNow())}</span> 남음</small></span><span class="wgr-hearts" id="wgw-hearts"></span></header>
+            <div class="wgr-hpbar"><i id="wgr-hp"></i><b id="wgr-hpt"></b></div>
+            <div class="wgr-stage"><div class="wgr-boss" id="wgr-boss">${WG.bossArt(c)}</div><div class="wgr-hits" id="wgr-hits"></div><div class="wgw-feed" id="wgw-feed"></div></div>
+            <div class="wgr-atk" id="wgr-atk"></div>
+            <div class="wgw-me pxbox"><span>내 데미지<b id="wgw-mine">0</b></span><span>받아침<b id="wgw-hits">0</b></span><span>장비 공격력<b>+${Math.round(WG.gearAtk()).toLocaleString()}</b></span></div>
+            <form class="wgr-inrow" onsubmit="event.preventDefault(); WG.wbHit();">
+                <label for="wgw-in" class="wg-sr">받아칠 단어</label>
+                <input id="wgw-in" class="wg-in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="받아칠 단어">
+                <button type="submit" class="wga-go">공격</button></form>
+        </div>`;
+        WG.fit(); WG.wbUpdate(null); WG.wbFeedWatch();
+        clearInterval(W.tick); W.tick = setInterval(WG.wbTick, 200);
+        nextAtk(900);
+        setTimeout(() => { const i = $('wgw-in'); if(i) try{ i.focus({ preventScroll: true }); }catch(e){} }, 950);
+    };
+    WG.wbExit = function(){
+        W.on = false; W.atk = null; clearInterval(W.tick); WG.wbFeedStop();
+        const ov = $('online-ov'); if(ov) ov.classList.remove('wgraid');
+        WG.renderLobby();
+    };
+    WG.wbUpdate = function(prev){
+        const c = W.cur; if(!c) return;
+        const p = Math.max(0, c.hp) / (c.max || 1);
+        const hp = $('wgr-hp'); if(hp){ hp.style.width = (p * 100).toFixed(2) + '%'; hp.classList.toggle('rage', p < 0.3); }
+        const t = $('wgr-hpt'); if(t) t.textContent = `${Math.max(0, c.hp).toLocaleString()} / ${(c.max || 0).toLocaleString()}`;
+        const h = $('wgw-hearts'); if(h){ let s = ''; for(let i = 0; i < HEARTS; i++) s += `<i class="${i < W.hearts ? 'on' : ''}"></i>`; h.innerHTML = s; }
+        const m = $('wgw-mine'); if(m) m.textContent = W.mine.toLocaleString();
+        const n = $('wgw-hits'); if(n) n.textContent = W.hits;
+        if(W.on && !W.ended && (c.hp <= 0 || (prev && prev.id !== c.id))) WG.wbDone(c.hp <= 0 || (prev && prev.id !== c.id));
+    };
+    WG.wbDrawAtk = function(force){
+        const box = $('wgr-atk'); if(!box) return;
+        const a = W.atk, now = Date.now();
+        if(a && now >= a.at){
+            const sig = a.w + a.at;
+            if(force || box.dataset.sig !== sig){
+                box.dataset.sig = sig;
+                let big, sub;
+                if(a.type === 'cho'){ big = `<span class="cho">${esc(a.q)}</span>`; sub = `초성이 '${esc(a.q)}'인 단어로 받아쳐요`; }
+                else {
+                    const lc = a.w.charAt(a.w.length - 1); let alt = ''; try{ const k = Dueum.getPair(lc); if(k) alt = `(${esc(k)})`; }catch(e){}
+                    big = `${esc(a.w.slice(0, -1))}<em>${esc(lc)}</em>`;
+                    sub = a.type === 'kung' ? `'${esc(lc)}'${alt}(으)로 시작하는 세 글자 단어로 받아쳐요` : `'${esc(lc)}'${alt}(으)로 시작하는 단어로 받아쳐요`;
+                }
+                box.className = 'wgr-atk t-' + a.type;
+                box.innerHTML = `<div class="wgr-atk-lbl">${ATK_NM[a.type]}</div><div class="wgr-atk-w">${big}</div><div class="wgr-atk-sub">${sub}</div><div class="wgr-atk-t"><i id="wgr-atk-bar"></i></div>`;
+                void box.offsetWidth; box.classList.add('in');
+                const i = $('wgw-in'); if(i) i.placeholder = a.type === 'cho' ? `초성 ${a.q}` : (a.type === 'kung' ? '세 글자 단어' : '받아칠 단어');
+            }
+        } else if(box.dataset.sig !== 'wait' && !W.ended){ box.dataset.sig = 'wait'; box.className = 'wgr-atk'; box.innerHTML = `<div class="wgr-wait">보스가 다음 공격을 준비해요</div>`; }
+    };
+    WG.wbTick = function(){
+        if(!W.on || W.ended) return;
+        const a = W.atk, now = Date.now();
+        WG.wbDrawAtk(false);
+        const bar = $('wgr-atk-bar'); if(a && bar){ const p = Math.max(0, Math.min(1, (a.dl - now) / (a.dl - a.at))); bar.style.width = (p * 100) + '%'; bar.classList.toggle('low', p < 0.3); }
+        const l = $('wgw-left'); if(l && W.cur) l.textContent = leftTxt(W.cur.end - srvNow());
+        if(a && now >= a.dl && !W.busy){
+            W.atk = null; W.hearts--;
+            const ov = $('online-ov'); ov.classList.remove('wg-shake'); void ov.offsetWidth; ov.classList.add('wg-shake'); setTimeout(() => ov.classList.remove('wg-shake'), 500);
+            toast(a.type === 'cho' ? `놓쳤어요 · 예: ${a.w}` : '놓쳤어요 · 하트 -1');
+            WG.wbUpdate(null);
+            if(W.hearts <= 0) WG.wbDone(false, true); else nextAtk(GAP_MS + 600);
+        }
+    };
+    WG.wbFx = function(w, dmg, crit){
+        const hits = $('wgr-hits'), boss = $('wgr-boss');
+        if(hits){ const e = document.createElement('div'); e.className = 'wgr-dmg' + (crit ? ' crit' : ''); e.style.left = (35 + Math.random() * 30) + '%'; e.innerHTML = `<small>${esc(w)}</small>${crit ? 'CRITICAL ' : ''}-${dmg.toLocaleString()}`; hits.appendChild(e); setTimeout(() => e.remove(), 1400); }
+        if(boss){ boss.classList.remove('hit'); void boss.offsetWidth; boss.classList.add('hit'); }
+        WG.wbUpdate(null);
+    };
+    /* 다른 사람 공격 소식 */
+    WG.wbFeedWatch = async function(){
+        const d = await db(); if(!d) return; WG.wbFeedStop();
+        const since = srvNow();
+        W.feedRef = d.ref('wb/log').limitToLast(8);
+        W.feedCb = W.feedRef.on('value', s => {
+            const v = s.val() || {}, box = $('wgw-feed'); if(!box) return;
+            const me = WG.myName();
+            const arr = Object.keys(v).map(k => v[k]).filter(x => x && x.at >= since - 60000).sort((a, b) => a.at - b.at).slice(-4);
+            box.innerHTML = arr.map(x => `<div class="${x.n === me ? 'me' : ''}"><b>${esc(x.n)}</b> ${esc(x.w)} <em>-${(x.d || 0).toLocaleString()}</em></div>`).join('');
+        }, () => {});
+    };
+    WG.wbFeedStop = function(){ try{ if(W.feedRef) W.feedRef.off('value', W.feedCb); }catch(e){} W.feedRef = null; };
+
+    WG.wbDone = function(killed, out){
+        if(W.ended) return; W.ended = true; W.atk = null; clearInterval(W.tick);
+        const box = $('wgr-atk');
+        if(box){ box.className = 'wgr-atk'; box.innerHTML = `<div class="wgw-done ${killed ? 'win' : ''}">
+            <b>${killed ? '보스 격파!' : (out ? '하트를 다 잃었어요' : '도전 끝')}</b>
+            <span>이번 도전 데미지 ${W.mine.toLocaleString()} · ${W.hits}번 받아침</span>
+            <small>${killed ? '격파 보상은 로비에서 바로 받아요' : '보스를 잡으면 참가한 모두가 장비·큐브·골드·경험치를 받아요'}</small>
+            <span class="wgw-done-btns">${killed ? '' : `<button type="button" class="wga-go" onclick="WG.wbOpen()">다시 도전</button>`}<button type="button" class="wga-go ghost" onclick="WG.wbExit()">로비로</button></span></div>`; }
+        const row = document.querySelector('.wgr-inrow'); if(row) row.style.visibility = 'hidden';
+        if(killed) setTimeout(() => WG.wbClaim(), 1500);
+    };
+
+    /* ---------- 격파 보상 (그때 없었어도 다음에 로비를 열면 받음) ---------- */
+    const GRADE = { n: '노말', r: '레어', e: '에픽', u: '유니크', l: '전설', m: '신화', a: '고대', z: '초월' };
+    function itemName(k){
+        k = String(k || ''); const bk = k.split('@')[0], rest = k.split('@')[1] || '';
+        let n = bk.split('|').pop(); try{ const it = (LOOT.items || {})[bk]; if(it && it.n) n = it.n; }catch(e){}
+        n = n.replace(/^(갑옷|헤어|얼굴장식|얼굴|목_어깨장식|장신구|방패_보조무기|망토|신발|세트옷|무기|겉옷|투구)_/, '').replace(/_/g, ' ');
+        const g = rest.charAt(0);
+        return { n, g, gn: GRADE[g] || '' };
+    }
+    WG.wbClaim = async function(){
+        if(W.claiming) return; W.claiming = true;
+        try{
+            let ids = []; try{ ids = JSON.parse(localStorage.getItem('wg_wb_joined') || '[]'); }catch(e){}
+            let done = []; try{ done = JSON.parse(localStorage.getItem('wg_wb_done') || '[]'); }catch(e){}
+            ids = ids.filter(id => !done.includes(id)); if(!ids.length) return;
+            const d = await db(); if(!d) return;
+            const k = key(WG.myName());
+            for(const id of ids){
+                const h = (await d.ref('wb/hist/' + id).get()).val();
+                if(!h) continue;
+                let mine = null, first = false;
+                await d.ref('wb/dmg/' + id + '/' + k).transaction(o => { first = false; mine = o; if(!o || o.c) return; o.c = 1; first = true; return o; });
+                done.push(id); try{ localStorage.setItem('wg_wb_done', JSON.stringify(done.slice(-40))); }catch(e){}
+                if(first && mine) WG.wbGive(h, mine);
+            }
+        }catch(e){ console.warn('보상 받기 실패', e); }
+        finally{ W.claiming = false; }
+    };
+    WG.wbGive = function(h, mine){
+        const win = h.res === 'win', dmg = mine.d || 0;
+        const tier = TIERS.filter(t => dmg >= t.d).pop();
+        const out = { gold: 0, exp: 0, items: [], cubes: 0, noPack: false };
+        if(win && tier){
+            out.gold = tier.gold; out.exp = tier.exp;
+            const L = window.LOOT;
+            if(L){
+                if(!L.pack) out.noPack = true;
+                const b1 = Object.assign({}, L.own || {}), b2 = Object.assign({}, L.cb || {});
+                L._raidOK = true;
+                try{ for(let i = 0; i < tier.drops; i++) L.drop(true, document.body, undefined); }catch(e){ console.warn(e); }
+                finally{ L._raidOK = false; }
+                Object.keys(L.own || {}).forEach(x => { const g = (L.own[x] || 0) - (b1[x] || 0); for(let i = 0; i < g; i++) out.items.push(x); });
+                Object.keys(L.cb || {}).forEach(x => { out.cubes += Math.max(0, (L.cb[x] || 0) - (b2[x] || 0)); });
+            }
+        } else { out.gold = Math.round(dmg / 4); out.exp = Math.round(dmg / 20); }
+        WG.reward(out.gold, out.exp);
+        WG.pop(`<div class="wgw-rw">
+            <div class="wgw-rw-h ${win ? 'win' : ''}">${esc(h.nm)} ${win ? '격파 보상' : '레이드 종료'}</div>
+            <div class="wgw-rw-sub">내 데미지 ${dmg.toLocaleString()}${win && tier ? ` · ${tier.nm} 단계` : ''}</div>
+            <div class="wgr-rw-row"><span>골드</span><b>+${out.gold.toLocaleString()}</b></div>
+            <div class="wgr-rw-row"><span>경험치</span><b>+${out.exp.toLocaleString()}</b></div>
+            ${win ? `<div class="wgr-rw-row"><span>큐브</span><b>+${out.cubes}</b></div><div class="wgr-rw-row"><span>장비</span><b>${out.items.length}개</b></div>
+            ${out.items.length ? `<div class="wgr-rw-items">${out.items.slice(0, 10).map(x => { const it = itemName(x); return `<span class="g-${esc(it.g)}">${it.gn ? `<i>${esc(it.gn)}</i>` : ''}${esc(it.n)}</span>`; }).join('')}</div>` : ''}
+            ${out.noPack ? '<div class="wgr-rw-note">리소스 팩을 받아야 장비가 나와요</div>' : ''}` : '<div class="wgr-rw-note">5일 안에 못 잡아서 장비·큐브는 없어요</div>'}
+            <div class="wgr-rw-note">격파 보상 단계 · ${TIERS.map(t => `${t.nm} ${t.d.toLocaleString()}+`).join(' · ')}</div></div>`,
+            `<button type="button" class="wga-go" onclick="WG.closePop()">받기</button>`);
+    };
+
+    const _close = OnlineUI.close.bind(OnlineUI);
+    OnlineUI.close = function(){ if(W.on){ W.on = false; clearInterval(W.tick); WG.wbFeedStop(); } const ov = $('online-ov'); if(ov) ov.classList.remove('wgraid'); _close(); };
 })();
 </script>
 </body></html>
