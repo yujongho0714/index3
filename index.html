@@ -18806,16 +18806,16 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov.wg3 .wgd-av{position:absolute;left:4%;right:4%;bottom:44%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;top:4%}
 #online-ov.wg3 .wgd-av img{width:100%;height:auto;display:block}
 #online-ov.wg3 .wgd-av .wg-bot,#online-ov.wg3 .wgd-av .wg-av{width:70%;max-height:none}
-#online-ov.wg3 .wgd-desk{position:relative;width:100%;aspect-ratio:907/692;background:center/100% 100% no-repeat;margin-top:auto}
-#online-ov.wg3 .wgd-tag{position:absolute;left:10.6%;width:79%;top:11%;height:18%;display:flex}
-#online-ov.wg3 .wgd-rk{flex:none;height:100%;aspect-ratio:1;display:grid;place-items:center;border-right:1px solid #d7b25a;background:rgba(255,255,255,.08)}
+#online-ov.wg3 .wgd-desk{position:absolute;left:50%;bottom:0;height:46%;max-width:100%;transform:translateX(-50%);aspect-ratio:907/692;background:center/100% 100% no-repeat}
+#online-ov.wg3 .wgd-tag{position:absolute;display:flex;min-height:14px}
+#online-ov.wg3 .wgd-rk{flex:none;height:100%;display:grid;place-items:center;border-right:1px solid #d7b25a;background:rgba(255,255,255,.08)}
 #online-ov.wg3 .wgd-rk img{width:70%;height:70%;object-fit:contain;image-rendering:pixelated}
 #online-ov.wg3 .wgd-tag b{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 4cqw;overflow:hidden}
 #online-ov.wg3 .wgd-tag b span{color:#fff;font-size:10.5cqw;font-weight:900;white-space:nowrap;line-height:1;text-shadow:0 1px 0 #000}
-#online-ov.wg3 .wgd-sc{position:absolute;left:22%;width:56%;top:38%;height:40%;display:flex;justify-content:center;align-items:center;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+#online-ov.wg3 .wgd-sc{position:absolute;display:flex;justify-content:center;align-items:center;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
 #online-ov.wg3 .wgd-sc.bump{animation:wgdBump .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes wgdBump{40%{transform:scale(1.22)}100%{transform:scale(1)}}
-#online-ov.wg3 .wgd-dg{display:block;height:48%;aspect-ratio:96/124;overflow:hidden;position:relative}
+#online-ov.wg3 .wgd-dg{display:block;height:58%;aspect-ratio:96/124;overflow:hidden;position:relative}
 #online-ov.wg3 .wgd-dg > i{position:absolute;left:0;top:0;width:100%;height:1000%;background:url(assets/arcade/av/w/digits.webp) 0 0/100% 100% no-repeat;transition:transform .12s linear}
 #online-ov.wg3 .wgd-x{position:absolute;right:2%;top:-8%;font-style:normal;font-weight:900;color:#ffd23f;font-size:13px;text-shadow:0 1px 0 #000}
 #online-ov.wg3 .wg-fig.wgd.act .wgd-bg{box-shadow:inset 0 0 0 3px #ffd23f,0 0 12px rgba(255,210,63,.6)}
@@ -18876,6 +18876,18 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 @keyframes wgavPop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 #online-ov.wg3 .on-deck.wgd-low{margin:8px 0 0;padding:44px 4px 6px;min-height:0;background:linear-gradient(transparent 0 70%,#18275a 70% 100%);border:0;border-top:3px solid var(--p2);border-radius:0}
 #online-ov.wg3 .on-deck.wgd-low .wg-fig.wgd{max-width:104px}
+/* 올라타자: 하늘 + 밧줄 */
+#online-ov .wgo-stage.wgot-sky{background:url(assets/arcade/bg_otsky.jpg) center/100% 100% no-repeat;aspect-ratio:540/960}
+#online-ov .wgot-lane{position:absolute;top:0;bottom:0;transform:translateX(-50%)}
+#online-ov .wgot-rope{position:absolute;left:50%;top:5%;bottom:3%;width:14px;transform:translateX(-50%);background:url(assets/arcade/ot_rope.png) center top/100% auto repeat-y;filter:drop-shadow(2px 0 0 rgba(0,0,0,.25))}
+#online-ov .wgot-lane.me .wgot-rope{background-image:url(assets/arcade/ot_rope_r.png)}
+#online-ov .wgot-cl{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:bottom .9s cubic-bezier(.3,1.4,.5,1);width:100%}
+#online-ov .wgot-av{width:100%;max-width:70px;display:flex;justify-content:center}
+#online-ov .wgot-av .wgo-av,#online-ov .wgot-av img,#online-ov .wgot-av .wg-bot{width:100%;height:auto;max-height:84px;object-fit:contain}
+#online-ov .wgot-cl .wgo-n{margin-top:2px;background:rgba(10,30,80,.85);color:#fff;border-radius:6px;padding:1px 5px;font-size:11px;font-weight:900;white-space:nowrap;display:flex;gap:3px}
+#online-ov .wgot-cl .wgo-n em{font-style:normal;color:#ffd23f}
+#online-ov .wgot-lane.me .wgo-n{background:#e86a00}
+#online-ov .wgot-cl .wgot-rk{right:-4px;top:-8px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22592,18 +22604,21 @@ window.OX_Q = [
                 const t = $('wgot-t'); const g = o.gain || {}, dn = o.done || {};
                 if(t && !t.dataset.r){ t.dataset.r = 1; t.innerHTML = `<span class="ans">${esc(q)}</span><span class="rk">${Object.keys(g).sort((a, b) => g[a].rk - g[b].rk).slice(0, 5).map(id => `<i class="${id === me ? 'me' : ''}">${g[id].rk}등 ${esc((pl[id] || {}).name || '')} +${g[id].g} <small>${dn[id] ? dn[id].c + '타' : ''}</small></i>`).join('') || '<i>아무도 못 쳤어요</i>'}</span>`; }
             }
-            /* 탑 위 바구니 */
+            /* 하늘 · 사람마다 밧줄 하나 · 점수만큼 위로 */
             const st = $('wgot-stage'); if(!st) return;
-            const seats = d.seats || [], SLOT = [4, 76, 22, 58, 2, 78, 20, 60, 10, 70, 30, 50];
+            st.classList.add('wgot-sky');
+            const seats = (d.seats || []).filter(Boolean), n = Math.max(1, seats.length);
             seats.forEach((id, j) => {
                 const p = pl[id] || {}, sc = p.score || 0; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
-                if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; st.appendChild(el); }
-                const belt = beltOf(sc), fin = (o.done || {})[id], g = o.ph === 'r' ? (o.gain || {})[id] : null;
-                const html = `<div class="wgo-bw"><img class="wgo-bb" src="${A}olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="${A}olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}<em>${sc}칸</em></span>${g ? `<i class="wgot-rk r${Math.min(5, g.rk)}">${g.rk}등</i>` : fin && o.ph === 'q' ? '<i class="wgot-rk ok">완료</i>' : ''}`;
-                if(el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
+                if(!el){ el = document.createElement('div'); el.className = 'wgot-lane'; el.dataset.pid = id; el.innerHTML = '<div class="wgot-rope"></div><div class="wgot-cl"></div>'; st.appendChild(el); }
+                const fin = (o.done || {})[id], g = o.ph === 'r' ? (o.gain || {})[id] : null;
+                const html = `<div class="wgot-av">${WG.avHTML(p, 'wgo-av')}</div><span class="wgo-n">${esc(p.name || '')}<em>${sc}칸</em></span>${g ? `<i class="wgot-rk r${Math.min(5, g.rk)}">${g.rk}등</i>` : fin && o.ph === 'q' ? '<i class="wgot-rk ok">완료</i>' : ''}`;
+                const cl = el.querySelector('.wgot-cl');
+                if(cl.dataset.h !== html){ cl.dataset.h = html; cl.innerHTML = html; }
                 el.classList.toggle('me', id === me);
-                el.style.left = SLOT[j % SLOT.length] + '%';
-                el.style.top = (yOf(sc) * 100) + '%';
+                el.style.left = ((j + 0.5) / n * 100) + '%';
+                el.style.width = Math.min(26, 92 / n) + '%';
+                cl.style.bottom = (4 + Math.max(0, Math.min(1, sc / TOP)) * 74) + '%';
             });
             WG.otClock(d);
         }
@@ -22851,6 +22866,9 @@ window.OX_Q = [
     add('cloth_track', 'cloth', '트랙 재킷', 'r');
     add('cloth_hanbok', 'cloth', '색동 한복', 'e');
     add('cloth_idol', 'cloth', '아이돌 무대 의상', 'e');
+    add('cloth_denim', 'cloth', '청재킷 · 줄무늬 티', 'n');
+    add('cloth_leather', 'cloth', '라이더 가죽재킷', 'r');
+    add('cloth_vest', 'cloth', '보타이 조끼', 'e');
     add('hat_cap', 'hat', '검은 야구모자', 'n');
     add('hat_beanie', 'hat', '머스타드 비니', 'r', { only: 'm' });
     add('hat_bucket', 'hat', '데님 버킷햇', 'r', { only: 'm' });
@@ -22864,6 +22882,7 @@ window.OX_Q = [
     add('acc_ear_pearl', 'ear', '진주 귀걸이', 'r');
     add('acc_ear_hoop', 'ear', '금 링 귀걸이', 'r');
     add('face_eyes_big', 'face', '반짝이는 큰 눈', 'r');
+    add('face_eyes_cool', 'face', '날카로운 고양이 눈', 'r');
     add('face_brow_thick', 'brow', '굵은 눈썹', 'n');
     add('face_mouth_grin', 'mouth', '활짝 웃는 입', 'n');
     add('back_angel', 'back', '천사 날개', 'l', { raid: 1 });
@@ -22880,9 +22899,16 @@ window.OX_Q = [
     add('desk_red', 'desk', '레드 데스크', 'r');
     add('desk_purple', 'desk', '퍼플 데스크', 'e');
     add('desk_black', 'desk', '블랙 데스크', 'e');
-    add('desk_gold', 'desk', '황금 데스크', 'l', { raid: 1 });
+    add('desk_gold', 'desk', '황금 데스크', 'e');
+    add('desk_candy', 'desk', '생크림 케이크 데스크', 'r');
+    add('desk_korean', 'desk', '단청 나무 데스크', 'r');
+    add('desk_ice', 'desk', '얼음 수정 데스크', 'e');
+    add('desk_neon', 'desk', '네온 사이버 데스크', 'e');
+    add('desk_pirate', 'desk', '해적 보물상자 데스크', 'l', { raid: 1 });
+    add('desk_throne', 'desk', '황금 왕좌 데스크', 'l', { raid: 1 });
     const BY = {}; I.forEach(it => { BY[it.id] = it; it.price = it.raid ? 0 : GR[it.g][1]; it.sell = Math.round((it.raid ? 15000 : it.price) * 0.3); });
-    WG.AV = { I, BY, SLOTS, GR };
+    const DL = {"desk_throne": {"tag": [0.234, 0.2944, 0.5319, 0.0902], "sc": [0.25, 0.5252, 0.5, 0.2679], "ar": 0.9973}, "desk_neon": {"tag": [0.22, 0.205, 0.56, 0.1], "sc": [0.2373, 0.4602, 0.52, 0.3127], "ar": 1.1062}, "desk_candy": {"tag": [0.2304, 0.2911, 0.542, 0.0889], "sc": [0.2466, 0.5229, 0.5095, 0.2722], "ar": 0.9946}, "desk_korean": {"tag": [0.2314, 0.2283, 0.5372, 0.0954], "sc": [0.2367, 0.4653, 0.5239, 0.3092], "ar": 1.0867}, "desk_ice": {"tag": [0.243, 0.2368, 0.5141, 0.0891], "sc": [0.2583, 0.4763, 0.4808, 0.2981], "ar": 1.0891}, "desk_pirate": {"tag": [0.253, 0.221, 0.4939, 0.0939], "sc": [0.2603, 0.453, 0.4818, 0.2928], "ar": 1.1354}, "desk_blue": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_gold": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_pink": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_black": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_mint": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_red": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}, "desk_purple": {"tag": [0.106, 0.11, 0.79, 0.18], "sc": [0.22, 0.38, 0.56, 0.4], "ar": 1.3107}};
+    WG.AV = { I, BY, SLOTS, GR, DL };
 
     /* ---------- 내 상태 ---------- */
     const DEF = { g: 'm', eq: { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee', desk: 'desk_blue' }, own: {} };
@@ -22957,6 +22983,8 @@ window.OX_Q = [
 
     /* ---------- 끝말잇기 자리: 점수 데스크 + 숫자 굴리기 ---------- */
     const PREV = {};
+    WG.deskStyle = d => { const l = DL[d] || DL.desk_blue; return `background-image:url(${A}${d}.webp);aspect-ratio:${l.ar}`; };
+    WG.deskPos = (d, k) => { const r = (DL[d] || DL.desk_blue)[k]; return `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`; };
     const digits = (v, pid) => String(Math.max(0, v | 0)).padStart(5, '0').slice(-5).split('').map(d => `<i class="wgd-dg"><i style="transform:translateY(${-d * 10}%)"></i></i>`).join('');
     const _pCard = OnlineUI.pCardHTML.bind(OnlineUI);
     OnlineUI.pCardHTML = function(pid, data, opts){
@@ -22970,9 +22998,9 @@ window.OX_Q = [
             ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
             <div class="wgd-bg" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}></div>
             <div class="wgd-av">${p.cpu ? _avHTML(p) : (p.av ? `<img src="${esc(p.av)}" alt="">` : _avHTML(p))}</div>
-            <div class="wgd-desk" style="background-image:url(${A}${esc(desk)}.webp)">
-                <div class="wgd-tag"><span class="wgd-rk">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span><b><span>${esc(p.name || '???')}</span></b></div>
-                <div class="wgd-sc" data-pid="${esc(pid)}">${digits(from)}</div>
+            <div class="wgd-desk" style="${WG.deskStyle(desk)}">
+                <div class="wgd-tag" style="${WG.deskPos(desk, 'tag')}"><span class="wgd-rk">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span><b><span>${esc(p.name || '???')}</span></b></div>
+                <div class="wgd-sc" data-pid="${esc(pid)}" style="${WG.deskPos(desk, 'sc')}">${digits(from)}</div>
                 ${(p.mult || 1) > 2 ? `<em class="wgd-x">x${p.mult}</em>` : ''}
             </div>
         </div>`;
@@ -22991,7 +23019,7 @@ window.OX_Q = [
         requestAnimationFrame(step);
     };
     /* 이름이 길면 글자 줄이기 */
-    const fitNames = () => document.querySelectorAll('.wgd-tag b').forEach(b => { const sp = b.firstChild; if(!sp) return; sp.style.fontSize = ''; let f = parseFloat(getComputedStyle(sp).fontSize) || 12, n = 0; while(sp.scrollWidth > b.clientWidth - 4 && f > 7 && n++ < 20){ f -= .5; sp.style.fontSize = f + 'px'; } });
+    const fitNames = () => document.querySelectorAll('.wgd-tag b').forEach(b => { const sp = b.firstChild; if(!sp) return; const H = b.clientHeight || 12; let f = Math.max(7, Math.min(14, H * 0.78)), n = 0; sp.style.fontSize = f + 'px'; while(sp.scrollWidth > b.clientWidth - 4 && f > 6 && n++ < 30){ f -= .5; sp.style.fontSize = f + 'px'; } const rk = b.previousElementSibling; if(rk) rk.style.width = rk.style.height = H + 'px'; });
     new MutationObserver(() => { clearTimeout(fitNames._t); fitNames._t = setTimeout(fitNames, 30); }).observe(document.body, { childList: true, subtree: true });
     const _build = OnlineUI.buildPlaying.bind(OnlineUI);
     OnlineUI.buildPlaying = function(data){ for(const k in PREV) delete PREV[k]; return _build(data); };
