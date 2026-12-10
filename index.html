@@ -18580,6 +18580,85 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgk-pop .combo.t4{animation:wgkRb .5s linear infinite;transform:scale(1.3)}
 @keyframes wgkRb{from{filter:hue-rotate(0deg) saturate(1.6) brightness(1.15)}to{filter:hue-rotate(360deg) saturate(1.6) brightness(1.15)}}
 #online-ov .wgk-pop i.cn{font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:38px;color:#ff9f2e;text-shadow:3px 3px 0 #000,-2px -2px 0 #000}
+/* ===== 원카드 ===== */
+#online-ov .wgc{background:#1d5a3a url(assets/arcade/bg_cards.jpg) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+#online-ov .wgc-opp{display:flex;gap:6px;padding:14px 56px 4px 10px;justify-content:center}
+#online-ov .wgc-op{flex:1;max-width:150px;position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 6px;padding:6px;background:rgba(0,0,0,.45);box-shadow:0 0 0 3px #000;opacity:.8}
+#online-ov .wgc-op.turn{opacity:1;background:rgba(90,61,34,.9);box-shadow:0 0 0 3px #000,0 0 0 5px #ffd23f}
+#online-ov .wgc-op.out{opacity:.35;filter:grayscale(1)}
+#online-ov .wgc-av{width:30px;height:auto;image-rendering:pixelated;grid-row:span 2}
+#online-ov .wgc-op .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgc-op .fan{display:flex;height:16px}
+#online-ov .wgc-op .fan i{width:11px;height:16px;margin-right:-5px;background:#8e1f2f url(assets/arcade/card_back.png) center/cover;border:1px solid #000;border-radius:2px}
+#online-ov .wgc-op>b{position:absolute;right:6px;bottom:4px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:15px;color:#ffd23f;text-shadow:1px 1px 0 #000}
+#online-ov .wgc-op em{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-style:normal;font-size:12px;background:#d9344a;padding:1px 6px;box-shadow:0 0 0 2px #000;animation:wgcBlink .5s infinite alternate}
+@keyframes wgcBlink{to{transform:translateX(-50%) scale(1.15)}}
+#online-ov .wgc-table{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:28px;min-height:190px}
+#online-ov .wgc-dir{position:absolute;inset:12% 18%;border:4px dashed rgba(255,255,255,.18);border-radius:50%;pointer-events:none}
+#online-ov .wgc-dir.cw{animation:wgcSpin 14s linear infinite}
+#online-ov .wgc-dir.ccw{animation:wgcSpin 14s linear infinite reverse}
+@keyframes wgcSpin{to{transform:rotate(360deg)}}
+#online-ov .wgc-deck{position:relative;width:76px;height:108px;border:0;background:none;padding:0;cursor:pointer}
+#online-ov .wgc-back{position:absolute;inset:0;background:#8e1f2f url(assets/arcade/card_back.png) center/cover;border:2px solid #000;border-radius:7px;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+#online-ov .wgc-back:nth-child(2){transform:translate(-3px,-3px)}
+#online-ov .wgc-back:nth-child(3){transform:translate(-6px,-6px)}
+#online-ov .wgc-deck b{position:absolute;right:-8px;bottom:-8px;background:#000;padding:1px 6px;font-size:13px}
+#online-ov .wgc-deck.ok .wgc-back:nth-child(3){box-shadow:0 0 0 3px #ffd23f}
+#online-ov .wgc-pile{width:92px;height:130px;display:flex}
+#online-ov .wgc-card{position:relative;display:block;width:100%;height:100%;background:#fffdf6;color:#16161a;border:2px solid #000;border-radius:7px;box-shadow:0 3px 0 rgba(0,0,0,.45);font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;overflow:hidden}
+#online-ov .wgc-card.red{color:#d42a3c}
+#online-ov .wgc-card .r{position:absolute;left:5px;top:3px;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:400;font-size:20px}
+#online-ov .wgc-card .r i{font-style:normal;font-size:15px;font-variant-emoji:text}
+#online-ov .wgc-card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-variant-emoji:text}
+#online-ov .wgc-card em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:11px;text-align:center;background:#16161a;color:#ffd23f;padding:1px 0}
+#online-ov .wgc-card.jk{background:#fff8e0 url(assets/arcade/card_joker.png) center/cover}
+#online-ov .wgc-card.jk.cj{background-image:url(assets/arcade/card_joker_c.png)}
+#online-ov .wgc-card.jk b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-weight:400;font-size:13px;color:#16161a}
+#online-ov .wgc-card.jk.cj b{color:#d42a3c}
+#online-ov .wgc-card.big{font-size:1.3em}
+#online-ov .wgc-card.big .r{font-size:26px}
+#online-ov .wgc-card.big .mid{font-size:56px}
+#online-ov .wgc-card.land{animation:wgcLand .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wgcLand{from{transform:scale(1.5) rotate(-12deg);opacity:.3}}
+#online-ov .wgc-st{position:absolute;bottom:6px;left:50%;transform:translateX(-50%)}
+#online-ov .wgc-st span{display:inline-block;background:#fffdf6;color:#16161a;padding:3px 10px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:16px;box-shadow:0 0 0 3px #000}
+#online-ov .wgc-st span.red{color:#d42a3c}
+#online-ov .wgc-atk{position:absolute;right:14%;top:12%}
+#online-ov .wgc-atk span{display:inline-block;background:#d9344a;padding:4px 12px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:30px;box-shadow:0 0 0 3px #000,0 5px 0 #000;animation:wgcBlink2 .45s infinite alternate}
+@keyframes wgcBlink2{to{transform:scale(1.12) rotate(-4deg)}}
+#online-ov .wgc-pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:30px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;animation:wgcPop 1.4s forwards;pointer-events:none;z-index:5}
+#online-ov .wgc-pop.atk{color:#ff5a6a}
+#online-ov .wgc-pop.one{color:#ffd23f;font-size:44px}
+@keyframes wgcPop{0%{transform:translate(-50%,-50%) scale(.3)}15%{transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+#online-ov .wgc-info{text-align:center;font-size:14px;padding:4px 8px;background:rgba(0,0,0,.5)}
+#online-ov .wgc-info b{color:#ffd23f}
+#online-ov .wgc-info .low{color:#ff5a6a;font-weight:700}
+#online-ov .wgc-one{position:absolute;right:10px;bottom:150px;display:none;border:0;padding:10px 16px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:26px;color:#fff;background:#d9344a;box-shadow:0 0 0 3px #000,0 6px 0 #000;cursor:pointer;z-index:6}
+#online-ov .wgc-one.on{display:block;animation:wgcBlink2 .35s infinite alternate}
+#online-ov .wgc-one.mine{background:#ffb000;color:#16161a}
+#online-ov .wgc-hand{display:flex;justify-content:center;padding:18px 10px 16px;min-height:120px;overflow-x:auto}
+#online-ov .wgc-hand button{flex:0 0 auto;width:62px;height:88px;margin:0 -8px;padding:0;border:0;background:none;cursor:pointer;transition:transform .12s;filter:brightness(.7)}
+#online-ov .wgc-hand.many button{margin:0 -16px}
+#online-ov .wgc-hand button.ok{filter:none;transform:translateY(-8px)}
+#online-ov .wgc-hand button.sel{transform:translateY(-22px) scale(1.08);z-index:2}
+#online-ov .wgc-hand button.sel .wgc-card{box-shadow:0 0 0 3px #ffd23f,0 6px 0 rgba(0,0,0,.5)}
+#online-ov .wgc-hand .wgc-card .mid{font-size:30px}
+#online-ov .wgc-bk{align-self:center;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:20px;color:#ffd23f}
+#online-ov .wgc-pick{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9}
+#online-ov .wgc-pick[hidden]{display:none}
+#online-ov .wgc-pick .box{background:#2a1d12;padding:14px;text-align:center}
+#online-ov .wgc-pick .box>b{display:block;margin-bottom:10px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:20px}
+#online-ov .wgc-pick .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#online-ov .wgc-pick .g button{width:66px;padding:6px 0;border:0;background:#fffdf6;color:#16161a;box-shadow:0 0 0 3px #000,0 4px 0 #000;font-size:12px;cursor:pointer}
+#online-ov .wgc-pick .g button span{display:block;font-size:34px;font-variant-emoji:text}
+#online-ov .wgc-pick .g button.red{color:#d42a3c}
+.wgc-fly{position:fixed;z-index:9999;width:56px;height:80px;transition:transform .45s ease-in,opacity .45s;pointer-events:none}
+.wgc-fly .wgc-card{position:relative;display:block;width:100%;height:100%;background:#fffdf6;color:#16161a;border:2px solid #000;border-radius:6px;font-family:'Black Han Sans','Do Hyeon',sans-serif;overflow:hidden}
+.wgc-fly .wgc-card.red{color:#d42a3c}
+.wgc-fly .wgc-card .r{position:absolute;left:4px;top:2px;font-size:16px;line-height:1}
+.wgc-fly .wgc-card .r i{font-style:normal;display:block;font-size:12px}
+.wgc-fly .wgc-card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.wgc-fly .wgc-card em{display:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20316,7 +20395,7 @@ window.OX_Q = [
 /* ===== [2026-12-10] 귀여운 외침 목소리: 녹음 파일(assets/arcade/voice/이름.mp3)이 있으면 그걸, 없으면 폰 내장 목소리를 높은 톤으로 ===== */
 (function(){
     if(!window.WG) return;
-    const SAY = { combo: '콤보!', tspin: '티 스핀!', b2b: '백 투 백!', pc: '퍼펙트!', ko: '케이오!', tetris: '포 라인!', go: '시작!', win: '승리!' };
+    const SAY = { combo: '콤보!', tspin: '티 스핀!', b2b: '백 투 백!', pc: '퍼펙트!', ko: '케이오!', tetris: '포 라인!', go: '시작!', win: '승리!', one: '원카드!' };
     const cache = {}, missing = {}; let last = 0;
     function tts(text){
         try{ const ss = window.speechSynthesis; if(!ss) return; ss.cancel();
@@ -20368,6 +20447,7 @@ window.OX_Q = [
                 ${cell('bell', `우승 <em>${s('bell').w || 0}</em> · 최고 <em>${s('bell').best || 0}</em>점`)}
                 ${cell('ox', `우승 <em>${s('ox').w || 0}</em> · 최고 <em>${s('ox').best || 0}</em>문제`)}
                 ${cell('omok', `<em>${s('omok').w || 0}</em>승 <em>${Math.max(0, (s('omok').p || 0) - (s('omok').w || 0))}</em>패`)}
+                ${window.WG_GAMES.cards ? cell('cards', `<em>${s('cards').w || 0}</em>승 · ${s('cards').p || 0}판`) : ''}
             </div>`;
     };
 
@@ -21128,6 +21208,327 @@ window.OX_Q = [
         },
         update: function(){}
     };
+})();
+
+/* ===== [2026-12-10] 원카드 (2~4명, 봇 가능) ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    GAMES.cards.ready = true; GAMES.cards.sub = '같은 무늬·숫자 내기 · 2~4명';
+    const TURN_MS = 15000, MAX_HAND = 20, START_HAND = 7, MAX_ATK = 10;
+    /* 카드 = 무늬(S H D C) + 숫자(A 2..9 T J Q K), 조커 = BJ(흑백) CJ(컬러) */
+    const SUITS = 'SHDC', RANKS = 'A23456789TJQK';
+    const SUIT_CH = { S: '♠︎', H: '♥︎', D: '♦︎', C: '♣︎' };
+    const SUIT_NM = { S: '스페이드', H: '하트', D: '다이아', C: '클로버' };
+    const RANK_NM = r => r === 'T' ? '10' : r;
+    const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const newDeck = () => { const d = ['BJ', 'CJ']; for(const s of SUITS) for(const r of RANKS) d.push(s + r); return shuffle(d); };
+    const L = s => s ? s.split(',').filter(Boolean) : [];
+    const J = a => a.join(',');
+    const isJk = c => c === 'BJ' || c === 'CJ';
+    const atkVal = c => c === 'CJ' ? 7 : c === 'BJ' ? 5 : c === 'SA' ? 5 : c[1] === 'A' ? 3 : c[1] === '2' ? 2 : 0;
+    function canPlay(c, o){
+        const top = o.top;
+        if(o.atk > 0){
+            if(!atkVal(c)) return false;
+            if(isJk(c) || isJk(top)) return true;
+            return c[0] === o.st || c[1] === top[1];
+        }
+        if(isJk(c)) return true;
+        return o.st === '*' || c[0] === o.st || (!isJk(top) && c[1] === top[1]);
+    }
+    const alive = (o, seats) => seats.filter(id => !(o.out || {})[id]);
+    function nextTurn(o, seats, from, steps){
+        const al = alive(o, seats); if(!al.length) return from;
+        let i = al.indexOf(from); if(i < 0) i = 0;
+        for(let k = 0; k < steps; k++) i = (i + o.dir + al.length) % al.length;
+        return al[i];
+    }
+    function drawN(o, id, n){
+        let dk = L(o.dk), h = L(o.h[id]), got = 0;
+        for(let k = 0; k < n; k++){
+            if(!dk.length){ const used = L(o.used); if(!used.length) break; dk = shuffle(used); o.used = ''; }
+            h.push(dk.pop()); got++;
+        }
+        o.dk = J(dk); o.h[id] = J(h); return got;
+    }
+    function finish(room, winner){
+        const o = room.oc; o.win = winner; room.status = 'ended'; room.endedAt = srvNow();
+        if(winner && room.players[winner]){ room.players[winner].ok = 3; room.players[winner].score = 1; }
+    }
+    function bankrupt(room, id){
+        const o = room.oc; o.out = o.out || {}; o.out[id] = 1;
+        o.used = J(L(o.used).concat(L(o.h[id]))); o.h[id] = '';
+        const al = alive(o, room.seats);
+        if(al.length <= 1){ finish(room, al[0] || null); return true; }
+        return false;
+    }
+
+    /* ---------- 방 설정 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'cards'){ C.max = Math.min(4, Math.max(2, C.max || 4)); }
+        _rqc();
+        if(C.game !== 'cards') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '맨 위 카드와 무늬나 숫자가 같은 카드를 내요. 2·A·조커는 공격! (쌓여도 최대 10장) 7은 무늬 바꾸기, J는 건너뛰기, Q는 방향 바꾸기, K는 한 번 더. 한 장 남으면 「원카드!」를 먼저 외쳐요. 카드를 다 내면 우승, 20장이 넘으면 파산!';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">한 턴</div><div class="wga-step"><b>15초</b></div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'cards'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">원카드</span><span>2~4명</span><span>7장으로 시작</span><span>20장 넘으면 파산</span>`; } };
+
+    /* ---------- 진행 ---------- */
+    GM.cards = {
+        unit: '승',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            if(ord.length < 2) return toast('원카드는 2명부터 해요 (봇도 돼요)');
+            let dk = newDeck(); const h = {};
+            ord.forEach(id => { h[id] = J(dk.splice(0, START_HAND)); });
+            let ti = dk.findIndex(c => !isJk(c) && !atkVal(c) && !'7JQK'.includes(c[1]));
+            const top = dk.splice(ti, 1)[0];
+            const now = srvNow(), first = ord[Math.floor(Math.random() * ord.length)];
+            const upd = { status: 'playing', seats: ord, oc: { dk: J(dk), used: '', top, st: top[0], dir: 1, atk: 0, h, turn: first, n: 0, at: now + 2500, dl: now + 2500 + TURN_MS, out: null, one: null, fx: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        /* 카드 내기 (7이면 st로 바꿀 무늬) */
+        play: async function(card, st, asId){
+            const me = asId || Online.myId; let err = '';
+            try{
+                await Online.roomRef.transaction(room => {
+                    err = '';
+                    if(!room || !room.oc || room.status !== 'playing'){ err = '게임이 끝났어요'; return; }
+                    const o = room.oc; o.h = o.h || {};
+                    if(o.turn !== me){ err = '내 차례가 아니에요'; return; }
+                    if(srvNow() < (o.at || 0)) return;
+                    const h = L(o.h[me]), k = h.indexOf(card);
+                    if(k < 0){ err = '없는 카드예요'; return; }
+                    if(!canPlay(card, o)){ err = o.atk > 0 ? '공격 카드로만 막을 수 있어요' : '무늬나 숫자가 달라요'; return; }
+                    h.splice(k, 1); o.h[me] = J(h);
+                    o.used = J(L(o.used).concat([o.top])); o.top = card;
+                    o.st = isJk(card) ? '*' : (card[1] === '7' && SUITS.includes(st) ? st : card[0]);
+                    o.atk = Math.min(MAX_ATK, (o.atk || 0) + atkVal(card));
+                    o.n = (o.n || 0) + 1;
+                    o.fx = { t: 'play', id: me, c: card, at: srvNow(), n: o.n };
+                    if(!h.length){ finish(room, me); return room; }
+                    o.one = h.length === 1 ? { id: me, at: srvNow() } : null;
+                    let steps = 1;
+                    if(card[1] === 'J' && !isJk(card)) steps = 2;
+                    if(card[1] === 'Q' && !isJk(card)){ o.dir = -(o.dir || 1); if(alive(o, room.seats).length === 2) steps = 2; }
+                    if(card[1] === 'K' && !isJk(card)) steps = 0;
+                    o.turn = steps ? nextTurn(o, room.seats, me, steps) : me;
+                    o.dl = srvNow() + TURN_MS;
+                    return room;
+                });
+            }catch(e){ err = '내기 실패'; }
+            if(err && !asId) toast(err);
+            return !err;
+        },
+        /* 카드 먹기 (공격 받은 만큼, 아니면 1장) */
+        draw: async function(asId, onlyN){
+            const me = asId || Online.myId; let err = '';
+            try{
+                await Online.roomRef.transaction(room => {
+                    err = '';
+                    if(!room || !room.oc || room.status !== 'playing'){ err = '게임이 끝났어요'; return; }
+                    const o = room.oc; o.h = o.h || {};
+                    if(o.turn !== me){ err = '내 차례가 아니에요'; return; }
+                    if(onlyN !== undefined && o.n !== onlyN) return;
+                    if(srvNow() < (o.at || 0)) return;
+                    const n = o.atk > 0 ? o.atk : 1, got = drawN(o, me, n);
+                    o.atk = 0; o.n = (o.n || 0) + 1; o.one = null;
+                    o.fx = { t: 'draw', id: me, k: got, at: srvNow(), n: o.n };
+                    if(L(o.h[me]).length > MAX_HAND){ o.fx.bk = 1; if(bankrupt(room, me)) return room; }
+                    o.turn = nextTurn(o, room.seats, me, 1); o.dl = srvNow() + TURN_MS;
+                    return room;
+                });
+            }catch(e){ err = '먹기 실패'; }
+            if(err && !asId) toast(err);
+            return !err;
+        },
+        /* 원카드! 외치기: 주인이 먼저 = 안전, 남이 먼저 = 주인이 1장 먹기 */
+        shout: async function(asId){
+            const me = asId || Online.myId;
+            try{
+                await Online.roomRef.transaction(room => {
+                    if(!room || !room.oc || room.status !== 'playing') return;
+                    const o = room.oc, one = o.one; if(!one) return;
+                    o.one = null; o.h = o.h || {};
+                    if(one.id === me){ o.fx = { t: 'safe', id: me, at: srvNow(), n: o.n }; return room; }
+                    drawN(o, one.id, 1);
+                    o.fx = { t: 'catch', id: me, by: one.id, at: srvNow(), n: o.n };
+                    return room;
+                });
+            }catch(e){}
+        },
+        tick: function(d){
+            const o = d.oc; if(!o) return; const now = srvNow(), pl = d.players || {};
+            /* 봇 차례 */
+            const tp = pl[o.turn];
+            if(tp && tp.cpu && WG._ocBot !== o.turn + ':' + o.n && now >= (o.at || 0)){
+                WG._ocBot = o.turn + ':' + o.n; const who = o.turn, n0 = o.n;
+                setTimeout(() => {
+                    const d2 = Online.lastData; if(!d2 || !d2.oc || d2.oc.n !== n0 || d2.status !== 'playing') return;
+                    const m = botMove(d2.oc, who);
+                    if(m) GM.cards.play(m.c, m.st, who); else GM.cards.draw(who, n0);
+                }, 900 + Math.random() * 900);
+            }
+            /* 원카드 외치기: 봇이 반응 */
+            if(o.one && WG._ocOne !== o.one.id + ':' + o.one.at){
+                WG._ocOne = o.one.id + ':' + o.one.at;
+                const owner = pl[o.one.id] || {}, stamp = o.one.at;
+                const bots = (d.seats || []).filter(id => (pl[id] || {}).cpu && !(o.out || {})[id]);
+                bots.forEach(id => {
+                    const self = id === o.one.id, ms = self ? 500 + Math.random() * 1500 : 1300 + Math.random() * 2500;
+                    if(!self && !owner.cpu && Math.random() < 0.3) return;
+                    setTimeout(() => { const d2 = Online.lastData; if(d2 && d2.oc && d2.oc.one && d2.oc.one.at === stamp) GM.cards.shout(id); }, ms);
+                });
+            }
+            if(o.one && now - o.one.at > 5000 && WG._ocOneTo !== o.one.at){
+                WG._ocOneTo = o.one.at;
+                Online.roomRef.transaction(room => { if(room && room.oc && room.oc.one && room.oc.one.at === o.one.at){ room.oc.one = null; return room; } });
+            }
+            /* 시간 초과 = 먹기 */
+            if(now >= o.dl && WG._ocTo !== o.n){ WG._ocTo = o.n; GM.cards.draw(o.turn, o.n); }
+        },
+        rank: function(d){
+            const o = d.oc || {}, h = o.h || {}, out = o.out || {};
+            return (d.seats || []).map(id => ({ id, v: o.win === id ? 1 : 0, c: L(h[id]).length, sub: o.win === id ? '카드 다 냄!' : out[id] ? '파산' : L(h[id]).length + '장 남음' }))
+                .sort((a, b) => (b.v - a.v) || ((out[a.id] ? 1 : 0) - (out[b.id] ? 1 : 0)) || (a.c - b.c));
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-cards';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgc">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgc-opp" id="wgc-opp"></div>
+                <div class="wgc-table">
+                    <div class="wgc-dir" id="wgc-dir"></div>
+                    <button type="button" class="wgc-deck" id="wgc-deck" onclick="WG.ocDraw()" aria-label="카드 먹기"><span class="wgc-back"></span><span class="wgc-back"></span><span class="wgc-back"></span><b id="wgc-dkn"></b></button>
+                    <div class="wgc-pile" id="wgc-pile"></div>
+                    <div class="wgc-st" id="wgc-st"></div>
+                    <div class="wgc-atk" id="wgc-atk"></div>
+                </div>
+                <div class="wgc-info" id="wgc-info"></div>
+                <button type="button" class="wgc-one" id="wgc-one" onclick="WG.ocShout()">원카드!</button>
+                <div class="wgc-hand" id="wgc-hand"></div>
+                <div class="wgc-pick" id="wgc-pick" hidden></div>
+            </div>`;
+            $('wgc-hand').onclick = e => { const b = e.target.closest('button[data-c]'); if(b) WG.ocTap(b.dataset.c); };
+            WG._ocSel = ''; WG._ocFx = 0; WG.fit();
+            clearInterval(WG._ocT); WG._ocT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'cards' || d2.status !== 'playing'){ clearInterval(WG._ocT); return; } WG.ocInfo(d2); }, 300);
+        },
+        update: function(d){
+            const o = d.oc || {}, pl = d.players || {}, h = o.h || {}, out = o.out || {}, me = Online.myId;
+            if(!$('wgc-hand')) return;
+            const seats = d.seats || [], mi = seats.indexOf(me);
+            const others = mi < 0 ? seats : seats.slice(mi + 1).concat(seats.slice(0, mi));
+            $('wgc-opp').innerHTML = others.map(id => { const p = pl[id] || {}, n = L(h[id]).length; return `<div class="wgc-op ${o.turn === id && d.status === 'playing' ? 'turn' : ''} ${out[id] ? 'out' : ''}" data-id="${id}">${WG.avHTML(p, 'wgc-av')}<span class="nm">${esc(p.name || '')}</span><span class="fan">${Array.from({ length: Math.min(n, 10) }, () => '<i></i>').join('')}</span><b>${out[id] ? '파산' : n + '장'}</b>${o.one && o.one.id === id ? '<em>1장!</em>' : ''}</div>`; }).join('');
+            $('wgc-dir').className = 'wgc-dir ' + ((o.dir || 1) > 0 ? 'cw' : 'ccw');
+            $('wgc-dkn').textContent = L(o.dk).length;
+            const pile = $('wgc-pile');
+            if(pile.dataset.top !== o.top){ pile.dataset.top = o.top; pile.innerHTML = cardHTML(o.top, 'big land'); }
+            const st = $('wgc-st');
+            st.innerHTML = o.st === '*' ? '<span>아무거나</span>' : (o.top && o.top[1] === '7' && o.st !== o.top[0]) ? `<span class="${'HD'.includes(o.st) ? 'red' : ''}">${SUIT_CH[o.st]} ${SUIT_NM[o.st]}로!</span>` : '';
+            $('wgc-atk').innerHTML = o.atk > 0 ? `<span>+${o.atk}</span>` : '';
+            /* 내 손패 */
+            const mine = L(h[me]), myTurn = o.turn === me && d.status === 'playing';
+            if(WG._ocSel && !mine.includes(WG._ocSel)) WG._ocSel = '';
+            const sorted = mine.slice().sort((a, b) => (isJk(a) ? 9 : SUITS.indexOf(a[0])) - (isJk(b) ? 9 : SUITS.indexOf(b[0])) || RANKS.indexOf(a[1]) - RANKS.indexOf(b[1]));
+            const hand = $('wgc-hand');
+            hand.classList.toggle('many', sorted.length > 9);
+            hand.innerHTML = out[me] ? '<div class="wgc-bk">파산! 다른 친구들을 응원해요</div>' : sorted.map(c => `<button type="button" data-c="${c}" class="${myTurn && canPlay(c, o) ? 'ok' : ''} ${WG._ocSel === c ? 'sel' : ''}">${cardHTML(c, '')}</button>`).join('');
+            $('wgc-deck').classList.toggle('ok', myTurn);
+            const oneBtn = $('wgc-one');
+            oneBtn.classList.toggle('on', !!o.one && d.status === 'playing');
+            oneBtn.classList.toggle('mine', !!o.one && o.one.id === me);
+            /* 효과 */
+            const fx = o.fx;
+            if(fx && fx.at !== WG._ocFx){ WG._ocFx = fx.at; showFx(fx, d); }
+            WG.ocInfo(d);
+        }
+    };
+    function botMove(o, id){
+        const h = L((o.h || {})[id]), ok = h.filter(c => canPlay(c, o)); if(!ok.length) return null;
+        const cnt = {}; h.forEach(c => { if(!isJk(c)) cnt[c[0]] = (cnt[c[0]] || 0) + 1; });
+        const score = c => (o.atk > 0 ? 0 : (isJk(c) ? -6 : atkVal(c) ? 3 : 0)) + (cnt[c[0]] || 0) + ('JK'.includes(c[1]) ? 2 : 0) + Math.random();
+        ok.sort((a, b) => score(b) - score(a));
+        const c = ok[0]; let st = '';
+        if(c[1] === '7'){ st = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || c[0]; }
+        return { c, st };
+    }
+    function cardHTML(c, cls){
+        if(!c) return '';
+        if(isJk(c)) return `<span class="wgc-card jk ${c === 'CJ' ? 'cj' : 'bj'} ${cls}"><i class="jkimg"></i><b>JOKER</b></span>`;
+        const red = 'HD'.includes(c[0]), r = RANK_NM(c[1]), s = SUIT_CH[c[0]];
+        const tag = atkVal(c) ? `<em>+${atkVal(c)}</em>` : c[1] === '7' ? '<em>무늬</em>' : c[1] === 'J' ? '<em>건너뛰기</em>' : c[1] === 'Q' ? '<em>방향</em>' : c[1] === 'K' ? '<em>한번 더</em>' : '';
+        return `<span class="wgc-card ${red ? 'red' : ''} ${cls}"><b class="r">${r}<i>${s}</i></b><span class="mid">${s}</span>${tag}</span>`;
+    }
+    function showFx(fx, d){
+        const pl = d.players || {}, nm = id => esc((pl[id] || {}).name || '');
+        const t = document.querySelector('.wgc-table'); if(!t) return;
+        const pop = (txt, cls) => { t.querySelectorAll('.wgc-pop').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'wgc-pop ' + (cls || ''); e.innerHTML = txt; t.appendChild(e); setTimeout(() => e.remove(), 1400); };
+        if(fx.t === 'play'){
+            const c = fx.c, a = atkVal(c);
+            if(fx.id !== Online.myId) flyCard(fx.id, c);
+            WG.sfx(a ? 'send' : 'stone');
+            if(isJk(c)) pop('JOKER +' + a, 'atk');
+            else if(a) pop('공격 +' + a, 'atk');
+            else if(c[1] === '7') pop('무늬 바꾸기', '');
+            else if(c[1] === 'J') pop('건너뛰기!', '');
+            else if(c[1] === 'Q') pop('방향 반대!', '');
+            else if(c[1] === 'K') pop('한 번 더!', '');
+        } else if(fx.t === 'draw'){
+            WG.sfx(fx.k > 1 ? 'warn' : 'hold');
+            if(fx.k > 1) pop(nm(fx.id) + ' ' + fx.k + '장 먹기', 'atk');
+            if(fx.bk){ pop(nm(fx.id) + ' 파산!', 'atk'); WG.sfx('die'); }
+        } else if(fx.t === 'safe'){ pop('원카드!', 'one'); WG.sfx('item'); WG.voice && WG.voice('one'); }
+        else if(fx.t === 'catch'){ pop(nm(fx.id) + ' 먼저! ' + nm(fx.by) + ' 1장', 'atk'); WG.sfx('hit'); }
+    }
+    function flyCard(id, c){
+        const from = document.querySelector('.wgc-op[data-id="' + id + '"]'), to = $('wgc-pile'); if(!from || !to) return;
+        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        const e = document.createElement('div'); e.className = 'wgc-fly'; e.innerHTML = cardHTML(c, '');
+        e.style.left = (a.left + a.width / 2 - 28) + 'px'; e.style.top = a.top + 'px'; document.body.appendChild(e);
+        requestAnimationFrame(() => { e.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top - a.top}px) rotate(12deg)`; e.style.opacity = '0.2'; });
+        setTimeout(() => e.remove(), 520);
+    }
+    WG.ocInfo = function(d){
+        const o = d.oc || {}, el = $('wgc-info'); if(!el) return;
+        if(d.status !== 'playing'){ el.textContent = o.win ? ((d.players || {})[o.win] || {}).name + ' 우승!' : '끝!'; return; }
+        const s = Math.max(0, Math.ceil((o.dl - srvNow()) / 1000)), mine = o.turn === Online.myId;
+        const pre = srvNow() < (o.at || 0) ? '곧 시작해요 · ' : '';
+        el.innerHTML = pre + (mine ? (o.atk > 0 ? `<b>공격 받는 중!</b> 공격 카드로 막거나 ${o.atk}장 먹기` : '<b>내 차례</b> · 카드를 누르고 한 번 더 누르면 내요') : esc(((d.players || {})[o.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
+    };
+    WG.ocTap = function(c){
+        const d = Online.lastData; if(!d || !d.oc || d.status !== 'playing') return;
+        const o = d.oc;
+        if(o.turn !== Online.myId){ WG._ocSel = WG._ocSel === c ? '' : c; GM.cards.update(d); return; }
+        if(!canPlay(c, o)){ WG._ocSel = ''; GM.cards.update(d); return toast(o.atk > 0 ? '공격 카드(2·A·조커)로만 막을 수 있어요' : '무늬나 숫자가 같아야 해요'); }
+        if(WG._ocSel !== c){ WG._ocSel = c; GM.cards.update(d); return; }
+        WG._ocSel = '';
+        if(c[1] === '7' && !isJk(c)) return WG.ocPick(c);
+        GM.cards.play(c, '');
+    };
+    WG.ocPick = function(c){
+        const el = $('wgc-pick'); if(!el) return;
+        el.hidden = false;
+        el.innerHTML = `<div class="box pxbox"><b>어떤 무늬로 바꿀까?</b><div class="g">${SUITS.split('').map(s => `<button type="button" class="${'HD'.includes(s) ? 'red' : ''}" onclick="WG.ocPicked('${c}','${s}')"><span>${SUIT_CH[s]}</span>${SUIT_NM[s]}</button>`).join('')}</div></div>`;
+    };
+    WG.ocPicked = function(c, s){ const el = $('wgc-pick'); if(el) el.hidden = true; GM.cards.play(c, s); };
+    WG.ocDraw = function(){
+        const d = Online.lastData; if(!d || !d.oc || d.status !== 'playing') return;
+        if(d.oc.turn !== Online.myId) return toast('내 차례가 아니에요');
+        GM.cards.draw();
+    };
+    WG.ocShout = function(){ GM.cards.shout(); };
+    /* 다시 하기: 이전 판 지우기 */
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'cards') await Online.roomRef.child('oc').remove(); }catch(e){} return _again.apply(this, arguments); };
 })();
 </script>
 </body></html>
