@@ -18550,6 +18550,36 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgk-pop b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:34px;color:#ffd23f;text-shadow:3px 3px 0 #000,-2px -2px 0 #000}
 #online-ov .wgk-pop small{font-size:15px;color:#ff8a96;text-shadow:2px 2px 0 #000}
 #online-ov .wgk-fly{position:absolute;z-index:40;width:26px;height:12px;background:url(assets/arcade/blk_tiles.png) 0 0/calc(26px*7) 12px;box-shadow:0 0 8px #ff4d6a;transition:transform .6s cubic-bezier(.5,0,.6,1),opacity .6s;pointer-events:none}
+/* 블록 대전: 홀드 · 다음 5개 · 아이템 · 로고 */
+#online-ov .wgk-nx canvas#wgk-hold{width:60px;height:42px}
+#online-ov .wgk-nx canvas#wgk-next{width:60px;height:172px}
+#online-ov .wgk-row{display:flex;gap:10px}
+#online-ov .wgk-row button{flex:1}
+#online-ov .wgk-btns .hl{background:#a75cf0;color:#fff;box-shadow:0 5px 0 #4a1a80}
+#online-ov .wgk-btns .it{height:54px;flex:0 0 38%;background:#3ddc84;color:#06301a;box-shadow:0 5px 0 #1d8a4e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1}
+#online-ov .wgk-btns .it small{font-family:'Do Hyeon',sans-serif;font-size:11px;margin-top:3px}
+#online-ov .wgk-btns .it:disabled{opacity:.45}
+#online-ov .wgk-itm{background:#3ddc84;color:#06301a;padding:0 6px;font-size:13px}
+#online-ov .wgk-pop em{font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:18px;color:#7fe8ff;text-shadow:2px 2px 0 #000}
+#online-ov .wgk-pop i{font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:24px;color:#ff9f2e;text-shadow:2px 2px 0 #000}
+#online-ov .wgk-pop.pc b{font-size:30px;color:#fff;text-shadow:0 0 10px #ffd23f,3px 3px 0 #000}
+#online-ov .wgk-pop.it b{font-size:22px;color:#7dff8a}
+#online-ov .wgk-pop img{max-width:92%;image-rendering:pixelated}
+#online-ov .wgk-ctl{padding:4px 14px 14px}
+#online-ov .wgk-btns{gap:10px}
+#online-ov .wgk-btns button{height:54px}
+#online-ov .wgk-pop .lg{max-width:88%;max-height:54px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #000)}
+#online-ov .wgk-pop .lg.s{max-height:30px}
+#online-ov .wgk-pop .lg.c{max-height:40px}
+#online-ov .wgk-pop .lgrow{display:flex;align-items:center;gap:6px;justify-content:center}
+#online-ov .wgk-pop b.sm{font-size:24px}
+#online-ov .wgk-num{display:inline-block;width:28px;height:40px;background:url(assets/arcade/blk_nums.png) 0 0/1000% 100% no-repeat;image-rendering:pixelated}
+/* 콤보 색: 5콤보마다 단계 */
+#online-ov .wgk-pop .combo.t2{filter:hue-rotate(185deg) saturate(1.3);transform:scale(1.1)}
+#online-ov .wgk-pop .combo.t3{filter:hue-rotate(245deg) saturate(1.4);transform:scale(1.2)}
+#online-ov .wgk-pop .combo.t4{animation:wgkRb .5s linear infinite;transform:scale(1.3)}
+@keyframes wgkRb{from{filter:hue-rotate(0deg) saturate(1.6) brightness(1.15)}to{filter:hue-rotate(360deg) saturate(1.6) brightness(1.15)}}
+#online-ov .wgk-pop i.cn{font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:38px;color:#ff9f2e;text-shadow:3px 3px 0 #000,-2px -2px 0 #000}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -19932,7 +19962,7 @@ window.OX_Q = [
         const C = WG.qc, t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
         if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
         try{ Sound.unlock(); }catch(e){}
-        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || GAMES[C.game].nm, pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: C.game, qn: C.qn, bm: C.game === 'bell' ? C.bm : null });
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || GAMES[C.game].nm, pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: C.game, qn: C.qn, bm: (C.game === 'bell' || C.game === 'blocks') ? C.bm : null });
     };
 
     /* ======================= 공통: 화면 연결 · 방장 진행 · 결과 ======================= */
@@ -20542,6 +20572,8 @@ window.OX_Q = [
     const SH = { I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]], S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]] };
     const COL = { I: 1, O: 2, T: 3, S: 4, Z: 5, J: 6, L: 7 }; // 그림 순서: 하늘 노랑 보라 초록 빨강 파랑 주황
     const ATK = [0, 0, 1, 2, 4], PTS = [0, 100, 300, 500, 800];
+    const TSPIN = [0, 2, 4, 6], COMBO_T = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5];   // 원작식: T-스핀 1·2·3줄, 콤보가 길수록 세짐
+    const ITEMS = { bomb: { nm: '폭탄', d: '내 바닥 3줄 없애기' }, atk: { nm: '공격', d: '상대에게 3줄' }, dark: { nm: '어둠', d: '상대 판 5초 가리기' }, fast: { nm: '가속', d: '상대 블록 10초 빨라짐' } };
 
     /* ---------- 방 설정 ---------- */
     const _rqc = WG.renderQuizCreate;
@@ -20552,10 +20584,11 @@ window.OX_Q = [
         if(C.game !== 'blocks') return;
         const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '떨어지는 블록으로 가로줄을 채우면 사라져요. 두 줄 이상 한 번에 지우면 상대 바닥에 쓰레기 줄이 올라가요. 끝까지 버티거나 시간이 끝났을 때 점수가 가장 높으면 우승!';
         const row = document.querySelector('.wga-row2');
+        const togs = document.querySelector('.wga-togs'); if(togs && !togs.querySelector('[data-itm]')) togs.insertAdjacentHTML('afterbegin', `<button type="button" data-itm="1" class="wga-tog ${C.bm === 'item' ? 'on' : ''}" onclick="WG.qcSet('bm', ${C.bm === 'item' ? 'null' : "'item'"})" aria-pressed="${C.bm === 'item'}"><span>아이템전 (폭탄·공격·어둠·가속)</span><i></i></button>`);
         if(row) row.innerHTML = `<div><div class="wg-lbl">시간</div><div class="wga-seg">${[2, 3, 5].map(n => `<button type="button" class="${C.qn === n ? 'sel' : ''}" onclick="WG.qcSet('qn',${n})">${n}분</button>`).join('')}</div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(6, C.max + 1)})">+</button></div></div>`;
     };
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
-    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'blocks'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">블록 대전</span><span>${data.qn || 3}분</span><span>2줄부터 공격</span>`; } };
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'blocks'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">블록 대전</span><span>${data.qn || 3}분</span>${data.bm === 'item' ? '<span>아이템전</span>' : ''}<span>2줄부터 공격</span>`; } };
 
     /* ---------- 내 블록판 (각자 폰에서 돌아감) ---------- */
     const E = WG.bk = { run: false };
@@ -20564,25 +20597,37 @@ window.OX_Q = [
     function rot(c, t){ return c.map(([x, y]) => t === 'O' ? [x, y] : [-y + (t === 'I' ? 3 : 2), x]); }
     function fits(c){ return c.every(([x, y]) => x >= 0 && x < W && y < H && (y < 0 || !E.g[y][x])); }
     function spawn(){
-        if(!E.q.length) E.q = bag(); if(E.q.length < 4) E.q = E.q.concat(bag());
-        const t = E.q.shift(); E.p = { t, c: SH[t].map(a => a.slice()), x: 3, y: -1 };
+        if(E.q.length < 7) E.q = E.q.concat(bag());
+        const t = E.q.shift(); E.p = { t, c: SH[t].map(a => a.slice()), x: 3, y: -1 }; E.held = false; E.lastRot = false;
         if(!fits(cells(E.p))){ E.p.y = -2; if(!fits(cells(E.p))) die(); }
     }
     function lock(){
         cells(E.p).forEach(([x, y]) => { if(y >= 0) E.g[y][x] = COL[E.p.t]; else E.top = true; });
         if(E.top){ die(); return; }
+        /* T-스핀: 마지막 동작이 회전이고 T 블록 가운데 네 귀퉁이 중 3곳이 막힘 */
+        let tspin = false;
+        if(E.p.t === 'T' && E.lastRot){ const cx = E.p.x + 1, cy = E.p.y + 1; let k = 0;
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { const x = cx + dx, y = cy + dy; if(x < 0 || x >= W || y >= H || (y >= 0 && E.g[y][x])) k++; }); tspin = k >= 3; }
         let n = 0, gray = 0; for(let y = H - 1; y >= 0; y--){ if(E.g[y].every(v => v)){ if(E.g[y].some(v => v === 8)) gray++; E.g.splice(y, 1); E.g.unshift(Array(W).fill(0)); n++; y++; } }
         if(n){
             E.combo = (E.combo || 0) + 1; E.ln += n;
-            E.sc += PTS[n] * (1 + Math.floor(E.ln / 10)) + (E.combo >= 2 ? 50 * E.combo : 0);
-            E.flash = { n, at: Date.now() };
-            /* 공격: 두 줄 이상 지우면 · 회색 줄 2개 깰 때마다 1줄 · 2콤보부터 지울 때마다 1줄 더 */
-            E.gc = (E.gc || 0) + gray; let atk = ATK[n];
+            const hard = n === 4 || tspin, b2b = hard && E.b2b;
+            E.b2b = hard ? true : false;
+            const pc = E.g.every(r => r.every(v => !v));
+            /* 공격: 두 줄 1 · 세 줄 2 · 네 줄 4 · T-스핀은 2/4/6 · 회색 두 줄마다 1 · 2콤보부터 콤보 표만큼(최소 1) · 백투백 +1 · 판 비우면 +10 */
+            E.gc = (E.gc || 0) + gray; let atk = tspin ? TSPIN[Math.min(3, n)] : ATK[n];
             while(E.gc >= 2){ E.gc -= 2; atk++; }
-            if(E.combo >= 2) atk++;
-            if(E.combo >= 1) comboPop(E.combo, n, atk);
+            if(E.combo >= 2) atk += Math.max(1, COMBO_T[Math.min(COMBO_T.length - 1, E.combo)]);
+            if(b2b) atk++;
+            if(pc) atk += 10;
+            E.sc += (tspin ? 400 * (n + 1) : PTS[n]) * (1 + Math.floor(E.ln / 10)) * (b2b ? 1.5 : 1) + (E.combo >= 2 ? 50 * E.combo : 0) + (pc ? 3000 : 0);
+            E.sc = Math.round(E.sc);
+            E.flash = { n, at: Date.now() };
+            comboPop(E.combo, n, atk, { tspin, b2b, pc });
             try{ Sound.play && Sound.play('ok'); }catch(e){}
             if(atk) attack(atk);
+            /* 아이템전: 6줄마다 아이템 하나 (최대 2개) */
+            if(E.items){ E.itemLn = (E.itemLn || 0) + n; while(E.itemLn >= 6){ E.itemLn -= 6; if(E.bag2.length < 2) E.bag2.push(Object.keys(ITEMS)[Math.floor(Math.random() * 4)]); } drawItems(); }
         } else E.combo = 0;
         /* 받은 쓰레기 줄 */
         if(E.pend > 0){ const k = Math.min(E.pend, 8); E.pend -= k; const hole = Math.floor(Math.random() * W);
@@ -20594,22 +20639,47 @@ window.OX_Q = [
         const pl = d.players || {}, foes = (d.seats || []).filter(id => id !== Online.myId && pl[id] && !(pl[id].bk || {}).dead);
         if(!foes.length) return; const t = foes[Math.floor(Math.random() * foes.length)];
         Online.roomRef.child('gq/' + t).transaction(v => (v || 0) + n).catch(() => {});
+        Online.roomRef.child('lh/' + t).set(Online.myId).catch(() => {});
         E.sent += n; E.fx = { t, n, at: Date.now() }; flyTo(t, n);
     }
-    function die(){ if(E.dead) return; E.dead = true; E.run = false; report(true); try{ Sound.play && Sound.play('fail'); }catch(e){} }
-    function speed(){ return Math.max(90, 800 - Math.floor(E.ln / 5) * 70); }
+    function die(){ if(E.dead) return; E.dead = true; E.run = false; report(true); try{ Sound.play && Sound.play('fail'); }catch(e){}
+        const d = Online.lastData, by = d && (d.lh || {})[Online.myId];
+        if(by && by !== Online.myId && Online.roomRef) Online.roomRef.child('players/' + by + '/ko').transaction(v => (v || 0) + 1).catch(() => {}); }
+    function speed(){ const v = Math.max(90, 800 - Math.floor(E.ln / 5) * 70); return Date.now() < (E.fastUntil || 0) ? Math.max(60, v / 3) : v; }
+    function hitBy(it){
+        if(it.k === 'dark'){ E.darkUntil = Date.now() + 5000; itemPop('어둠 공격을 받았어요!'); }
+        else if(it.k === 'fast'){ E.fastUntil = Date.now() + 10000; itemPop('블록이 빨라져요!'); }
+    }
+    function itemPop(t){ const w = document.querySelector('.wgk-well'); if(!w) return; const e = document.createElement('div'); e.className = 'wgk-pop it'; e.innerHTML = `<b>${t}</b>`; w.appendChild(e); setTimeout(() => e.remove(), 1200); }
+    function drawItems(){ const b = $('wgk-item'); if(!b) return; const k = E.bag2[0]; b.disabled = !k; b.innerHTML = k ? `${ITEMS[k].nm}<small>${E.bag2.length > 1 ? '하나 더 있음' : '누르면 사용'}</small>` : '아이템<small>6줄마다</small>'; }
+    WG.bkItem = function(){
+        if(!E.run || !E.bag2.length) return; const k = E.bag2.shift(), d = Online.lastData; drawItems();
+        if(k === 'bomb'){ for(let i = 0; i < 3; i++){ E.g.pop(); E.g.unshift(Array(W).fill(0)); } E.pend = 0; itemPop('폭탄! 바닥 3줄 정리'); E.dirty = true; return; }
+        if(k === 'atk'){ attack(3); itemPop('공격 3줄!'); return; }
+        const pl = d.players || {}, foes = (d.seats || []).filter(id => id !== Online.myId && pl[id] && !(pl[id].bk || {}).dead); if(!foes.length) return;
+        const t = foes[Math.floor(Math.random() * foes.length)];
+        Online.roomRef.child('bi/' + t).push({ k, by: Online.myId }).catch(() => {}); itemPop(`${ITEMS[k].nm} → ${(pl[t] || {}).name || ''}`);
+    };
     function report(force){
         if(!Online.roomRef) return; const now = Date.now(); if(!force && now - (E.rep || 0) < 700) return; E.rep = now;
         let h = 0; for(let y = 0; y < H; y++){ if(E.g[y].some(v => v)){ h = H - y; break; } }
         const mini = E.g.map(r => r.map(v => v ? (v === 8 ? 8 : v) : 0).join('')).join('');
-        Online.roomRef.child('players/' + Online.myId + '/bk').set({ sc: E.sc, ln: E.ln, h, m: mini, dead: E.dead ? true : null, sent: E.sent }).catch(() => {});
+        Online.roomRef.child('players/' + Online.myId + '/bk').set({ sc: E.sc, ln: E.ln, h, m: mini, dead: E.dead ? true : null, sent: E.sent, mc: E.maxC || 0 }).catch(() => {});
         Online.roomRef.child('players/' + Online.myId + '/ok').set(Math.min(10, E.ln)).catch(() => {});
         Online.roomRef.child('players/' + Online.myId + '/score').set(E.sc).catch(() => {});
     }
-    function comboPop(c, n, atk){
+    function comboPop(c, n, atk, f){
+        f = f || {}; E.maxC = Math.max(E.maxC || 0, c);
         const w = document.querySelector('.wgk-well'); if(!w) return;
-        const e = document.createElement('div'); e.className = 'wgk-pop';
-        e.innerHTML = `${c >= 2 ? `<b>${c} 콤보!</b>` : `<b>${['', '한 줄', '두 줄', '세 줄', '네 줄!'][n]}</b>`}${atk ? `<small>공격 ${atk}줄</small>` : ''}`;
+        const e = document.createElement('div'); e.className = 'wgk-pop' + (f.pc ? ' pc' : '');
+        const main = f.pc ? '퍼펙트 클리어!' : f.tspin ? `T-스핀 ${['', '싱글', '더블', '트리플'][Math.min(3, n)]}!` : ['', '한 줄', '두 줄', '세 줄', '네 줄!'][n];
+        const L = k => LOGO[k] && LOGO[k].complete && LOGO[k].naturalWidth;
+        const num = v => String(v).split('').map(ch => `<span class="wgk-num" style="background-position:${-(+ch) * 100 / 9}% 0"></span>`).join('');
+        const b2bH = f.b2b ? (L('b2b') ? `<img class="lg s" src="${LOGO.b2b.src}" alt="백투백">` : '<em>백투백</em>') : '';
+        const mainH = f.pc && L('pc') ? `<img class="lg" src="${LOGO.pc.src}" alt="퍼펙트 클리어">` : f.tspin && L('tspin') ? `<span class="lgrow"><img class="lg" src="${LOGO.tspin.src}" alt="T-스핀"><b class="sm">${['', '싱글', '더블', '트리플'][Math.min(3, n)]}</b></span>` : `<b>${main}</b>`;
+        const tier = c >= 15 ? 't4' : c >= 10 ? 't3' : c >= 5 ? 't2' : 't1';
+        const comboH = c >= 2 ? (L('combo') && L('nums') ? `<span class="lgrow combo ${tier}">${num(c)}<img class="lg c" src="${LOGO.combo.src}" alt="콤보"></span>` : L('combo') ? `<span class="lgrow combo ${tier}"><i class="cn">${c}</i><img class="lg c" src="${LOGO.combo.src}" alt="콤보"></span>` : `<i class="combo ${tier}">${c} 콤보</i>`) : '';
+        e.innerHTML = `${b2bH}${mainH}${comboH}${atk ? `<small>공격 ${atk}줄</small>` : ''}`;
         w.appendChild(e); setTimeout(() => e.remove(), 1100);
     }
     /* 공격 줄이 상대 판으로 날아감 */
@@ -20625,7 +20695,7 @@ window.OX_Q = [
         }
     }
     WG.bkStart = function(d){
-        Object.assign(E, { run: true, dead: false, top: false, combo: 0, gc: 0, g: Array.from({ length: H }, () => Array(W).fill(0)), q: [], sc: 0, ln: 0, sent: 0, pend: 0, got: 0, fall: 0, last: 0, sid: d.startedAt });
+        Object.assign(E, { run: true, dead: false, top: false, combo: 0, gc: 0, hold: null, held: false, b2b: false, maxC: 0, items: d.bm === 'item', bag2: [], itemLn: 0, darkUntil: 0, fastUntil: 0, gotIt: Object.keys(((d.bi || {})[Online.myId]) || {}).length, g: Array.from({ length: H }, () => Array(W).fill(0)), q: [], sc: 0, ln: 0, sent: 0, pend: 0, got: 0, fall: 0, last: 0, sid: d.startedAt });
         E.got = ((d.gq || {})[Online.myId]) || 0;
         spawn(); E.dirty = true;
         cancelAnimationFrame(E.raf); const loop = t => { if(!E.run && E.dead){ draw(); return; } step(t); draw(); E.raf = requestAnimationFrame(loop); }; E.raf = requestAnimationFrame(loop);
@@ -20638,11 +20708,12 @@ window.OX_Q = [
         if(E.fall >= speed()){ E.fall = 0; move(0, 1, true); }
         /* 쓰레기 줄 도착 */
         const q = ((d.gq || {})[Online.myId]) || 0; if(q > E.got){ E.pend += q - E.got; E.got = q; E.warn = Date.now(); }
+        const its = Object.values(((d.bi || {})[Online.myId]) || {}); if(its.length > (E.gotIt || 0)){ its.slice(E.gotIt || 0).forEach(it => hitBy(it)); E.gotIt = its.length; }
         report(false);
     }
     function move(dx, dy, grav){
         if(!E.run || !E.p) return; const n = Object.assign({}, E.p, { x: E.p.x + dx, y: E.p.y + dy });
-        if(fits(cells(n))){ E.p = n; E.dirty = true; return true; }
+        if(fits(cells(n))){ E.p = n; E.dirty = true; E.lastRot = false; return true; }
         if(dy && grav !== false) lock();
         return false;
     }
@@ -20651,17 +20722,22 @@ window.OX_Q = [
         if(a === 'l') move(-1, 0); else if(a === 'r') move(1, 0);
         else if(a === 'd') move(0, 1, true);
         else if(a === 'h'){ while(move(0, 1, false)); lock(); }
-        else if(a === 'u'){ const c = rot(E.p.c, E.p.t); for(const k of [0, -1, 1, -2, 2]){ const n = Object.assign({}, E.p, { c, x: E.p.x + k }); if(fits(cells(n))){ E.p = n; break; } } }
+        else if(a === 'u'){ const c = rot(E.p.c, E.p.t); for(const [k, ky] of [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0]]){ const n = Object.assign({}, E.p, { c, x: E.p.x + k, y: E.p.y + ky }); if(fits(cells(n))){ E.p = n; E.lastRot = true; break; } } }
+        else if(a === 'c'){ if(E.held) return; const cur = E.p.t; E.held = true;
+            if(E.hold){ const t = E.hold; E.hold = cur; E.p = { t, c: SH[t].map(v => v.slice()), x: 3, y: -1 }; E.lastRot = false; if(!fits(cells(E.p))) die(); }
+            else { E.hold = cur; spawn(); E.held = true; } }
+        else if(a === 'i') WG.bkItem();
         E.dirty = true;
     };
     document.addEventListener('keydown', e => {
         if(!E.run || !document.querySelector('.wgk')) return;
-        const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 'd', ArrowUp: 'u', ' ': 'h' }[e.key]; if(!m) return;
+        const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 'd', ArrowUp: 'u', ' ': 'h', c: 'c', C: 'c', Shift: 'c', z: 'i', Z: 'i' }[e.key]; if(!m) return;
         e.preventDefault(); WG.bkAct(m);
     });
 
     /* ---------- 그리기 (블록 그림 한 장을 잘라서 씀) ---------- */
     const TILE = new Image(); TILE.src = A + 'blk_tiles.png';
+    const LOGO = {}; ['combo', 'tspin', 'b2b', 'pc', 'ko', 'nums'].forEach(k => { const im = new Image(); im.src = A + 'blk_' + k + '.png'; LOGO[k] = im; });
     function tile(ctx, v, x, y, s){
         if(!v) return;
         if(v === 8){ ctx.fillStyle = '#6a6a7a'; ctx.fillRect(x, y, s, s); ctx.fillStyle = '#4a4a58'; ctx.fillRect(x + 1, y + 1, s - 2, s - 2); return; }
@@ -20679,9 +20755,14 @@ window.OX_Q = [
             cells(E.p).forEach(([x, y]) => { if(y >= 0) tile(ctx, COL[E.p.t], x * s, y * s, s); });
         }
         if(E.flash && Date.now() - E.flash.at < 400){ ctx.fillStyle = `rgba(255,255,255,${.35 - (Date.now() - E.flash.at) / 1200})`; ctx.fillRect(0, 0, cv.width, cv.height); }
-        const nx = $('wgk-next'); if(nx && E.q && E.q.length){ const c2 = nx.getContext('2d'), t = E.q[0], ss = nx.width / 4; c2.clearRect(0, 0, nx.width, nx.height); SH[t].forEach(([x, y]) => tile(c2, COL[t], x * ss, (y + 1) * ss, ss)); }
+        const nx = $('wgk-next'); if(nx && E.q && E.q.length){ const c2 = nx.getContext('2d'), ss = nx.width / 4.6; c2.clearRect(0, 0, nx.width, nx.height);
+            E.q.slice(0, 5).forEach((t, i) => { const sc = i ? 0.72 : 1, s2 = ss * sc, oy = i ? ss * 2.6 + (i - 1) * ss * 2.1 : 0, ox = (nx.width - 4 * s2) / 2;
+                SH[t].forEach(([x, y]) => tile(c2, COL[t], ox + x * s2, oy + y * s2 + s2 * 0.3, s2)); }); }
+        const hd = $('wgk-hold'); if(hd){ const c3 = hd.getContext('2d'), ss = hd.width / 4.4; c3.clearRect(0, 0, hd.width, hd.height); if(E.hold){ c3.globalAlpha = E.held ? .4 : 1; SH[E.hold].forEach(([x, y]) => tile(c3, COL[E.hold], x * ss + ss * 0.2, y * ss + ss * 0.8, ss)); c3.globalAlpha = 1; } }
+        if(Date.now() < (E.darkUntil || 0)){ ctx.fillStyle = 'rgba(5,3,12,.93)'; ctx.fillRect(0, cv.height * 0.15, cv.width, cv.height * 0.6); }
         const sc = $('wgk-sc'); if(sc) sc.textContent = E.sc.toLocaleString();
         const ln = $('wgk-ln'); if(ln) ln.textContent = E.ln;
+        const ko = $('wgk-ko'); if(ko){ const d2 = Online.lastData, k = (((d2 || {}).players || {})[Online.myId] || {}).ko || 0; if(+ko.textContent < k){ const w = document.querySelector('.wgk-well'); if(w){ const e = document.createElement('div'); e.className = 'wgk-pop'; e.innerHTML = LOGO.ko.complete && LOGO.ko.naturalWidth ? `<img class="lg" src="${LOGO.ko.src}" alt="KO">` : '<b>K.O.!</b>'; w.appendChild(e); setTimeout(() => e.remove(), 1200); } } ko.textContent = k; }
         const wr = $('wgk-warn'); if(wr) wr.classList.toggle('on', E.pend > 0);
         if(E.dead){ const o = $('wgk-over'); if(o) o.classList.add('on'); }
     }
@@ -20695,8 +20776,8 @@ window.OX_Q = [
         unit: '점',
         start: async function(d){
             const now = srvNow(), ord = (d.order || []).slice(), min = d.qn || 3;
-            const upd = { status: 'playing', seats: ord, bk: { at: now + 3500, end: now + 3500 + min * 60000 }, gq: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/bk'] = { sc: 0, ln: 0, h: 0 }; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/out'] = null; });
+            const upd = { status: 'playing', seats: ord, bk: { at: now + 3500, end: now + 3500 + min * 60000 }, gq: null, lh: null, bi: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/ko'] = 0; upd['players/' + id + '/bk'] = { sc: 0, ln: 0, h: 0 }; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/out'] = null; });
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
         tick: function(d){
@@ -20717,19 +20798,19 @@ window.OX_Q = [
                 setTimeout(() => Online.roomRef.transaction(room => { if(!room || room.status !== 'playing' || room.game !== 'blocks') return; room.status = 'ended'; room.endedAt = srvNow(); return room; }), 1200);
             }
         },
-        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => { const b = (pl[id] || {}).bk || {}; return { id, v: b.sc || 0, dead: !!b.dead, sub: `${b.ln || 0}줄 · 공격 ${b.sent || 0}${b.dead ? ' · 쓰러짐' : ' · 끝까지 버팀'}` }; }).sort((a, b) => (a.dead ? 1 : 0) - (b.dead ? 1 : 0) || b.v - a.v); },
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => { const b = (pl[id] || {}).bk || {}; return { id, v: b.sc || 0, dead: !!b.dead, sub: `${b.ln || 0}줄 · 공격 ${b.sent || 0} · KO ${(pl[id] || {}).ko || 0} · 최대 ${b.mc || 0}콤보${b.dead ? ' · 쓰러짐' : ''}` }; }).sort((a, b) => (a.dead ? 1 : 0) - (b.dead ? 1 : 0) || b.v - a.v); },
         build: function(d){
             OnlineUI._view = 'gm-blocks';
             const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
             const amP = (d.seats || []).includes(Online.myId);
             $('online-content').innerHTML = `<div class="wg-scr wgk">
                 <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
-                <div class="wgk-top"><span class="wgk-time" id="wgk-time">3:00</span><span>점수 <b id="wgk-sc">0</b></span><span>줄 <b id="wgk-ln">0</b></span></div>
+                <div class="wgk-top"><span class="wgk-time" id="wgk-time">3:00</span><span>점수 <b id="wgk-sc">0</b></span><span>줄 <b id="wgk-ln">0</b></span><span>KO <b id="wgk-ko">0</b></span>${d.bm === 'item' ? '<span class="wgk-itm">아이템전</span>' : ''}</div>
                 <div class="wgk-mid">
                     <div class="wgk-well pxbox"><canvas id="wgk-cv" width="300" height="600"></canvas><div class="wgk-warn" id="wgk-warn">공격이 와요!</div><div class="wgk-over" id="wgk-over">쓰러졌어요<small>다른 친구들을 응원해요</small></div><div class="wgk-cd" id="wgk-cd"></div></div>
-                    <div class="wgk-side"><div class="wgk-nx pxbox"><small>다음</small><canvas id="wgk-next" width="80" height="80"></canvas></div><div class="wgk-foes" id="wgk-foes"></div></div>
+                    <div class="wgk-side"><div class="wgk-nx pxbox"><small>홀드</small><canvas id="wgk-hold" width="80" height="56"></canvas></div><div class="wgk-nx pxbox"><small>다음</small><canvas id="wgk-next" width="80" height="230"></canvas></div><div class="wgk-foes" id="wgk-foes"></div></div>
                 </div>
-                ${amP ? `<div class="wgk-ctl"><div class="wgk-lever" id="wgk-lever" aria-label="레버: 좌우로 움직이기, 아래로 당기면 내리기"><span class="wgk-lv-ar l">&lt;</span><span class="wgk-lv-ar r">&gt;</span><span class="wgk-lv-ar d">v</span><i class="wgk-knob" id="wgk-knob"></i></div><div class="wgk-btns"><button type="button" data-a="u" class="rt">회전</button><button type="button" data-a="h" class="hd">빠른 드롭</button></div></div>` : '<div class="wgo-spec">관전 중이에요</div>'}
+                ${amP ? `<div class="wgk-ctl"><div class="wgk-lever" id="wgk-lever" aria-label="레버: 좌우로 움직이기, 아래로 당기면 내리기"><span class="wgk-lv-ar l">&lt;</span><span class="wgk-lv-ar r">&gt;</span><span class="wgk-lv-ar d">v</span><i class="wgk-knob" id="wgk-knob"></i></div><div class="wgk-btns"><div class="wgk-row"><button type="button" data-a="u" class="rt">회전</button><button type="button" data-a="c" class="hl">홀드</button></div><div class="wgk-row"><button type="button" data-a="h" class="hd">빠른 드롭</button>${d.bm === 'item' ? '<button type="button" data-a="i" class="it" id="wgk-item" disabled>아이템<small>6줄마다</small></button>' : ''}</div></div></div>` : '<div class="wgo-spec">관전 중이에요</div>'}
             </div>`;
             WG.fit();
             const sizeWell = () => { const mid = document.querySelector('.wgk-mid'), well = document.querySelector('.wgk-well'); if(!mid || !well) return; const r = mid.getBoundingClientRect(), z = parseFloat(getComputedStyle($('online-ov')).zoom) || 1; const h = r.height / z - 8, w = r.width / z - 96; const ww = Math.max(120, Math.min(w, h / 2)); well.style.width = ww + 'px'; well.style.height = ww * 2 + 'px'; };
