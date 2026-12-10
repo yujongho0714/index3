@@ -18659,6 +18659,20 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 .wgc-fly .wgc-card .r i{font-style:normal;display:block;font-size:12px}
 .wgc-fly .wgc-card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px}
 .wgc-fly .wgc-card em{display:none}
+/* ===== 알까기 ===== */
+#online-ov .wgal-board{touch-action:none}
+#online-ov .wgal-in{position:absolute;inset:6%;touch-action:none}
+#online-ov .wgal-aim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+#online-ov .wgal-aim .ln{stroke-width:1.3;stroke-dasharray:2 1.2;stroke-linecap:round}
+#online-ov .wgal-aim .hd{fill:#fff;stroke:#000;stroke-width:.4}
+#online-ov .wgal-aim .bk{stroke:rgba(0,0,0,.35);stroke-width:.6}
+#online-ov .wgal-st{position:absolute;width:7.2%;height:7.2%;margin:-3.6% 0 0 -3.6%;background:url(assets/arcade/omok_black.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45));z-index:2}
+#online-ov .wgal-st.w{background-image:url(assets/arcade/omok_white.png)}
+#online-ov .wgal-st.sel{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+#online-ov .wgal-st.out{display:none}
+#online-ov .wgal-st.fall{display:block;animation:wgalFall .6s forwards}
+@keyframes wgalFall{to{transform:scale(.3);opacity:0}}
+#online-ov .wgal .wgm-p small{letter-spacing:1px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20000,7 +20014,7 @@ window.OX_Q = [
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
                 <div class="wgp-grid">${['olla', 'bell', 'ox'].map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'volley', 'cards'].map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'volley', 'cards', 'alkkagi'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -20447,6 +20461,7 @@ window.OX_Q = [
                 ${cell('bell', `우승 <em>${s('bell').w || 0}</em> · 최고 <em>${s('bell').best || 0}</em>점`)}
                 ${cell('ox', `우승 <em>${s('ox').w || 0}</em> · 최고 <em>${s('ox').best || 0}</em>문제`)}
                 ${cell('omok', `<em>${s('omok').w || 0}</em>승 <em>${Math.max(0, (s('omok').p || 0) - (s('omok').w || 0))}</em>패`)}
+                ${window.WG_GAMES.alkkagi ? cell('alkkagi', `<em>${s('alkkagi').w || 0}</em>승 · ${s('alkkagi').p || 0}판`) : ''}
                 ${window.WG_GAMES.cards ? cell('cards', `<em>${s('cards').w || 0}</em>승 · ${s('cards').p || 0}판`) : ''}
             </div>`;
     };
@@ -21529,6 +21544,232 @@ window.OX_Q = [
     /* 다시 하기: 이전 판 지우기 */
     const _again = WG.gmAgain;
     WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'cards') await Online.roomRef.child('oc').remove(); }catch(e){} return _again.apply(this, arguments); };
+})();
+
+/* ===== [2026-12-10] 알까기 (1대1, 봇 가능) ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    GAMES.alkkagi = { nm: '알까기', ic: A + (window.WG_ARC_ALK ? 'arc_alkkagi.png' : 'arc_omok.png'), cat: 'board', ready: true, sub: '돌을 튕겨 판 밖으로 · 1대1' };
+    /* 판 = 0~100 정사각형, 돌 반지름 R */
+    const R = 3.4, TURN_MS = 20000, MAXV = 2.7, FR = 0.982, STOP = 0.03;
+    const r2 = v => Math.round(v * 100) / 100;
+    function startPos(){
+        const s = [], xs = [18, 34, 50, 66, 82];
+        xs.forEach(x => s.push({ c: 'b', x, y: 84 }));
+        xs.forEach(x => s.push({ c: 'w', x, y: 16 }));
+        return s;
+    }
+    const onBoard = p => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100;
+    /* 한 걸음 물리: 마찰 + 돌끼리 튕기기, 판 밖으로 나가면 떨어짐 */
+    function step(S){
+        let moving = false;
+        for(const p of S){ if(p.out) continue; p.x += p.vx; p.y += p.vy; p.vx *= FR; p.vy *= FR; const sp = Math.hypot(p.vx, p.vy); if(sp < STOP){ p.vx = 0; p.vy = 0; } else moving = true; if(!onBoard(p)){ p.out = 1; p.vx = p.vy = 0; } }
+        for(let i = 0; i < S.length; i++) for(let j = i + 1; j < S.length; j++){
+            const a = S[i], b = S[j]; if(a.out || b.out) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+            if(d >= R * 2 || d === 0) continue;
+            const nx = dx / d, ny = dy / d, ov = R * 2 - d;
+            a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+            const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            if(rel > 0){ const k = rel * 0.96; a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; moving = true; S.hit = 1; }
+        }
+        return moving;
+    }
+    function prep(st){ return st.map(p => ({ c: p.c, x: p.x, y: p.y, vx: 0, vy: 0, out: p.out ? 1 : 0 })); }
+    function simulate(st, i, vx, vy){
+        const S = prep(st); S[i].vx = vx; S[i].vy = vy;
+        for(let t = 0; t < 1500; t++) if(!step(S)) break;
+        return S.map(p => ({ c: p.c, x: r2(p.x), y: r2(p.y), out: p.out || 0 }));
+    }
+    const count = (st, c) => st.filter(p => p.c === c && !p.out).length;
+
+    /* ---------- 방 설정 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'alkkagi'){ C.max = 2; }
+        _rqc();
+        if(C.game !== 'alkkagi') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '내 돌을 누른 채 뒤로 당겼다 놓으면 반대쪽으로 튕겨 나가요. 상대 돌을 판 밖으로 다 떨어뜨리면 이겨요! 내 돌이 떨어지지 않게 조심. 혼자면 봇과 해요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">한 수 시간</div><div class="wga-step"><b>20초</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>2명</b></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'alkkagi'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">알까기</span><span>1대1</span><span>돌 5개씩</span><span>한 수 20초</span>`; } };
+
+    /* ---------- 진행 ---------- */
+    GM.alkkagi = {
+        unit: '승',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 2);
+            if(ord.length !== 2) return toast('알까기는 2명이 해요 (봇도 돼요)');
+            const now = srvNow(), black = ord[Math.floor(Math.random() * 2)], white = ord.find(id => id !== black);
+            const upd = { status: 'playing', seats: ord, al: { s: startPos(), bl: black, wh: white, turn: black, n: 0, at: now + 2500, dl: now + 2500 + TURN_MS, shot: null, win: null, draw: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        shoot: async function(i, vx, vy, asId){
+            const me = asId || Online.myId; let err = '';
+            const sp = Math.hypot(vx, vy); if(sp > MAXV){ vx *= MAXV / sp; vy *= MAXV / sp; }
+            vx = r2(vx); vy = r2(vy);
+            try{
+                await Online.roomRef.transaction(room => {
+                    err = '';
+                    if(!room || !room.al || room.status !== 'playing'){ err = '게임이 끝났어요'; return; }
+                    const a = room.al; if(a.turn !== me){ err = '상대 차례예요'; return; }
+                    if(srvNow() < (a.at || 0)) return;
+                    const c = me === a.bl ? 'b' : 'w', p = a.s[i];
+                    if(!p || p.c !== c || p.out){ err = '내 돌을 골라요'; return; }
+                    const pre = a.s, fin = simulate(pre, i, vx, vy);
+                    a.n = (a.n || 0) + 1;
+                    a.shot = { i, vx, vy, pre, n: a.n, by: me, at: srvNow() };
+                    a.s = fin;
+                    const nb = count(fin, 'b'), nw = count(fin, 'w');
+                    /* 차례는 항상 번갈아 */
+                    const opp = c === 'b' ? 'w' : 'b', hitOpp = count(pre, opp) > count(fin, opp), lostMine = count(pre, c) > count(fin, c);
+                    const anim = 2200;
+                    if(!nb || !nw){
+                        room.status = 'ended'; room.endedAt = srvNow() + anim;
+                        if(!nb && !nw){ a.draw = 1; }
+                        else { const w = nb ? a.bl : a.wh; a.win = w; room.players[w].ok = 3; room.players[w].score = 1; }
+                        return room;
+                    }
+                    a.turn = me === a.bl ? a.wh : a.bl; a.hit = hitOpp ? 1 : 0;
+                    a.at = srvNow() + anim; a.dl = a.at + TURN_MS;
+                    return room;
+                });
+            }catch(e){ err = '튕기기 실패'; }
+            if(err && !asId) toast(err);
+            return !err;
+        },
+        tick: function(d){
+            const a = d.al; if(!a) return; const now = srvNow(), pl = d.players || {};
+            const tp = pl[a.turn];
+            if(tp && tp.cpu && WG._alBot !== a.turn + ':' + a.n && now >= (a.at || 0)){
+                WG._alBot = a.turn + ':' + a.n; const who = a.turn, n0 = a.n;
+                setTimeout(() => {
+                    const d2 = Online.lastData; if(!d2 || !d2.al || d2.al.n !== n0 || d2.status !== 'playing') return;
+                    const m = botShot(d2.al, who === d2.al.bl ? 'b' : 'w', (pl[who] || {}).lv || 'normal');
+                    if(m) GM.alkkagi.shoot(m.i, m.vx, m.vy, who);
+                }, 1000 + Math.random() * 1200);
+            }
+            if(now >= a.dl && WG._alTo !== a.n){
+                WG._alTo = a.n;
+                Online.roomRef.transaction(room => {
+                    if(!room || !room.al || room.status !== 'playing' || room.al.n !== a.n) return;
+                    const x = room.al; x.turn = x.turn === x.bl ? x.wh : x.bl; x.n = (x.n || 0) + 1; x.shot = null; x.at = srvNow(); x.dl = srvNow() + TURN_MS; return room;
+                });
+            }
+        },
+        rank: function(d){ const a = d.al || {}, st = a.s || []; return (d.seats || []).map(id => { const c = id === a.bl ? 'b' : 'w', n = count(st, c); return { id, v: a.win === id ? 1 : 0, sub: (c === 'b' ? '흑돌' : '백돌') + ' · ' + n + '개 남음' + (a.draw ? ' · 무승부' : '') }; }).sort((x, y) => y.v - x.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-alkkagi';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgm wgal">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgm-ps" id="wgal-ps"></div>
+                <div class="wgm-board wgal-board" id="wgal-board"><div class="wgal-in" id="wgal-in"><svg class="wgal-aim" id="wgal-aim" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div>
+                <div class="wgm-info" id="wgal-info"></div>
+            </div>`;
+            WG._alAnim = 0; WG._alSel = -1; WG._alShown = null;
+            const inEl = $('wgal-in');
+            for(let i = 0; i < 10; i++){ const e = document.createElement('i'); e.className = 'wgal-st'; e.dataset.i = i; inEl.appendChild(e); }
+            bindAim(inEl);
+            WG.fit();
+            clearInterval(WG._alT); WG._alT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'alkkagi' || d2.status !== 'playing'){ clearInterval(WG._alT); return; } WG.alInfo(d2); }, 300);
+        },
+        update: function(d){
+            const a = d.al || {}, pl = d.players || {};
+            if(!$('wgal-in')) return;
+            const ps = $('wgal-ps');
+            if(ps){
+                const st = a.s || [];
+                ps.innerHTML = [a.bl, a.wh].map(id => { const p = pl[id] || {}, c = id === a.bl ? 'b' : 'w'; return `<div class="wgm-p ${a.turn === id && d.status === 'playing' ? 'turn' : ''} ${id === Online.myId ? 'me' : ''}"><img class="st" src="${A}${c === 'b' ? 'omok_black' : 'omok_white'}.png" alt="">${WG.avHTML(p, 'wgm-av')}<span>${esc(p.name || '')}<small>${'●'.repeat(count(st, c))}${'○'.repeat(5 - count(st, c))}</small></span></div>`; }).join('<b class="vs">VS</b>');
+            }
+            /* 새 샷이면 애니메이션, 아니면 그대로 그리기 */
+            if(a.shot && WG._alShown !== a.shot.n){ WG._alShown = a.shot.n; playShot(a.shot, a.s); }
+            else if(!WG._alAnim) draw(a.s || []);
+            WG.alInfo(d);
+        }
+    };
+    function draw(st){
+        const els = document.querySelectorAll('#wgal-in .wgal-st');
+        st.forEach((p, i) => { const e = els[i]; if(!e) return; e.className = 'wgal-st ' + p.c + (p.out ? ' out' : '') + (i === WG._alSel ? ' sel' : ''); e.style.left = p.x + '%'; e.style.top = p.y + '%'; });
+    }
+    function playShot(shot, fin){
+        const S = prep(shot.pre); S[shot.i].vx = shot.vx; S[shot.i].vy = shot.vy;
+        const els = document.querySelectorAll('#wgal-in .wgal-st'); const gone = {};
+        WG._alAnim = 1; WG.sfx('hit');
+        const tick = () => {
+            if(!$('wgal-in')){ WG._alAnim = 0; return; }
+            let mv = false;
+            for(let k = 0; k < 3; k++){ S.hit = 0; if(step(S)) mv = true; if(S.hit) WG.sfx('stone'); }
+            S.forEach((p, i) => { const e = els[i]; if(!e) return; e.style.left = p.x + '%'; e.style.top = p.y + '%'; if(p.out && !gone[i]){ gone[i] = 1; e.classList.add('fall'); WG.sfx('die'); } });
+            if(mv) requestAnimationFrame(tick);
+            else { WG._alAnim = 0; draw(fin); const d = Online.lastData; if(d && d.al) GM.alkkagi.update(d); }
+        };
+        requestAnimationFrame(tick);
+    }
+    /* 조준: 내 돌을 누르고 뒤로 당겼다 놓기 */
+    function bindAim(inEl){
+        let drag = null;
+        const pt = e => { const r = inEl.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; };
+        const svg = $('wgal-aim');
+        inEl.addEventListener('pointerdown', e => {
+            const d = Online.lastData; if(!d || !d.al || d.status !== 'playing' || WG._alAnim) return;
+            const a = d.al; if(a.turn !== Online.myId) return toast('상대 차례예요');
+            if(srvNow() < (a.at || 0)) return;
+            const c = Online.myId === a.bl ? 'b' : 'w', q = pt(e);
+            let best = -1, bd = R * 2.6;
+            a.s.forEach((p, i) => { if(p.c !== c || p.out) return; const dd = Math.hypot(p.x - q.x, p.y - q.y); if(dd < bd){ bd = dd; best = i; } });
+            if(best < 0) return;
+            drag = { i: best, p: a.s[best] }; WG._alSel = best; draw(a.s);
+            inEl.setPointerCapture(e.pointerId); e.preventDefault();
+        });
+        inEl.addEventListener('pointermove', e => {
+            if(!drag) return; const q = pt(e), dx = drag.p.x - q.x, dy = drag.p.y - q.y, L = Math.min(30, Math.hypot(dx, dy));
+            const ang = Math.atan2(dy, dx), ex = drag.p.x + Math.cos(ang) * L * 1.6, ey = drag.p.y + Math.sin(ang) * L * 1.6, pw = L / 30;
+            svg.innerHTML = `<line x1="${drag.p.x}" y1="${drag.p.y}" x2="${ex}" y2="${ey}" class="ln" style="stroke:hsl(${120 - pw * 120},90%,55%)"/><circle cx="${ex}" cy="${ey}" r="1.4" class="hd"/><line x1="${drag.p.x}" y1="${drag.p.y}" x2="${q.x}" y2="${q.y}" class="bk"/>`;
+            drag.v = { ang, pw };
+        });
+        const end = () => {
+            if(!drag) return; const v = drag.v, i = drag.i; drag = null; svg.innerHTML = ''; WG._alSel = -1;
+            const d = Online.lastData; if(d && d.al) draw(d.al.s);
+            if(!v || v.pw < 0.08) return;
+            GM.alkkagi.shoot(i, Math.cos(v.ang) * v.pw * MAXV, Math.sin(v.ang) * v.pw * MAXV);
+        };
+        inEl.addEventListener('pointerup', end); inEl.addEventListener('pointercancel', () => { drag = null; svg.innerHTML = ''; });
+    }
+    /* 봇: 여러 방향을 시험해 보고 가장 좋은 샷 고르기 */
+    function botShot(a, c, lv){
+        const opp = c === 'b' ? 'w' : 'b', mine = [], theirs = [];
+        a.s.forEach((p, i) => { if(p.out) return; (p.c === c ? mine : theirs).push(i); });
+        if(!mine.length || !theirs.length) return null;
+        const tries = lv === 'easy' ? 6 : lv === 'hard' ? 40 : 18, noise = lv === 'easy' ? 0.22 : lv === 'hard' ? 0.03 : 0.09;
+        let best = null;
+        for(let k = 0; k < tries; k++){
+            const i = mine[Math.floor(Math.random() * mine.length)], t = a.s[theirs[Math.floor(Math.random() * theirs.length)]], p = a.s[i];
+            const ang = Math.atan2(t.y - p.y, t.x - p.x), pw = 0.55 + Math.random() * 0.45;
+            const vx = Math.cos(ang) * pw * MAXV, vy = Math.sin(ang) * pw * MAXV, fin = simulate(a.s, i, vx, vy);
+            const sc = (count(a.s, opp) - count(fin, opp)) * 10 - (count(a.s, c) - count(fin, c)) * 12 + Math.random();
+            if(!best || sc > best.sc) best = { i, ang, pw, sc };
+        }
+        const ang = best.ang + (Math.random() - 0.5) * noise * 2;
+        return { i: best.i, vx: Math.cos(ang) * best.pw * MAXV, vy: Math.sin(ang) * best.pw * MAXV };
+    }
+    WG.alInfo = function(d){
+        const a = d.al || {}, el = $('wgal-info'); if(!el) return;
+        if(d.status !== 'playing'){ el.textContent = a.draw ? '무승부!' : ((d.players || {})[a.win] || {}).name + ' 승리!'; return; }
+        const s = Math.max(0, Math.ceil((a.dl - srvNow()) / 1000)), mine = a.turn === Online.myId;
+        el.innerHTML = (srvNow() < (a.at || 0) ? '... · ' : '') + (mine ? '<b>내 차례</b> · 내 돌을 누른 채 뒤로 당겼다 놓아요' : esc(((d.players || {})[a.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
+    };
+    /* 다시 하기 */
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'alkkagi') await Online.roomRef.child('al').remove(); }catch(e){} return _again.apply(this, arguments); };
+    WG.alSim = simulate;
 })();
 </script>
 </body></html>
