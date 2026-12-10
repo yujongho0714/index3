@@ -22968,16 +22968,14 @@ window.OX_Q = [
         eq.nose = 'nose_basic';
         const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
         let hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
-        if(g === 'f' && hairId === 'hair_pink' && /^hat_(cap|beanie|bucket)$/.test(eq.hat || '')) hairId = 'hair_basic';
-        const hide = (eq.hat && WG.avFits(eq.hat, g)) ? await part(g, 'hide_' + eq.hat + '__' + hairId) : null;
+        const capOn = (eq.hat && /^hat_(cap|beanie|bucket)$/.test(eq.hat) && WG.avFits(eq.hat, g)) ? '_' + eq.hat.slice(4) : '';
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
-        const hb = await part(g, hairId + '_b__' + col); if(hb) x.drawImage(hide ? cut(hb, hide) : hb, 0, 0);
         const body = await part(g, 'body'); const bhd = eq.cloth ? await part(g, 'bhide_' + eq.cloth) : null; if(body) x.drawImage(bhd ? cut(body, bhd) : body, 0, 0);
         for(const k of ORDER){
-            const id = k === 'hair' ? hairId : eq[k]; if(!id) continue;
+            const id = k === 'hair' ? (look.nohair ? null : hairId) : eq[k]; if(!id) continue;
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
-            const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
-            x.drawImage(k === 'hair' && hide ? cut(im, hide) : im, 0, 0);
+            const im = await part(g, k === 'hair' ? id + capOn + '__' + col : id); if(!im) continue;
+            x.drawImage(im, 0, 0);
         }
         return c;
     };
@@ -23073,7 +23071,7 @@ window.OX_Q = [
         const key = 'ic_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         const eq = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee' };
         if(it.slot === 'col'){ eq.col = id; eq.hair = 'hair_brown'; } else eq[it.slot] = id;
-        const c = await WG.avCompose({ g, eq });
+        const c = await WG.avCompose({ g, eq, nohair: ['face', 'brow', 'mouth'].includes(it.slot) });
         const b = ICON_BOX[it.slot] || [0, 0, 292, 438], o = document.createElement('canvas'); o.width = 96; o.height = 96;
         const s = Math.min(96 / b[2], 96 / b[3]), w = b[2] * s, h = b[3] * s;
         o.getContext('2d').drawImage(c, b[0], b[1], b[2], b[3], (96 - w) / 2, (96 - h) / 2, w, h);
