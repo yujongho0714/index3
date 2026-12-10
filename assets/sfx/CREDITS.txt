@@ -1,0 +1,10 @@
+Sounds: pokemonbattlegrounds (non-commercial fan use)
+
+k2_*.mp3 (2026-12-10, 포켓 나이츠 타격음 · 타입 소리) — 모두 CC0 1.0 (자유 사용, 출처 표기 필요 없음)
+- untamedpixels "150 Combat Sound Effects" https://opengameart.org/content/150-combat-sound-effects
+  (원 출처: CoMiGo's Bleeps and Bloops, Kenney Impact Sounds / RPG Audio / Sci-fi Sounds 등, 모두 CC0)
+- Kenney "Impact Sounds" https://kenney.nl/assets/impact-sounds (CC0)
+잘라서(0.3~1.6초) 소리 크기를 맞추고 mp3 로 바꿈
+(12/10 수정) 레트로 삑 소리 계열을 Kenney Impact Sounds(CC0) 의 부드러운 타격음으로 바꾸고 전체 소리를 4dB 낮춤 · 원 출처 세부: lentikula Basic/Druid/Healing Spell Impacts (itch.io, CC0)
+
+el_*.mp3 (2026-12-10) — ElevenLabs 효과음 생성으로 유종호 님이 직접 만든 소리 (무료 요금제 · ElevenLabs 표기). 소리 크기 맞추고 앞 무음을 자름.

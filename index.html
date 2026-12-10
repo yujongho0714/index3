@@ -20298,8 +20298,8 @@ window.OX_Q = [
                     <div class="wgo-ch">${q.c.map((c, k) => `<span class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}"><i>${k + 1}</i>${esc(c)}</span>`).join('')}</div>
                     <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
                 if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; try{ Sound.play && Sound.play('ok'); }catch(e){} WG.reward(30, 15); }
-                    else if(mine && mine.lr != null && mine.lr !== 1){ try{ Sound.play && Sound.play('fail'); }catch(e){} } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(30, 15); }
+                    }
             }
             const ans = $('wgo-ans');
             if(ans){ const mk = oa[me]; ans.querySelectorAll('button').forEach(b => { const k = +b.dataset.k; b.classList.toggle('sel', mk === k); b.classList.toggle('ok', reveal && k === q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null; }); ans.classList.toggle('out', !!(pl[me] || {}).out); }
@@ -20418,7 +20418,7 @@ window.OX_Q = [
                     : `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 초성 맞히기${o.mode === 'gold' ? ' · 틀리면 탈락' : ''}</small><div class="big">${esc(q.cho || '')}</div><small>힌트: ${esc(q.hint || '')}</small>`;
                 bt.classList.remove('in'); void bt.offsetWidth; bt.classList.add('in');
                 if(!reveal){ const i = $('wgg-in'); if(i){ i.value = ''; i.disabled = !!(pl[me] || {}).out; } }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; try{ Sound.play && Sound.play('ok'); }catch(e){} WG.reward(40, 20); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(40, 20); } }
             }
             const seats = d.seats || [];
             const cnt = $('wgg-cnt'); if(cnt) cnt.innerHTML = reveal ? `맞힌 사람 <b>${seats.filter(id => (pl[id] || {}).lr === 1).length}</b>명` : `제출 <b>${alive(d).filter(id => ba[id] != null).length}</b> / ${alive(d).length}`;
@@ -20493,9 +20493,28 @@ window.OX_Q = [
         count: () => tone(N(72), 0, 0.12, 'square', 0.25),
         go:    () => { tone(N(84), 0, 0.25, 'square', 0.3); tone(N(79), 0, 0.25, 'square', 0.2); }
     };
-    WG.sfx = function(name, arg){ if(muted()) return; try{ const f = SFX[name]; if(f) f(arg); }catch(e){} };
+    /* [12/10] 녹음 효과음 (ElevenLabs, assets/sfx) — 있으면 이것을, 못 불러오면 칩 소리 */
+    const FILES = ['move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'];
+    const VOL = { move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75 };
+    const BUF = {}; let loading = false;
+    function loadAll(){
+        const a = ac(); if(!a || loading) return; loading = true;
+        FILES.forEach(k => fetch('assets/sfx/' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => a.decodeAudioData(b, ok, no))).then(buf => { BUF[k] = buf; }).catch(() => {}));
+    }
+    function playBuf(k){
+        const a = ac(), b = BUF[k]; if(!a || !b) return false;
+        const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = (VOL[k] || 0.9) / 0.35;
+        src.connect(g); g.connect(master); src.start(); return true;
+    }
+    const FILE_OF = (name, arg) => {
+        if(name === 'combo'){ const c = +arg || 2; return 'combo' + (c >= 15 ? 4 : c >= 10 ? 3 : c >= 5 ? 2 : 1); }
+        if(name === 'line') return (+arg || 1) >= 4 ? 'tetris' : 'line';
+        return name;
+    };
+    WG.sfx = function(name, arg){ if(muted()) return; try{ if(playBuf(FILE_OF(name, arg))) return; const f = SFX[name]; if(f) f(arg); }catch(e){} };
     /* 소리는 첫 터치 뒤에만 켜짐 (폰 규칙) */
-    document.addEventListener('pointerdown', () => ac(), { once: true });
+    document.addEventListener('pointerdown', () => { ac(); loadAll(); }, { once: true });
+    document.addEventListener('keydown', () => { ac(); loadAll(); }, { once: true });
 })();
 /* ===== [2026-12-10] 귀여운 외침 목소리: 녹음 파일(assets/arcade/voice/이름.mp3)이 있으면 그걸, 없으면 폰 내장 목소리를 높은 톤으로 ===== */
 (function(){
@@ -20512,9 +20531,9 @@ window.OX_Q = [
         try{ if(typeof Sound !== 'undefined' && Sound.muted) return; }catch(e){}
         const now = Date.now(); if(now - last < 350) return; last = now;
         const text = key === 'combo' && n ? n + ' 콤보!' : SAY[key]; if(!text) return;
-        if(missing[key]) return tts(text);
+        if(missing[key]) return;
         let a = cache[key]; if(!a){ a = cache[key] = new Audio('assets/arcade/voice/' + key + '.mp3'); a.onerror = () => { missing[key] = true; }; }
-        a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(() => { missing[key] = true; tts(text); });
+        a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(() => { missing[key] = true; });
     };
 })();
 
@@ -20657,7 +20676,7 @@ window.OX_Q = [
                     <p class="wgx-t">${esc(q.t || '')}</p>
                     ${reveal ? `<div class="wgx-ans ${q.a}">정답은 <b>${q.a === 'o' ? 'O' : 'X'}</b>${o.save ? ' · 모두 틀려서 아무도 탈락하지 않아요' : ''}</div>` : '<div class="wgo-tm"><i id="wgo-tm"></i></div>'}`;
                 if(!reveal){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; try{ Sound.play && Sound.play('ok'); }catch(e){} WG.reward(30, 15); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(30, 15); } }
             }
             const st = $('wgx-stage'); if(!st) return;
             st.classList.toggle('rev-o', reveal && q.a === 'o'); st.classList.toggle('rev-x', reveal && q.a === 'x');
@@ -21596,7 +21615,7 @@ window.OX_Q = [
         if(fx.t === 'play'){
             const c = fx.c, a = atkVal(c);
             if(fx.id !== Online.myId) flyCard(fx.id, c);
-            WG.sfx(a ? 'send' : 'stone');
+            WG.sfx(a ? 'send' : 'card');
             if(isJk(c)) pop('JOKER +' + a, 'atk');
             else if(a) pop('공격 +' + a, 'atk');
             else if(c[1] === '7') pop('무늬 바꾸기', '');
@@ -21604,10 +21623,10 @@ window.OX_Q = [
             else if(c[1] === 'Q') pop('방향 반대!', '');
             else if(c[1] === 'K') pop('한 번 더!', '');
         } else if(fx.t === 'draw'){
-            WG.sfx(fx.k > 1 ? 'warn' : 'hold');
+            WG.sfx(fx.k > 1 ? 'warn' : 'draw');
             if(fx.k > 1) pop(nm(fx.id) + ' ' + fx.k + '장 먹기', 'atk');
             if(fx.bk){ pop(nm(fx.id) + ' 파산!', 'atk'); WG.sfx('die'); }
-        } else if(fx.t === 'safe'){ pop('원카드!', 'one'); WG.sfx('item'); WG.voice && WG.voice('one'); }
+        } else if(fx.t === 'safe'){ pop('원카드!', 'one'); WG.sfx('correct'); WG.voice && WG.voice('one'); }
         else if(fx.t === 'catch'){ pop(nm(fx.id) + ' 먼저! ' + nm(fx.by) + ' 1장', 'atk'); WG.sfx('hit'); }
     }
     function flyCard(id, c){
@@ -21822,11 +21841,11 @@ window.OX_Q = [
     function playShot(shot, fin){
         const S = prep(shot.pre); S[shot.i].vx = shot.vx; S[shot.i].vy = shot.vy;
         const els = document.querySelectorAll('#wgal-in .wgal-st'); const gone = {};
-        WG._alAnim = 1; WG.sfx('hit');
+        WG._alAnim = 1; WG.sfx('flick');
         const tick = () => {
             if(!$('wgal-in')){ WG._alAnim = 0; return; }
             let mv = false;
-            for(let k = 0; k < 3; k++){ S.hit = 0; if(step(S)) mv = true; if(S.hit) WG.sfx('stone'); }
+            for(let k = 0; k < 3; k++){ S.hit = 0; if(step(S)) mv = true; if(S.hit) WG.sfx('flick'); }
             S.forEach((p, i) => { const e = els[i]; if(!e) return; e.style.left = VX(p.x) + '%'; e.style.top = VX(p.y) + '%'; if(p.out && !gone[i]){ gone[i] = 1; e.classList.add('fall'); WG.sfx('die'); } });
             if(mv) requestAnimationFrame(tick);
             else { WG._alAnim = 0; draw(fin); const d = Online.lastData; if(d && d.al) GM.alkkagi.update(d); }
@@ -22049,7 +22068,7 @@ window.OX_Q = [
             if(x.by && !seen[k]){
                 seen[k] = 1; el.classList.add('got'); const who = pl[x.by] || {};
                 el.innerHTML = `<span>${esc(x.t)}</span><em>${x.by === Online.myId ? (x.g ? '+3' : '+1') : esc(who.name || '')}</em>`;
-                if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'item' : 'line', 1); }
+                if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'coin' : 'pop'); }
                 else if(!x.bz) WG.sfx('move');
                 setTimeout(() => el.remove(), 700);
                 continue;
@@ -22282,6 +22301,7 @@ window.OX_Q = [
             banner.src = A + (win ? 'rb_victory' : 'rb_goodgame') + '.png';
             if(b) b.after(banner);
             if(b && win) b.style.display = 'none';
+            WG.sfx(win ? 'win' : 'point'); setTimeout(() => WG.sfx('coin'), 900);
             if(win){ for(let i = 0; i < 4; i++) setTimeout(() => WG.fxPop(box, 'victory', 15 + Math.random() * 70, 8 + Math.random() * 30), i * 450); }
             if(ic && win) ic.src = A + 'md_trophy.png';
         }
@@ -22302,7 +22322,7 @@ window.OX_Q = [
             const sig = d.startedAt + ':' + o.i; if(WG._otJ === sig) return; WG._otJ = sig;
             if(!(d.seats || []).includes(Online.myId)) return;
             const g = (o.gain || {})[Online.myId], k = !g ? 'j_timeover' : g.rk === 1 ? 'j_perfect' : g.rk === 2 ? 'j_great' : g.rk === 3 ? 'j_nice' : '';
-            if(k) WG.fxPop($('wgot-stage'), k, 50, 40);
+            if(k){ WG.fxPop($('wgot-stage'), k, 50, 40); WG.sfx(g ? 'correct' : 'wrong'); }
             if(g && g.rk <= 3) WG.fxPop($('wgot-stage'), 'sparkle', 50, 40, 220);
         };
     }
@@ -22317,7 +22337,7 @@ window.OX_Q = [
             const sig = gk + d.startedAt + ':' + o.i; if(WG._ringSig === sig) return; WG._ringSig = sig;
             const me = (d.players || {})[Online.myId]; if(!me || me.lr == null) return;
             const host = gk === 'olla' ? $('wgo-stage') : document.querySelector('.wgx-stage, .wgx');
-            if(me.lr === 1){ WG.fxPop(host, 'ring', 50, 45, 260); }
+            if(me.lr === 1){ WG.fxPop(host, 'ring', 50, 45, 260); WG.sfx('correct'); } else WG.sfx('wrong');
         };
     });
 
