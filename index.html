@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon@5.3.1/index.css">
 <meta charset="UTF-8">
 <!--
   © 2026 유종호 (용인대 정도 태권도 2관). All rights reserved.
@@ -18806,16 +18807,16 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov.wg3 .wgd-av{position:absolute;left:4%;right:4%;bottom:44%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;top:4%}
 #online-ov.wg3 .wgd-av img{width:100%;height:auto;display:block}
 #online-ov.wg3 .wgd-av .wg-bot,#online-ov.wg3 .wgd-av .wg-av{width:70%;max-height:none}
-#online-ov.wg3 .wgd-desk{position:absolute;left:50%;bottom:0;height:46%;max-width:100%;transform:translateX(-50%);aspect-ratio:907/692;background:center/100% 100% no-repeat}
+#online-ov.wg3 .wgd-desk{position:absolute;left:50%;bottom:0;max-width:100%;transform:translateX(-50%);aspect-ratio:907/692;background:center/100% 100% no-repeat}
 #online-ov.wg3 .wgd-tag{position:absolute;display:flex;min-height:14px}
 #online-ov.wg3 .wgd-rk{flex:none;height:100%;display:grid;place-items:center;border-right:1px solid #d7b25a;background:rgba(255,255,255,.08)}
 #online-ov.wg3 .wgd-rk img{width:70%;height:70%;object-fit:contain;image-rendering:pixelated}
 #online-ov.wg3 .wgd-tag b{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 4cqw;overflow:hidden}
-#online-ov.wg3 .wgd-tag b span{color:#fff;font-size:10.5cqw;font-weight:900;white-space:nowrap;line-height:1;text-shadow:0 1px 0 #000}
-#online-ov.wg3 .wgd-sc{position:absolute;display:flex;justify-content:center;align-items:center;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+#online-ov.wg3 .wgd-tag b span{color:#fff;font-size:10.5cqw;font-family:"Do Hyeon",Pretendard,sans-serif;font-weight:400;white-space:nowrap;line-height:1;text-shadow:0 1px 0 #000}
+#online-ov.wg3 .wgd-sc{position:absolute;display:flex;justify-content:center;align-items:center;gap:1%;container-type:size;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
 #online-ov.wg3 .wgd-sc.bump{animation:wgdBump .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes wgdBump{40%{transform:scale(1.22)}100%{transform:scale(1)}}
-#online-ov.wg3 .wgd-dg{display:block;height:58%;aspect-ratio:96/124;overflow:hidden;position:relative}
+#online-ov.wg3 .wgd-dg{display:block;height:min(80cqh,25cqw);flex:none;aspect-ratio:96/124;overflow:hidden;position:relative}
 #online-ov.wg3 .wgd-dg > i{position:absolute;left:0;top:0;width:100%;height:1000%;background:url(assets/arcade/av/w/digits.webp) 0 0/100% 100% no-repeat;transition:transform .12s linear}
 #online-ov.wg3 .wgd-x{position:absolute;right:2%;top:-8%;font-style:normal;font-weight:900;color:#ffd23f;font-size:13px;text-shadow:0 1px 0 #000}
 #online-ov.wg3 .wg-fig.wgd.act .wgd-bg{box-shadow:inset 0 0 0 3px #ffd23f,0 0 12px rgba(255,210,63,.6)}
@@ -18888,6 +18889,9 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wgot-cl .wgo-n em{font-style:normal;color:#ffd23f}
 #online-ov .wgot-lane.me .wgo-n{background:#e86a00}
 #online-ov .wgot-cl .wgot-rk{right:-4px;top:-8px}
+
+#wgav-shop,#wgav-gotm{font-family:Pretendard,sans-serif}
+#wgav-shop button,#wgav-shop b,#wgav-shop h2,#wgav-shop h3,#wgav-gotm b,#wgav-gotm h2{font-family:"Do Hyeon",Pretendard,sans-serif;font-weight:400}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22930,22 +22934,20 @@ window.OX_Q = [
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const part = (g, nm) => (MAN && MAN.has(g + '_' + nm)) ? img(A + g + '_' + nm + '.webp') : Promise.resolve(null);
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; if(it.only && it.only !== g) return false; if(['col', 'bg', 'desk'].includes(it.slot)) return true; return !MAN || MAN.has(g + '_' + (it.slot === 'hair' ? id + '__black' : id)); };
-    const ORDER = ['cloth', 'face', 'brow', 'mouth', 'ear', 'hair', 'glasses', 'hat'];
+    const ORDER = ['cloth', 'face', 'brow', 'mouth', 'glasses', 'ear', 'hair', 'hat'];
+    const cut = (im, hide) => { const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); return t; };
     WG.avCompose = async function(look, W, H){
         await manP;
         const g = look.g || 'm', eq = look.eq || {}, col = (BY[eq.col] || {}).col || 'black';
         const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
+        const hide = (eq.hat && WG.avFits(eq.hat, g)) ? await part(g, 'hide_' + eq.hat) : null;
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
         const body = await part(g, 'body'); if(body) x.drawImage(body, 0, 0);
-        const bh = await part(g, 'bodyhair__' + col); if(bh) x.drawImage(bh, 0, 0);
+        const bh = await part(g, 'bodyhair__' + col); if(bh) x.drawImage(hide ? cut(bh, hide) : bh, 0, 0);
         for(const k of ORDER){
             const id = eq[k]; if(!id || !WG.avFits(id, g)) continue;
             const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
-            if(k === 'hair' && eq.hat){
-                const hide = await part(g, 'hide_' + eq.hat);
-                if(hide){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); x.drawImage(t, 0, 0); continue; }
-            }
-            x.drawImage(im, 0, 0);
+            x.drawImage(k === 'hair' && hide ? cut(im, hide) : im, 0, 0);
         }
         return c;
     };
@@ -22983,7 +22985,7 @@ window.OX_Q = [
 
     /* ---------- 끝말잇기 자리: 점수 데스크 + 숫자 굴리기 ---------- */
     const PREV = {};
-    WG.deskStyle = d => { const l = DL[d] || DL.desk_blue; return `background-image:url(${A}${d}.webp);aspect-ratio:${l.ar}`; };
+    WG.deskStyle = d => { const l = DL[d] || DL.desk_blue; return `background-image:url(${A}${d}.webp);aspect-ratio:${l.ar};width:${Math.min(92, 69 * l.ar).toFixed(1)}%`; };
     WG.deskPos = (d, k) => { const r = (DL[d] || DL.desk_blue)[k]; return `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`; };
     const digits = (v, pid) => String(Math.max(0, v | 0)).padStart(5, '0').slice(-5).split('').map(d => `<i class="wgd-dg"><i style="transform:translateY(${-d * 10}%)"></i></i>`).join('');
     const _pCard = OnlineUI.pCardHTML.bind(OnlineUI);
