@@ -20313,6 +20313,26 @@ window.OX_Q = [
     /* 소리는 첫 터치 뒤에만 켜짐 (폰 규칙) */
     document.addEventListener('pointerdown', () => ac(), { once: true });
 })();
+/* ===== [2026-12-10] 귀여운 외침 목소리: 녹음 파일(assets/arcade/voice/이름.mp3)이 있으면 그걸, 없으면 폰 내장 목소리를 높은 톤으로 ===== */
+(function(){
+    if(!window.WG) return;
+    const SAY = { combo: '콤보!', tspin: '티 스핀!', b2b: '백 투 백!', pc: '퍼펙트!', ko: '케이오!', tetris: '포 라인!', go: '시작!', win: '승리!' };
+    const cache = {}, missing = {}; let last = 0;
+    function tts(text){
+        try{ const ss = window.speechSynthesis; if(!ss) return; ss.cancel();
+            const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.pitch = 2; u.rate = 1.25; u.volume = 1;
+            const v = ss.getVoices().filter(x => /ko/i.test(x.lang)); const f = v.find(x => /female|여|yuna|sun|heami|kyuri/i.test(x.name)) || v[0]; if(f) u.voice = f;
+            ss.speak(u); }catch(e){}
+    }
+    WG.voice = function(key, n){
+        try{ if(typeof Sound !== 'undefined' && Sound.muted) return; }catch(e){}
+        const now = Date.now(); if(now - last < 350) return; last = now;
+        const text = key === 'combo' && n ? n + ' 콤보!' : SAY[key]; if(!text) return;
+        if(missing[key]) return tts(text);
+        let a = cache[key]; if(!a){ a = cache[key] = new Audio('assets/arcade/voice/' + key + '.mp3'); a.onerror = () => { missing[key] = true; }; }
+        a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(() => { missing[key] = true; tts(text); });
+    };
+})();
 
 
 /* ===== [2026-12-10] 프로필 전적 창 · OX 서바이벌 · 오목 ===== */
@@ -20681,6 +20701,7 @@ window.OX_Q = [
             WG.sfx(pc ? 'pc' : tspin ? 'tspin' : n === 4 ? 'tetris' : 'line', n);
             if(b2b) setTimeout(() => WG.sfx('b2b'), 160);
             if(E.combo >= 2) setTimeout(() => WG.sfx([5, 10, 15].includes(E.combo) ? 'tier' : 'combo', E.combo), 120);
+            setTimeout(() => WG.voice(pc ? 'pc' : tspin ? 'tspin' : b2b ? 'b2b' : n === 4 ? 'tetris' : E.combo >= 2 ? 'combo' : '', E.combo), 250);
             if(atk) attack(atk);
             /* 아이템전: 6줄마다 아이템 하나 (최대 2개) */
             if(E.items){ E.itemLn = (E.itemLn || 0) + n; while(E.itemLn >= 6){ E.itemLn -= 6; if(E.bag2.length < 2) E.bag2.push(Object.keys(ITEMS)[Math.floor(Math.random() * 4)]); } drawItems(); }
@@ -20819,7 +20840,7 @@ window.OX_Q = [
         if(Date.now() < (E.darkUntil || 0)){ ctx.fillStyle = 'rgba(5,3,12,.93)'; ctx.fillRect(0, cv.height * 0.15, cv.width, cv.height * 0.6); }
         const sc = $('wgk-sc'); if(sc) sc.textContent = E.sc.toLocaleString();
         const ln = $('wgk-ln'); if(ln) ln.textContent = E.ln;
-        const ko = $('wgk-ko'); if(ko){ const d2 = Online.lastData, k = (((d2 || {}).players || {})[Online.myId] || {}).ko || 0; if(+ko.textContent < k){ const w = document.querySelector('.wgk-well'); if(w){ const e = document.createElement('div'); e.className = 'wgk-pop'; e.innerHTML = LOGO.ko.complete && LOGO.ko.naturalWidth ? `<img class="lg" src="${LOGO.ko.src}" alt="KO">` : '<b>K.O.!</b>'; w.appendChild(e); setTimeout(() => e.remove(), 1200); } WG.sfx('ko'); } ko.textContent = k; }
+        const ko = $('wgk-ko'); if(ko){ const d2 = Online.lastData, k = (((d2 || {}).players || {})[Online.myId] || {}).ko || 0; if(+ko.textContent < k){ const w = document.querySelector('.wgk-well'); if(w){ const e = document.createElement('div'); e.className = 'wgk-pop'; e.innerHTML = LOGO.ko.complete && LOGO.ko.naturalWidth ? `<img class="lg" src="${LOGO.ko.src}" alt="KO">` : '<b>K.O.!</b>'; w.appendChild(e); setTimeout(() => e.remove(), 1200); } WG.sfx('ko'); WG.voice('ko'); } ko.textContent = k; }
         const wr = $('wgk-warn'); if(wr) wr.classList.toggle('on', E.pend > 0);
         if(E.dead){ const o = $('wgk-over'); if(o) o.classList.add('on'); }
     }
