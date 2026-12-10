@@ -22846,7 +22846,7 @@ window.OX_Q = [
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
         ['hair', '헤어'], ['col', '염색'], ['cloth', '옷'], ['hat', '모자'], ['glasses', '안경'], ['ear', '귀걸이'],
-        ['face', '눈'], ['brow', '눈썹'], ['mouth', '입'], ['back', '날개'], ['bg', '배경'], ['desk', '데스크']
+        ['face', '눈'], ['mouth', '입'], ['back', '날개'], ['bg', '배경'], ['desk', '데스크']
     ];
     const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 0, '#ffb020'] };
     const I = [];
@@ -22900,11 +22900,6 @@ window.OX_Q = [
     add('eyes_big', 'face', '반짝이는 큰 눈', 'r');
     add('eyes_sleepy', 'face', '나른한 눈', 'n');
     add('eyes_fierce', 'face', '장난꾸러기 눈', 'e');
-    add('brow_basic', 'brow', '기본 눈썹', 'n', { free: 1 });
-    add('brow_cool', 'brow', '쿨한 눈썹', 'n');
-    add('brow_big', 'brow', '동그란 눈썹', 'n');
-    add('brow_sleepy', 'brow', '처진 눈썹', 'n');
-    add('brow_fierce', 'brow', '치켜뜬 눈썹', 'r');
     add('mouth_basic', 'mouth', '기본 미소', 'n', { free: 1 });
     add('mouth_cool', 'mouth', '씩 웃는 입', 'r');
     add('mouth_big', 'mouth', '활짝 웃는 입', 'n');
@@ -22936,10 +22931,10 @@ window.OX_Q = [
     WG.AV = { I, BY, SLOTS, GR, DL };
 
     /* ---------- 내 상태 ---------- */
-    const BASE = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee', desk: 'desk_blue', face: 'eyes_basic', brow: 'brow_basic', mouth: 'mouth_basic' };
+    const BASE = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee', desk: 'desk_blue', face: 'eyes_basic', mouth: 'mouth_basic' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
-    const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'brow_fierce', face_mouth_grin: 'mouth_big' };
-    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
+    const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
+    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
     WG.avFixLook = fixEq;
     let S; try{ S = JSON.parse(localStorage.getItem('wg_av2') || 'null'); }catch(e){}
     if(!S || !S.eq) S = JSON.parse(JSON.stringify(DEF));
@@ -22960,7 +22955,7 @@ window.OX_Q = [
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const part = (g, nm) => (MAN && MAN.has(g + '_' + nm)) ? img(A + g + '_' + nm + '.webp') : Promise.resolve(null);
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; if(it.only && it.only !== g) return false; if(['col', 'bg', 'desk'].includes(it.slot)) return true; return !MAN || MAN.has(g + '_' + (it.slot === 'hair' ? id + '__black' : id)); };
-    const ORDER = ['cloth', 'nose', 'face', 'brow', 'mouth', 'ear', 'glasses', 'hair', 'hat'];
+    const ORDER = ['cloth', 'nose', 'face', 'mouth', 'glasses', 'hair', 'ear', 'hat'];
     const cut = (im, hide) => { const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); return t; };
     WG.avCompose = async function(look, W, H){
         await manP;
