@@ -18804,8 +18804,8 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 /* ===== [2026-12-10] 아바타 · 점수 데스크 · 꾸미기 상점 ===== */
 #online-ov.wg3 .wg-fig.wgd{max-width:96px;aspect-ratio:100/150;justify-content:flex-end;container-type:inline-size}
 #online-ov.wg3 .wgd-bg{position:absolute;left:4%;right:4%;top:0;bottom:30%;border-radius:8px 8px 0 0;background:#1b2b5a center/cover;box-shadow:inset 0 0 0 2px rgba(10,18,48,.7)}
-#online-ov.wg3 .wgd-av{position:absolute;left:4%;right:4%;bottom:44%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;top:4%}
-#online-ov.wg3 .wgd-av img{width:100%;height:auto;display:block}
+#online-ov.wg3 .wgd-av{position:absolute;left:0;right:0;bottom:41%;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;top:1%}
+#online-ov.wg3 .wgd-av img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;display:block}
 #online-ov.wg3 .wgd-av .wg-bot,#online-ov.wg3 .wgd-av .wg-av{width:70%;max-height:none}
 #online-ov.wg3 .wgd-desk{position:absolute;left:50%;bottom:0;max-width:100%;transform:translateX(-50%);aspect-ratio:907/692;background:center/100% 100% no-repeat}
 #online-ov.wg3 .wgd-tag{position:absolute;display:flex;min-height:14px}
@@ -22873,6 +22873,16 @@ window.OX_Q = [
     add('cloth_denim', 'cloth', '청재킷 · 줄무늬 티', 'n');
     add('cloth_leather', 'cloth', '라이더 가죽재킷', 'r');
     add('cloth_vest', 'cloth', '보타이 조끼', 'e');
+    add('cloth_king', 'cloth', '임금님 망토', 'l', { raid: 1 });
+    add('cloth_gonryong', 'cloth', '곤룡포', 'l', { raid: 1 });
+    add('cloth_knight', 'cloth', '기사 갑옷', 'e');
+    add('cloth_wizard', 'cloth', '마법사 로브', 'e');
+    add('cloth_pirate', 'cloth', '해적 선장 코트', 'e');
+    add('cloth_ninja', 'cloth', '닌자복', 'r');
+    add('cloth_sailor', 'cloth', '세일러복', 'r');
+    add('cloth_soccer', 'cloth', '축구 유니폼', 'n');
+    add('cloth_bear', 'cloth', '곰돌이 잠옷', 'r');
+    add('cloth_santa', 'cloth', '산타 옷', 'r');
     add('hat_cap', 'hat', '검은 야구모자', 'n');
     add('hat_beanie', 'hat', '머스타드 비니', 'r');
     add('hat_bucket', 'hat', '데님 버킷햇', 'r');
@@ -22973,8 +22983,8 @@ window.OX_Q = [
     /* 자리용 상반신 (명치선까지) */
     WG.avBust = async function(look, w){
         const c = await WG.avCompose(look); w = w || 146;
-        const o = document.createElement('canvas'); o.width = w; o.height = Math.round(w * 280 / 292);
-        o.getContext('2d').drawImage(c, 0, 8, 292, 280, 0, 0, o.width, o.height);
+        const o = document.createElement('canvas'); o.width = w; o.height = Math.round(w * 335 / 292);
+        o.getContext('2d').drawImage(c, 0, 10, 292, 335, 0, 0, o.width, o.height);
         return o;
     };
     WG._avNew = '';
@@ -23082,7 +23092,7 @@ window.OX_Q = [
         const sel = SH.sel && BY[SH.sel];
         let foot = '';
         if(sel){
-            if(has(sel.id)) foot = `<button type="button" class="wgav-btn b" onclick="WG.shopWear('${sel.id}')">${S.eq[sel.slot] === sel.id ? '벗기' : '입기'}</button>` + (!sel.free && (S.own[sel.id] || 0) > 0 ? `<button type="button" class="wgav-btn o" onclick="WG.shopSell('${sel.id}')">팔기 +${sel.sell.toLocaleString()}</button>` : '');
+            if(has(sel.id)) foot = `<button type="button" class="wgav-btn b" onclick="WG.shopWear('${sel.id}')">${S.eq[sel.slot] === sel.id ? (BASE[sel.slot] ? '착용 중' : '벗기') : '입기'}</button>` + (!sel.free && (S.own[sel.id] || 0) > 0 ? `<button type="button" class="wgav-btn o" onclick="WG.shopSell('${sel.id}')">팔기 +${sel.sell.toLocaleString()}</button>` : '');
             else if(sel.raid) foot = `<div class="wgav-note">보스레이드 순위 보상으로만 얻을 수 있어요</div>`;
             else foot = `<button type="button" class="wgav-btn o" onclick="WG.shopBuy('${sel.id}')">사기 ${sel.price.toLocaleString()}골드</button>`;
         }
@@ -23109,7 +23119,7 @@ window.OX_Q = [
     };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixEq(S); SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         SH.try = Object.assign({}, SH.try || {}); SH.try[it.slot] = id;
@@ -23132,7 +23142,7 @@ window.OX_Q = [
     };
     WG.shopSell = function(id){
         const it = BY[id]; if(!it || it.free || !(S.own[id] > 0)) return;
-        S.own[id]--; if(!S.own[id]){ delete S.own[id]; if(S.eq[it.slot] === id) delete S.eq[it.slot]; }
+        S.own[id]--; if(!S.own[id]){ delete S.own[id]; if(S.eq[it.slot] === id){ if(BASE[it.slot]) S.eq[it.slot] = BASE[it.slot]; else delete S.eq[it.slot]; } }
         WG.shopWear('hair_basic', true);
         try{ LOOT.addGold(it.sell); }catch(e){}
         S.at = Date.now(); save(); toast(it.nm + ' 팔았어요 +' + it.sell.toLocaleString()); SH.sel = null; WG.shopDraw();
