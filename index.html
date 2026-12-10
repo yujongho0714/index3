@@ -18793,6 +18793,12 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 :is(#online-ov[data-wgt="white"],#online-ov[data-wgt="lsky"],#online-ov[data-wgt="pink"],#online-ov[data-wgt="yellow"],#online-ov[data-wgt="mint"]) .wga-chat-log .c5{color:#c2410c}
 #online-ov .wgg-bt .nsq{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:21px;line-height:1.25;color:#fbfbf2;margin:2px 0 4px}
 #online-ov .wgg-bt .nsq+.big{font-size:34px}
+/* 혼자 연습 단추 */
+#online-ov .wgb-act .solo{background:#7c5cff;color:#fff}
+html.wg-arcade-home #online-ov .wgb-act{flex-wrap:wrap}
+html.wg-arcade-home #online-ov .wgb-act .wgb-big{flex:1 1 40%;white-space:nowrap}
+html.wg-arcade-home #online-ov .wgb-act{gap:8px 10px;padding-top:10px;padding-bottom:12px}
+html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;height:auto!important;bottom:0}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -18842,7 +18848,7 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
     WG.fit = function(){
         const ov = $('online-ov'), el = document.querySelector('#online-ov .wg-scr'); if(!ov || !el) return;
         const z = parseFloat(getComputedStyle(ov).zoom) || 1;
-        el.style.height = Math.floor(window.innerHeight / z) + 'px';
+        el.style.height = Math.floor((ov.getBoundingClientRect().height || window.innerHeight) / z) + 'px';
         el.style.width = Math.floor(window.innerWidth / z) + 'px';
     };
     window.addEventListener('resize', () => { try{ WG.fit(); }catch(e){} });
@@ -22663,6 +22669,88 @@ window.OX_Q = [
         const scr = document.querySelector('#online-content .wg-scr.wg-a');
         if(scr && !scr.querySelector('.wga-roombg')){ const bg = document.createElement('div'); bg.className = 'wga-roombg'; scr.prepend(bg); scr.classList.add('has-roombg'); }
     };
+})();
+
+/* ===== [2026-12-10] 첫 화면 = 끝말 오락실 · 예전 메뉴(RPG)는 숨겨 보관(?rpg=1 로만) · 혼자 연습 방 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG) return;
+    const WG = window.WG, $ = id => document.getElementById(id);
+    let offline = false; try{ offline = typeof OFFLINE_BAKED !== 'undefined' && OFFLINE_BAKED; }catch(e){}
+    const q = new URLSearchParams(location.search);
+    if(q.get('rpg') === '1'){ try{ sessionStorage.setItem('wg_rpg', '1'); }catch(e){} }
+    const rpgOk = () => { try{ return sessionStorage.getItem('wg_rpg') === '1'; }catch(e){ return false; } };
+    WG.arcadeHome = !offline && !rpgOk();
+    if(!WG.arcadeHome) return;
+    document.documentElement.classList.add('wg-arcade-home');
+
+    /* 오락실을 닫으면 다시 오락실로 (예전 메뉴는 안 보이게) */
+    const _close = OnlineUI.close.bind(OnlineUI);
+    OnlineUI.close = function(){
+        const r = _close.apply(this, arguments);
+        setTimeout(() => { try{ if(!Online.code) OnlineUI.open(); }catch(e){} }, 60);
+        return r;
+    };
+    /* 처음 열 때 바로 오락실 */
+    const boot = () => {
+        try{ ['jd-inst-bar'].forEach(() => {}); OnlineUI.open(); }catch(e){ setTimeout(boot, 800); }
+    };
+    /* 「앱으로 설치하기」 띠가 보이면 오락실을 그만큼 아래로 */
+    setInterval(() => { const bar = $('jd-inst-bar'), on = !!(bar && bar.classList.contains('on') && bar.offsetHeight); const was = document.documentElement.classList.contains('wg-inst-on'); document.documentElement.classList.toggle('wg-inst-on', on); if(on) document.documentElement.style.setProperty('--wg-inst', bar.offsetHeight + 'px'); if(was !== on) try{ WG.fit(); }catch(e){} }, 700);
+    if(document.readyState === 'complete') setTimeout(boot, 600); else window.addEventListener('load', () => setTimeout(boot, 600));
+
+    /* 로비 머리: 닫기(X) 대신 아무것도 없게, 「혼자 연습」 단추 넣기 */
+    const _lobby = WG.renderLobby;
+    WG.renderLobby = function(){
+        const r = _lobby.apply(this, arguments);
+        const x = document.querySelector('.wgb-head .wgb-ib[aria-label="닫기"]'); if(x) x.remove();
+        const act = document.querySelector('.wgb-act');
+        if(act && !act.querySelector('.solo')){
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-big pxbox solo'; b.textContent = '혼자 연습';
+            b.onclick = () => { WG.solo = true; WG.pickGame(); };
+            act.prepend(b);
+        }
+        WG.solo = false;
+        return r;
+    };
+    /* 게임 고르기에서 뒤로 가면 혼자 연습 표시를 지움 */
+    const _pick = WG.pickGame;
+    WG.pickGame = function(){
+        const r = _pick.apply(this, arguments);
+        if(WG.solo){ const h = document.querySelector('.wgp .wgb-head h1'); if(h) h.textContent = '혼자 연습 · 무슨 게임?'; }
+        return r;
+    };
+    /* 혼자 연습 방: 방 목록에 안 보이고, 만들자마자 봇이 들어옴 */
+    const _create = Online.createRoom2.bind(Online);
+    Online.createRoom2 = async function(o){
+        const solo = !!WG.solo;
+        if(solo) o = Object.assign({}, o, { title: (o.title || '혼자 연습').slice(0, 16) });
+        const r = await _create(o);
+        if(solo && Online.code && Online.roomRef){
+            try{ await Online.roomRef.update({ solo: true }); }catch(e){}
+            try{ WG.dropLobby(Online.code); }catch(e){}
+            setTimeout(() => { try{ WG.addBot('normal'); }catch(e){} }, 700);
+        }
+        WG.solo = false;
+        return r;
+    };
+    const _sum = WG.summaryFromRoom;
+    WG.summaryFromRoom = function(code, r){ if(r && r.solo) return null; return _sum.apply(this, arguments); };
+})();
+
+/* [v157] 끝말잇기 RPG의 자동사냥(메인·낮은 곳)은 잠시 막아 둬요 — ?rpg=1 로 열어도 막힘 */
+(function(){
+    const msg = '자동사냥은 지금 쉬는 중이에요';
+    const lock = () => {
+        const L = window.LOOT; if(!L || L._ahOff) return !!(L && L._ahOff);
+        L.autoOpen = function(){ try{ toast(msg); }catch(_){ } };
+        L.autoLow = function(){ try{ toast(msg); }catch(_){ } };
+        L._ahOff = true; return true;
+    };
+    const t = setInterval(() => { if(lock()) clearInterval(t); }, 300);
+    lock();
+    const st = document.createElement('style');
+    st.textContent = '#lt-ah,#st-auto,.th-tools button[data-a="auto"]{display:none!important}';
+    (document.head || document.documentElement).appendChild(st);
 })();
 </script>
 </body></html>
