@@ -22858,6 +22858,27 @@ window.OX_Q = [
     add('hair_silver', 'hair', '가르마 · 롱웨이브', 'r');
     add('hair_blue', 'hair', '울프컷 · 땋은머리', 'r');
     add('hair_slick', 'hair', '올백 · 당고머리', 'e');
+    add('hair_basic_cap', 'hair', '야구모자 · 기본 머리', 'n');
+    add('hair_brown_cap', 'hair', '야구모자 · 펌 · 포니테일', 'n');
+    add('hair_red_cap', 'hair', '야구모자 · 레이어드 · 단발', 'n');
+    add('hair_pink_cap', 'hair', '야구모자 · 스파이크 · 트윈테일', 'r');
+    add('hair_silver_cap', 'hair', '야구모자 · 가르마 · 롱웨이브', 'r');
+    add('hair_blue_cap', 'hair', '야구모자 · 울프컷 · 땋은머리', 'r');
+    add('hair_slick_cap', 'hair', '야구모자 · 올백 · 당고머리', 'n');
+    add('hair_basic_beanie', 'hair', '비니 · 기본 머리', 'r');
+    add('hair_brown_beanie', 'hair', '비니 · 펌 · 포니테일', 'r');
+    add('hair_red_beanie', 'hair', '비니 · 레이어드 · 단발', 'r');
+    add('hair_pink_beanie', 'hair', '비니 · 스파이크 · 트윈테일', 'r');
+    add('hair_silver_beanie', 'hair', '비니 · 가르마 · 롱웨이브', 'r');
+    add('hair_blue_beanie', 'hair', '비니 · 울프컷 · 땋은머리', 'r');
+    add('hair_slick_beanie', 'hair', '비니 · 올백 · 당고머리', 'r');
+    add('hair_basic_bucket', 'hair', '버킷햇 · 기본 머리', 'r');
+    add('hair_brown_bucket', 'hair', '버킷햇 · 펌 · 포니테일', 'r');
+    add('hair_red_bucket', 'hair', '버킷햇 · 레이어드 · 단발', 'r');
+    add('hair_pink_bucket', 'hair', '버킷햇 · 스파이크 · 트윈테일', 'r');
+    add('hair_silver_bucket', 'hair', '버킷햇 · 가르마 · 롱웨이브', 'r');
+    add('hair_blue_bucket', 'hair', '버킷햇 · 울프컷 · 땋은머리', 'r');
+    add('hair_slick_bucket', 'hair', '버킷햇 · 올백 · 당고머리', 'r');
     [['black', '검정', 'n', 1], ['brown', '갈색', 'n'], ['blonde', '금발', 'r'], ['red', '빨강', 'r'], ['blue', '파랑', 'r'],
      ['pink', '분홍', 'e'], ['mint', '민트', 'e'], ['silver', '은발', 'e'], ['purple', '보라', 'e']]
         .forEach(c => add('col_' + c[0], 'col', c[1] + ' 염색', c[2], { col: c[0], free: c[3] }));
@@ -22883,9 +22904,6 @@ window.OX_Q = [
     add('cloth_soccer', 'cloth', '축구 유니폼', 'n');
     add('cloth_bear', 'cloth', '곰돌이 잠옷', 'r');
     add('cloth_santa', 'cloth', '산타 옷', 'r');
-    add('hat_cap', 'hat', '검은 야구모자', 'n');
-    add('hat_beanie', 'hat', '머스타드 비니', 'r');
-    add('hat_bucket', 'hat', '데님 버킷햇', 'r');
     add('hat_ribbon', 'hat', '빨간 리본', 'r');
     add('hat_catear', 'hat', '분홍 고양이 귀', 'e');
     add('hat_bunny', 'hat', '토끼 귀 머리띠', 'e');
@@ -22934,7 +22952,7 @@ window.OX_Q = [
     const BASE = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee', desk: 'desk_blue', face: 'eyes_basic', mouth: 'mouth_basic' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
-    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
+    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && /^hat_(cap|beanie|bucket)$/.test(st.eq.hat)){ const hb = (st.eq.hair || 'hair_basic').replace(/_(cap|beanie|bucket)$/, ''); st.eq.hair = hb + '_' + st.eq.hat.slice(4); delete st.eq.hat; } for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
     WG.avFixLook = fixEq;
     let S; try{ S = JSON.parse(localStorage.getItem('wg_av2') || 'null'); }catch(e){}
     if(!S || !S.eq) S = JSON.parse(JSON.stringify(DEF));
@@ -22963,13 +22981,13 @@ window.OX_Q = [
         eq.nose = 'nose_basic';
         const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
         let hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
-        const capOn = (eq.hat && /^hat_(cap|beanie|bucket)$/.test(eq.hat) && WG.avFits(eq.hat, g)) ? '_' + eq.hat.slice(4) : '';
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
+        if(!look.nohair){ const hb = await part(g, hairId + '_b__' + col); if(hb) x.drawImage(hb, 0, 0); }
         const body = await part(g, 'body'); const bhd = eq.cloth ? await part(g, 'bhide_' + eq.cloth) : null; if(body) x.drawImage(bhd ? cut(body, bhd) : body, 0, 0);
         for(const k of ORDER){
             const id = k === 'hair' ? (look.nohair ? null : hairId) : eq[k]; if(!id) continue;
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
-            const im = await part(g, k === 'hair' ? id + capOn + '__' + col : id); if(!im) continue;
+            const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
             x.drawImage(im, 0, 0);
         }
         return c;
