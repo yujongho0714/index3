@@ -19518,7 +19518,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 
 
 /* ===== [2026-12-09] 월드 보스 (언제나 열림 · 5일 · 잡거나 끝나면 바로 다음 보스)
-   · 무엇을 해도 골드·경험치 (WG.reward 하나로) · 장비·큐브는 레이드 격파 보상으로만 ===== */
+   · 무엇을 해도 골드·경험치 (WG.reward 하나로) · 장비·큐브는 안 나옴 (v158) ===== */
 (function(){
     if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG) return;
     const WG = window.WG, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
@@ -19537,19 +19537,19 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
     const ATK_K = { shiri: 1, cho: 1.3, kung: 1.2 };
     const DAYS = 5, HEARTS = 3, SEC = 12, GAP_MS = 1100;
     const TIERS = [
-        { d: 1, nm: '참가', drops: 1, gold: 1000, exp: 200 },
-        { d: 1000, nm: '활약', drops: 2, gold: 2500, exp: 500 },
-        { d: 5000, nm: '영웅', drops: 3, gold: 5000, exp: 1000 },
-        { d: 15000, nm: '전설', drops: 4, gold: 9000, exp: 1800 }
+        { d: 1, nm: '참가', gold: 2000, exp: 200 },
+        { d: 1000, nm: '활약', gold: 5000, exp: 500 },
+        { d: 5000, nm: '영웅', gold: 10000, exp: 1000 },
+        { d: 15000, nm: '전설', gold: 18000, exp: 1800 }
     ];
     WG.WB = { BOSSES, TIERS };
     const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
 
-    /* ---------- 장비는 레이드 보상으로만 ---------- */
+    /* ---------- [v158] RPG는 경험치·골드만: 장비·큐브는 어디서도 안 나옴 ---------- */
     function gateDrop(){
-        const L = window.LOOT; if(!L || !L.drop) return false; if(L._wgGate) return true;
-        const orig = L.drop;
-        L.drop = function(){ if(!L._raidOK) return; return orig.apply(this, arguments); };
+        const L = window.LOOT; if(!L || !L.drop || !L.addCubes) return false; if(L._wgGate) return true;
+        L.drop = function(){ };
+        L.addCubes = function(){ };
         L._wgGate = true; return true;
     }
     if(!gateDrop()){ const t = setInterval(() => { if(gateDrop()) clearInterval(t); }, 1000); setTimeout(() => clearInterval(t), 60000); }
@@ -19841,7 +19841,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
         if(box){ box.className = 'wgr-atk'; box.innerHTML = `<div class="wgw-done ${killed ? 'win' : ''}">
             <b>${killed ? '보스 격파!' : (out ? '하트를 다 잃었어요' : '도전 끝')}</b>
             <span>이번 도전 데미지 ${W.mine.toLocaleString()} · ${W.hits}번 받아침</span>
-            <small>${killed ? '격파 보상은 로비에서 바로 받아요' : '보스를 잡으면 참가한 모두가 장비·큐브·골드·경험치를 받아요'}</small>
+            <small>${killed ? '격파 보상은 로비에서 바로 받아요' : '보스를 잡으면 참가한 모두가 골드·경험치를 받아요'}</small>
             <span class="wgw-done-btns">${killed ? '' : `<button type="button" class="wga-go" onclick="WG.wbOpen()">다시 도전</button>`}<button type="button" class="wga-go ghost" onclick="WG.wbExit()">로비로</button></span></div>`; }
         const row = document.querySelector('.wgr-inrow'); if(row) row.style.visibility = 'hidden';
         if(killed) setTimeout(() => WG.wbClaim(), 1500);
@@ -19881,16 +19881,6 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
         const out = { gold: 0, exp: 0, items: [], cubes: 0, noPack: false };
         if(win && tier){
             out.gold = tier.gold; out.exp = tier.exp;
-            const L = window.LOOT;
-            if(L){
-                if(!L.pack) out.noPack = true;
-                const b1 = Object.assign({}, L.own || {}), b2 = Object.assign({}, L.cb || {});
-                L._raidOK = true;
-                try{ for(let i = 0; i < tier.drops; i++) L.drop(true, document.body, undefined); }catch(e){ console.warn(e); }
-                finally{ L._raidOK = false; }
-                Object.keys(L.own || {}).forEach(x => { const g = (L.own[x] || 0) - (b1[x] || 0); for(let i = 0; i < g; i++) out.items.push(x); });
-                Object.keys(L.cb || {}).forEach(x => { out.cubes += Math.max(0, (L.cb[x] || 0) - (b2[x] || 0)); });
-            }
         } else { out.gold = Math.round(dmg / 4); out.exp = Math.round(dmg / 20); }
         WG.reward(out.gold, out.exp);
         WG.pop(`<div class="wgw-rw">
@@ -19898,9 +19888,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
             <div class="wgw-rw-sub">내 데미지 ${dmg.toLocaleString()}${win && tier ? ` · ${tier.nm} 단계` : ''}</div>
             <div class="wgr-rw-row"><span>골드</span><b>+${out.gold.toLocaleString()}</b></div>
             <div class="wgr-rw-row"><span>경험치</span><b>+${out.exp.toLocaleString()}</b></div>
-            ${win ? `<div class="wgr-rw-row"><span>큐브</span><b>+${out.cubes}</b></div><div class="wgr-rw-row"><span>장비</span><b>${out.items.length}개</b></div>
-            ${out.items.length ? `<div class="wgr-rw-items">${out.items.slice(0, 10).map(x => { const it = itemName(x); return `<span class="g-${esc(it.g)}">${it.gn ? `<i>${esc(it.gn)}</i>` : ''}${esc(it.n)}</span>`; }).join('')}</div>` : ''}
-            ${out.noPack ? '<div class="wgr-rw-note">리소스 팩을 받아야 장비가 나와요</div>' : ''}` : '<div class="wgr-rw-note">5일 안에 못 잡아서 장비·큐브는 없어요</div>'}
+            ${win ? '' : '<div class="wgr-rw-note">5일 안에 못 잡아서 격파 보상은 없어요</div>'}
             <div class="wgr-rw-note">격파 보상 단계 · ${TIERS.map(t => `${t.nm} ${t.d.toLocaleString()}+`).join(' · ')}</div></div>`,
             `<button type="button" class="wga-go" onclick="WG.closePop()">받기</button>`);
     };
