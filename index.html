@@ -18745,6 +18745,25 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgot-rk.ok{background:#2f9e48}
 #online-ov .wgot-form{padding:8px 10px 12px}
 #online-ov .wgot-form .wgt-in:disabled{opacity:.6}
+/* ===== 공통 그림 효과 (결과 띠·메달·불꽃·판정·링·반짝이·폭발) ===== */
+#online-ov .wgfx{position:absolute;width:var(--s,200px);height:var(--s,200px);transform:translate(-50%,-50%);pointer-events:none;z-index:20}
+#online-ov .wgfx-victory{--s:190px;background:url(assets/arcade/fx_victory.png) 0 0/800% 100% no-repeat;animation:wgfxStrip8 1.4s steps(7) forwards}
+#online-ov .wgfx-sparkle{--s:160px;background:url(assets/arcade/fx_sparkle.png) 0 0/800% 100% no-repeat;mix-blend-mode:screen;animation:wgfxStrip8 .8s steps(7) forwards}
+@keyframes wgfxStrip8{to{background-position:100% 0}}
+#online-ov .wgfx-ring{--s:240px;background:url(assets/arcade/fx_ring.png) center/contain no-repeat;mix-blend-mode:screen;animation:wgfxRing 1.1s ease-out forwards}
+@keyframes wgfxRing{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+#online-ov .wgfx-boom{--s:300px;background:url(assets/arcade/fx_boom.png) center/contain no-repeat;animation:wgfxBoom .9s ease-out forwards}
+@keyframes wgfxBoom{0%{transform:translate(-50%,-50%) scale(.2)}20%{transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+#online-ov .wgfx-judge{width:auto;height:auto;z-index:21}
+#online-ov .wgfx-judge img{display:block;width:min(70vw,300px);filter:drop-shadow(0 4px 0 rgba(0,0,0,.5));animation:wgfxJudge 1.3s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes wgfxJudge{0%{transform:scale(2.4) rotate(-8deg);opacity:0}18%{transform:scale(1) rotate(0);opacity:1}75%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+#online-ov .wgq-end{position:relative;overflow:hidden}
+#online-ov .wgq-banner{display:block;width:min(78%,320px);margin:-4px auto 0;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45));animation:wgfxJudge2 .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wgfxJudge2{from{transform:scale(1.8);opacity:0}}
+#online-ov .wgr-no.md{display:flex;align-items:center;justify-content:center}
+#online-ov .wgr-no.md img{width:30px;height:auto}
+#online-ov .wgq-rw .coin{width:34px;height:auto;margin-right:4px}
+#online-ov .wga-roombg{position:absolute;inset:0;background:url(assets/arcade/bg_room.jpg) center/cover no-repeat;opacity:.38;pointer-events:none;z-index:-1}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22227,6 +22246,104 @@ window.OX_Q = [
     };
     const _again = WG.gmAgain;
     WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'ot') await Online.roomRef.child('ot').remove(); }catch(e){} return _again.apply(this, arguments); };
+})();
+
+/* ===== [2026-12-10] 오락실 공통 그림 효과: 결과 띠·메달·불꽃놀이, 판정 글자, 정답 링, 반짝이, 폭발, 대기실 배경 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, $ = id => document.getElementById(id);
+    const A = 'assets/arcade/';
+    /* 그림 미리 불러오기 */
+    ['rb_victory', 'rb_goodgame', 'rb_1st', 'rb_2nd', 'rb_3rd', 'md_gold', 'md_silver', 'md_bronze', 'md_coins', 'md_trophy', 'j_perfect', 'j_great', 'j_nice', 'j_timeover', 'fx_victory', 'fx_sparkle', 'fx_ring', 'fx_boom']
+        .forEach(n => { const i = new Image(); i.src = A + n + '.png'; });
+
+    /* 어디든 그림 효과 띄우기: kind = 'ring' | 'boom' | 'sparkle' | 'victory' | 판정(j_xxx) */
+    WG.fxPop = function(host, kind, x, y, size){
+        if(!host) return;
+        const e = document.createElement('div');
+        e.className = 'wgfx wgfx-' + (kind.startsWith('j_') ? 'judge' : kind);
+        e.style.left = (x == null ? 50 : x) + '%'; e.style.top = (y == null ? 45 : y) + '%';
+        if(size) e.style.setProperty('--s', size + 'px');
+        if(kind.startsWith('j_')) e.innerHTML = `<img src="${A + kind}.png" alt="">`;
+        if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        host.appendChild(e);
+        setTimeout(() => e.remove(), kind === 'victory' ? 2600 : 1300);
+    };
+
+    /* ---------- 결과 화면 ---------- */
+    const _end = WG.gmEnded;
+    WG.gmEnded = function(d){
+        _end.apply(this, arguments);
+        const box = document.querySelector('.wgq-end'); if(!box) return;
+        const res = box.querySelector('.wgq-res'), win = res && res.classList.contains('win');
+        if(res){
+            const ic = res.querySelector('img'), b = res.querySelector('b');
+            const banner = document.createElement('img'); banner.className = 'wgq-banner'; banner.alt = win ? '우승' : '결과';
+            banner.src = A + (win ? 'rb_victory' : 'rb_goodgame') + '.png';
+            if(b) b.after(banner);
+            if(b && win) b.style.display = 'none';
+            if(win){ for(let i = 0; i < 4; i++) setTimeout(() => WG.fxPop(box, 'victory', 15 + Math.random() * 70, 8 + Math.random() * 30), i * 450); }
+            if(ic && win) ic.src = A + 'md_trophy.png';
+        }
+        box.querySelectorAll('.wgr-row').forEach((row, i) => {
+            if(i > 2) return; const no = row.querySelector('.wgr-no'); if(!no) return;
+            no.innerHTML = `<img src="${A}${['md_gold', 'md_silver', 'md_bronze'][i]}.png" alt="${i + 1}등">`; no.classList.add('md');
+        });
+        const rw = box.querySelector('.wgq-rw');
+        if(rw && !rw.querySelector('.coin')){ const c = document.createElement('img'); c.className = 'coin'; c.src = A + 'md_coins.png'; c.alt = ''; rw.prepend(c); }
+    };
+
+    /* ---------- 올라타자: 내 순위 판정 글자 ---------- */
+    if(GM.ot){
+        const _u = GM.ot.update;
+        GM.ot.update = function(d){
+            _u.apply(this, arguments);
+            const o = d.ot || {}; if(o.ph !== 'r') return;
+            const sig = d.startedAt + ':' + o.i; if(WG._otJ === sig) return; WG._otJ = sig;
+            if(!(d.seats || []).includes(Online.myId)) return;
+            const g = (o.gain || {})[Online.myId], k = !g ? 'j_timeover' : g.rk === 1 ? 'j_perfect' : g.rk === 2 ? 'j_great' : g.rk === 3 ? 'j_nice' : '';
+            if(k) WG.fxPop($('wgot-stage'), k, 50, 40);
+            if(g && g.rk <= 3) WG.fxPop($('wgot-stage'), 'sparkle', 50, 40, 220);
+        };
+    }
+
+    /* ---------- 올라올라 · OX: 정답이면 초록 링 ---------- */
+    ['olla', 'ox'].forEach(gk => {
+        if(!GM[gk]) return;
+        const _u = GM[gk].update;
+        GM[gk].update = function(d){
+            _u.apply(this, arguments);
+            const o = d[gk === 'olla' ? 'ol' : 'ox'] || {}; if(o.ph !== 'r') return;
+            const sig = gk + d.startedAt + ':' + o.i; if(WG._ringSig === sig) return; WG._ringSig = sig;
+            const me = (d.players || {})[Online.myId]; if(!me || me.lr == null) return;
+            const host = gk === 'olla' ? $('wgo-stage') : document.querySelector('.wgx-stage, .wgx');
+            if(me.lr === 1){ WG.fxPop(host, 'ring', 50, 45, 260); }
+        };
+    });
+
+    /* ---------- 산성비: 가져간 단어 반짝 · 폭탄 쾅 ---------- */
+    if(GM.tz){
+        const _take = GM.tz.take;
+        GM.tz.take = async function(text, asId){
+            const pts = await _take.apply(this, arguments);
+            if(pts && !asId){
+                const sky = $('wgt-sky'), d = Online.lastData, w = (d && d.tz && d.tz.w) || {};
+                const x = Object.values(w).find(v => v && v.t === text);
+                const el = sky && [...sky.querySelectorAll('.wgt-w')].find(e => e.textContent.startsWith(text));
+                const left = x ? x.x + 6 : 50, top = el ? parseFloat(el.style.top) || 40 : 40;
+                WG.fxPop(sky, x && x.b ? 'boom' : 'sparkle', left, top, x && x.b ? 300 : 150);
+            }
+            return pts;
+        };
+    }
+
+    /* ---------- 대기실 배경: 도장 방 ---------- */
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){
+        _wait(data);
+        const scr = document.querySelector('#online-content .wg-scr.wg-a');
+        if(scr && !scr.querySelector('.wga-roombg')){ const bg = document.createElement('div'); bg.className = 'wga-roombg'; scr.prepend(bg); scr.classList.add('has-roombg'); }
+    };
 })();
 </script>
 </body></html>
