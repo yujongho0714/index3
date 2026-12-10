@@ -22967,7 +22967,8 @@ window.OX_Q = [
         const g = look.g || 'm', eq = Object.assign({}, BASE, (fixEq({ eq: Object.assign({}, look.eq || {}) }) || {}).eq), col = (BY[eq.col] || {}).col || 'black';
         eq.nose = 'nose_basic';
         const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
-        const hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
+        let hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
+        if(g === 'f' && hairId === 'hair_pink' && /^hat_(cap|beanie|bucket)$/.test(eq.hat || '')) hairId = 'hair_basic';
         const hide = (eq.hat && WG.avFits(eq.hat, g)) ? await part(g, 'hide_' + eq.hat + '__' + hairId) : null;
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
         const hb = await part(g, hairId + '_b__' + col); if(hb) x.drawImage(hide ? cut(hb, hide) : hb, 0, 0);
@@ -22977,7 +22978,6 @@ window.OX_Q = [
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
             const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
             x.drawImage(k === 'hair' && hide ? cut(im, hide) : im, 0, 0);
-            if(k === 'hair' && eq.brow){ const bw = await part(g, eq.brow); if(bw){ x.globalAlpha = 0.4; x.drawImage(bw, 0, 0); x.globalAlpha = 1; } }
         }
         return c;
     };
