@@ -20260,6 +20260,60 @@ window.OX_Q = [
     };
 })();
 
+/* ===== [2026-12-10] 레트로 칩 효과음 (파일 없이 소리를 바로 만듦) ===== */
+(function(){
+    if(!window.WG) return;
+    let AC = null, master = null;
+    function ac(){ if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.35; master.connect(AC.destination); }catch(e){ return null; } } if(AC.state === 'suspended') AC.resume(); return AC; }
+    function muted(){ try{ return typeof Sound !== 'undefined' && Sound.muted; }catch(e){ return false; } }
+    /* 사각파·삼각파 한 음 */
+    function tone(f, t0, dur, type, vol, slide){
+        const a = ac(); if(!a) return; const o = a.createOscillator(), g = a.createGain();
+        o.type = type || 'square'; o.frequency.setValueAtTime(f, a.currentTime + t0);
+        if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), a.currentTime + t0 + dur);
+        g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol || 0.5, a.currentTime + t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+        o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.02);
+    }
+    /* 잡음 (펑, 쉭) */
+    function noise(t0, dur, vol, hi){
+        const a = ac(); if(!a) return; const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+        for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+        s.buffer = buf; f.type = hi ? 'highpass' : 'lowpass'; f.frequency.value = hi || 900; g.gain.value = vol || 0.4;
+        s.connect(f); f.connect(g); g.connect(master); s.start(a.currentTime + t0);
+    }
+    const N = n => 440 * Math.pow(2, (n - 69) / 12);   // 음 번호 → 주파수
+    const SFX = {
+        move:  () => tone(N(84), 0, 0.03, 'square', 0.12),
+        rot:   () => tone(N(88), 0, 0.04, 'square', 0.15, 1.3),
+        drop:  () => { tone(N(45), 0, 0.09, 'triangle', 0.6, 0.6); noise(0, 0.06, 0.2); },
+        hold:  () => { tone(N(76), 0, 0.05, 'square', 0.2); tone(N(81), 0.05, 0.06, 'square', 0.2); },
+        line:  n => { const base = [0, 72, 74, 76, 79][Math.min(4, n)]; [0, 4, 7, 12].slice(0, Math.max(2, n)).forEach((k, i) => tone(N(base + k), i * 0.045, 0.12, 'square', 0.3)); },
+        tetris:() => { [72, 76, 79, 84, 88].forEach((m, i) => tone(N(m), i * 0.05, 0.16, 'square', 0.32)); noise(0.25, 0.25, 0.15, 3000); },
+        combo: c => { const step = Math.min(14, c - 1); tone(N(70 + step), 0, 0.1, 'square', 0.32); tone(N(77 + step), 0.07, 0.14, 'square', 0.32); },
+        tier:  () => { [[72, 76, 79], [74, 77, 81], [76, 79, 84]].forEach((ch, i) => ch.forEach(m => tone(N(m), i * 0.1, 0.22, 'square', 0.18))); },
+        tspin: () => { [84, 91, 96, 91, 96, 103].forEach((m, i) => tone(N(m), i * 0.035, 0.08, 'triangle', 0.3)); },
+        b2b:   () => { tone(N(67), 0, 0.12, 'sawtooth', 0.25); tone(N(79), 0.1, 0.18, 'sawtooth', 0.25); },
+        pc:    () => { [72, 76, 79, 84, 79, 84, 88, 91, 96].forEach((m, i) => tone(N(m), i * 0.06, 0.2, 'square', 0.25)); },
+        send:  () => { noise(0, 0.25, 0.25, 1500); tone(N(60), 0, 0.22, 'sawtooth', 0.15, 3); },
+        warn:  () => { tone(N(81), 0, 0.08, 'square', 0.25); tone(N(81), 0.14, 0.08, 'square', 0.25); },
+        ko:    () => { noise(0, 0.5, 0.5, 0); tone(N(60), 0, 0.5, 'sawtooth', 0.3, 0.25); },
+        die:   () => { [72, 67, 63, 60, 55].forEach((m, i) => tone(N(m), i * 0.09, 0.16, 'triangle', 0.35)); },
+        item:  () => { [79, 83, 86, 91].forEach((m, i) => tone(N(m), i * 0.04, 0.1, 'triangle', 0.3)); },
+        boom:  () => { noise(0, 0.45, 0.6, 0); tone(N(40), 0, 0.4, 'triangle', 0.6, 0.4); },
+        hit:   () => { tone(N(64), 0, 0.06, 'square', 0.35, 1.6); noise(0, 0.05, 0.2, 2000); },
+        spike: () => { noise(0, 0.2, 0.4, 800); tone(N(52), 0, 0.15, 'sawtooth', 0.35, 0.5); },
+        point: () => { [76, 81, 88].forEach((m, i) => tone(N(m), i * 0.07, 0.14, 'square', 0.28)); },
+        stone: () => { tone(N(96), 0, 0.03, 'triangle', 0.3); noise(0, 0.03, 0.25, 3000); },
+        count: () => tone(N(72), 0, 0.12, 'square', 0.25),
+        go:    () => { tone(N(84), 0, 0.25, 'square', 0.3); tone(N(79), 0, 0.25, 'square', 0.2); }
+    };
+    WG.sfx = function(name, arg){ if(muted()) return; try{ const f = SFX[name]; if(f) f(arg); }catch(e){} };
+    /* 소리는 첫 터치 뒤에만 켜짐 (폰 규칙) */
+    document.addEventListener('pointerdown', () => ac(), { once: true });
+})();
+
 
 /* ===== [2026-12-10] 프로필 전적 창 · OX 서바이벌 · 오목 ===== */
 (function(){
@@ -20533,7 +20587,7 @@ window.OX_Q = [
                 const cls = (c === 'b' ? 'b' : c === 'w' ? 'w' : '') + (i === o.last ? ' last' : '') + (line.has(i) ? ' win' : '') + (i === WG._omSel && c === '.' ? ' ghost ' + (Online.myId === o.bl ? 'gb' : 'gw') : '');
                 if(el.className !== cls) el.className = cls;
             }
-            if(o.last >= 0 && WG._omLastSnd !== o.n){ WG._omLastSnd = o.n; try{ Sound.play && Sound.play('tap'); }catch(e){} }
+            if(o.last >= 0 && WG._omLastSnd !== o.n){ WG._omLastSnd = o.n; WG.sfx('stone'); }
             const ps = $('wgm-ps');
             if(ps) ps.innerHTML = [o.bl, o.wh].map(id => { const p = pl[id] || {}; return `<div class="wgm-p ${o.turn === id && d.status === 'playing' ? 'turn' : ''} ${id === Online.myId ? 'me' : ''}"><img class="st" src="${A}${id === o.bl ? 'omok_black' : 'omok_white'}.png" alt="">${WG.avHTML(p, 'wgm-av')}<span>${esc(p.name || '')}<small>${id === o.bl ? '흑돌 · 먼저' : '백돌'}</small></span></div>`; }).join('<b class="vs">VS</b>');
             WG.omInfo(d);
@@ -20624,7 +20678,9 @@ window.OX_Q = [
             E.sc = Math.round(E.sc);
             E.flash = { n, at: Date.now() };
             comboPop(E.combo, n, atk, { tspin, b2b, pc });
-            try{ Sound.play && Sound.play('ok'); }catch(e){}
+            WG.sfx(pc ? 'pc' : tspin ? 'tspin' : n === 4 ? 'tetris' : 'line', n);
+            if(b2b) setTimeout(() => WG.sfx('b2b'), 160);
+            if(E.combo >= 2) setTimeout(() => WG.sfx([5, 10, 15].includes(E.combo) ? 'tier' : 'combo', E.combo), 120);
             if(atk) attack(atk);
             /* 아이템전: 6줄마다 아이템 하나 (최대 2개) */
             if(E.items){ E.itemLn = (E.itemLn || 0) + n; while(E.itemLn >= 6){ E.itemLn -= 6; if(E.bag2.length < 2) E.bag2.push(Object.keys(ITEMS)[Math.floor(Math.random() * 4)]); } drawItems(); }
@@ -20640,9 +20696,9 @@ window.OX_Q = [
         if(!foes.length) return; const t = foes[Math.floor(Math.random() * foes.length)];
         Online.roomRef.child('gq/' + t).transaction(v => (v || 0) + n).catch(() => {});
         Online.roomRef.child('lh/' + t).set(Online.myId).catch(() => {});
-        E.sent += n; E.fx = { t, n, at: Date.now() }; flyTo(t, n);
+        E.sent += n; E.fx = { t, n, at: Date.now() }; flyTo(t, n); setTimeout(() => WG.sfx('send'), 220);
     }
-    function die(){ if(E.dead) return; E.dead = true; E.run = false; report(true); try{ Sound.play && Sound.play('fail'); }catch(e){}
+    function die(){ if(E.dead) return; E.dead = true; E.run = false; report(true); WG.sfx('die');
         const d = Online.lastData, by = d && (d.lh || {})[Online.myId];
         if(by && by !== Online.myId && Online.roomRef) Online.roomRef.child('players/' + by + '/ko').transaction(v => (v || 0) + 1).catch(() => {}); }
     function speed(){ const v = Math.max(90, 800 - Math.floor(E.ln / 5) * 70); return Date.now() < (E.fastUntil || 0) ? Math.max(60, v / 3) : v; }
@@ -20654,6 +20710,7 @@ window.OX_Q = [
     function drawItems(){ const b = $('wgk-item'); if(!b) return; const k = E.bag2[0]; b.disabled = !k; b.innerHTML = k ? `${ITEMS[k].nm}<small>${E.bag2.length > 1 ? '하나 더 있음' : '누르면 사용'}</small>` : '아이템<small>6줄마다</small>'; }
     WG.bkItem = function(){
         if(!E.run || !E.bag2.length) return; const k = E.bag2.shift(), d = Online.lastData; drawItems();
+        WG.sfx(k === 'bomb' ? 'boom' : 'item');
         if(k === 'bomb'){ for(let i = 0; i < 3; i++){ E.g.pop(); E.g.unshift(Array(W).fill(0)); } E.pend = 0; itemPop('폭탄! 바닥 3줄 정리'); E.dirty = true; return; }
         if(k === 'atk'){ attack(3); itemPop('공격 3줄!'); return; }
         const pl = d.players || {}, foes = (d.seats || []).filter(id => id !== Online.myId && pl[id] && !(pl[id].bk || {}).dead); if(!foes.length) return;
@@ -20707,13 +20764,13 @@ window.OX_Q = [
         const dt = t - E.last; E.last = t; E.fall += dt * (E.soft ? 12 : 1);
         if(E.fall >= speed()){ E.fall = 0; move(0, 1, true); }
         /* 쓰레기 줄 도착 */
-        const q = ((d.gq || {})[Online.myId]) || 0; if(q > E.got){ E.pend += q - E.got; E.got = q; E.warn = Date.now(); }
+        const q = ((d.gq || {})[Online.myId]) || 0; if(q > E.got){ E.pend += q - E.got; E.got = q; E.warn = Date.now(); WG.sfx('warn'); }
         const its = Object.values(((d.bi || {})[Online.myId]) || {}); if(its.length > (E.gotIt || 0)){ its.slice(E.gotIt || 0).forEach(it => hitBy(it)); E.gotIt = its.length; }
         report(false);
     }
     function move(dx, dy, grav){
         if(!E.run || !E.p) return; const n = Object.assign({}, E.p, { x: E.p.x + dx, y: E.p.y + dy });
-        if(fits(cells(n))){ E.p = n; E.dirty = true; E.lastRot = false; return true; }
+        if(fits(cells(n))){ E.p = n; E.dirty = true; E.lastRot = false; if(dx) WG.sfx('move'); return true; }
         if(dy && grav !== false) lock();
         return false;
     }
@@ -20721,9 +20778,9 @@ window.OX_Q = [
         if(!E.run) return; const d = Online.lastData; if(!d || srvNow() < (d.bk || {}).at) return;
         if(a === 'l') move(-1, 0); else if(a === 'r') move(1, 0);
         else if(a === 'd') move(0, 1, true);
-        else if(a === 'h'){ while(move(0, 1, false)); lock(); }
-        else if(a === 'u'){ const c = rot(E.p.c, E.p.t); for(const [k, ky] of [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0]]){ const n = Object.assign({}, E.p, { c, x: E.p.x + k, y: E.p.y + ky }); if(fits(cells(n))){ E.p = n; E.lastRot = true; break; } } }
-        else if(a === 'c'){ if(E.held) return; const cur = E.p.t; E.held = true;
+        else if(a === 'h'){ while(move(0, 1, false)); WG.sfx('drop'); lock(); }
+        else if(a === 'u'){ const c = rot(E.p.c, E.p.t); for(const [k, ky] of [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0]]){ const n = Object.assign({}, E.p, { c, x: E.p.x + k, y: E.p.y + ky }); if(fits(cells(n))){ E.p = n; E.lastRot = true; WG.sfx('rot'); break; } } }
+        else if(a === 'c'){ if(E.held) return; const cur = E.p.t; E.held = true; WG.sfx('hold');
             if(E.hold){ const t = E.hold; E.hold = cur; E.p = { t, c: SH[t].map(v => v.slice()), x: 3, y: -1 }; E.lastRot = false; if(!fits(cells(E.p))) die(); }
             else { E.hold = cur; spawn(); E.held = true; } }
         else if(a === 'i') WG.bkItem();
@@ -20762,7 +20819,7 @@ window.OX_Q = [
         if(Date.now() < (E.darkUntil || 0)){ ctx.fillStyle = 'rgba(5,3,12,.93)'; ctx.fillRect(0, cv.height * 0.15, cv.width, cv.height * 0.6); }
         const sc = $('wgk-sc'); if(sc) sc.textContent = E.sc.toLocaleString();
         const ln = $('wgk-ln'); if(ln) ln.textContent = E.ln;
-        const ko = $('wgk-ko'); if(ko){ const d2 = Online.lastData, k = (((d2 || {}).players || {})[Online.myId] || {}).ko || 0; if(+ko.textContent < k){ const w = document.querySelector('.wgk-well'); if(w){ const e = document.createElement('div'); e.className = 'wgk-pop'; e.innerHTML = LOGO.ko.complete && LOGO.ko.naturalWidth ? `<img class="lg" src="${LOGO.ko.src}" alt="KO">` : '<b>K.O.!</b>'; w.appendChild(e); setTimeout(() => e.remove(), 1200); } } ko.textContent = k; }
+        const ko = $('wgk-ko'); if(ko){ const d2 = Online.lastData, k = (((d2 || {}).players || {})[Online.myId] || {}).ko || 0; if(+ko.textContent < k){ const w = document.querySelector('.wgk-well'); if(w){ const e = document.createElement('div'); e.className = 'wgk-pop'; e.innerHTML = LOGO.ko.complete && LOGO.ko.naturalWidth ? `<img class="lg" src="${LOGO.ko.src}" alt="KO">` : '<b>K.O.!</b>'; w.appendChild(e); setTimeout(() => e.remove(), 1200); } WG.sfx('ko'); } ko.textContent = k; }
         const wr = $('wgk-warn'); if(wr) wr.classList.toggle('on', E.pend > 0);
         if(E.dead){ const o = $('wgk-over'); if(o) o.classList.add('on'); }
     }
@@ -20906,8 +20963,8 @@ window.OX_Q = [
             const cx = p.x, cy = p.y - PR, dx = b.x - cx, dy = b.y - cy, dist = Math.hypot(dx, dy);
             if(dist < PR + BR && (S.cool || 0) <= 0){
                 const dir = i === 0 ? 1 : -1;
-                if(p.sp){ b.vx = dir * 11; b.vy = 7; S.spike = { i, at: S.t }; }
-                else { b.vx = Math.max(-7, Math.min(7, dx * 0.22 + dir * 2.2)); b.vy = -Math.max(9, 10 + Math.random() * 2.5); }
+                if(p.sp){ b.vx = dir * 11; b.vy = 7; S.spike = { i, at: S.t }; WG.sfx('spike'); }
+                else { WG.sfx('hit'); b.vx = Math.max(-7, Math.min(7, dx * 0.22 + dir * 2.2)); b.vy = -Math.max(9, 10 + Math.random() * 2.5); }
                 b.y = cy - (PR + BR) * Math.max(0.3, -dy / (dist || 1)) ; S.cool = 8; S.touch = i;
             }
         });
@@ -20937,7 +20994,7 @@ window.OX_Q = [
                 S.t = (S.t || 0) + 1;
                 const sc = physics(S, inp);
                 if(sc){
-                    S.sc[sc - 1]++; try{ Sound.play && Sound.play(sc - 1 === seats.indexOf(Online.myId) ? 'ok' : 'fail'); }catch(e){}
+                    S.sc[sc - 1]++; WG.sfx('point');
                     const tgt = d.qn || 7;
                     if(S.sc[sc - 1] >= tgt){ S.over = sc; pushState(true); finish(d, S); return; }
                     Object.assign(S, fresh(sc - 1)); S.lastPt = sc; break;
