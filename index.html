@@ -22960,7 +22960,7 @@ window.OX_Q = [
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const part = (g, nm) => (MAN && MAN.has(g + '_' + nm)) ? img(A + g + '_' + nm + '.webp') : Promise.resolve(null);
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; if(it.only && it.only !== g) return false; if(['col', 'bg', 'desk'].includes(it.slot)) return true; return !MAN || MAN.has(g + '_' + (it.slot === 'hair' ? id + '__black' : id)); };
-    const ORDER = ['cloth', 'nose', 'face', 'mouth', 'ear', 'glasses', 'hair', 'brow', 'hat'];
+    const ORDER = ['cloth', 'nose', 'face', 'brow', 'mouth', 'ear', 'glasses', 'hair', 'hat'];
     const cut = (im, hide) => { const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); return t; };
     WG.avCompose = async function(look, W, H){
         await manP;
@@ -22977,6 +22977,7 @@ window.OX_Q = [
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
             const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
             x.drawImage(k === 'hair' && hide ? cut(im, hide) : im, 0, 0);
+            if(k === 'hair' && eq.brow){ const bw = await part(g, eq.brow); if(bw){ x.globalAlpha = 0.4; x.drawImage(bw, 0, 0); x.globalAlpha = 1; } }
         }
         return c;
     };
