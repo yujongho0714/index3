@@ -18666,12 +18666,19 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgal-aim .ln{stroke-width:1.3;stroke-dasharray:2 1.2;stroke-linecap:round}
 #online-ov .wgal-aim .hd{fill:#fff;stroke:#000;stroke-width:.4}
 #online-ov .wgal-aim .bk{stroke:rgba(0,0,0,.35);stroke-width:.6}
-#online-ov .wgal-st{position:absolute;width:7.2%;height:7.2%;margin:-3.6% 0 0 -3.6%;background:url(assets/arcade/omok_black.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45));z-index:2}
-#online-ov .wgal-st.w{background-image:url(assets/arcade/omok_white.png)}
-#online-ov .wgal-st.sel{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 2px #ffd23f)}
+#online-ov .wgal-st{position:absolute;width:var(--r,8%);height:var(--r,8%);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#f3e2b8;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);z-index:2;container-type:size}
+#online-ov .wgal-st::before{content:'';position:absolute;inset:7%;clip-path:inherit;border:0;background:#fff4d6;box-shadow:inset 0 0 0 2px currentColor}
+#online-ov .wgal-st b{position:relative;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-weight:900;font-size:62cqh;line-height:1}
+#online-ov .wgal-st.b{color:#c8202e}
+#online-ov .wgal-st.w{color:#137a3a}
+#online-ov .wgal-st.kK{background:#e7c98a}
+#online-ov .wgal-st.sel{background:#ffd23f}
 #online-ov .wgal-st.out{display:none}
-#online-ov .wgal-st.fall{display:block;animation:wgalFall .6s forwards}
-@keyframes wgalFall{to{transform:scale(.3);opacity:0}}
+#online-ov .wgal-st.fall{display:flex;animation:wgalFall .6s forwards}
+@keyframes wgalFall{to{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+#online-ov .wgal-chip{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;font-style:normal;font-weight:900;background:#fff4d6;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+#online-ov .wgal-chip.b{color:#c8202e}
+#online-ov .wgal-chip.w{color:#137a3a}
 #online-ov .wgal .wgm-p small{letter-spacing:1px}
 </style>
 <script id="wg-lobby-js">
@@ -21552,14 +21559,25 @@ window.OX_Q = [
     const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
-    GAMES.alkkagi = { nm: '알까기', ic: A + (window.WG_ARC_ALK ? 'arc_alkkagi.png' : 'arc_omok.png'), cat: 'board', ready: true, sub: '돌을 튕겨 판 밖으로 · 1대1' };
+    GAMES.alkkagi = { nm: '장기 알까기', ic: A + 'arc_omok.png', cat: 'board', ready: true, sub: '장기알 튕겨 궁 떨어뜨리기 · 1대1' };
     /* 판 = 0~100 정사각형, 돌 반지름 R */
-    const R = 3.4, TURN_MS = 20000, MAXV = 2.7, FR = 0.982, STOP = 0.03;
+    const TURN_MS = 20000, MAXV = 3.6, FR = 0.965, STOP = 0.03;
+    /* 장기알: 궁 > 차·포·마·상 > 사 > 졸·병 (크면 무겁고 잘 안 밀림) */
+    const KR = { K: 5.6, R: 4.4, C: 4.4, N: 4.2, E: 4.2, A: 3.5, P: 3.1 };
+    const KM = k => Math.pow(KR[k] || 4, 3) * (k === 'K' ? 4 : 1);
+    const HAN = { K: '漢', R: '車', C: '包', N: '馬', E: '象', A: '士', P: '兵' }, CHO = { K: '楚', R: '車', C: '包', N: '馬', E: '象', A: '士', P: '卒' };
+    const KNM = { K: '궁', R: '차', C: '포', N: '마', E: '상', A: '사', P: '졸' };
     const r2 = v => Math.round(v * 100) / 100;
     function startPos(){
-        const s = [], xs = [18, 34, 50, 66, 82];
-        xs.forEach(x => s.push({ c: 'b', x, y: 84 }));
-        xs.forEach(x => s.push({ c: 'w', x, y: 16 }));
+        const s = [], X = c => r2(5.6 + c * 11.1), Y = r => r2(5 + r * 10);
+        const back = ['R', 'N', 'E', 'A', '', 'A', 'E', 'N', 'R'];
+        const side = (c, row0, dir) => {
+            back.forEach((k, i) => { if(k) s.push({ c, k, x: X(i), y: Y(row0) }); });
+            s.push({ c, k: 'K', x: X(4), y: Y(row0 + dir) });
+            s.push({ c, k: 'C', x: X(1), y: Y(row0 + dir * 2) }); s.push({ c, k: 'C', x: X(7), y: Y(row0 + dir * 2) });
+            [0, 2, 4, 6, 8].forEach(i => s.push({ c, k: 'P', x: X(i), y: Y(row0 + dir * 3) }));
+        };
+        side('b', 9, -1); side('w', 0, 1);
         return s;
     }
     const onBoard = p => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100;
@@ -21569,22 +21587,23 @@ window.OX_Q = [
         for(const p of S){ if(p.out) continue; p.x += p.vx; p.y += p.vy; p.vx *= FR; p.vy *= FR; const sp = Math.hypot(p.vx, p.vy); if(sp < STOP){ p.vx = 0; p.vy = 0; } else moving = true; if(!onBoard(p)){ p.out = 1; p.vx = p.vy = 0; } }
         for(let i = 0; i < S.length; i++) for(let j = i + 1; j < S.length; j++){
             const a = S[i], b = S[j]; if(a.out || b.out) continue;
-            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-            if(d >= R * 2 || d === 0) continue;
-            const nx = dx / d, ny = dy / d, ov = R * 2 - d;
-            a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), RR = a.r + b.r;
+            if(d >= RR || d === 0) continue;
+            const nx = dx / d, ny = dy / d, ov = RR - d, ia = 1 / a.m, ib = 1 / b.m, sw = ia + ib;
+            a.x -= nx * ov * ia / sw; a.y -= ny * ov * ia / sw; b.x += nx * ov * ib / sw; b.y += ny * ov * ib / sw;
             const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-            if(rel > 0){ const k = rel * 0.96; a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; moving = true; S.hit = 1; }
+            if(rel > 0){ const j = 1.9 * rel / sw; a.vx -= j * ia * nx; a.vy -= j * ia * ny; b.vx += j * ib * nx; b.vy += j * ib * ny; moving = true; S.hit = 1; }
         }
         return moving;
     }
-    function prep(st){ return st.map(p => ({ c: p.c, x: p.x, y: p.y, vx: 0, vy: 0, out: p.out ? 1 : 0 })); }
+    function prep(st){ return st.map(p => ({ c: p.c, k: p.k, r: KR[p.k] || 4, m: KM(p.k), x: p.x, y: p.y, vx: 0, vy: 0, out: p.out ? 1 : 0 })); }
     function simulate(st, i, vx, vy){
         const S = prep(st); S[i].vx = vx; S[i].vy = vy;
         for(let t = 0; t < 1500; t++) if(!step(S)) break;
-        return S.map(p => ({ c: p.c, x: r2(p.x), y: r2(p.y), out: p.out || 0 }));
+        return S.map(p => ({ c: p.c, k: p.k, x: r2(p.x), y: r2(p.y), out: p.out || 0 }));
     }
     const count = (st, c) => st.filter(p => p.c === c && !p.out).length;
+    const kingIn = (st, c) => st.some(p => p.c === c && p.k === 'K' && !p.out);
 
     /* ---------- 방 설정 ---------- */
     const _rqc = WG.renderQuizCreate;
@@ -21593,19 +21612,19 @@ window.OX_Q = [
         if(C.game === 'alkkagi'){ C.max = 2; }
         _rqc();
         if(C.game !== 'alkkagi') return;
-        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '내 돌을 누른 채 뒤로 당겼다 놓으면 반대쪽으로 튕겨 나가요. 상대 돌을 판 밖으로 다 떨어뜨리면 이겨요! 내 돌이 떨어지지 않게 조심. 혼자면 봇과 해요.';
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '장기알을 누른 채 뒤로 당겼다 놓으면 튕겨 나가요. 궁은 크고 무거워서 잘 안 밀리고, 졸은 작고 가벼워서 잘 날아가요. 상대 궁을 판 밖으로 떨어뜨리면 이겨요! 혼자면 봇과 해요.';
         const row = document.querySelector('.wga-row2');
         if(row) row.innerHTML = `<div><div class="wg-lbl">한 수 시간</div><div class="wga-step"><b>20초</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>2명</b></div></div>`;
     };
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
-    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'alkkagi'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">알까기</span><span>1대1</span><span>돌 5개씩</span><span>한 수 20초</span>`; } };
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'alkkagi'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">장기 알까기</span><span>1대1</span><span>장기알 16개씩</span><span>궁이 떨어지면 끝</span>`; } };
 
     /* ---------- 진행 ---------- */
     GM.alkkagi = {
         unit: '승',
         start: async function(d){
             const ord = (d.order || []).slice(0, 2);
-            if(ord.length !== 2) return toast('알까기는 2명이 해요 (봇도 돼요)');
+            if(ord.length !== 2) return toast('장기 알까기는 2명이 해요 (봇도 돼요)');
             const now = srvNow(), black = ord[Math.floor(Math.random() * 2)], white = ord.find(id => id !== black);
             const upd = { status: 'playing', seats: ord, al: { s: startPos(), bl: black, wh: white, turn: black, n: 0, at: now + 2500, dl: now + 2500 + TURN_MS, shot: null, win: null, draw: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
             ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
@@ -21627,7 +21646,7 @@ window.OX_Q = [
                     a.n = (a.n || 0) + 1;
                     a.shot = { i, vx, vy, pre, n: a.n, by: me, at: srvNow() };
                     a.s = fin;
-                    const nb = count(fin, 'b'), nw = count(fin, 'w');
+                    const nb = kingIn(fin, 'b') ? count(fin, 'b') : 0, nw = kingIn(fin, 'w') ? count(fin, 'w') : 0;
                     /* 차례는 항상 번갈아 */
                     const opp = c === 'b' ? 'w' : 'b', hitOpp = count(pre, opp) > count(fin, opp), lostMine = count(pre, c) > count(fin, c);
                     const anim = 2200;
@@ -21664,7 +21683,7 @@ window.OX_Q = [
                 });
             }
         },
-        rank: function(d){ const a = d.al || {}, st = a.s || []; return (d.seats || []).map(id => { const c = id === a.bl ? 'b' : 'w', n = count(st, c); return { id, v: a.win === id ? 1 : 0, sub: (c === 'b' ? '흑돌' : '백돌') + ' · ' + n + '개 남음' + (a.draw ? ' · 무승부' : '') }; }).sort((x, y) => y.v - x.v); },
+        rank: function(d){ const a = d.al || {}, st = a.s || []; return (d.seats || []).map(id => { const c = id === a.bl ? 'b' : 'w', n = count(st, c); return { id, v: a.win === id ? 1 : 0, sub: (c === 'b' ? '한' : '초') + ' · ' + n + '개 남음' + (a.win === id ? ' · 궁 떨어뜨림!' : a.draw ? ' · 무승부' : '') }; }).sort((x, y) => y.v - x.v); },
         build: function(d){
             OnlineUI._view = 'gm-alkkagi';
             const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
@@ -21676,7 +21695,7 @@ window.OX_Q = [
             </div>`;
             WG._alAnim = 0; WG._alSel = -1; WG._alShown = null;
             const inEl = $('wgal-in');
-            for(let i = 0; i < 10; i++){ const e = document.createElement('i'); e.className = 'wgal-st'; e.dataset.i = i; inEl.appendChild(e); }
+            (d.al.s || []).forEach((p, i) => { const e = document.createElement('i'); e.className = 'wgal-st'; e.dataset.i = i; e.style.setProperty('--r', (KR[p.k] || 4) * 2 + '%'); e.innerHTML = `<b>${(p.c === 'b' ? HAN : CHO)[p.k] || ''}</b>`; inEl.appendChild(e); });
             bindAim(inEl);
             WG.fit();
             clearInterval(WG._alT); WG._alT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'alkkagi' || d2.status !== 'playing'){ clearInterval(WG._alT); return; } WG.alInfo(d2); }, 300);
@@ -21687,7 +21706,7 @@ window.OX_Q = [
             const ps = $('wgal-ps');
             if(ps){
                 const st = a.s || [];
-                ps.innerHTML = [a.bl, a.wh].map(id => { const p = pl[id] || {}, c = id === a.bl ? 'b' : 'w'; return `<div class="wgm-p ${a.turn === id && d.status === 'playing' ? 'turn' : ''} ${id === Online.myId ? 'me' : ''}"><img class="st" src="${A}${c === 'b' ? 'omok_black' : 'omok_white'}.png" alt="">${WG.avHTML(p, 'wgm-av')}<span>${esc(p.name || '')}<small>${'●'.repeat(count(st, c))}${'○'.repeat(5 - count(st, c))}</small></span></div>`; }).join('<b class="vs">VS</b>');
+                ps.innerHTML = [a.bl, a.wh].map(id => { const p = pl[id] || {}, c = id === a.bl ? 'b' : 'w'; return `<div class="wgm-p ${a.turn === id && d.status === 'playing' ? 'turn' : ''} ${id === Online.myId ? 'me' : ''}"><i class="wgal-chip ${c}">${c === 'b' ? '漢' : '楚'}</i>${WG.avHTML(p, 'wgm-av')}<span>${esc(p.name || '')}<small>${c === 'b' ? '한(漢)' : '초(楚)'} · ${count(st, c)}개 남음</small></span></div>`; }).join('<b class="vs">VS</b>');
             }
             /* 새 샷이면 애니메이션, 아니면 그대로 그리기 */
             if(a.shot && WG._alShown !== a.shot.n){ WG._alShown = a.shot.n; playShot(a.shot, a.s); }
@@ -21695,9 +21714,11 @@ window.OX_Q = [
             WG.alInfo(d);
         }
     };
+    const flip = () => { const d = Online.lastData; return !!(d && d.al && d.al.wh === Online.myId); };
+    const VX = v => flip() ? 100 - v : v;
     function draw(st){
         const els = document.querySelectorAll('#wgal-in .wgal-st');
-        st.forEach((p, i) => { const e = els[i]; if(!e) return; e.className = 'wgal-st ' + p.c + (p.out ? ' out' : '') + (i === WG._alSel ? ' sel' : ''); e.style.left = p.x + '%'; e.style.top = p.y + '%'; });
+        st.forEach((p, i) => { const e = els[i]; if(!e) return; e.className = 'wgal-st ' + p.c + ' k' + p.k + (p.out ? ' out' : '') + (i === WG._alSel ? ' sel' : ''); e.style.left = VX(p.x) + '%'; e.style.top = VX(p.y) + '%'; });
     }
     function playShot(shot, fin){
         const S = prep(shot.pre); S[shot.i].vx = shot.vx; S[shot.i].vy = shot.vy;
@@ -21707,7 +21728,7 @@ window.OX_Q = [
             if(!$('wgal-in')){ WG._alAnim = 0; return; }
             let mv = false;
             for(let k = 0; k < 3; k++){ S.hit = 0; if(step(S)) mv = true; if(S.hit) WG.sfx('stone'); }
-            S.forEach((p, i) => { const e = els[i]; if(!e) return; e.style.left = p.x + '%'; e.style.top = p.y + '%'; if(p.out && !gone[i]){ gone[i] = 1; e.classList.add('fall'); WG.sfx('die'); } });
+            S.forEach((p, i) => { const e = els[i]; if(!e) return; e.style.left = VX(p.x) + '%'; e.style.top = VX(p.y) + '%'; if(p.out && !gone[i]){ gone[i] = 1; e.classList.add('fall'); WG.sfx('die'); } });
             if(mv) requestAnimationFrame(tick);
             else { WG._alAnim = 0; draw(fin); const d = Online.lastData; if(d && d.al) GM.alkkagi.update(d); }
         };
@@ -21716,15 +21737,15 @@ window.OX_Q = [
     /* 조준: 내 돌을 누르고 뒤로 당겼다 놓기 */
     function bindAim(inEl){
         let drag = null;
-        const pt = e => { const r = inEl.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; };
+        const pt = e => { const r = inEl.getBoundingClientRect(); return { x: VX((e.clientX - r.left) / r.width * 100), y: VX((e.clientY - r.top) / r.height * 100) }; };
         const svg = $('wgal-aim');
         inEl.addEventListener('pointerdown', e => {
             const d = Online.lastData; if(!d || !d.al || d.status !== 'playing' || WG._alAnim) return;
             const a = d.al; if(a.turn !== Online.myId) return toast('상대 차례예요');
             if(srvNow() < (a.at || 0)) return;
             const c = Online.myId === a.bl ? 'b' : 'w', q = pt(e);
-            let best = -1, bd = R * 2.6;
-            a.s.forEach((p, i) => { if(p.c !== c || p.out) return; const dd = Math.hypot(p.x - q.x, p.y - q.y); if(dd < bd){ bd = dd; best = i; } });
+            let best = -1, bd = 99;
+            a.s.forEach((p, i) => { if(p.c !== c || p.out) return; const dd = Math.hypot(p.x - q.x, p.y - q.y) - (KR[p.k] || 4); if(dd < 2.5 && dd < bd){ bd = dd; best = i; } });
             if(best < 0) return;
             drag = { i: best, p: a.s[best] }; WG._alSel = best; draw(a.s);
             inEl.setPointerCapture(e.pointerId); e.preventDefault();
@@ -21732,7 +21753,7 @@ window.OX_Q = [
         inEl.addEventListener('pointermove', e => {
             if(!drag) return; const q = pt(e), dx = drag.p.x - q.x, dy = drag.p.y - q.y, L = Math.min(30, Math.hypot(dx, dy));
             const ang = Math.atan2(dy, dx), ex = drag.p.x + Math.cos(ang) * L * 1.6, ey = drag.p.y + Math.sin(ang) * L * 1.6, pw = L / 30;
-            svg.innerHTML = `<line x1="${drag.p.x}" y1="${drag.p.y}" x2="${ex}" y2="${ey}" class="ln" style="stroke:hsl(${120 - pw * 120},90%,55%)"/><circle cx="${ex}" cy="${ey}" r="1.4" class="hd"/><line x1="${drag.p.x}" y1="${drag.p.y}" x2="${q.x}" y2="${q.y}" class="bk"/>`;
+            svg.innerHTML = `<line x1="${VX(drag.p.x)}" y1="${VX(drag.p.y)}" x2="${VX(ex)}" y2="${VX(ey)}" class="ln" style="stroke:hsl(${120 - pw * 120},90%,55%)"/><circle cx="${VX(ex)}" cy="${VX(ey)}" r="1.4" class="hd"/><line x1="${VX(drag.p.x)}" y1="${VX(drag.p.y)}" x2="${VX(q.x)}" y2="${VX(q.y)}" class="bk"/>`;
             drag.v = { ang, pw };
         });
         const end = () => {
@@ -21751,10 +21772,10 @@ window.OX_Q = [
         const tries = lv === 'easy' ? 6 : lv === 'hard' ? 40 : 18, noise = lv === 'easy' ? 0.22 : lv === 'hard' ? 0.03 : 0.09;
         let best = null;
         for(let k = 0; k < tries; k++){
-            const i = mine[Math.floor(Math.random() * mine.length)], t = a.s[theirs[Math.floor(Math.random() * theirs.length)]], p = a.s[i];
+            const pool0 = mine.filter(j => a.s[j].k !== 'K'), pool = pool0.length ? pool0 : mine, i = pool[Math.floor(Math.random() * pool.length)], ti = Math.random() < 0.4 ? theirs.find(j => a.s[j].k === 'K') : undefined, t = a.s[ti !== undefined ? ti : theirs[Math.floor(Math.random() * theirs.length)]], p = a.s[i];
             const ang = Math.atan2(t.y - p.y, t.x - p.x), pw = 0.55 + Math.random() * 0.45;
             const vx = Math.cos(ang) * pw * MAXV, vy = Math.sin(ang) * pw * MAXV, fin = simulate(a.s, i, vx, vy);
-            const sc = (count(a.s, opp) - count(fin, opp)) * 10 - (count(a.s, c) - count(fin, c)) * 12 + Math.random();
+            const sc = (kingIn(fin, opp) ? 0 : 1000) - (kingIn(fin, c) ? 0 : 2000) + (count(a.s, opp) - count(fin, opp)) * 10 - (count(a.s, c) - count(fin, c)) * 12 + Math.random();
             if(!best || sc > best.sc) best = { i, ang, pw, sc };
         }
         const ang = best.ang + (Math.random() - 0.5) * noise * 2;
@@ -21764,7 +21785,7 @@ window.OX_Q = [
         const a = d.al || {}, el = $('wgal-info'); if(!el) return;
         if(d.status !== 'playing'){ el.textContent = a.draw ? '무승부!' : ((d.players || {})[a.win] || {}).name + ' 승리!'; return; }
         const s = Math.max(0, Math.ceil((a.dl - srvNow()) / 1000)), mine = a.turn === Online.myId;
-        el.innerHTML = (srvNow() < (a.at || 0) ? '... · ' : '') + (mine ? '<b>내 차례</b> · 내 돌을 누른 채 뒤로 당겼다 놓아요' : esc(((d.players || {})[a.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
+        el.innerHTML = (srvNow() < (a.at || 0) ? '... · ' : '') + (mine ? '<b>내 차례</b> · 내 장기알을 누른 채 뒤로 당겼다 놓아요' : esc(((d.players || {})[a.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
     };
     /* 다시 하기 */
     const _again = WG.gmAgain;
