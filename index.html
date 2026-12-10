@@ -18599,7 +18599,7 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgc-dir.ccw{animation:wgcSpin 14s linear infinite reverse}
 @keyframes wgcSpin{to{transform:rotate(360deg)}}
 #online-ov .wgc-deck{position:relative;width:76px;height:108px;border:0;background:none;padding:0;cursor:pointer}
-#online-ov .wgc-back{position:absolute;inset:0;background:#8e1f2f url(assets/arcade/card_back.png) center/cover;border:2px solid #000;border-radius:7px;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+#online-ov .wgc-back{position:absolute;inset:0;background:url(assets/arcade/card_back.png) center/100% 100% no-repeat;box-shadow:0 3px 0 rgba(0,0,0,.5)}
 #online-ov .wgc-back:nth-child(2){transform:translate(-3px,-3px)}
 #online-ov .wgc-back:nth-child(3){transform:translate(-6px,-6px)}
 #online-ov .wgc-deck b{position:absolute;right:-8px;bottom:-8px;background:#000;padding:1px 6px;font-size:13px}
@@ -18611,9 +18611,9 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgc-card .r i{font-style:normal;font-size:15px;font-variant-emoji:text}
 #online-ov .wgc-card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-variant-emoji:text}
 #online-ov .wgc-card em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:11px;text-align:center;background:#16161a;color:#ffd23f;padding:1px 0}
-#online-ov .wgc-card.jk{background:#fff8e0 url(assets/arcade/card_joker.png) center/cover}
+#online-ov .wgc-card.jk{background:#fff url(assets/arcade/card_joker.png) center/100% 100% no-repeat;border:0}
 #online-ov .wgc-card.jk.cj{background-image:url(assets/arcade/card_joker_c.png)}
-#online-ov .wgc-card.jk b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-weight:400;font-size:13px;color:#16161a}
+#online-ov .wgc-card.jk b{display:none}
 #online-ov .wgc-card.jk.cj b{color:#d42a3c}
 #online-ov .wgc-card.big{font-size:1.3em}
 #online-ov .wgc-card.big .r{font-size:26px}
@@ -18636,7 +18636,7 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgc-one{position:absolute;right:10px;bottom:150px;display:none;border:0;padding:10px 16px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:26px;color:#fff;background:#d9344a;box-shadow:0 0 0 3px #000,0 6px 0 #000;cursor:pointer;z-index:6}
 #online-ov .wgc-one.on{display:block;animation:wgcBlink2 .35s infinite alternate}
 #online-ov .wgc-one.mine{background:#ffb000;color:#16161a}
-#online-ov .wgc-hand{display:flex;justify-content:center;padding:18px 10px 16px;min-height:120px;overflow-x:auto}
+#online-ov .wgc-hand{display:flex;justify-content:safe center;padding:18px 10px 16px;min-height:120px;overflow-x:auto}
 #online-ov .wgc-hand button{flex:0 0 auto;width:62px;height:88px;margin:0 -8px;padding:0;border:0;background:none;cursor:pointer;transition:transform .12s;filter:brightness(.7)}
 #online-ov .wgc-hand.many button{margin:0 -16px}
 #online-ov .wgc-hand button.ok{filter:none;transform:translateY(-8px)}
@@ -18666,17 +18666,30 @@ html.wg-on #jd-back,html.wg-on #jdmb-fab,html.wg-on #jd-hud,html.wg-on #af-fab,h
 #online-ov .wgal-aim .ln{stroke-width:1.3;stroke-dasharray:2 1.2;stroke-linecap:round}
 #online-ov .wgal-aim .hd{fill:#fff;stroke:#000;stroke-width:.4}
 #online-ov .wgal-aim .bk{stroke:rgba(0,0,0,.35);stroke-width:.6}
-#online-ov .wgal-st{position:absolute;width:var(--r,8%);height:var(--r,8%);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#f3e2b8;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);z-index:2;container-type:size}
-#online-ov .wgal-st::before{content:'';position:absolute;inset:7%;clip-path:inherit;border:0;background:#fff4d6;box-shadow:inset 0 0 0 2px currentColor}
-#online-ov .wgal-st b{position:relative;font-family:'Noto Serif KR','Noto Serif CJK KR',serif;font-weight:900;font-size:62cqh;line-height:1}
-#online-ov .wgal-st.b{color:#c8202e}
-#online-ov .wgal-st.w{color:#137a3a}
-#online-ov .wgal-st.kK{background:#e7c98a}
-#online-ov .wgal-st.sel{background:#ffd23f}
+#online-ov .wgal-board{background-image:url(assets/arcade/jg_board.jpg)}
+#online-ov .wgal-in{inset:0}
+#online-ov .wgal-st{position:absolute;width:var(--r,8%);height:calc(var(--r,8%) * 1.08);transform:translate(-50%,-50%);background:center/contain no-repeat;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));z-index:2}
+#online-ov .wgal-st b{display:none}
+#online-ov .wgal-st.b.kK{background-image:url(assets/arcade/jg_bK.png)}
+#online-ov .wgal-st.b.kR{background-image:url(assets/arcade/jg_bR.png)}
+#online-ov .wgal-st.b.kC{background-image:url(assets/arcade/jg_bC.png)}
+#online-ov .wgal-st.b.kN{background-image:url(assets/arcade/jg_bN.png)}
+#online-ov .wgal-st.b.kE{background-image:url(assets/arcade/jg_bE.png)}
+#online-ov .wgal-st.b.kA{background-image:url(assets/arcade/jg_bA.png)}
+#online-ov .wgal-st.b.kP{background-image:url(assets/arcade/jg_bP.png)}
+#online-ov .wgal-st.w.kK{background-image:url(assets/arcade/jg_wK.png)}
+#online-ov .wgal-st.w.kR{background-image:url(assets/arcade/jg_wR.png)}
+#online-ov .wgal-st.w.kC{background-image:url(assets/arcade/jg_wC.png)}
+#online-ov .wgal-st.w.kN{background-image:url(assets/arcade/jg_wN.png)}
+#online-ov .wgal-st.w.kE{background-image:url(assets/arcade/jg_wE.png)}
+#online-ov .wgal-st.w.kA{background-image:url(assets/arcade/jg_wA.png)}
+#online-ov .wgal-st.w.kP{background-image:url(assets/arcade/jg_wP.png)}
+#online-ov .wgal-st.sel{filter:drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 3px #ffd23f)}
 #online-ov .wgal-st.out{display:none}
-#online-ov .wgal-st.fall{display:flex;animation:wgalFall .6s forwards}
+#online-ov .wgal-st.fall{display:block;animation:wgalFall .6s forwards}
 @keyframes wgalFall{to{transform:translate(-50%,-50%) scale(.3);opacity:0}}
-#online-ov .wgal-chip{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;font-style:normal;font-weight:900;background:#fff4d6;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+#online-ov .wgal-chip{display:inline-block;width:26px;height:28px;font-size:0;background:url(assets/arcade/jg_bK.png) center/contain no-repeat}
+#online-ov .wgal-chip.w{background-image:url(assets/arcade/jg_wK.png)}
 #online-ov .wgal-chip.b{color:#c8202e}
 #online-ov .wgal-chip.w{color:#137a3a}
 #online-ov .wgal .wgm-p small{letter-spacing:1px}
