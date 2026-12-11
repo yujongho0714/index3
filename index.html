@@ -23644,8 +23644,8 @@ window.OX_Q = [
     const mean = w => { try{ return window.realMeaning(w); }catch(e){ return ''; } };
 
     /* [v180] 인터넷 사전: 위키낱말사전 → 없으면 위키백과 첫 문장 (폰에 기억) */
-    const WM = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean') || '{}'); }catch(e){ return {}; } })();
-    const wmSave = () => { try{ const k = Object.keys(WM); if(k.length > 400) k.slice(0, k.length - 400).forEach(x => delete WM[x]); localStorage.setItem('wg_webmean', JSON.stringify(WM)); }catch(e){} };
+    const WM = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean2') || '{}'); }catch(e){ return {}; } })();
+    const wmSave = () => { try{ const k = Object.keys(WM); if(k.length > 400) k.slice(0, k.length - 400).forEach(x => delete WM[x]); localStorage.setItem('wg_webmean2', JSON.stringify(WM)); }catch(e){} };
     function wikt(txt){
         const ko = String(txt || '').split(/\n== (?!한국어)[^=]+ ==\n/)[0];
         const lines = ko.split('\n').map(x => x.trim()).filter(Boolean);
@@ -23653,9 +23653,10 @@ window.OX_Q = [
         for(let i = 0; i < lines.length; i++){
             const l = lines[i];
             if(/^=+/.test(l) || /^(어원|발음|IPA|\(표준어|파생어|합성어|유의어|반의어|동사|형용사|참고|관련|번역|틀:)/.test(l)) continue;
+            if(((l.match(/[가-힣]/g) || []).length < 5) || /\([a-z' .-]+\)\s*$/i.test(l)) continue;   /* 로마자 표기·짧은 조각 빼기 */
             if(/^===? *(명사|동사|형용사|부사|감탄사|의존 명사|대명사|수사|관형사)/.test(lines[i - 1] || '') || (out.length === 0 && i > 0 && /^===/.test(lines[i - 1]))) out.push(l);
             else if(out.length === 0 && /[.다]$/.test(l) && l.length > 4) out.push(l);
-            if(out.length >= 2) break;
+            if(out.length >= 1) break;   /* 첫 뜻(가장 흔한 뜻) 하나만 */
         }
         return out.join(' / ');
     }
@@ -23752,12 +23753,12 @@ window.OX_Q = [
     if(!window.WG) return;
     const RX = /(은어|낮잡아|속되게|속어|방언|옛말|북한어|비표준|잘못|예스럽게|음역어|어근|군대에서|심마니|광산에서|궁중에서|사냥꾼)/;
     const clean = m => String(m || '').replace(/&amp;/g, '&').replace(/&lt;DR \/&gt;|<DR \/>/g, ' ').replace(/&lt;[^&]*&gt;|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
-    const OV = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean') || '{}'); }catch(e){ return {}; } })();
+    const OV = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean2') || '{}'); }catch(e){ return {}; } })();
     const busy = {};
     WG.needGeneral = (w, m) => !!w && (String(w).length <= 3 || RX.test(m || ''));
     WG.goodMean = function(w, m){
         const c = clean(m);
-        try{ const raw = localStorage.getItem('wg_webmean'); if(raw && raw.length !== WG._ovLen){ WG._ovLen = raw.length; Object.assign(OV, JSON.parse(raw)); } }catch(e){}
+        try{ const raw = localStorage.getItem('wg_webmean2'); if(raw && raw.length !== WG._ovLen){ WG._ovLen = raw.length; Object.assign(OV, JSON.parse(raw)); } }catch(e){}
         if(OV[w]) return OV[w];
         if(WG.needGeneral(w, c) && OV[w] == null && !busy[w] && WG.webMean){ busy[w] = 1; WG.webMean(w).then(x => { busy[w] = 0; if(x){ OV[w] = x; try{ document.dispatchEvent(new CustomEvent('wg-mean', { detail: { w, m: x } })); }catch(e){} } }); }
         return c;
