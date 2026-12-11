@@ -19344,6 +19344,52 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wg-botimg{object-fit:contain!important;object-position:center bottom!important;background:none!important;border:0!important;border-radius:0!important}
 #online-ov .wgd-av .wg-botimg{width:78%!important;height:auto!important;max-height:none!important;display:block;margin:auto auto 0!important}
 #online-ov .wgd-av:has(.wg-botimg){display:flex!important;align-items:flex-end;justify-content:center}
+/* [v192] 로비: 제미나이 오락실 부품(간판·패널·탭·게임기 카드) */
+#online-ov .wg-b .wgb-head{margin:8px 10px 4px;padding:14px 18px!important;border-style:solid;border-width:22px 26px;border-image:url(assets/arcade/lb_marquee.webp) 60 80 fill / 22px 26px stretch;background:none!important;min-height:0}
+#online-ov .wg-b .wgb-head h1{font-size:26px;color:#ffd23f;text-shadow:0 0 8px rgba(255,190,40,.55),2px 2px 0 #3a1d00;letter-spacing:1px;margin:-14px 0}
+#online-ov .wg-b .wgb-on{color:#7ef2ff;text-shadow:0 0 6px rgba(80,230,255,.6)}
+#online-ov .wg-b .wgb-me{background:none!important;box-shadow:none!important;border-style:solid;border-width:18px 20px;border-image:url(assets/arcade/lb_panel.webp) 44 50 fill / 18px 20px stretch;padding:0 4px!important;margin:6px 12px 10px}
+#online-ov .wg-b .wgb-tab{background:none!important;box-shadow:none!important;border-style:solid;border-width:12px 18px;border-image:url(assets/arcade/lb_tab_off.webp) 30 46 fill / 12px 18px stretch;color:#c9d6ff;padding:0 2px!important;min-height:0;height:46px}
+#online-ov .wg-b .wgb-tab.sel{border-image-source:url(assets/arcade/lb_tab_on.webp);color:#3a2200;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#online-ov .wg-b .wgb-room{background:none!important;box-shadow:none!important;border-style:solid;border-width:30px 26px 40px;border-image:url(assets/arcade/lb_card.webp) 60 56 82 fill / 30px 26px 40px stretch;padding:0!important;color:#e6ecff;min-height:150px}
+#online-ov .wg-b .wgb-room > span{position:relative;z-index:1}
+#online-ov .wg-b .wgb-room.is-play{filter:saturate(.75) brightness(.92)}
+#online-ov .wg-b .wgb-room:active{transform:translateY(2px)}
+#online-ov .wg-b .wgb-head{border-width:16px 20px;border-image-width:16px 20px;padding:4px 6px!important;gap:6px;flex-wrap:nowrap}
+#online-ov .wg-b .wgb-head h1{white-space:nowrap;font-size:24px;margin:0;flex:0 0 auto}
+#online-ov .wg-b .wgb-head .wgb-on{flex:1;white-space:nowrap;font-size:12px}
+#online-ov .wg-b .wgb-head .wgb-ib{height:34px;min-width:0;padding:0 8px!important;font-size:14px;flex:none}
+#online-ov .wg-b .wgb-tab{white-space:nowrap;font-size:15px}
+#online-ov .wg-b .wgb-room .wgb-no{color:#7ef2ff}
+#online-ov .wg-b .wgb-room{position:relative;overflow:visible}
+#online-ov .wg-b .wgb-room::before{content:'';position:absolute;inset:0;background:var(--gi) center 58%/62% auto no-repeat;opacity:.28;pointer-events:none;z-index:0;filter:drop-shadow(0 0 8px rgba(80,230,255,.4))}
+/* [v192] 방 만들기·대기실: 제미나이 부품 */
+#online-ov .wg-a .wga-head{background:none!important;border-bottom:0!important;border-style:solid;border-width:14px 16px;border-image:url(assets/arcade/lb_panel.webp) 44 50 fill / 14px 16px stretch;margin:6px 8px 2px;padding:2px 4px!important}
+#online-ov .wg-a .wga-back,#online-ov .wg-a .wga-ib{background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid;border-width:10px;border-image:url(assets/arcade/lb_sq_n.webp) 46 fill / 10px stretch;color:#ffe9a8;padding:0}
+#online-ov .wg-a .wga-ib{width:auto;min-width:48px;padding:0 4px}
+#online-ov .wg-in{border-radius:0!important;background:none!important;border-style:solid!important;border-width:10px 12px!important;border-image:url(assets/arcade/lb_input.webp) 34 40 fill / 10px 12px stretch!important;color:#fff;padding:0 6px!important;box-shadow:none!important}
+#online-ov .wg-in:focus{outline:none;filter:drop-shadow(0 0 5px rgba(80,230,255,.7))}
+#online-ov .wg-a .wga-opt,#online-ov .wg-a .wga-seg button{border-radius:0!important;box-shadow:none!important;background:none!important;border-style:solid;border-width:10px 14px;border-image:url(assets/arcade/lb_tab_off.webp) 30 46 fill / 10px 14px stretch;color:#c9d6ff;padding:0;height:44px}
+#online-ov .wg-a .wga-opt.sel,#online-ov .wg-a .wga-seg button.sel{border-image-source:url(assets/arcade/lb_tab_on.webp);color:#3a2200}
+#online-ov .wg-a .wga-step{border-radius:0;background:none;border-style:solid;border-width:8px 10px;border-image:url(assets/arcade/lb_input.webp) 34 40 fill / 8px 10px stretch;padding:0;height:44px}
+#online-ov .wg-a .wga-step button{background:none;border-radius:0;border-style:solid;border-width:7px;border-image:url(assets/arcade/lb_sq_b.webp) 40 fill / 7px stretch;width:30px;height:28px;padding:0;line-height:1}
+#online-ov .wg-a .wga-tog{border-radius:0;background:none!important;border-style:solid;border-width:10px 12px;border-image:url(assets/arcade/lb_input.webp) 34 40 fill / 10px 12px stretch;padding:0 2px;height:48px}
+#online-ov .wg-a .wga-tog i{width:62px;height:28px;border-radius:0;background:url(assets/arcade/lb_tog_off.webp) center/100% 100% no-repeat!important}
+#online-ov .wg-a .wga-tog i::after{display:none}
+#online-ov .wg-a .wga-tog.on i{background-image:url(assets/arcade/lb_tog_on.webp)!important}
+#online-ov .wg-a .wga-seat{border-radius:0;background:none!important;border-style:solid;border-width:12px;border-image:url(assets/arcade/lb_sq_n.webp) 50 fill / 12px stretch;padding:4px 0 0}
+#online-ov .wg-a .wga-seat.empty{border-image:url(assets/arcade/lb_seat.webp) 50 fill / 12px stretch;color:#5f74b8}
+#online-ov .wg-a .wga-seat.ready{filter:drop-shadow(0 0 4px rgba(61,220,132,.8))}
+#online-ov .wg-a .wga-seat.host{filter:drop-shadow(0 0 5px rgba(255,210,63,.85))}
+#online-ov .wg-a .wga-chat{border-radius:0;background:none!important;border-style:solid;border-width:18px 18px;border-image:url(assets/arcade/lb_chat.webp) 50 60 fill / 18px 18px stretch;margin:8px 8px 0}
+#online-ov .wg-a .wga-chips span{border-radius:0;background:none!important;border-style:solid;border-width:6px 9px;border-image:url(assets/arcade/lb_tab_off.webp) 30 46 fill / 6px 9px stretch;padding:0 2px}
+#online-ov .wg-a .wga-chips span.k{border-image-source:url(assets/arcade/lb_tab_on.webp);color:#3a2200}
+html body #online-ov #online-content input.wg-in{border-radius:0!important;background:none!important;background-color:transparent!important;border-style:solid!important;border-width:10px 12px!important;border-color:transparent!important;border-image:url(assets/arcade/lb_input.webp) 34 40 fill / 10px 12px stretch!important;box-shadow:none!important;color:#fff!important}
+html body #online-ov #online-content input.wg-in:focus{box-shadow:none!important;filter:drop-shadow(0 0 5px rgba(80,230,255,.7))}
+#online-ov .wg-a .wga-chat-row button,#online-ov .wg-a .wga-bots button{border-radius:0!important;box-shadow:none!important;background:none!important;border-style:solid;border-width:10px 14px;border-image:url(assets/arcade/lb_tab_off.webp) 30 46 fill / 10px 14px stretch;color:#c9d6ff;padding:0 2px}
+#online-ov .wg-a .wga-chat-row button{border-image-source:url(assets/arcade/lb_tab_on.webp);color:#3a2200}
+#online-ov .wg-a .wga-seat .wga-nm,#online-ov .wg-a .wga-seat b{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:13px;letter-spacing:-.5px}
+#online-ov .wg-a .wga-chat-row button{white-space:nowrap;min-width:72px;flex:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -19497,7 +19543,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
             const st = playing ? '게임 중' : (full ? '꽉 참' : '대기 중');
             const GM = (window.WG_GAMES || {})[r.g || 'word'];
             const label = (r.g && r.g !== 'word' && GM) ? GM.nm + (r.qn ? ' · ' + r.qn + '문제' : '') : (ONLINE_MODE_LABEL[r.m] || '끝말잇기').replace(' · 모든 단어', '');
-            return `<button type="button" class="wgb-room pxbox ${playing ? 'is-play' : ''}" onclick="WG.tryJoin('${esc(r.code)}')">
+            return `<button type="button" class="wgb-room pxbox ${playing ? 'is-play' : ''}" style="--gi:url('${(GM && GM.ic) || 'assets/arcade/arc_wordchain.png'}')" onclick="WG.tryJoin('${esc(r.code)}')">
                 <span class="wgb-room-top"><span class="wgb-no">No.${esc(r.code)}</span><span class="wgb-st ${playing ? 'p' : (full ? 'f' : 'w')}">${st}</span></span>
                 <span class="wgb-room-mid">${r.hb ? `<img class="wgb-hb" src="${esc(r.hb)}" alt="">` : ''}<span class="wgb-host">${esc(r.h)}<small>${r.hl || 1}계급 방장</small></span></span>
                 <span class="wgb-room-bot"><span class="wgb-title">${r.l ? '<svg class="wgb-lock" viewBox="0 0 13 14" aria-label="비밀방"><rect x="1" y="6" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>' : ''}${esc(r.t)}</span>
