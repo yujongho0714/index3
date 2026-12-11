@@ -2583,7 +2583,7 @@ html:not(.wg-booted) #jd-splash.out{opacity:1!important;visibility:visible!impor
 <script>
 (function(){
   var t0=Date.now();
-  function hide(){ var s=document.getElementById("jd-splash"); if(!s||s.classList.contains("out")) return; s.classList.add("out"); setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },700); }
+  function hide(){ var s=document.getElementById("jd-splash"); if(!s||s.classList.contains("out")) return; if(!document.documentElement.classList.contains("wg-booted")){ setTimeout(hide,150); return; } s.classList.add("out"); setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },700); }
   window.addEventListener("load",function(){ setTimeout(hide,Math.max(0,750-(Date.now()-t0))); });
   setTimeout(hide,4000);
   if("serviceWorker" in navigator){
@@ -19592,6 +19592,11 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 /* [v204] 미리보기·아이콘 머리 위가 잘리지 않게 */
 #wgav-shop .wgc .wgav-stage .bust{left:14%!important;width:72%!important;bottom:30%!important}
 #wgav-shop .wgc-card .ic{padding-top:8px!important}
+/* [v205] 레버 크게 */
+#online-ov .wgk-lever{width:190px!important;height:190px!important}
+#online-ov .wgk-knob{width:84px!important;height:84px!important;margin:-42px 0 0 -42px!important}
+#online-ov .wgk-lever.far{box-shadow:0 0 0 4px #ffd23f,0 0 18px rgba(255,210,63,.6)!important}
+#online-ov .wgk{touch-action:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22258,7 +22263,13 @@ window.OX_Q = [
             if(lv){ let act = null, cx = 0, cy = 0, rep = null, dir = '';
                 const setDir = nd => { if(nd === dir) return; dir = nd; clearInterval(rep); if(!nd) return; WG.bkAct(nd); rep = setInterval(() => WG.bkAct(nd), nd === 'd' ? 45 : 95); };
                 lv.addEventListener('pointerdown', e => { e.preventDefault(); lv.setPointerCapture(e.pointerId); E.lvHeld = true; E.gnd = 0; const r = lv.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; act = e.pointerId; move(e); });
-                const move = e => { if(act !== e.pointerId) return; const r = lv.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy); if(m > R * 0.8){ dx *= R * 0.8 / m; dy *= R * 0.8 / m; }
+                /* [v205] 왼쪽 화면 어디서든 레버처럼: 누른 곳이 가운데, 좌우·아래로 밀면 인정 */
+                const scr0 = document.querySelector('.wgk');
+                if(scr0) scr0.addEventListener('pointerdown', e => { if(WG._bkEdit || e.target.closest('button,#wgk-lever,#wgk-holdb,.wgb-ib,#wgk-edit')) return; if(e.clientX > window.innerWidth * 0.5) return;
+                    e.preventDefault(); e.stopPropagation(); try{ scr0.setPointerCapture(e.pointerId); }catch(_){} E.lvHeld = true; E.gnd = 0; cx = e.clientX; cy = e.clientY; act = e.pointerId; lv.classList.add('far'); move(e); }, true);
+                if(scr0){ scr0.addEventListener('pointermove', e => { if(act === e.pointerId && lv.classList.contains('far')) move(e); }, true);
+                    ['pointerup', 'pointercancel'].forEach(ev => scr0.addEventListener(ev, e => { if(act === e.pointerId && lv.classList.contains('far')){ lv.classList.remove('far'); end(e); } }, true)); }
+                const move = e => { if(act !== e.pointerId) return; const r = lv.getBoundingClientRect(), R = lv.classList.contains('far') ? 70 : r.width / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy); if(m > R * 0.8){ dx *= R * 0.8 / m; dy *= R * 0.8 / m; }
                     knob.style.transform = `translate(${dx}px, ${dy}px)`;
                     const ax = Math.abs(dx), ay = Math.abs(dy);
                     setDir(dy > R * 0.45 && ay > ax * 1.6 ? 'd' : (ax > R * 0.3 ? (dx < 0 ? 'l' : 'r') : '')); };
@@ -22292,7 +22303,7 @@ window.OX_Q = [
         }
     };
     /* [v179] 블록 대전 버튼 배치 (홀드 · 회전 · 빠른 드롭 · 아이템) */
-    const BKP = 'wg_bk_pos2';
+    const BKP = 'wg_bk_pos3';
     const bkPos = () => { try{ return JSON.parse(localStorage.getItem(BKP) || '{}') || {}; }catch(e){ return {}; } };
     WG.bkLayout = function(){
         const scr = document.querySelector('.wgk'), P = bkPos(); if(!scr) return;
@@ -23664,7 +23675,7 @@ window.OX_Q = [
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['col', '염색'], ['cloth', '옷'], ['hat', '모자'], ['glasses', '안경'], ['ear', '귀걸이'],
+        ['hair', '헤어'], ['col', '염색'], ['cloth', '옷'], ['hat', '모자'], ['glasses', '안경·안대'], ['ear', '귀걸이'], ['deco', '얼굴 꾸미기'],
         ['face', '성형'], ['mouth', '입'], ['back', '날개'], ['bg', '배경'], ['desk', '데스크']
     ];
     const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 20000, '#ffb020'] };
@@ -23702,6 +23713,8 @@ window.OX_Q = [
      ['pink', '분홍', 'e'], ['mint', '민트', 'e'], ['silver', '은발', 'e'], ['purple', '보라', 'e']]
         .forEach(c => add('col_' + c[0], 'col', c[1] + ' 염색', c[2], { col: c[0], free: c[3] }));
     add('cloth_tee', 'cloth', '흰 티셔츠', 'n', { free: 1 });
+    add('cloth_stripe', 'cloth', '빨강 줄무늬 티', 'n'); add('cloth_banana', 'cloth', '바나나 티', 'n'); add('cloth_berry', 'cloth', '딸기 티', 'n'); add('cloth_dino', 'cloth', '공룡 티', 'n');
+    add('cloth_hawaii', 'cloth', '하와이안 셔츠', 'r'); add('cloth_skull', 'cloth', '해골 티', 'r'); add('cloth_star', 'cloth', '별자리 티', 'r'); add('cloth_rainbow', 'cloth', '무지개 티', 'e');
     add('cloth_hoodie', 'cloth', '빨간 후드집업', 'n');
     add('cloth_sweater', 'cloth', '노랑 니트', 'n');
     add('cloth_dobok', 'cloth', '태권도 도복', 'n');
@@ -23732,6 +23745,8 @@ window.OX_Q = [
     add('acc_glasses_redframe', 'glasses', '빨간 뿔테', 'n'); add('acc_glasses_detective', 'glasses', '탐정 금테', 'n');
     add('acc_glasses_star', 'glasses', '반짝이 별 선글라스', 'r'); add('acc_glasses_goggle', 'glasses', '스키 고글', 'r'); add('acc_glasses_rainbow', 'glasses', '무지개 미러 선글라스', 'r');
     add('acc_glasses_visor', 'glasses', '사이버 바이저', 'e');
+    add('acc_glasses_medpatch', 'glasses', '병원 안대', 'n'); add('acc_glasses_pirate', 'glasses', '해적 안대', 'r');
+    add('deco_blush', 'deco', '발그레 볼', 'n'); add('deco_bandaid', 'deco', '반창고', 'n'); add('deco_hearts', 'deco', '하트 볼 스티커', 'r'); add('deco_stars', 'deco', '별 볼 스티커', 'r'); add('deco_mask', 'deco', '하얀 마스크', 'n');
     add('acc_ear_stud', 'ear', '은 귀걸이', 'n');
     add('acc_ear_pearl', 'ear', '진주 귀걸이', 'r');
     add('acc_ear_hoop', 'ear', '금 링 귀걸이', 'r');
@@ -23745,6 +23760,7 @@ window.OX_Q = [
     add('mouth_big', 'mouth', '활짝 웃는 입', 'n');
     add('mouth_sleepy', 'mouth', '무심한 입', 'n');
     add('mouth_fierce', 'mouth', '메롱 · 송곳니', 'r');
+    add('mouth_gum', 'mouth', '풍선껌', 'r');
     add('back_angel', 'back', '천사 날개', 'l', { raid: 1 });
     add('back_devil', 'back', '악마 날개', 'l', { raid: 1 });
     add('bg_dojang', 'bg', '도장', 'n');
@@ -23801,7 +23817,7 @@ window.OX_Q = [
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const part = (g, nm) => (MAN && MAN.has(g + '_' + nm)) ? img(A + g + '_' + nm + '.webp') : Promise.resolve(null);
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; if(it.only && it.only !== g) return false; if(['col', 'bg', 'desk'].includes(it.slot)) return true; return !MAN || MAN.has(g + '_' + (it.slot === 'hair' ? id + '__black' : id)); };
-    const ORDER = ['cloth', 'nose', 'face', 'mouth', 'glasses', 'hair', 'ear', 'hat'];
+    const ORDER = ['cloth', 'nose', 'face', 'mouth', 'deco', 'glasses', 'hair', 'ear', 'hat'];
     const cut = (im, hide) => { const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); return t; };
     WG.avCompose = async function(look, W, H){
         await manP;
@@ -23914,7 +23930,7 @@ window.OX_Q = [
         o.className = 'on'; WG.shopDraw();
     };
     WG.shopClose = function(){ const o = $('wgav-shop'); if(o) o.remove(); WG.avRefresh(); };
-    const ICON_BOX = { hair: [36, 0, 220, 230], hat: [36, 0, 220, 230], glasses: [76, 70, 140, 110], ear: [46, 90, 200, 160], face: [76, 70, 140, 110], brow: [76, 60, 140, 110], mouth: [86, 110, 120, 90], cloth: [0, 150, 292, 288], col: [36, 0, 220, 230], back: [0, 0, 292, 330] };
+    const ICON_BOX = { hair: [36, 0, 220, 230], hat: [36, 0, 220, 230], glasses: [76, 70, 140, 110], deco: [66, 80, 160, 140], ear: [46, 90, 200, 160], face: [76, 70, 140, 110], brow: [76, 60, 140, 110], mouth: [86, 110, 120, 90], cloth: [0, 150, 292, 288], col: [36, 0, 220, 230], back: [0, 0, 292, 330] };
     async function icon(id){
         const it = BY[id], g = S.g;
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
@@ -23936,7 +23952,7 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['hair', '머리', ['hair', 'col']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face', 'mouth']], ['acc', '장신구', ['hat', 'glasses', 'ear']], ['back', '날개', ['back']], ['bg', '배경', ['bg', 'desk']]];
+    const GROUPS = [['hair', '머리', ['hair', 'col']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face', 'mouth']], ['acc', '장신구', ['glasses', 'deco', 'ear', 'hat']], ['back', '날개', ['back']], ['bg', '배경', ['bg', 'desk']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
