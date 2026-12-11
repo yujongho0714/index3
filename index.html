@@ -23785,8 +23785,12 @@ window.OX_Q = [
         const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
         const L = [];
         if(hx && BY[hx].back) L.push(P(hx + '_b' + suf));
-        L.push(P(g + '_' + ((BY[eq.face] || {}).f || 'face0')));
-        if(!look.nocloth) L.push(P(g + '_cloth' + String(eq.cloth).replace('cl', '')));
+        const ci = String(eq.cloth).replace('cl', '');
+        /* [v211] 몸: 옷 밖으로 삐져나온 어깨·팔은 지움 */
+        const faceP = (async () => { const f = await P(g + '_' + ((BY[eq.face] || {}).f || 'face0')); if(!f || look.nocloth) return f; const m = await P(g + '_bh' + ci); if(!m) return f;
+            const t = document.createElement('canvas'); t.width = AW; t.height = AH; const tx = t.getContext('2d'); tx.drawImage(f, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(m, 0, 0); return t; })();
+        L.push(faceP);
+        if(!look.nocloth) L.push(P(g + '_cloth' + ci));
         if(hx) L.push(P(hx + suf));
         if(eq.deco) L.push(P(eq.deco));
         if(eq.nose) L.push(P(eq.nose));
@@ -23890,7 +23894,7 @@ window.OX_Q = [
     async function icon(id){
         const it = BY[id], g = S.g;
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
-        const key = 'ic4_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
+        const key = 'ic5_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         let c;
         if(it.slot === 'face'){ c = await WG.avCompose({ g: it.only || g, eq: { face: id }, nohair: 1, nocloth: 1 }); }
         else if(it.slot === 'hair'){ c = await WG.avCompose({ g, eq: { hair: id, face: g + 'face0' }, nocloth: 1 }); }
@@ -23953,7 +23957,7 @@ window.OX_Q = [
     };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); if(!S.eq.face) S.eq.face = g + 'face0'; SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); if(!S.eq.face) S.eq.face = g + 'face0'; if(g === 'f' && (!S.eq.hair || S.eq.hair === 'hm1')) S.eq.hair = 'hf0'; if(g === 'm' && S.eq.hair === 'hf0') S.eq.hair = 'hm1'; SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         const cur = Object.assign({}, S.eq, SH.try || {});
