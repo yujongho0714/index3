@@ -19226,6 +19226,46 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wglk-ed{flex:none;height:24px;padding:0 8px;margin-right:6px;border:2px solid #000;background:#ffd23f;color:#2a1c00;font-family:inherit;font-size:13px}
 #online-ov .wg-mf-in{width:100%;box-sizing:border-box;padding:8px;font-family:'Pretendard',sans-serif;font-size:15px;background:#0d1530;color:#fff;border:2px solid #ffd23f}
 #online-ov .wg-mf-note{font-size:12px;color:#a9b4d6;margin-top:6px}
+/* [v184] 연출 감독 */
+#online-ov .cine-in{animation:cineIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cineIn{from{opacity:0;transform:scale(1.05);filter:blur(8px) brightness(1.4)}60%{filter:blur(0) brightness(1.08)}to{opacity:1;transform:none;filter:none}}
+#online-ov .cine-ch{display:inline-block;opacity:0;animation:cineCh .22s cubic-bezier(.2,1.5,.5,1) forwards}
+@keyframes cineCh{from{opacity:0;transform:translateY(-6px) scale(1.35);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+#online-ov .cine-slam{animation:cineSlam .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cineSlam{0%{transform:translateY(-34px) rotate(-1.2deg);opacity:0}55%{transform:translateY(4px) rotate(.3deg);opacity:1}75%{transform:translateY(-2px)}100%{transform:none}}
+#cine-flash{position:absolute;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);opacity:0}
+#cine-flash.on{animation:cineFl .45s ease-out}
+@keyframes cineFl{0%{opacity:1}100%{opacity:0}}
+#online-ov .cine-shake{animation:cineSh .32s}
+@keyframes cineSh{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,0)}100%{transform:none}}
+#cine-turn{position:absolute;left:0;right:0;top:34%;z-index:55;pointer-events:none;display:flex;justify-content:center;opacity:0}
+#cine-turn span{padding:8px 26px;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:26px;color:#fff;background:linear-gradient(90deg,rgba(20,30,80,0),rgba(20,30,80,.92) 18%,rgba(20,30,80,.92) 82%,rgba(20,30,80,0));text-shadow:0 2px 0 #000;letter-spacing:1px}
+#cine-turn.me span{color:#ffd23f;background:linear-gradient(90deg,rgba(90,40,0,0),rgba(90,40,0,.92) 18%,rgba(90,40,0,.92) 82%,rgba(90,40,0,0))}
+#cine-turn.go{animation:cineTurn 1.1s cubic-bezier(.3,.9,.3,1) forwards}
+@keyframes cineTurn{0%{opacity:0;transform:translateX(60%)}18%{opacity:1;transform:translateX(0)}78%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-60%)}}
+#online-ov.wc8 #on-deck .wg-fig.wgd{transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#online-ov.wc8 #on-deck .wg-fig.wgd.act{transform:translateY(-6px) scale(1.05)}
+/* 결과 */
+#online-ov .cine-res .cine-wait{opacity:0;transform:translateX(40px)}
+#online-ov .cine-res .cine-row{animation:cineRow .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cineRow{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+#online-ov .cine-res .cine-first{animation:cineFirst .7s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 3px #ffd23f,0 0 22px rgba(255,210,63,.65)!important}
+@keyframes cineFirst{0%{opacity:0;transform:scale(1.6)}55%{opacity:1;transform:scale(.96)}100%{transform:none}}
+#online-ov .cine-res .cine-head{animation:cineFirst .7s cubic-bezier(.2,1.5,.4,1) both}
+/* [v184] 위 버튼줄(사전·소리·X)과 문제판이 겹치지 않게 */
+#online-ov .wg-scr.wgo,#online-ov .wg-scr.wgt,#online-ov .wg-scr.wgg,#online-ov .wg-scr.wgx,#online-ov .wg-scr.wgm,#online-ov .wg-scr.wgc{padding-top:46px}
+#online-ov .wg-scr > .wgo-x{top:6px!important}
+#online-ov .wg-scr > .wg-snd-g,#online-ov .wg-scr > .wglk-g{top:6px!important}
+#online-ov .wgk .wgk-top{padding-right:170px}
+/* [v184] 원카드: 쌓이는 카드 · 내 카드 날아감 · 효과 글자 쾅 */
+#online-ov .wgc-pile{position:relative}
+#online-ov .wgc-pc{position:absolute;inset:0;transform:rotate(var(--r,0deg))}
+#online-ov .wgc-pc:last-child{animation:wgcLand .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes wgcLand{0%{transform:rotate(calc(var(--r,0deg) - 20deg)) scale(1.35);filter:brightness(1.3)}100%{transform:rotate(var(--r,0deg))}}
+#online-ov .wgc-pc:not(:last-child){filter:brightness(.82)}
+.wgc-fly.mine{width:62px;height:88px;transition:transform .36s cubic-bezier(.4,0,.6,1)}
+#online-ov .wgc-pop{animation:wgcPop 1.4s cubic-bezier(.2,1.4,.4,1) forwards!important}
+@keyframes wgcPop{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(.92)}22%{transform:translate(-50%,-50%) scale(1.04)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22367,7 +22407,10 @@ window.OX_Q = [
             $('wgc-dir').className = 'wgc-dir ' + ((o.dir || 1) > 0 ? 'cw' : 'ccw');
             $('wgc-dkn').textContent = L(o.dk).length;
             const pile = $('wgc-pile');
-            if(pile.dataset.top !== o.top){ pile.dataset.top = o.top; pile.innerHTML = cardHTML(o.top, 'big land'); }
+            if(pile.dataset.top !== o.top){ pile.dataset.top = o.top;
+                /* [v184] 낸 카드가 차곡차곡 쌓이게: 이전 카드 2장은 비뚤게 밑에 남김 */
+                const old = [...pile.querySelectorAll('.wgc-pc')]; old.slice(0, Math.max(0, old.length - 2)).forEach(x => x.remove());
+                const w = document.createElement('div'); w.className = 'wgc-pc'; w.style.setProperty('--r', (Math.random() * 16 - 8).toFixed(1) + 'deg'); w.innerHTML = cardHTML(o.top, 'big land'); pile.appendChild(w); }
             const st = $('wgc-st');
             st.innerHTML = o.st === '*' ? '<span>아무거나</span>' : (o.top && o.top[1] === '7' && o.st !== o.top[0]) ? `<span class="${'HD'.includes(o.st) ? 'red' : ''}">${SUIT_CH[o.st]} ${SUIT_NM[o.st]}로!</span>` : '';
             $('wgc-atk').innerHTML = o.atk > 0 ? `<span>+${o.atk}</span>` : '';
@@ -22440,6 +22483,14 @@ window.OX_Q = [
         const pre = srvNow() < (o.at || 0) ? '곧 시작해요 · ' : '';
         el.innerHTML = pre + (mine ? (o.atk > 0 ? `<b>공격 받는 중!</b> 공격 카드로 막거나 ${o.atk}장 먹기` : '<b>내 차례</b> · 낼 카드를 누르면 바로 내요') : esc(((d.players || {})[o.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
     };
+    WG.ocFlyMine = function(c){
+        const from = document.querySelector('#wgc-hand button[data-c="' + c + '"]'), to = $('wgc-pile'); if(!from || !to) return;
+        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        const e = document.createElement('div'); e.className = 'wgc-fly mine'; e.innerHTML = cardHTML(c, '');
+        e.style.left = a.left + 'px'; e.style.top = a.top + 'px'; document.body.appendChild(e);
+        requestAnimationFrame(() => { e.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) rotate(-14deg) scale(1.25)`; });
+        setTimeout(() => e.remove(), 420);
+    };
     WG.ocTap = function(c){
         const d = Online.lastData; if(!d || !d.oc || d.status !== 'playing') return;
         const o = d.oc;
@@ -22448,7 +22499,7 @@ window.OX_Q = [
         /* [v178] 한 번 누르면 바로 냄 */
         WG._ocSel = '';
         if(c[1] === '7' && !isJk(c)) return WG.ocPick(c);
-        GM.cards.play(c, '');
+        WG.ocFlyMine(c); GM.cards.play(c, '');
     };
     WG.ocPick = function(c){
         const el = $('wgc-pick'); if(!el) return;
@@ -24078,6 +24129,87 @@ window.OX_Q = [
     document.addEventListener('visibilitychange', tick);
     /* 예전 온라인 배경음은 오락실에서 끔 (겹치지 않게) */
     try{ const _on = Sound.online && Sound.online.bind(Sound); if(_on) Sound.online = function(on){ if(document.documentElement.classList.contains('wg-arcade-home')){ try{ Sound.b.pause(); }catch(e){} return; } return _on(on); }; }catch(e){}
+})();
+
+/* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
+   1) 화면이 바뀔 때: 흐릿하게 다가오며 들어옴 (뚝 바뀌지 않게)
+   2) 문제가 나올 때: 칠판·문제판이 '쿵' 내려앉고, 글자가 한 자씩 써짐 (톡톡 소리)
+   3) 정답 공개: 화면 살짝 흔들림 + 번쩍
+   4) 끝말잇기 차례가 넘어갈 때: 차례인 사람이 살짝 앞으로 나오고 이름 띠가 미끄러져 들어옴
+   5) 결과 화면: 꼴찌부터 한 줄씩 등장 → 1등은 북소리 뒤 '쾅' · 점수와 골드가 0부터 굴러 올라감 */
+(function(){
+    if(!window.WG) return;
+    const $ = id => document.getElementById(id);
+    const sfx = k => { try{ WG.sfx(k); }catch(e){} };
+
+    /* 1) 화면 전환 */
+    const content = () => $('online-content');
+    let lastKind = '';
+    new MutationObserver(muts => {
+        const c = content(); if(!c) return;
+        for(const m of muts){ if(m.target !== c) continue;
+            m.addedNodes.forEach(n => { if(n.nodeType !== 1) return; const kind = (n.className || '') + ''; if(kind === lastKind && !/wgq-end|wg-b|wg-a/.test(kind)) return; lastKind = kind;
+                n.classList.add('cine-in'); setTimeout(() => n.classList.remove('cine-in'), 700); }); }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    /* 2) 글자 한 자씩 쓰기 */
+    WG.cineType = function(el, opt){
+        if(!el || el.dataset.cineDone === el.textContent) return;
+        const txt = el.textContent; if(!txt.trim()) return;
+        const gap = Math.max(18, Math.min(45, 900 / txt.length));
+        el.innerHTML = Array.from(txt).map((c, i) => `<span class="cine-ch" style="animation-delay:${Math.round(i * gap)}ms">${c === ' ' ? '&nbsp;' : c.replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]))}</span>`).join('');
+        el.dataset.cineDone = txt;
+        let n = 0; const t = setInterval(() => { if(n++ > txt.length / 3) return clearInterval(t); sfx('chr'); }, gap * 3);
+    };
+    function slam(box){ if(!box) return; box.classList.remove('cine-slam'); void box.offsetWidth; box.classList.add('cine-slam'); sfx('swoosh'); }
+    function flash(){ const ov = $('online-ov'); if(!ov) return; let f = $('cine-flash'); if(!f){ f = document.createElement('div'); f.id = 'cine-flash'; ov.appendChild(f); } f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+        const scr = document.querySelector('#online-ov .wg-scr') || content(); if(scr){ scr.classList.remove('cine-shake'); void scr.offsetWidth; scr.classList.add('cine-shake'); } }
+    WG.cineFlash = flash;
+    /* 문제판들: 새 문제(sig) 가 들어오면 쿵 + 한 자씩 */
+    const seen = new WeakMap();
+    function watchBoards(){
+        [['#wgo-q', 'p:not(.wgot-t)'], ['#wgot-q', null], ['#wgg-bt', null], ['#wgx-q', 'p, b, .q']].forEach(([sel, inner]) => {
+            const box = document.querySelector(sel); if(!box) return;
+            const sig = box.dataset.sig || box.textContent.slice(0, 40); if(seen.get(box) === sig) return; seen.set(box, sig);
+            const reveal = /정답|맞힌/.test(box.textContent) && !/문제 \d+ \/ \d+[\s\S]*\?/.test(box.textContent.slice(0, 0));
+            slam(box);
+            if(inner){ const t = box.querySelector(inner); if(t) WG.cineType(t); }
+            if(box.querySelector('.ok') || box.querySelector('.wgo-ch .ok')) flash();
+        });
+    }
+    let wbT = 0; new MutationObserver(() => { if(wbT) return; wbT = setTimeout(() => { wbT = 0; watchBoards(); }, 40); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+
+    /* 4) 끝말잇기 차례 바뀜: 이름 띠 */
+    let lastTurn = '';
+    setInterval(() => {
+        const d = window.Online && Online.lastData; if(!d || d.status !== 'playing' || !(d.game === 'word' || !d.game)) { lastTurn = ''; return; }
+        const cur = (d.order || [])[d.turnIndex]; if(!cur || cur === lastTurn) return; const first = !lastTurn; lastTurn = cur;
+        const ov = $('online-ov'); if(!ov || !ov.classList.contains('wc8')) return;
+        const p = (d.players || {})[cur] || {}, me = cur === Online.myId;
+        let b = $('cine-turn'); if(!b){ b = document.createElement('div'); b.id = 'cine-turn'; ov.appendChild(b); }
+        b.className = me ? 'me' : ''; b.innerHTML = `<span>${me ? '내 차례!' : (String(p.name || '').replace(/[&<>]/g, '') + ' 차례')}</span>`;
+        void b.offsetWidth; b.classList.add('go'); if(!first) sfx(me ? 'ding' : 'tap');
+    }, 150);
+
+    /* 5) 결과 화면 연출 */
+    function countUp(el, to, ms){ const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / ms), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString(); if(k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    function directResult(root){
+        if(!root || root.dataset.cine) return; root.dataset.cine = 1;
+        const rows = [...root.querySelectorAll('.wgr-row')]; const n = rows.length; if(!n) return;
+        root.classList.add('cine-res');
+        rows.forEach(r => r.classList.add('cine-wait'));
+        const head = root.querySelector('.wgq-res'); if(head) head.classList.add('cine-wait');
+        const rw = root.querySelector('.wgq-rw'); if(rw) rw.classList.add('cine-wait');
+        let t = 350;
+        for(let i = n - 1; i >= 1; i--){ const r = rows[i]; setTimeout(() => { r.classList.remove('cine-wait'); r.classList.add('cine-row'); sfx('tap'); const b = r.querySelector('.wgr-wdl b, .wgr-sc b, b.v'); if(b){ const v = parseInt(String(b.textContent).replace(/[^\d]/g, ''), 10); if(v > 0) countUp(b, v, 600); } }, t); t += 380; }
+        /* 1등: 북소리 → 쾅 */
+        setTimeout(() => sfx('count'), t); setTimeout(() => sfx('count'), t + 180); setTimeout(() => sfx('count'), t + 360);
+        t += 620;
+        setTimeout(() => { const r = rows[0]; r.classList.remove('cine-wait'); r.classList.add('cine-row', 'cine-first'); flash(); sfx('win'); const b = r.querySelector('.wgr-wdl b, .wgr-sc b, b.v'); if(b){ const v = parseInt(String(b.textContent).replace(/[^\d]/g, ''), 10); if(v > 0) countUp(b, v, 900); } if(head){ head.classList.remove('cine-wait'); head.classList.add('cine-head'); } }, t);
+        t += 900;
+        if(rw) setTimeout(() => { rw.classList.remove('cine-wait'); rw.classList.add('cine-row'); rw.querySelectorAll('b').forEach(b => { const v = parseInt(String(b.textContent).replace(/[^\d]/g, ''), 10); if(v > 0){ const pre = b.textContent.trim().startsWith('+') ? '+' : ''; const t0 = performance.now(); const step = tt => { const k = Math.min(1, (tt - t0) / 900); b.textContent = pre + Math.round(v * (1 - Math.pow(1 - k, 3))).toLocaleString(); if(k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }); sfx('coin'); }, t);
+    }
+    new MutationObserver(() => { const r = document.querySelector('#online-ov .wgq-end'); if(r) directResult(r); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body></html>
