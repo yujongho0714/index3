@@ -23744,14 +23744,18 @@ window.OX_Q = [
         return SH[name] || (SH[name] = QP.file(`av/${G}/${name}.png`).then(r => r.blob()).then(b => createImageBitmap(b)).then(img => ({ img, fr })).catch(() => { delete SH[name]; return null; }));
     }
     /* 154x200 카드에 종이인형 (배경 없이). qplay_core.Library.layers 순서 */
-    QP.render = async function(G, model, eq){
-        const L = [[`CModel${G}`, model]];
+    const frameAt = (fr, t) => { const tot = fr.reduce((a, f) => a + Math.max(f[5], 10), 0); t %= tot; for(let i = 0; i < fr.length; i++){ t -= Math.max(fr[i][5], 10); if(t < 0) return i; } return fr.length - 1; };
+    QP.render = async function(G, model, eq, t){
+        const L = [];
+        if(eq.bg) for(const k of ['_00', '_01']) L.push([`CITEM${G}${eq.bg}${k}`, -1]);
+        L.push([`CModel${G}`, model]);
         for(const s of ['cloth', 'set', 'chin', 'eye', 'ear']) if(eq[s]) L.push([`CITEM${G}${eq[s]}`, model, 1]);
         if(!eq.set) L.push(eq.hair ? [`CITEM${G}${eq.hair}`, model, 1] : [`CModel${G}_Head`, model]);
+        if(eq.bg) L.push([`CITEM${G}${eq.bg}_02`, -1]);
         const sh = await Promise.all(L.map(([n]) => sheet(G, n)));
         const c = document.createElement('canvas'); c.width = 154; c.height = 200; const x = c.getContext('2d');
         L.forEach(([, f, worn], i) => { const s = sh[i]; if(!s || (worn && f >= s.fr.length)) return;
-            const [sx, w, h, px, py] = s.fr[Math.min(f, s.fr.length - 1)]; x.drawImage(s.img, sx, 0, w, h, 77 - px, 134 - py, w, h); });
+            const [sx, w, h, px, py] = s.fr[f < 0 ? frameAt(s.fr, t || 0) : Math.min(f, s.fr.length - 1)]; x.drawImage(s.img, sx, 0, w, h, 77 - px, 134 - py, w, h); });
         return c;
     };
     const ICON = {};
@@ -23918,15 +23922,17 @@ window.OX_Q = [
     const fixG = (g, eq) => { if(!WG.avFits(eq.face, g)) eq.face = g + 'face0'; if(!WG.avFits(eq.hair, g)) eq.hair = DEFH[g]; if(!WG.avFits(eq.cloth, g)) eq.cloth = DEFC[g]; return eq; };
     fixG(S.g || 'm', S.eq);
     /* [v217] 큐플레이 종이인형: eq.qface(얼굴 모델)가 있으면 종이인형으로 그림 (도장 코드 넣은 기기만) */
-    const QS = ['hair', 'cloth', 'eye', 'chin', 'ear', 'set'];
+    const QS = ['hair', 'cloth', 'eye', 'chin', 'ear', 'set', 'bg'];
     const qLook = look => { const e = look.eq || {}; if(!e.qface) return null; const G = (look.g || 'm') === 'f' ? 'F' : 'M', m = +String(e.qface).split('_m')[1] || 1, eq = {};
         QS.forEach(k => { const v = e['q' + k]; if(v && v.startsWith('q' + G + '_')) eq[k] = v.slice(3); }); return { G, m, eq }; };
     WG.avCompose = async function(look){
         const ql = qLook(look);
         if(ql && WG.QP && WG.QP.ok){
-            const card = await WG.QP.render(ql.G, ql.m, ql.eq);
+            const card = await WG.QP.render(ql.G, ql.m, ql.eq, look.t);
             const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-            x.drawImage(card, 33, 32, 88, 103, (AW - 220) / 2, AH - 257, 220, 257); return c;
+            if(ql.eq.bg){ const k = AH / 200; x.drawImage(card, 0, 0, 154, 200, (AW - 154 * k) / 2, 0, 154 * k, AH); }   /* 배경이 있으면 카드 통째로 */
+            else x.drawImage(card, 33, 32, 88, 103, (AW - 220) / 2, AH - 257, 220, 257);
+            return c;
         }
         if(ql){ look = { g: look.g, eq: Object.fromEntries(Object.entries(look.eq).filter(([k]) => !/^q/.test(k))) }; }
         const g = look.g || 'm', eq = fixG(g, Object.assign({}, BASE, look.eq || {}));
@@ -24073,9 +24079,9 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']], ['qp', '종이인형', ['qface', 'qhair', 'qcloth', 'qeye', 'qchin', 'qear', 'qset']]];
+    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']], ['qp', '종이인형', ['qface', 'qhair', 'qcloth', 'qeye', 'qchin', 'qear', 'qset', 'qbg']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
-    Object.assign(SLN, { qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트' });
+    Object.assign(SLN, { qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
     WG.shopPage = d => { SH.page = Math.max(0, (SH.page || 0) + d); WG.shopDraw(); };
@@ -24112,11 +24118,17 @@ window.OX_Q = [
         if(G[0] === 'qp' && WG.QP && !WG.QP.ok && !SH.qpTry){ SH.qpTry = 1; WG.QP.init().then(ok => { SH.qpTry = 0; if(ok) WG.shopDraw(); }); }
         const st = $('wgav-stage'); const L = look();
         st.style.backgroundImage = L.eq.bg ? `url(${A}${L.eq.bg}.webp)` : '';
+        clearInterval(SH.anim);
         const bust = await WG.avBust(L, 220); bust.className = 'bust'; st.innerHTML = ''; st.appendChild(bust);
+        if(L.eq.qface && L.eq.qbg && WG.QP && WG.QP.ok){   /* [v221] 움직이는 배경 */
+            st.classList.add('qbg'); let busy = 0;
+            SH.anim = setInterval(async () => { if(busy) return; if(!document.body.contains(bust)) return clearInterval(SH.anim); busy = 1;
+                try{ const c = await WG.avBust(Object.assign({}, L, { t: performance.now() }), 220); bust.getContext('2d').clearRect(0, 0, bust.width, bust.height); bust.getContext('2d').drawImage(c, 0, 0); }catch(e){} busy = 0; }, 100);
+        } else st.classList.remove('qbg');
         const d = document.createElement('img'); d.className = 'desk'; d.src = A + (L.eq.desk || 'desk_blue') + '.webp'; st.appendChild(d);
     };
     /* [v217] 종이인형: 도장 코드 넣은 기기에서 카탈로그를 받으면 상점에 등록 */
-    const QGR = { hair: 'r', cloth: 'r', eye: 'n', chin: 'n', ear: 'n', set: 'e' };
+    const QGR = { hair: 'r', cloth: 'r', eye: 'n', chin: 'n', ear: 'n', set: 'e', bg: 'e' };
     WG.avQPReady = function(cat){
         if(WG._qpReg) return; WG._qpReg = 1;
         for(const G of ['M', 'F']){ const only = G === 'M' ? 'm' : 'f';
