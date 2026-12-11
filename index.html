@@ -24112,9 +24112,13 @@ window.OX_Q = [
         const o = $('online-ov'), z = parseFloat(getComputedStyle(o).zoom) || 1, r = dk.getBoundingClientRect(), cs = getComputedStyle(dk);
         const W = r.width / z - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = r.height / z - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         if(W <= 0 || H <= 0) return;
-        const cols = Math.max(2, Math.min(4, n)), gap = 8; dk.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`; const _g = 0, cw = (W - gap * (cols - 1)) / cols, h = Math.max(60, Math.min(H, cw * 1.8)), w = Math.min(cw, h / 1.3);
+        /* [v188] 빈칸 없이: 줄 수를 골라 캐릭터가 가장 크게 나오게, 박스 바로 아래 붙여서 */
+        const gap = 8; let best = null;
+        for(let cols = 1; cols <= Math.max(1, Math.min(4, n)); cols++){ const rows = Math.ceil(n / cols), cw = (W - gap * (cols - 1)) / cols, hh = (H - gap * (rows - 1)) / rows, ww = Math.min(cw, hh / 1.8); if(!best || ww > best.w + 0.5) best = { w: ww, h: ww * 1.8, cw }; }
+        ['display:flex', 'flex-wrap:wrap', 'justify-content:center', 'align-content:flex-start', 'align-items:flex-start', 'gap:' + gap + 'px'].forEach(t => { const [k, v] = t.split(':'); dk.style.setProperty(k, v, 'important'); });
+        const h = Math.max(60, best.h), w = best.w;
         const deskH = w * 692 / 907;   /* 데스크 그림 비율 */
-        figs.forEach(f => { f.style.width = Math.floor(w) + 'px'; f.style.height = Math.floor(h) + 'px';
+        const mx = Math.max(0, Math.floor((best.cw - w) / 2) - 1) + 'px'; figs.forEach(f => { f.style.width = Math.floor(w) + 'px'; f.style.height = Math.floor(h) + 'px'; f.style.setProperty('margin-left', mx, 'important'); f.style.setProperty('margin-right', mx, 'important');
             const av = f.querySelector('.wgd-av'), bg = f.querySelector('.wgd-bg'); const b = Math.max(0, deskH * 0.72) / h * 100;   /* 가슴 높이에서 데스크가 가리게 */
             if(av) av.style.setProperty('bottom', b + '%', 'important'); if(bg) bg.style.setProperty('bottom', (deskH * 0.5 / h * 100) + '%', 'important'); });
     };
