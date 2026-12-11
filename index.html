@@ -19571,6 +19571,24 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 @keyframes jdgUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.1)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 #online-ov.wc8 #on-deck .wgd-tag b span{font-size:calc(var(--nf,15px) * .82)!important}
 #online-ov.wc8 #on-deck .wgd-tag .wgd-rk img{width:calc(var(--nf,15px) * 1.05)!important;height:calc(var(--nf,15px) * 1.05)!important}
+/* [v203] 상점·가방: 늘어지지 않게 고정 크기, 3줄씩 쪽 넘기기 */
+#wgav-shop .wgav-box.wgc{height:auto!important;max-height:94vh}
+#wgav-shop .wgc-panel{flex:none!important;margin-top:8px!important;border-radius:12px!important}
+#wgav-shop .wgc-grid{flex:none!important;overflow:hidden!important;grid-template-rows:repeat(3,auto)!important}
+#wgav-shop .wgc-grid .wgav-note{grid-column:1/-1;padding:30px 0;text-align:center;color:#d6e4ff}
+#wgav-shop .wgc-pager{display:flex;align-items:center;justify-content:center;gap:14px}
+#wgav-shop .wgc-pager button{width:46px;height:36px;border:0;border-radius:8px;background:#0a2a62;color:#fff;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:18px;box-shadow:0 4px 0 #051634;cursor:pointer}
+#wgav-shop .wgc-pager button:active{transform:translateY(3px);box-shadow:0 1px 0 #051634}
+#wgav-shop .wgc-pager button:disabled{opacity:.35}
+#wgav-shop .wgc-pager b{color:#fff;font-weight:400;font-size:15px;min-width:52px;text-align:center}
+#online-ov .wg-b .wgb-me .wgb-rank{padding:0 2px!important;font-size:14px}
+#wgav-shop .wgc-card .ic{height:70px!important;padding-bottom:0!important;display:flex!important;align-items:flex-end;justify-content:center}
+#wgav-shop .wgc-card .ic img{position:static!important;height:100%!important;width:auto!important}
+#wgav-shop .wgc-card b{font-size:12px!important;line-height:1.2!important;padding:3px 2px!important}
+#wgav-shop .wgc-grid{gap:6px!important}
+#wgav-shop .wgc-panel{gap:6px!important;padding:8px!important}
+#wgav-shop .wgc-card .ic img{transform:none!important;left:auto!important;top:auto!important;max-height:100%!important;max-width:100%!important;object-fit:contain;object-position:center bottom}
+#wgav-shop .wgc-card .ic{overflow:hidden;padding-top:4px!important;box-sizing:border-box}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23884,11 +23902,11 @@ window.OX_Q = [
     OnlineUI.buildPlaying = function(data){ for(const k in PREV) delete PREV[k]; for(const k in ROLL) delete ROLL[k]; return _build(data); };
 
     /* ---------- 상점 · 꾸미기 ---------- */
-    const SH = { tab: 'shop', slot: 'hair', try: null, sel: null };
+    const SH = { tab: 'shop', slot: 'hair', try: null, sel: null, page: 0 };
     const gold = () => { try{ return window.LOOT && LOOT.goldOk ? LOOT.gold : 0; }catch(e){ return 0; } };
     const look = () => ({ g: S.g, eq: Object.assign({}, S.eq, SH.try || {}) });
     WG.shopOpen = function(tab){
-        SH.tab = tab || 'shop'; SH.try = null; SH.sel = null;
+        SH.tab = tab || 'shop'; SH.try = null; SH.sel = null; SH.page = 0;
         let o = $('wgav-shop'); if(!o){ o = document.createElement('div'); o.id = 'wgav-shop'; document.body.appendChild(o); }
         o.className = 'on'; WG.shopDraw();
     };
@@ -23918,31 +23936,34 @@ window.OX_Q = [
     const GROUPS = [['hair', '머리', ['hair', 'col']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face', 'mouth']], ['acc', '장신구', ['hat', 'glasses', 'ear']], ['back', '날개', ['back']], ['bg', '배경', ['bg', 'desk']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
-    WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; WG.shopDraw(); };
+    WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
+    WG.shopPage = d => { SH.page = Math.max(0, (SH.page || 0) + d); WG.shopDraw(); };
     WG.shopTry = function(){ const sel = SH.sel && BY[SH.sel]; if(!sel) return; if(SH.try && SH.try[sel.slot] === sel.id){ delete SH.try[sel.slot]; } else { SH.try = Object.assign({}, SH.try || {}); SH.try[sel.slot] = sel.id; } WG.shopDraw(); };
     WG.shopDraw = async function(){
         const o = $('wgav-shop'); if(!o) return;
         const list = I.filter(it => it.slot === SH.slot && (!it.only || it.only === S.g) && (SH.tab !== 'bag' || has(it.id)));
         const sel = SH.sel && BY[SH.sel], G = grpOf(SH.slot);
+        /* [v203] 한 쪽에 3줄(9개)씩 · 쪽 넘기기 */
+        const PER = 9, pages = Math.max(1, Math.ceil(list.length / PER)); if((SH.page || 0) >= pages) SH.page = pages - 1; const pg = SH.page || 0;
         const tile = ([gk, nm, ks]) => { const k = ks[0], id = (SH.try && SH.try[k]) || S.eq[k]; return `<button type="button" class="wgc-tile ${G[0] === gk ? 'sel' : ''}" onclick="WG.shopGroup('${gk}')"><span class="ic">${id && BY[id] ? `<img data-ic="${id}" alt="">` : ''}</span><b>${nm}</b></button>`; };
         const cardC = it => { const own = has(it.id), on = S.eq[it.slot] === it.id, tr = SH.try && SH.try[it.slot] === it.id;
             return `<button type="button" class="wgc-card g-${it.g} ${SH.sel === it.id ? 'sel' : ''} ${on ? 'on' : ''} ${tr ? 'try' : ''}" onclick="WG.shopPick('${it.id}')">${it.g === 'l' ? '<i class="tg">전설</i>' : it.g === 'e' ? '<i class="tg e">희귀</i>' : ''}${on ? '<i class="tg on">착용</i>' : ''}
                 <span class="ic"><img data-ic="${it.id}" alt=""></span><b>${esc(it.nm)}${SH.tab === 'bag' ? '' : ` <em>${own ? '보유' : it.price.toLocaleString()}</em>`}</b></button>`; };
         let foot;
-        if(!sel) foot = `<button type="button" class="wgc-btn b" disabled>입어보기</button><button type="button" class="wgc-btn o" disabled>사기</button>`;
+        if(!sel) foot = SH.tab === 'bag' ? `<button type="button" class="wgc-btn b" disabled>입기</button><button type="button" class="wgc-btn o" disabled>팔기</button>` : `<button type="button" class="wgc-btn b" disabled>입어보기</button><button type="button" class="wgc-btn o" disabled>사기</button>`;
         else if(has(sel.id)) foot = `<button type="button" class="wgc-btn b" onclick="WG.shopWear('${sel.id}')">${S.eq[sel.slot] === sel.id ? (BASE[sel.slot] ? '착용 중' : '벗기') : '입기'}</button>` + (!sel.free && (S.own[sel.id] || 0) > 0 ? `<button type="button" class="wgc-btn o" onclick="WG.shopSell('${sel.id}')">팔기 +${sel.sell.toLocaleString()}</button>` : `<button type="button" class="wgc-btn o" disabled>기본 아이템</button>`);
         else foot = `<button type="button" class="wgc-btn b" onclick="WG.shopTry()">${SH.try && SH.try[sel.slot] === sel.id ? '벗어보기' : '입어보기'}</button><button type="button" class="wgc-btn o" onclick="WG.shopBuy('${sel.id}')">사기 ${sel.price.toLocaleString()}</button>`;
         o.innerHTML = `<div class="wgav-box wgc">
-            <header class="wgav-top"><h2>끝말 상점</h2><span class="wgav-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold().toLocaleString()}</b></span><button type="button" class="wgav-x" onclick="WG.shopClose()" aria-label="닫기">X</button></header>
+            <header class="wgav-top"><h2>${SH.tab === 'bag' ? '꾸미기 · 내 가방' : '끝말 상점'}</h2><span class="wgav-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold().toLocaleString()}</b></span><button type="button" class="wgav-x" onclick="WG.shopClose()" aria-label="닫기">X</button></header>
             <div class="wgc-mid">
                 <div class="wgc-pv"><div class="wgav-stage" id="wgav-stage"></div>
                     <div class="wgav-gender"><button type="button" class="${S.g === 'm' ? 'sel' : ''}" onclick="WG.shopGender('m')">남</button><button type="button" class="${S.g === 'f' ? 'sel' : ''}" onclick="WG.shopGender('f')">여</button></div></div>
                 <div class="wgc-tiles">${GROUPS.map(tile).join('')}</div>
             </div>
-            <div class="wgav-tabs">${[['shop', '상점'], ['bag', '가방']].map(([k, n]) => `<button type="button" class="${SH.tab === k ? 'sel' : ''}" onclick="WG.shopTab('${k}')">${n}</button>`).join('')}</div>
             <div class="wgc-panel">
                 <div class="wgc-chips">${G[2].map(k => `<button type="button" class="${SH.slot === k ? 'sel' : ''}" onclick="WG.shopSlot('${k}')">${SLN[k] || k}</button>`).join('')}</div>
-                <div class="wgc-grid">${list.length ? list.map(cardC).join('') : '<div class="wgav-note">아직 가진 아이템이 없어요</div>'}</div>
+                <div class="wgc-grid">${list.length ? list.slice(pg * PER, pg * PER + PER).map(cardC).join('') : `<div class="wgav-note">${SH.tab === 'bag' ? '아직 가진 아이템이 없어요 · 상점에서 사 보세요' : '팔 물건이 없어요'}</div>`}</div>
+                ${pages > 1 ? `<div class="wgc-pager"><button type="button" ${pg <= 0 ? 'disabled' : ''} onclick="WG.shopPage(-1)">&lt;</button><b>${pg + 1} / ${pages}</b><button type="button" ${pg >= pages - 1 ? 'disabled' : ''} onclick="WG.shopPage(1)">&gt;</button></div>` : ''}
                 <div class="wgc-foot">${foot}</div>
             </div>
         </div>`;
@@ -23953,7 +23974,7 @@ window.OX_Q = [
         const d = document.createElement('img'); d.className = 'desk'; d.src = A + (L.eq.desk || 'desk_blue') + '.webp'; st.appendChild(d);
     };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
-    WG.shopSlot = k => { SH.slot = k; SH.sel = null; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
+    WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
     WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixEq(S); SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
@@ -24021,7 +24042,7 @@ window.OX_Q = [
         _lobby.apply(this, arguments);
         const av = document.querySelector('.wgb-me-av'); if(av) av.innerHTML = WG.meAvHTML();
         const rk = document.querySelector('.wgb-me .wgb-rank');
-        if(rk && !document.querySelector('.wgb-me .wgav-open')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-rank pxbox wgav-open'; b.textContent = '꾸미기'; b.onclick = () => WG.shopOpen(); rk.parentNode.insertBefore(b, rk); }
+        if(rk && !document.querySelector('.wgb-me .wgav-open')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-rank pxbox wgav-open'; b.textContent = '꾸미기'; b.onclick = () => WG.shopOpen('bag'); const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'wgb-rank pxbox wgav-open2'; b2.textContent = '상점'; b2.onclick = () => WG.shopOpen('shop'); rk.parentNode.insertBefore(b2, rk); rk.parentNode.insertBefore(b, rk); }
     };
 })();
 /* [2026-12-10] 끝말잇기: 제시어가 위, 데스크에 선 사람들은 아래 */
