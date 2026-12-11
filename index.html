@@ -19621,6 +19621,9 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #wgav-shop .wgqp-lock em{min-height:18px;font-style:normal;font-weight:700;color:#ffe066}
 #wgav-shop .wgc-chips .qp-off{margin-left:auto;background:#3a2a12!important;color:#ffd23d!important}
 #wgav-shop .wgc-card .ic img[data-ic^="q"]{image-rendering:pixelated}
+/* [v219] 쿵쿵따 카드 */
+#online-ov .wgp .wgp-kkt{margin-top:10px;filter:hue-rotate(160deg) saturate(1.1)}
+#online-ov .wgp .wgp-kkt img{filter:hue-rotate(-160deg)}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23655,6 +23658,11 @@ window.OX_Q = [
     WG.pickGame = function(){
         const r = _pick.apply(this, arguments);
         if(WG.solo){ const h = document.querySelector('.wgp .wgb-head h1'); if(h) h.textContent = '혼자 연습 · 무슨 게임?'; }
+        /* [v219] 쿵쿵따 (큐플레이 원본 그림 · 도장 코드) */
+        const f = document.querySelector('.wgp .wgp-feat');
+        if(f && !document.querySelector('.wgp-kkt')){ const b = f.cloneNode(true); b.classList.add('wgp-kkt'); b.removeAttribute('onclick'); b.onclick = () => { location.href = 'kkt/'; };
+            b.querySelector('b').textContent = '쿵쿵따'; b.querySelector('small').textContent = '세 글자 끝말잇기 · 큐플레이 원본'; const i = b.querySelector('i'); if(i) i.textContent = '도장 코드를 넣으면 들어가요';
+            f.after(b); }
         return r;
     };
     /* 혼자 연습 방: 방 목록에 안 보이고, 만들자마자 봇이 들어옴 */
