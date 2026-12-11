@@ -19340,6 +19340,10 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wgc-seat.turn::after{z-index:6}
 #online-ov .wgc-seat .av .wg-bot{transform:translateX(-50%) scale(1.5);transform-origin:bottom center}
 #online-ov .wgc-seat .cnt{bottom:-30%!important}
+/* [v189] 봇: 제미나이 로봇 그림, 사람과 같은 높이로 */
+#online-ov .wg-botimg{object-fit:contain!important;object-position:center bottom!important;background:none!important;border:0!important;border-radius:0!important}
+#online-ov .wgd-av .wg-botimg{width:78%!important;height:auto!important;max-height:none!important;display:block;margin:auto auto 0!important}
+#online-ov .wgd-av:has(.wg-botimg){display:flex!important;align-items:flex-end;justify-content:center}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -19435,7 +19439,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
         return url;
     };
     WG.avHTML = function(p, cls){
-        if(p && p.cpu) return `<div class="wg-bot ${cls || ''}"><svg viewBox="0 0 40 48" aria-hidden="true"><rect x="8" y="10" width="24" height="20" rx="5" fill="#9fb0e8" stroke="#0a1230" stroke-width="2.5"/><circle cx="16" cy="20" r="3" fill="#0a1230"/><circle cx="24" cy="20" r="3" fill="#0a1230"/><rect x="18" y="3" width="4" height="7" fill="#0a1230"/><rect x="11" y="31" width="18" height="12" rx="3" fill="#7f8cc4" stroke="#0a1230" stroke-width="2.5"/></svg></div>`;
+        if(p && p.cpu){ const k = String(p.name || p.id || ''), m = k.match(/\d/); let n = m ? (+m[0] - 1) : [...k].reduce((a, c) => a + c.charCodeAt(0), 0); return `<img class="wg-av wg-botimg ${cls || ''}" src="assets/arcade/bot${(n % 3 + 3) % 3 + 1}.webp" alt="">`; }   /* [v189] 제미나이 로봇 그림 */
         if(p && p.av) return `<img class="wg-av ${cls || ''}" src="${esc(p.av)}" alt="">`;
         if(p && p.rankBadge) return `<img class="wg-av wg-av-rank ${cls || ''}" src="${esc(p.rankBadge)}" alt="">`;
         return `<div class="wg-av wg-av-empty ${cls || ''}"></div>`;
