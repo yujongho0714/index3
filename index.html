@@ -19431,6 +19431,42 @@ html body #online-ov #wglk-q{border-radius:0!important;background:none!important
 #online-ov .mw-tw{position:absolute;left:0;top:0;width:300px;max-width:80vw;height:auto;animation:mwTw 1.2s both;z-index:0;opacity:.9}
 @keyframes mwLogo{0%{transform:translate(-50%,-50%) scaleX(1.2) scaleY(0)}10%,95%{transform:translate(-50%,-50%) scale(.6)}100%{transform:translate(-50%,-50%) scaleX(1.2) scaleY(0)}}
 @keyframes mwTw{0%{transform:translate(-50%,-50%) scaleX(.9) scaleY(0)}10%,95%{transform:translate(-50%,-50%) scale(.4)}100%{transform:translate(-50%,-50%) scaleX(.9) scaleY(0)}}
+/* [v198] 영화 연출 */
+#online-ov #cine-bars{position:absolute;inset:0;pointer-events:none;z-index:88}
+#online-ov #cine-bars i{position:absolute;left:0;right:0;height:9%;background:#000;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#online-ov #cine-bars i:first-child{top:0;transform:translateY(-100%)}
+#online-ov #cine-bars i:last-child{bottom:0;transform:translateY(100%)}
+#online-ov #cine-bars.on i{transform:none}
+#online-ov #cine-dark{position:absolute;inset:0;background:#000;z-index:87;pointer-events:none;opacity:0}
+#online-ov #cine-dark.on{animation:cineDark .9s ease-out both}
+@keyframes cineDark{0%{opacity:1}35%{opacity:1}100%{opacity:0}}
+#online-ov #cine-vid{position:absolute;inset:0;z-index:86;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(1.06);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+#online-ov #cine-vid.in{opacity:1;transform:none}
+#online-ov #cine-vid.bye{opacity:0;transform:scale(1.12);transition:opacity .35s ease-in,transform .38s ease-in}
+#online-ov #cine-vid video{width:100%;height:100%;object-fit:cover}
+#online-ov #cine-vid .sk{position:absolute;bottom:11%;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:13px;text-shadow:0 1px 2px #000;z-index:2}
+/* 결과 카메라: 멀리서 천천히 1등 쪽으로 다가갔다가 제자리 */
+#online-ov .wgq-end.cine-cam{animation:cineCam 3.4s cubic-bezier(.4,0,.2,1) both;transform-origin:50% 38%}
+@keyframes cineCam{0%{transform:scale(1.18) translateY(4%);filter:blur(2px) brightness(.6)}25%{filter:none}60%{transform:scale(1.08) translateY(2%)}100%{transform:none}}
+/* [v198] 스프라이트 장면 */
+#online-ov #cine-vid{background:radial-gradient(circle at 50% 45%,rgba(10,20,60,.55),rgba(0,0,0,.88))!important}
+#online-ov #cine-vid .sp{width:min(86vw,420px);aspect-ratio:1;background-size:800% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 0 18px rgba(255,210,80,.45));position:relative;z-index:1}
+#online-ov #cine-vid.k-out .sp{filter:drop-shadow(0 0 14px rgba(255,60,80,.5))}
+#online-ov #cine-vid .rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,220,120,.14) 0 8deg,transparent 8deg 22deg);animation:cineRays 6s linear infinite;opacity:0;transition:opacity .6s .25s}
+#online-ov #cine-vid.in .rays{opacity:1}
+#online-ov #cine-vid.k-out .rays{background:repeating-conic-gradient(from 0deg,rgba(255,80,100,.12) 0 8deg,transparent 8deg 22deg)}
+#online-ov #cine-vid.k-start .rays{background:repeating-conic-gradient(from 0deg,rgba(80,230,255,.14) 0 8deg,transparent 8deg 22deg)}
+@keyframes cineRays{to{transform:rotate(360deg)}}
+#online-ov #cine-vid .tt{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) scale(2.4);opacity:0;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;font-size:44px;color:#ffe46b;-webkit-text-stroke:2px #3a1d00;text-shadow:0 4px 0 #3a1d00,0 0 18px rgba(255,200,60,.8);white-space:nowrap;pointer-events:none}
+#online-ov #cine-vid.k-start .tt{font-size:34px;color:#fff;text-shadow:0 3px 0 #0a2a4a,0 0 16px rgba(80,230,255,.9);-webkit-text-stroke:2px #0a2a4a}
+#online-ov #cine-vid.k-win .tt{top:auto;bottom:calc(50% - min(43vw,210px) - 10px)}
+#online-ov #cine-vid.k-out .tt{color:#ff8f9c;-webkit-text-stroke:2px #3a0010;text-shadow:0 4px 0 #3a0010,0 0 16px rgba(255,60,80,.7);top:auto;bottom:calc(50% - min(43vw,210px) - 10px)}
+#online-ov #cine-vid.tt-on .tt{animation:cineTT .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes cineTT{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#online-ov #cine-vid.k-win.tt-on .tt,#online-ov #cine-vid.k-out.tt-on .tt{animation-name:cineTT2}
+@keyframes cineTT2{0%{opacity:0;transform:translate(-50%,0) scale(2.4)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+#online-ov #cine-vid.k-win .tt,#online-ov #cine-vid.k-out .tt{transform:translate(-50%,0) scale(2.4)}
+#online-ov #cine-vid{background:radial-gradient(circle at 50% 45%,rgba(8,14,40,.78),rgba(0,0,0,.95))!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -24442,6 +24478,53 @@ window.OX_Q = [
         /* 보드 게임: 내 차례가 오면 알림 */
         ['om', 'al', 'oc'].forEach(k => { const o = d[k]; if(!o || o.turn == null) return; const t = d.startedAt + ':' + k + ':' + o.turn + ':' + (o.n || o.mv || o.cnt || ''); if(last['tn' + k] !== t){ const was = last['tn' + k]; last['tn' + k] = t; if(was && o.turn === me) S('turn'); } });
     }, 200);
+})();
+/* ===== [v198] 영화처럼: 제미나이 영상 장면 + 카메라 연출 =====
+   게임 시작 · 우승 · 탈락 순간에 짧은 영상(누르면 건너뜀), 위아래 검은 띠(레터박스), 암전 전환, 결과 화면 카메라 */
+(function(){
+    if(!window.WG) return;
+    const $ = id => document.getElementById(id), S = k => { try{ WG.sfx(k); }catch(e){} };
+    /* 영상 대신 제미나이 스프라이트 시트(8컷 가로 띠)를 넘겨서 장면을 만듦 */
+    const V = { start: 'assets/cine/sp_start.webp', win: 'assets/cine/sp_win.webp', out: 'assets/cine/sp_out.webp' };
+    const ok = {}; Object.keys(V).forEach(k => { const im = new Image(); im.onload = () => { ok[k] = 1; }; im.src = V[k]; });
+    let playing = null;
+    /* 레터박스 띠 */
+    WG.cineBars = function(on){ const ov = $('online-ov'); if(!ov) return; let b = $('cine-bars'); if(!b){ b = document.createElement('div'); b.id = 'cine-bars'; b.innerHTML = '<i></i><i></i>'; ov.appendChild(b); } b.classList.toggle('on', !!on); };
+    /* 암전 */
+    WG.cineDark = function(ms){ const ov = $('online-ov'); if(!ov) return; let d = $('cine-dark'); if(!d){ d = document.createElement('div'); d.id = 'cine-dark'; ov.appendChild(d); } d.style.animationDuration = (ms || 700) + 'ms'; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); };
+    /* 장면: 화면이 어두워지고 띠가 내려오며, 가운데서 8컷이 차례로 넘어감(마지막 3컷은 반짝이며 반복) */
+    const SND = { start: ['go', 'swoosh'], win: ['win', 'coin'], out: ['die', 'warn'] };
+    WG.cineVideo = function(k, maxMs){
+        return new Promise(res => {
+            const ov = $('online-ov'); if(!ov || !ok[k] || playing) return res(false);
+            const box = document.createElement('div'); box.id = 'cine-vid'; box.className = 'k-' + k; box.innerHTML = `<div class="rays"></div><div class="sp" style="background-image:url(${V[k]})"></div><b class="tt">${{ start: '시작!', win: '우승!', out: '탈락' }[k]}</b><span class="sk">누르면 넘어가요</span>`;
+            ov.appendChild(box); playing = box; WG.cineBars(true); S(SND[k][0]);
+            const sp = box.querySelector('.sp'); let f = 0, done = false;
+            const tk = setInterval(() => { f++; const fr = f < 8 ? f : (k === 'out' ? 7 : 5 + (f - 8) % 3); sp.style.backgroundPosition = (fr / 7 * 100) + '% 0'; if(f === 4){ S(SND[k][1]); box.classList.add('tt-on'); } }, 95);
+            const end = () => { if(done) return; done = true; clearInterval(tk); box.classList.add('bye'); WG.cineBars(false); setTimeout(() => { box.remove(); if(playing === box) playing = null; res(true); }, 380); };
+            box.onclick = end; setTimeout(end, maxMs || 2600);
+            requestAnimationFrame(() => box.classList.add('in'));
+        });
+    };
+    /* 언제 틀지: 게임 시작(대기→진행) · 내가 탈락 · 결과에서 내가 1등 */
+    let st = '', wasOut = false, startSig = '';
+    setInterval(() => {
+        const d = (typeof Online !== 'undefined') && Online.lastData; if(!d || !Online.code){ st = ''; return; }
+        const me = Online.myId, inSeat = (d.seats || d.order || []).includes(me);
+        if(d.status === 'playing' && st && st !== 'playing' && startSig !== String(d.startedAt)){ startSig = String(d.startedAt); WG.cineVideo('start', 3200); }
+        const p = (d.players || {})[me] || {}; let out = !!p.out; ['ox', 'oc'].forEach(k => { const o = d[k]; if(o && o.out && o.out[me]) out = true; });
+        if(d.status === 'playing' && inSeat && out && !wasOut) WG.cineVideo('out', 2600);
+        wasOut = d.status === 'playing' ? out : false;
+        st = d.status;
+    }, 200);
+    /* 결과 화면: 암전에서 열리고 → (1등이면 우승 영상) → 카메라가 1등에게 다가갔다 빠짐 */
+    const _seen = new WeakSet();
+    new MutationObserver(() => {
+        const r = document.querySelector('#online-ov .wgq-end'); if(!r || _seen.has(r)) return; _seen.add(r);
+        WG.cineDark(900); WG.cineBars(true); setTimeout(() => WG.cineBars(false), 2600);
+        const first = r.querySelector('.wgr-row'); const meFirst = first && first.classList.contains('me');
+        r.classList.add('cine-cam'); if(meFirst) setTimeout(() => WG.cineVideo('win', 4000), 250);
+    }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body></html>
