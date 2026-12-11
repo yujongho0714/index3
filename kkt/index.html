@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>쿵쿵따</title>
+<style>
+  html,body{margin:0;height:100%;background:#0099cc;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#fff;overflow:hidden}
+  #wrap{height:100%;display:flex;align-items:center;justify-content:center}
+  .panel{width:min(86vw,380px);background:linear-gradient(#1aa9de,#0a7fb0);border:4px solid #05476a;border-radius:14px;
+    box-shadow:0 6px 0 #05476a,inset 0 2px 0 rgba(255,255,255,.35);padding:22px 22px 26px;text-align:center}
+  h1{margin:0 0 4px;font-size:44px;letter-spacing:2px;color:#fff;-webkit-text-stroke:3px #05476a;paint-order:stroke fill;font-weight:900}
+  .sub{font-size:14px;opacity:.9;margin-bottom:18px}
+  label{display:block;font-weight:800;margin-bottom:8px;text-shadow:0 2px 0 #05476a}
+  .slot{background:#05476a;border-radius:10px;padding:5px;box-shadow:inset 0 3px 0 rgba(0,0,0,.35)}
+  input{width:100%;box-sizing:border-box;border:0;outline:0;background:#e9f7ff;border-radius:7px;padding:12px;font-size:22px;
+    font-weight:800;text-align:center;color:#05476a;box-shadow:inset 0 3px 0 #b6dcef}
+  button{margin-top:16px;width:100%;border:0;border-radius:10px;padding:13px 0;font-size:24px;font-weight:900;color:#fff;
+    background:linear-gradient(#ffd23d,#f2a400);-webkit-text-stroke:2px #8a5300;paint-order:stroke fill;
+    box-shadow:0 5px 0 #8a5300;cursor:pointer}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5300}
+  button:disabled{filter:grayscale(.7)}
+  #msg{min-height:20px;margin-top:12px;font-weight:700;color:#ffe066;text-shadow:0 2px 0 #05476a}
+</style></head>
+<body><div id="wrap"><div class="panel">
+  <h1>쿵쿵따</h1><div class="sub">정도 태권도 오락실</div>
+  <div id="ask" hidden>
+    <label for="code">도장 코드</label>
+    <div class="slot"><input id="code" autocomplete="off" maxlength="20" enterkeyhint="go"></div>
+    <button id="go">입장</button>
+  </div>
+  <div id="msg">들어가는 중...</div>
+</div></div>
+<script src="qpkey.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+async function enter() {
+  $('msg').textContent = '그림 준비 중...';
+  const reg = await navigator.serviceWorker.register('sw.js', { scope: './' });
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) {           // 처음 한 번: 서비스워커가 이 페이지를 잡게 새로고침
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+    return;
+  }
+  await QPKey.feed(reg.active);
+  location.replace('game.html');
+}
+(async () => {
+  try {
+    if (await QPKey.isMember()) return enter();
+    $('ask').hidden = false; $('msg').textContent = ''; $('code').focus();
+  } catch (e) { $('msg').textContent = '인터넷 연결을 확인해 주세요'; }
+})();
+async function tryCode() {
+  const v = $('code').value.trim(); if (!v) return;
+  $('go').disabled = true; $('msg').textContent = '확인 중...';
+  if (await QPKey.unlock(v)) { $('ask').hidden = true; enter(); }
+  else { $('msg').textContent = '코드가 달라요'; $('go').disabled = false; $('code').select(); }
+}
+$('go').onclick = tryCode;
+$('code').onkeydown = e => { if (e.key === 'Enter') tryCode(); };
+</script></body></html>
