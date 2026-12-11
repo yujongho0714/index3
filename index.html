@@ -18892,6 +18892,31 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 
 #wgav-shop,#wgav-gotm{font-family:Pretendard,sans-serif}
 #wgav-shop button,#wgav-shop b,#wgav-shop h2,#wgav-shop h3,#wgav-gotm b,#wgav-gotm h2{font-family:"Do Hyeon",Pretendard,sans-serif;font-weight:400}
+/* [v177] 찾아보기 (단어 사전 · 문제 찾기) */
+#online-ov #wglk{position:absolute;inset:0;z-index:45;background:rgba(0,0,0,.62);display:none;align-items:stretch;justify-content:center;padding:14px;font-family:'Do Hyeon','Jua',sans-serif}
+#online-ov .wglk-box{width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px;background:#2b2236;color:#f4ecff;padding:14px;min-height:0}
+#online-ov .wglk-box header{display:flex;align-items:center;justify-content:space-between}
+#online-ov .wglk-box h2{margin:0;font-size:24px;font-weight:400;color:#ffd23f}
+#online-ov .wglk-x{height:38px;padding:0 14px;background:#3a2f4a;color:#fff;font-family:inherit;font-size:16px;cursor:pointer}
+#online-ov .wglk-tabs{display:flex;gap:8px}
+#online-ov .wglk-tabs button{flex:1;height:44px;border:3px solid #000;background:#3a2f4a;color:#cbbde0;font-family:inherit;font-size:18px;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+#online-ov .wglk-tabs button.sel{background:#ffd23f;color:#2a1c00}
+#online-ov #wglk-q{height:50px;padding:0 14px;background:#120d18;color:#fff;font-family:inherit;font-size:20px;outline:none;width:100%;box-sizing:border-box}
+#online-ov .wglk-info{font-size:14px;color:#a99bbd}
+#online-ov .wglk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+#online-ov .wglk-it{background:#1a1420;padding:10px 12px;user-select:text}
+#online-ov .wglk-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#online-ov .wglk-h b{font-size:21px;font-weight:400;color:#fff4df}
+#online-ov .wglk-h em{font-style:normal;font-size:13px;padding:1px 8px;background:#7c5cff;color:#fff;border:2px solid #000}
+#online-ov .wglk-h a{font-size:14px;color:#2a1c00;background:#ffd23f;border:2px solid #000;padding:2px 10px;text-decoration:none;flex:none}
+#online-ov .wglk-it p{margin:4px 0 0;font-family:'Pretendard',sans-serif;font-size:14px;line-height:1.45;color:#d6cbe8;word-break:keep-all}
+#online-ov .wglk-it p i{font-style:normal;color:#8d7fa3}
+#online-ov .wglk-a{margin-top:6px;font-size:15px;color:#a99bbd}
+#online-ov .wglk-a b{font-weight:400;color:#7dff9a;font-size:18px;margin-left:4px}
+#online-ov .wglk-web a{display:block;text-align:center;padding:10px;background:#2f6bff;color:#fff;text-decoration:none;font-size:17px}
+#online-ov .wglk-more{height:44px;background:#3a2f4a;color:#fff;font-family:inherit;font-size:16px;cursor:pointer}
+#online-ov .wglk-none{text-align:center;color:#a99bbd;padding:20px 0}
+#online-ov .wgb-ib.wglk-open{width:auto;padding:0 12px;background:#ffd23f;color:#2a1c00}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -18941,7 +18966,8 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
     WG.fit = function(){
         const ov = $('online-ov'), el = document.querySelector('#online-ov .wg-scr'); if(!ov || !el) return;
         const z = parseFloat(getComputedStyle(ov).zoom) || 1;
-        el.style.height = Math.floor((ov.getBoundingClientRect().height || window.innerHeight) / z) + 'px';
+        const r = ov.getBoundingClientRect(), vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        el.style.height = Math.floor(Math.min(r.height || vh, vh - Math.max(0, r.top)) / z) + 'px';
         el.style.width = Math.floor(window.innerWidth / z) + 'px';
     };
     window.addEventListener('resize', () => { try{ WG.fit(); }catch(e){} });
@@ -19725,8 +19751,7 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
     WG.renderLobby = function(){
         _lobby();
         const card = document.querySelector('.wg-b .wgb-me');
-        if(card && !$('wg-wb')){ const b = document.createElement('div'); b.id = 'wg-wb'; b.className = 'wgw-banwrap'; card.insertAdjacentElement('afterend', b); }
-        WG.wbBanner(); WG.wbWatch(); WG.wbClaim();
+        /* [v177] 월드 보스는 쉬는 중 — 배너 안 보임 */
     };
 
     /* ---------- 보스 공격 고르기 ---------- */
@@ -22779,7 +22804,7 @@ window.OX_Q = [
     let offline = false; try{ offline = typeof OFFLINE_BAKED !== 'undefined' && OFFLINE_BAKED; }catch(e){}
     const q = new URLSearchParams(location.search);
     if(q.get('rpg') === '1'){ try{ sessionStorage.setItem('wg_rpg', '1'); }catch(e){} }
-    const rpgOk = () => { try{ return sessionStorage.getItem('wg_rpg') === '1'; }catch(e){ return false; } };
+    const rpgOk = () => false;   /* [v177] RPG는 다른 저장소로 옮김 — 여기서는 오락실만 */
     WG.arcadeHome = !offline && !rpgOk();
     if(!WG.arcadeHome) return;
     document.documentElement.classList.add('wg-arcade-home');
@@ -22865,7 +22890,7 @@ window.OX_Q = [
         ['hair', '헤어'], ['col', '염색'], ['cloth', '옷'], ['hat', '모자'], ['glasses', '안경'], ['ear', '귀걸이'],
         ['face', '성형'], ['mouth', '입'], ['back', '날개'], ['bg', '배경'], ['desk', '데스크']
     ];
-    const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 0, '#ffb020'] };
+    const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 20000, '#ffb020'] };
     const I = [];
     const add = (id, slot, nm, g, o) => I.push(Object.assign({ id, slot, nm, g }, o || {}));
     add('hair_basic', 'hair', '기본 머리', 'n', { free: 1 });
@@ -22961,7 +22986,7 @@ window.OX_Q = [
     add('desk_neon', 'desk', '네온 사이버 데스크', 'e');
     add('desk_pirate', 'desk', '해적 보물상자 데스크', 'l', { raid: 1 });
     add('desk_throne', 'desk', '황금 왕좌 데스크', 'l', { raid: 1 });
-    const BY = {}; I.forEach(it => { BY[it.id] = it; it.price = it.raid ? 0 : GR[it.g][1]; it.sell = Math.round((it.raid ? 15000 : it.price) * 0.3); });
+    const BY = {}; I.forEach(it => { BY[it.id] = it; it.raid = 0; it.price = GR[it.g][1]; it.sell = Math.round(it.price * 0.3); });
     const DL = {"desk_blue":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_throne":{"tag":[0.1382,0.2141,0.7247,0.1141],"sc":[0.2342,0.4244,0.5327,0.3436],"ar":1.2154},"desk_neon":{"tag":[0.135,0.209,0.73,0.1218],"sc":[0.23,0.4128,0.5401,0.3564],"ar":1.2154},"desk_candy":{"tag":[0.1403,0.2154,0.7205,0.1141],"sc":[0.2342,0.4231,0.5327,0.3462],"ar":1.2154},"desk_korean":{"tag":[0.1414,0.2167,0.7184,0.109],"sc":[0.2373,0.4282,0.5264,0.3359],"ar":1.2154},"desk_ice":{"tag":[0.1403,0.2128,0.7205,0.1167],"sc":[0.2331,0.4231,0.5348,0.3462],"ar":1.2154},"desk_pirate":{"tag":[0.1382,0.2115,0.7247,0.1179],"sc":[0.2289,0.4192,0.5422,0.3513],"ar":1.2154},"desk_gold":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_pink":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_black":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_mint":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_red":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_purple":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154}};
     WG.AV = { I, BY, SLOTS, GR, DL };
 
@@ -23137,11 +23162,8 @@ window.OX_Q = [
                     <div class="wgav-gender"><button type="button" class="${S.g === 'm' ? 'sel' : ''}" onclick="WG.shopGender('m')">남</button><button type="button" class="${S.g === 'f' ? 'sel' : ''}" onclick="WG.shopGender('f')">여</button></div></div>
                 <div class="wgav-slots">${slots}</div>
             </div>
-            <div class="wgav-tabs">${[['shop', '상점'], ['gacha', '뽑기'], ['bag', '가방']].map(([k, n]) => `<button type="button" class="${SH.tab === k ? 'sel' : ''}" onclick="WG.shopTab('${k}')">${n}</button>`).join('')}</div>
-            ${SH.tab === 'gacha' ? `<div class="wgav-gacha">
-                ${[['n', '일반 상자', 2000, 'shop_box_blue'], ['r', '고급 상자', 6000, 'shop_box_pink'], ['e', '희귀 상자', 15000, 'shop_box_gold']].map(([g, n, p, ic]) => `<button type="button" class="wgav-boxb" onclick="WG.shopGacha('${g}',${p})"><img src="assets/arcade/${ic}.png" alt=""><b>${n}</b><small>${g === 'n' ? '일반 70% · 고급 27% · 희귀 3%' : g === 'r' ? '고급 75% · 희귀 25%' : '희귀 확정'}</small><em>${p.toLocaleString()}골드</em></button>`).join('')}
-                <div class="wgav-note">전설 아이템(날개 · 공동묘지 배경 · 황금 데스크)은 보스레이드 순위 보상으로만 나와요. 남녀 아무 아이템이나 나와요.</div></div>`
-            : `<div class="wgav-grid">${list.length ? list.map(card).join('') : '<div class="wgav-note">아직 가진 아이템이 없어요</div>'}</div>`}
+            <div class="wgav-tabs">${[['shop', '상점'], ['bag', '가방']].map(([k, n]) => `<button type="button" class="${SH.tab === k ? 'sel' : ''}" onclick="WG.shopTab('${k}')">${n}</button>`).join('')}</div>
+            ${`<div class="wgav-grid">${list.length ? list.map(card).join('') : '<div class="wgav-note">아직 가진 아이템이 없어요</div>'}</div>`}
             <div class="wgav-foot">${foot || `<div class="wgav-note">아이템을 누르면 바로 입혀 볼 수 있어요</div>`}</div>
         </div>`;
         o.querySelectorAll('img[data-ic]').forEach(async im => { im.src = await icon(im.dataset.ic); });
@@ -23232,6 +23254,83 @@ window.OX_Q = [
             if(deck && card && card.nextElementSibling !== deck){ card.after(deck); deck.classList.add('wgd-low'); }
         }catch(e){}
         return r;
+    };
+})();
+
+/* [v177] 로비: 단어 사전 · 문제 찾기 (방 밖에서도 찾아볼 수 있게) */
+(function(){
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const NAVER_DICT = w => 'https://ko.dict.naver.com/#/search?query=' + encodeURIComponent(w);
+    const NAVER_WEB = w => 'https://search.naver.com/search.naver?query=' + encodeURIComponent(w);
+    const LK = { tab: 'word', q: '', lim: 80, t: 0 };
+    const cho = w => { try{ return Cho.get(w); }catch(e){ return w; } };
+    const mean = w => { try{ return realMeaning(w); }catch(e){ return ''; } };
+
+    function words(q){
+        const DT = (typeof Data !== 'undefined') ? Data : {}, src = DT.l || [], D = DT.d || {};
+        const isCho = /^[ㄱ-ㅎ]+$/.test(q), out = []; let n = 0;
+        for(let i = 0; i < src.length; i++){
+            const w = src[i];
+            const ok = isCho ? cho(w).indexOf(q) === 0 : (w.indexOf(q) >= 0 || (q.length >= 2 && String(D[w] || '').indexOf(q) >= 0));
+            if(!ok) continue; n++; if(out.length < 3000) out.push(w);
+        }
+        out.sort((a, b) => (b.indexOf(q) === 0) - (a.indexOf(q) === 0) || (b === q) - (a === q) || a.length - b.length || (a < b ? -1 : 1));
+        return { n, list: out.slice(0, LK.lim) };
+    }
+    function quizzes(q){
+        const out = []; let n = 0;
+        const push = (kind, qq, ans) => { n++; if(out.length < LK.lim) out.push([kind, qq, ans]); };
+        (window.OX_Q || []).forEach(x => { if(String(x[0]).indexOf(q) >= 0) push('OX', x[0], x[1] ? 'O' : 'X'); });
+        (window.OLLA_Q || []).forEach(x => { const c = x[1] || []; if(String(x[0]).indexOf(q) >= 0 || c.some(s => String(s).indexOf(q) >= 0)) push('4지선다', x[0], c[x[2]]); });
+        (window.BELL_Q || []).forEach(x => { if(String(x[1]).indexOf(q) >= 0 || String(x[0]).indexOf(q) >= 0) push('골든벨', x[1], x[0]); });
+        return { n, list: out };
+    }
+    function draw(){
+        const box = $('wglk-list'), info = $('wglk-info'); if(!box) return;
+        const q = LK.q.trim();
+        const web = q ? `<div class="wglk-web"><a class="pxbox" href="${LK.tab === 'word' ? NAVER_DICT(q) : NAVER_WEB(q)}" target="_blank" rel="noopener">인터넷에서 '${esc(q)}' 찾기</a></div>` : '';
+        if(!q){ info.textContent = LK.tab === 'word' ? '단어 · 초성(ㄱㄴ) · 뜻으로 찾아요' : '문제 · 보기 · 정답에 들어간 말로 찾아요'; box.innerHTML = ''; return; }
+        if(LK.tab === 'word'){
+            const r = words(q);
+            info.textContent = `찾은 단어 ${r.n.toLocaleString()}개`;
+            box.innerHTML = web + r.list.map(w => { const m = mean(w);
+                return `<div class="wglk-it pxbox"><div class="wglk-h"><b>${esc(w)}</b><a href="${NAVER_DICT(w)}" target="_blank" rel="noopener">사전</a></div><p>${m ? esc(m) : '<i>뜻이 등록되지 않았어요 · 오른쪽 사전을 눌러 보세요</i>'}</p></div>`; }).join('')
+                + (r.n > r.list.length ? '<button type="button" class="wglk-more pxbox" onclick="WG.lkMore()">더 보기</button>' : '') + (r.n ? '' : '<div class="wglk-none">사전에 없는 말이에요</div>');
+        } else {
+            if(!window.QP_READY) info.textContent = '문제를 더 불러오는 중이에요…';
+            const r = quizzes(q);
+            if(window.QP_READY) info.textContent = `찾은 문제 ${r.n.toLocaleString()}개`;
+            box.innerHTML = web + r.list.map(([k, qq, a]) => `<div class="wglk-it pxbox"><div class="wglk-h"><em>${k}</em></div><p>${esc(qq)}</p><div class="wglk-a">정답 <b>${esc(a)}</b></div></div>`).join('')
+                + (r.n > r.list.length ? '<button type="button" class="wglk-more pxbox" onclick="WG.lkMore()">더 보기</button>' : '') + (r.n ? '' : '<div class="wglk-none">이 말이 들어간 문제가 없어요</div>');
+        }
+        box.scrollTop = 0;
+    }
+    WG.lkMore = () => { LK.lim += 120; const s = $('wglk-list').scrollTop; draw(); $('wglk-list').scrollTop = s; };
+    WG.lkTab = k => { LK.tab = k; LK.lim = 80; document.querySelectorAll('#wglk .wglk-tabs button').forEach(b => b.classList.toggle('sel', b.dataset.k === k)); $('wglk-q').placeholder = k === 'word' ? '단어나 초성을 적어요' : '문제에 나온 말을 적어요'; draw(); };
+    WG.lkOpen = function(tab){
+        let o = $('wglk');
+        if(!o){
+            o = document.createElement('div'); o.id = 'wglk';
+            o.innerHTML = `<div class="wglk-box pxbox">
+                <header><h2>찾아보기</h2><button type="button" class="wglk-x pxbox" onclick="WG.lkClose()">닫기</button></header>
+                <div class="wglk-tabs"><button type="button" data-k="word" onclick="WG.lkTab('word')">단어 사전</button><button type="button" data-k="quiz" onclick="WG.lkTab('quiz')">문제 찾기</button></div>
+                <input id="wglk-q" class="pxbox" type="search" autocomplete="off" enterkeyhint="search">
+                <div id="wglk-info" class="wglk-info"></div>
+                <div id="wglk-list" class="wglk-list"></div></div>`;
+            ($('online-ov') || document.body).appendChild(o);
+            $('wglk-q').addEventListener('input', e => { clearTimeout(LK.t); LK.q = e.target.value; LK.lim = 80; LK.t = setTimeout(draw, 180); });
+        }
+        o.style.display = 'flex'; WG.lkTab(tab || LK.tab);
+        setTimeout(() => { try{ $('wglk-q').focus(); }catch(e){} }, 60);
+    };
+    WG.lkClose = () => { const o = $('wglk'); if(o) o.style.display = 'none'; };
+
+    const _lobby = WG.renderLobby;
+    WG.renderLobby = function(){
+        _lobby.apply(this, arguments);
+        const th = document.querySelector('.wgb-head .wgb-ib');
+        if(th && !document.querySelector('.wgb-head .wglk-open')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wglk-open'; b.textContent = '사전'; b.setAttribute('aria-label', '단어 사전 · 문제 찾기'); b.onclick = () => WG.lkOpen(); th.parentNode.insertBefore(b, th); }
     };
 })();
 </script>
