@@ -23008,7 +23008,7 @@ window.OX_Q = [
             if(k === 'hair' && hb && !WIDE) x.drawImage(hb, 0, 0);
             x.drawImage(im, 0, 0);
             if(k === 'face'){ const bw = await part(g, id.replace('eyes_', 'brow_')); if(bw){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(bw, 0, 0);
-                const hf = look.nohair ? null : await part(g, 'bmask_' + hairId); if(hf){ tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hf, 0, 0); }
+                
                 x.drawImage(t, 0, 0); } }
         }
         return c;
