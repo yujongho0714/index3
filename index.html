@@ -19607,6 +19607,8 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 #wgav-shop .wgc .wgav-stage{aspect-ratio:0.9!important;height:auto!important;width:100%!important;max-width:240px;margin:0 auto;min-height:0!important}
 #wgav-shop .wgc-pv{display:flex;flex-direction:column;align-items:center}
 #wgav-shop .wgc-pv .wgav-gender{width:100%;max-width:240px}
+/* [v208] 도트 아바타는 또렷하게 */
+#online-ov .wgd-av img,#online-ov .wgb-me-av img,#online-ov .wgav-mini img,#online-ov .wga-seat img.wg-av,#online-ov .wgr-fig .av,#online-ov .wgc-seat img,#online-ov .wg-av,#wgav-shop canvas,#wgav-shop .ic img,#online-ov .wgo-av,#online-ov .wgq-av{image-rendering:pixelated}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23685,104 +23687,36 @@ window.OX_Q = [
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['col', '염색'], ['cloth', '옷'], ['hat', '모자'], ['glasses', '안경·안대'], ['ear', '귀걸이'], ['deco', '얼굴 꾸미기'],
-        ['face', '성형'], ['mouth', '입'], ['back', '날개'], ['bg', '배경'], ['desk', '데스크']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크']
     ];
     const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 20000, '#ffb020'] };
     const I = [];
     const add = (id, slot, nm, g, o) => I.push(Object.assign({ id, slot, nm, g }, o || {}));
-    add('hair_basic', 'hair', '기본 머리', 'n', { free: 1 });
-    add('hair_brown', 'hair', '펌 · 포니테일', 'n');
-    add('hair_red', 'hair', '레이어드 · 단발', 'n');
-    add('hair_pink', 'hair', '스파이크 · 트윈테일', 'r');
-    add('hair_silver', 'hair', '가르마 · 롱웨이브', 'r');
-    add('hair_blue', 'hair', '울프컷 · 땋은머리', 'r');
-    add('hair_slick', 'hair', '올백 · 당고머리', 'e');
-    add('hair_basic_cap', 'hair', '야구모자 · 기본 머리', 'n');
-    add('hair_brown_cap', 'hair', '야구모자 · 펌 · 포니테일', 'n');
-    add('hair_red_cap', 'hair', '야구모자 · 레이어드 · 단발', 'n');
-    add('hair_pink_cap', 'hair', '야구모자 · 스파이크 · 트윈테일', 'r');
-    add('hair_silver_cap', 'hair', '야구모자 · 가르마 · 롱웨이브', 'r');
-    add('hair_blue_cap', 'hair', '야구모자 · 울프컷 · 땋은머리', 'r');
-    add('hair_slick_cap', 'hair', '야구모자 · 올백 · 당고머리', 'n');
-    add('hair_basic_beanie', 'hair', '비니 · 기본 머리', 'r');
-    add('hair_brown_beanie', 'hair', '비니 · 펌 · 포니테일', 'r');
-    add('hair_red_beanie', 'hair', '비니 · 레이어드 · 단발', 'r');
-    add('hair_pink_beanie', 'hair', '비니 · 스파이크 · 트윈테일', 'r');
-    add('hair_silver_beanie', 'hair', '비니 · 가르마 · 롱웨이브', 'r');
-    add('hair_blue_beanie', 'hair', '비니 · 울프컷 · 땋은머리', 'r');
-    add('hair_slick_beanie', 'hair', '비니 · 올백 · 당고머리', 'r');
-    add('hair_basic_bucket', 'hair', '버킷햇 · 기본 머리', 'r');
-    add('hair_brown_bucket', 'hair', '버킷햇 · 펌 · 포니테일', 'r');
-    add('hair_red_bucket', 'hair', '버킷햇 · 레이어드 · 단발', 'r');
-    add('hair_pink_bucket', 'hair', '버킷햇 · 스파이크 · 트윈테일', 'r');
-    add('hair_silver_bucket', 'hair', '버킷햇 · 가르마 · 롱웨이브', 'r');
-    add('hair_blue_bucket', 'hair', '버킷햇 · 울프컷 · 땋은머리', 'r');
-    add('hair_slick_bucket', 'hair', '버킷햇 · 올백 · 당고머리', 'r');
-    [['black', '검정', 'n', 1], ['brown', '갈색', 'n'], ['blonde', '금발', 'r'], ['red', '빨강', 'r'], ['blue', '파랑', 'r'],
-     ['pink', '분홍', 'e'], ['mint', '민트', 'e'], ['silver', '은발', 'e'], ['purple', '보라', 'e']]
-        .forEach(c => add('col_' + c[0], 'col', c[1] + ' 염색', c[2], { col: c[0], free: c[3] }));
-    add('cloth_tee', 'cloth', '흰 티셔츠', 'n', { free: 1 });
-    add('cloth_hoodie', 'cloth', '빨간 후드집업', 'n');
-    add('cloth_sweater', 'cloth', '노랑 니트', 'n');
-    add('cloth_dobok', 'cloth', '태권도 도복', 'n');
-    add('cloth_uniform', 'cloth', '교복 블레이저', 'r');
-    add('cloth_varsity', 'cloth', '야구점퍼', 'r');
-    add('cloth_track', 'cloth', '트랙 재킷', 'r');
-    add('cloth_hanbok', 'cloth', '색동 한복', 'e');
-    add('cloth_idol', 'cloth', '아이돌 무대 의상', 'e');
-    add('cloth_denim', 'cloth', '청재킷 · 줄무늬 티', 'n');
-    add('cloth_leather', 'cloth', '라이더 가죽재킷', 'r');
-    add('cloth_vest', 'cloth', '보타이 조끼', 'e');
-    add('cloth_king', 'cloth', '임금님 망토', 'l', { raid: 1 });
-    add('cloth_gonryong', 'cloth', '곤룡포', 'l', { raid: 1 });
-    add('cloth_knight', 'cloth', '기사 갑옷', 'e');
-    add('cloth_wizard', 'cloth', '마법사 로브', 'e');
-    add('cloth_pirate', 'cloth', '해적 선장 코트', 'e');
-    add('cloth_ninja', 'cloth', '닌자복', 'r');
-    add('cloth_sailor', 'cloth', '세일러복', 'r');
-    add('cloth_soccer', 'cloth', '축구 유니폼', 'n');
-    add('cloth_bear', 'cloth', '곰돌이 잠옷', 'r');
-    add('cloth_santa', 'cloth', '산타 옷', 'r');
-    add('hat_ribbon', 'hat', '빨간 리본', 'r');
-    add('hat_catear', 'hat', '분홍 고양이 귀', 'e');
-    add('hat_bunny', 'hat', '토끼 귀 머리띠', 'e');
-    add('acc_glasses_round', 'glasses', '동그란 안경', 'n');
-    add('acc_glasses_sun', 'glasses', '선글라스', 'r');
-    add('acc_glasses_heart', 'glasses', '하트 선글라스', 'e');
-    add('acc_glasses_redframe', 'glasses', '빨간 뿔테', 'n'); add('acc_glasses_detective', 'glasses', '탐정 금테', 'n');
-    add('acc_glasses_star', 'glasses', '반짝이 별 선글라스', 'r'); add('acc_glasses_goggle', 'glasses', '스키 고글', 'r');
-    add('acc_glasses_visor', 'glasses', '사이버 바이저', 'e');
-    add('acc_glasses_medpatch', 'glasses', '병원 안대', 'n'); add('acc_glasses_pirate', 'glasses', '해적 안대', 'r');
-    add('deco_blush', 'deco', '발그레 볼', 'n'); add('deco_bandaid', 'deco', '반창고', 'n'); add('deco_hearts', 'deco', '하트 볼 스티커', 'r'); add('deco_stars', 'deco', '별 볼 스티커', 'r'); add('deco_mask', 'deco', '하얀 마스크', 'n');
-    add('acc_ear_stud', 'ear', '은 귀걸이', 'n');
-    add('acc_ear_pearl', 'ear', '진주 귀걸이', 'r');
-    add('acc_ear_hoop', 'ear', '금 링 귀걸이', 'r');
-    add('eyes_basic', 'face', '기본 눈', 'n', { free: 1 });
-    add('eyes_cool', 'face', '쿨한 눈', 'r');
-    add('eyes_big', 'face', '반짝이는 큰 눈', 'r');
-    add('eyes_sleepy', 'face', '나른한 눈', 'n');
-    add('eyes_fierce', 'face', '장난꾸러기 눈', 'e');
-    add('mouth_basic', 'mouth', '기본 미소', 'n', { free: 1 });
-    add('mouth_cool', 'mouth', '씩 웃는 입', 'r');
-    add('mouth_big', 'mouth', '활짝 웃는 입', 'n');
-    add('mouth_sleepy', 'mouth', '무심한 입', 'n');
-    add('mouth_fierce', 'mouth', '메롱 · 송곳니', 'r');
-    add('mouth_gum', 'mouth', '풍선껌', 'r');
-    add('back_angel', 'back', '천사 날개', 'l', { raid: 1 });
-    add('back_devil', 'back', '악마 날개', 'l', { raid: 1 });
+    /* [v208] 새 아바타 (중·고등학생 도트 흉상 · 부위별 교체) */
+    const MF = [['기본 쿨', 'n'], ['날카로운 눈매', 'r'], ['순한 눈', 'n'], ['웃는 눈', 'r'], ['짙은 눈썹', 'n'], ['졸린 눈', 'n'], ['자신감 미소', 'e'], ['놀란 눈', 'r']];
+    const FF = [['기본 쿨', 'n'], ['고양이 눈매', 'r'], ['순한 큰 눈', 'n'], ['웃는 눈', 'r'], ['또렷한 눈매', 'e'], ['졸린 눈', 'n'], ['윙크', 'e'], ['시크', 'r']];
+    MF.forEach(([nm, g], i) => add('mface' + i, 'face', nm, g, { only: 'm', free: i === 0 ? 1 : 0, f: 'face' + i }));
+    FF.forEach(([nm, g], i) => add('fface' + i, 'face', nm, g, { only: 'f', free: i === 0 ? 1 : 0, f: 'face' + i }));
+    [['검정 투블럭', 'n'], ['쉼표머리', 'n'], ['은발 울프컷', 'e'], ['댄디컷', 'n'], ['금발 리젠트', 'r'], ['빨강 스파이크', 'r'], ['파랑 펌', 'e'], ['스포츠머리', 'n']].forEach(([nm, g], i) => add('hm' + i, 'hair', nm, g, { free: i === 1 ? 1 : 0 }));
+    [['긴 생머리', 'n'], ['포니테일', 'n'], ['분홍 트윈테일', 'e'], ['은발 허쉬컷', 'r'], ['웨이브 롱', 'r'], ['똥머리', 'n'], ['보라 단발', 'r'], ['금발 반묶음', 'e']].forEach(([nm, g], i) => add('hf' + i, 'hair', nm, g, { free: i === 0 ? 1 : 0, back: 1 }));
+    [['교복 재킷', 'n'], ['여름 교복', 'n'], ['니트 조끼', 'n'], ['바람막이', 'n'], ['흰 후드티', 'n'], ['태권도 도복', 'r'], ['데님 재킷', 'n'], ['체크 셔츠', 'n'],
+     ['롱코트', 'r'], ['테크웨어', 'e'], ['아이돌 무대의상', 'l'], ['왕자 제복', 'l'], ['산타 옷', 'e'], ['기사 갑옷', 'l'], ['마법사 로브', 'e'], ['야구 점퍼', 'r']].forEach(([nm, g], i) => add('cl' + i, 'cloth', nm, g, { free: i === 0 ? 1 : 0 }));
+    add('hat_santa', 'hat', '산타 모자', 'r'); add('hat_beanie', 'hat', '비니', 'n'); add('hat_cap', 'hat', '야구모자', 'n'); add('acc_catear', 'hat', '고양이귀 머리띠', 'r'); add('acc_headset', 'hat', '게이밍 헤드셋', 'e');
+    add('acc_glasses', 'glasses', '동그란 안경', 'n'); add('acc_sunglass', 'glasses', '머리 위 선글라스', 'r');
+    add('nose_rudolph', 'nose', '반짝이는 산타 코', 'e');
+    /* 모자를 쓰면 머리카락이 삐져나오는 머리는 모자 착용불가 */
+    const NOHAT = { hm2: 1, hm6: 1, hf2: 1, hf3: 1 }, CUTHAT = { hat_santa: 1, hat_beanie: 1, hat_cap: 1 };
+    WG.avNoHat = (hair, hat) => !!(NOHAT[hair] && CUTHAT[hat]);
+    const OLD_REFUND = {"hair_basic": 1500, "hair_brown": 1500, "hair_red": 1500, "hair_pink": 4000, "hair_silver": 4000, "hair_blue": 4000, "hair_slick": 9000, "hair_basic_cap": 1500, "hair_brown_cap": 1500, "hair_red_cap": 1500, "hair_pink_cap": 4000, "hair_silver_cap": 4000, "hair_blue_cap": 4000, "hair_slick_cap": 1500, "hair_basic_beanie": 4000, "hair_brown_beanie": 4000, "hair_red_beanie": 4000, "hair_pink_beanie": 4000, "hair_silver_beanie": 4000, "hair_blue_beanie": 4000, "hair_slick_beanie": 4000, "hair_basic_bucket": 4000, "hair_brown_bucket": 4000, "hair_red_bucket": 4000, "hair_pink_bucket": 4000, "hair_silver_bucket": 4000, "hair_blue_bucket": 4000, "hair_slick_bucket": 4000, "cloth_tee": 1500, "cloth_hoodie": 1500, "cloth_sweater": 1500, "cloth_dobok": 1500, "cloth_uniform": 4000, "cloth_varsity": 4000, "cloth_track": 4000, "cloth_hanbok": 9000, "cloth_idol": 9000, "cloth_denim": 1500, "cloth_leather": 4000, "cloth_vest": 9000, "cloth_king": 20000, "cloth_gonryong": 20000, "cloth_knight": 9000, "cloth_wizard": 9000, "cloth_pirate": 9000, "cloth_ninja": 4000, "cloth_sailor": 4000, "cloth_soccer": 1500, "cloth_bear": 4000, "cloth_santa": 4000, "hat_ribbon": 4000, "hat_catear": 9000, "hat_bunny": 9000, "acc_glasses_round": 1500, "acc_glasses_sun": 4000, "acc_glasses_heart": 9000, "acc_glasses_redframe": 1500, "acc_glasses_detective": 1500, "acc_glasses_star": 4000, "acc_glasses_goggle": 4000, "acc_glasses_visor": 9000, "acc_glasses_medpatch": 1500, "acc_glasses_pirate": 4000, "deco_blush": 1500, "deco_bandaid": 1500, "deco_hearts": 4000, "deco_stars": 4000, "deco_mask": 1500, "acc_ear_stud": 1500, "acc_ear_pearl": 4000, "acc_ear_hoop": 4000, "eyes_basic": 1500, "eyes_cool": 4000, "eyes_big": 4000, "eyes_sleepy": 1500, "eyes_fierce": 9000, "mouth_basic": 1500, "mouth_cool": 4000, "mouth_big": 1500, "mouth_sleepy": 1500, "mouth_fierce": 4000, "mouth_gum": 4000, "back_angel": 20000, "back_devil": 20000, "back_fairy": 9000, "back_ice": 9000, "back_butterfly": 9000, "back_phoenix": 20000, "back_jet": 20000, "back_dragon": 20000};
     add('bg_dojang', 'bg', '도장', 'n');
     add('bg_classroom', 'bg', '노을 교실', 'n');
     add('bg_sakura', 'bg', '벚꽃길', 'r');
     add('bg_aurora', 'bg', '오로라 설원', 'e');
     add('bg_icecastle', 'bg', '얼음성', 'e');
     add('bg_graveyard', 'bg', '달밤 공동묘지', 'l', { raid: 1 });
-    /* [v199] 새 아바타 (제미나이 그림) */
     add('bg_sunset', 'bg', '노을 해변', 'n'); add('bg_snowvillage', 'bg', '눈 내리는 마을', 'n'); add('bg_dojang2', 'bg', '태권도장 매트', 'n'); add('bg_autumn', 'bg', '단풍 숲', 'n');
     add('bg_galaxy', 'bg', '은하수 밤하늘', 'r'); add('bg_coral', 'bg', '바닷속 산호초', 'r'); add('bg_candy', 'bg', '과자 나라', 'r');
     add('bg_neonarcade', 'bg', '네온 오락실', 'e'); add('bg_spacestation', 'bg', '우주 정거장', 'e');
-    add('back_fairy', 'back', '무지개 요정 날개', 'e'); add('back_ice', 'back', '얼음 결정 날개', 'e'); add('back_butterfly', 'back', '보랏빛 나비 날개', 'e');
-    add('back_phoenix', 'back', '불꽃 피닉스 날개', 'l'); add('back_jet', 'back', '로봇 제트팩', 'l'); add('back_dragon', 'back', '황금 용 날개', 'l');
     add('desk_blue', 'desk', '파랑 데스크', 'n', { free: 1 });
     add('desk_mint', 'desk', '민트 데스크', 'n');
     add('desk_pink', 'desk', '핑크 데스크', 'r');
@@ -23801,66 +23735,62 @@ window.OX_Q = [
     WG.AV = { I, BY, SLOTS, GR, DL };
 
     /* ---------- 내 상태 ---------- */
-    const BASE = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee', desk: 'desk_blue', face: 'eyes_basic', mouth: 'mouth_basic' };
+    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
     const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && /^hat_(cap|beanie|bucket)$/.test(st.eq.hat)){ const hb = (st.eq.hair || 'hair_basic').replace(/_(cap|beanie|bucket)$/, ''); st.eq.hair = hb + '_' + st.eq.hat.slice(4); delete st.eq.hat; } for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
     WG.avFixLook = fixEq;
-    let S; try{ S = JSON.parse(localStorage.getItem('wg_av2') || 'null'); }catch(e){}
+    let S; try{ S = JSON.parse(localStorage.getItem('wg_av3') || 'null'); }catch(e){}
+    /* [v208] 예전 아바타 아이템은 산 값 그대로 골드로 돌려줌 (한 번만) · 배경·데스크는 그대로 옮김 */
+    if(!S){ let old = null; try{ old = JSON.parse(localStorage.getItem('wg_av2') || 'null'); }catch(e){}
+        S = JSON.parse(JSON.stringify(DEF));
+        if(old){ S.g = old.g || 'm'; let back = 0; const own = old.own || {};
+            for(const k in own){ if(OLD_REFUND[k]) back += OLD_REFUND[k] * (own[k] || 0); else if(BY[k] && (BY[k].slot === 'bg' || BY[k].slot === 'desk')) S.own[k] = own[k]; }
+            if(old.eq){ if(old.eq.bg && BY[old.eq.bg]) S.eq.bg = old.eq.bg; if(old.eq.desk && BY[old.eq.desk]) S.eq.desk = old.eq.desk; }
+            if(back > 0) setTimeout(() => { try{ LOOT.addGold(back); OnlineUI.err('새 아바타로 바뀌어서 예전 꾸미기 아이템 값 ' + back.toLocaleString() + '골드를 돌려드렸어요'); }catch(e){} }, 3000); }
+        if(S.g === 'f'){ S.eq.face = 'fface0'; S.eq.hair = 'hf0'; }
+        try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} }
     if(!S || !S.eq) S = JSON.parse(JSON.stringify(DEF));
     fixEq(S);
     WG.avState = () => S;
     const has = id => { const it = BY[id]; return !!(it && (it.free || (S.own[id] || 0) > 0)); };
     function save(){
-        try{ localStorage.setItem('wg_av2', JSON.stringify(S)); }catch(e){}
+        try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){}
         clearTimeout(save._t);
-        save._t = setTimeout(async () => { try{ const db = await fbReady(); const n = WG.myName(); if(db && n) db.ref('avatar/' + WG.rkKey(n)).set({ g: S.g, eq: S.eq, own: S.own, at: Date.now() }); }catch(e){} }, 1500);
+        save._t = setTimeout(async () => { try{ const db = await fbReady(); const n = WG.myName(); if(db && n) db.ref('avatar3/' + WG.rkKey(n)).set({ g: S.g, eq: S.eq, own: S.own, at: Date.now() }); }catch(e){} }, 1500);
     }
-    (async () => { try{ const db = await fbReady(); const n = WG.myName(); if(!db || !n) return; const v = (await db.ref('avatar/' + WG.rkKey(n)).get()).val();
-        if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at }); try{ localStorage.setItem('wg_av2', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
+    (async () => { try{ const db = await fbReady(); const n = WG.myName(); if(!db || !n) return; const v = (await db.ref('avatar3/' + WG.rkKey(n)).get()).val();
+        if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at }); try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
 
-    /* ---------- 그림 불러오기 · 합치기 ---------- */
-    let MAN = null; const IMG = {};
-    const manP = fetch(A + 'manifest.json').then(r => r.json()).then(a => { MAN = new Set(a); }).catch(() => { MAN = new Set(); });
+    /* ---------- 그림 불러오기 · 합치기 (v208 도트 흉상 121x136) ---------- */
+    const A3 = 'assets/arcade/av3/', IMG = {}, AW = 121, AH = 136;
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
-    const part = (g, nm) => (MAN && MAN.has(g + '_' + nm)) ? img(A + g + '_' + nm + '.webp') : Promise.resolve(null);
-    WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; if(it.only && it.only !== g) return false; if(['col', 'bg', 'desk'].includes(it.slot)) return true; return !MAN || MAN.has(g + '_' + (it.slot === 'hair' ? id + '__black' : id)); };
-    const ORDER = ['cloth', 'nose', 'face', 'mouth', 'deco', 'glasses', 'hair', 'ear', 'hat'];
-    const cut = (im, hide) => { const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(hide, 0, 0); return t; };
-    WG.avCompose = async function(look, W, H){
-        await manP;
-        const g = look.g || 'm', eq = Object.assign({}, BASE, (fixEq({ eq: Object.assign({}, look.eq || {}) }) || {}).eq), col = (BY[eq.col] || {}).col || 'black';
-        eq.nose = 'nose_basic';
-        const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
-        let hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
-        if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
-        const WIDE = ['cloth_dobok','cloth_santa','cloth_king','cloth_wizard','cloth_knight','cloth_gonryong','cloth_bear','cloth_pirate','cloth_idol','cloth_hanbok'].includes(eq.cloth); const hb = look.nohair ? null : await part(g, hairId + '_b__' + col); if(hb && WIDE) x.drawImage(hb, 0, 0);
-        const body = await part(g, 'body'); const bhd = eq.cloth ? await part(g, 'bhide_' + eq.cloth) : null; if(body) x.drawImage(bhd ? cut(body, bhd) : body, 0, 0);
-        let BROW = null;
-        for(const k of ORDER){
-            const id = k === 'hair' ? (look.nohair ? null : hairId) : eq[k]; if(!id) continue;
-            if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
-            const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
-            if(k === 'hair' && hb && !WIDE) x.drawImage(hb, 0, 0);
-            x.drawImage(im, 0, 0);
-            if(k === 'hair' && BROW){ /* 앞머리가 비치는 것처럼: 눈썹 둘레를 살색으로 살짝 밝힌 뒤 눈썹 */
-                const h = document.createElement('canvas'); h.width = 292; h.height = 438; const hx = h.getContext('2d');
-                for(let dx = -2; dx <= 2; dx++) for(let dy = -2; dy <= 2; dy++) if(dx * dx + dy * dy <= 5) hx.drawImage(BROW, dx, dy);
-                hx.globalCompositeOperation = 'source-in'; hx.fillStyle = g === 'f' ? '#f6d2bd' : '#f1cdb4'; hx.fillRect(0, 0, 292, 438);
-                x.save(); x.globalAlpha = 0.95; x.drawImage(h, 0, 0); x.restore();
-                x.drawImage(BROW, 0, 0); BROW = null; }   /* [v207] 눈썹은 앞머리 위에 (애니 그림처럼 늘 보이게) */
-            if(k === 'face'){ const bw = await part(g, id.replace('eyes_', 'brow_')); if(bw){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(bw, 0, 0); const BH = ({"m":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[1,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,0],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,0],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,0],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,0],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,0],"hair_slick_bucket":[0,0]},"f":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[0,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,1],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,1],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,1],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,1],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,1],"hair_slick_bucket":[0,0]}})[g][hairId] || [0, 0]; /* [v207] 눈썹은 지우지 않음 — 앞머리가 실제로 덮는 곳만 머리에 가려짐 */
-                
-                BROW = t; } }
-        }
-        if(BROW) x.drawImage(BROW, 0, 0);
+    const P = n => img(A3 + n + '.png');
+    const manP = Promise.resolve();
+    WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; return !it.only || it.only === g; };
+    const fixG = (g, eq) => { if(!WG.avFits(eq.face, g)) eq.face = g + 'face0'; return eq; };
+    WG.avCompose = async function(look){
+        const g = look.g || 'm', eq = fixG(g, Object.assign({}, BASE, look.eq || {}));
+        if(!BY[eq.hair]) eq.hair = BASE.hair; if(!BY[eq.cloth]) eq.cloth = BASE.cloth;
+        let hat = eq.hat && BY[eq.hat] ? eq.hat : ''; if(hat && WG.avNoHat(eq.hair, hat)) hat = '';
+        const hx = (!look.nohair && eq.hair) ? eq.hair : '', suf = hat && CUTHAT[hat] ? '__' + hat : '';
+        const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+        const L = [];
+        if(hx && BY[hx].back) L.push(P(hx + '_b' + suf));
+        L.push(P(g + '_' + ((BY[eq.face] || {}).f || 'face0')));
+        if(!look.nocloth) L.push(P(g + '_cloth' + String(eq.cloth).replace('cl', '')));
+        if(hx) L.push(P(hx + suf));
+        if(eq.nose) L.push(P(eq.nose));
+        if(eq.glasses) L.push(P(eq.glasses));
+        if(hat) L.push(P(hat));
+        for(const im of await Promise.all(L)) if(im) x.drawImage(im, 0, 0);
         return c;
     };
-    /* 자리용 상반신 (명치선까지) */
+    /* 자리용 상반신: 예전 크기(146x167)에 맞춰 도트 그대로 키움 */
     WG.avBust = async function(look, w){
-        const c = await WG.avCompose(look); w = w || 146;
-        const o = document.createElement('canvas'); o.width = w; o.height = Math.round(w * 335 / 292);
-        o.getContext('2d').drawImage(c, 0, 10, 292, 335, 0, 0, o.width, o.height);
+        const c = await WG.avCompose(look); w = w || 146; const h = Math.round(w * 335 / 292);
+        const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
+        const s = w / AW; x.drawImage(c, 0, 0, AW, AH, 0, h - AH * s, w, AH * s);
         return o;
     };
     WG._avNew = '';
@@ -23947,16 +23877,20 @@ window.OX_Q = [
     };
     WG.shopClose = function(){ const o = $('wgav-shop'); if(o) o.remove(); WG.avRefresh(); };
     const ICON_BOX = { hair: [36, 0, 220, 230], hat: [36, 0, 220, 230], glasses: [76, 70, 140, 110], deco: [66, 80, 160, 140], ear: [46, 90, 200, 160], face: [76, 70, 140, 110], brow: [76, 60, 140, 110], mouth: [86, 110, 120, 90], cloth: [0, 150, 292, 288], col: [36, 0, 220, 230], back: [0, 0, 292, 330] };
+    /* [v208] 아이콘: 그 부품만 잘라서 (머리는 앞·뒤 같이, 성형은 얼굴만) */
     async function icon(id){
         const it = BY[id], g = S.g;
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
-        const key = 'ic_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
-        const eq = { hair: 'hair_basic', col: 'col_black', cloth: 'cloth_tee' };
-        if(it.slot === 'col'){ eq.col = id; eq.hair = 'hair_brown'; } else eq[it.slot] = id;
-        const c = await WG.avCompose({ g, eq, nohair: ['face', 'brow', 'mouth'].includes(it.slot) });
-        const b = ICON_BOX[it.slot] || [0, 0, 292, 438], o = document.createElement('canvas'); o.width = 96; o.height = 96;
-        const s = Math.min(96 / b[2], 96 / b[3]), w = b[2] * s, h = b[3] * s;
-        o.getContext('2d').drawImage(c, b[0], b[1], b[2], b[3], (96 - w) / 2, (96 - h) / 2, w, h);
+        const key = 'ic3_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
+        let c;
+        if(it.slot === 'face'){ c = await WG.avCompose({ g: it.only || g, eq: { face: id }, nohair: 1, nocloth: 1 }); }
+        else if(it.slot === 'hair'){ c = await WG.avCompose({ g, eq: { hair: id, face: g + 'face0' }, nocloth: 1 }); }
+        else { c = document.createElement('canvas'); c.width = AW; c.height = AH; const im = await P(it.slot === 'cloth' ? g + '_cloth' + id.replace('cl', '') : id); if(im) c.getContext('2d').drawImage(im, 0, 0); }
+        const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
+        for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+        if(it.slot === 'face' || it.slot === 'hair'){ y1 = Math.min(y1, y0 + Math.round((x1 - x0) * 1.05)); }
+        const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = false;
+        const k = Math.min(88 / bw, 88 / bh); ox.drawImage(c, x0, y0, bw, bh, (96 - bw * k) / 2, (96 - bh * k) / 2, bw * k, bh * k);
         return (IMG[key] = o.toDataURL('image/png'));
     }
     const card = it => {
@@ -23968,7 +23902,7 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['hair', '머리', ['hair', 'col']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face', 'mouth']], ['acc', '장신구', ['glasses', 'deco', 'ear', 'hat']], ['back', '날개', ['back']], ['bg', '배경', ['bg', 'desk']]];
+    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'nose']], ['bg', '배경', ['bg', 'desk']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
@@ -24010,31 +23944,35 @@ window.OX_Q = [
     };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixEq(S); SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); if(!S.eq.face) S.eq.face = g + 'face0'; SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
-        SH.try = Object.assign({}, SH.try || {}); SH.try[it.slot] = id;   /* 고르면 바로 미리 입혀 봄 */
+        const cur = Object.assign({}, S.eq, SH.try || {});
+        if(it.slot === 'hat' && WG.avNoHat(cur.hair, id)){ toast('이 머리는 모자 착용불가예요'); }
+        SH.try = Object.assign({}, SH.try || {}); SH.try[it.slot] = id;
+        if(it.slot === 'hair' && WG.avNoHat(id, cur.hat)) SH.try.hat = '';   /* 고르면 바로 미리 입혀 봄 */
         if(has(id)) { SH.try = null; WG.shopWear(id, true); return; }
         WG.shopDraw();
     };
     WG.shopWear = function(id, keep){
         const it = BY[id]; if(!has(id)) return;
+        if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('이 머리는 모자 착용불가예요');
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
-        if(!S.eq.hair) S.eq.hair = 'hair_basic'; if(!S.eq.col) S.eq.col = 'col_black'; if(!S.eq.cloth) S.eq.cloth = 'cloth_tee'; if(!S.eq.desk) S.eq.desk = 'desk_blue';
+        if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('이 머리는 모자 착용불가라 모자를 벗었어요'); }
+        if(!S.eq.hair) S.eq.hair = BASE.hair; if(!S.eq.cloth) S.eq.cloth = BASE.cloth; if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!WG.avFits(S.eq.face, S.g)) S.eq.face = S.g + 'face0';
         S.at = Date.now(); save(); WG.shopDraw();
     };
     WG.shopBuy = function(id){
         const it = BY[id]; if(!it || it.raid || has(id)) return;
         if(!(window.LOOT && LOOT.spendGold && LOOT.spendGold(it.price))) return toast('골드가 모자라요');
-        S.own[id] = (S.own[id] || 0) + 1; S.eq[it.slot] = id; S.at = Date.now(); SH.try = null; save();
+        S.own[id] = (S.own[id] || 0) + 1; if(!(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id))) S.eq[it.slot] = id; S.at = Date.now(); SH.try = null; save();
         try{ WG.sfx && WG.sfx('coin'); }catch(e){}
         toast(it.nm + ' 샀어요'); WG.shopDraw();
     };
     WG.shopSell = function(id){
         const it = BY[id]; if(!it || it.free || !(S.own[id] > 0)) return;
         S.own[id]--; if(!S.own[id]){ delete S.own[id]; if(S.eq[it.slot] === id){ if(BASE[it.slot]) S.eq[it.slot] = BASE[it.slot]; else delete S.eq[it.slot]; } }
-        WG.shopWear('hair_basic', true);
         try{ LOOT.addGold(it.sell); }catch(e){}
         S.at = Date.now(); save(); toast(it.nm + ' 팔았어요 +' + it.sell.toLocaleString()); SH.sel = null; WG.shopDraw();
     };
