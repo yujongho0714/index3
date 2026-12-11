@@ -19266,6 +19266,25 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 .wgc-fly.mine{width:62px;height:88px;transition:transform .36s cubic-bezier(.4,0,.6,1)}
 #online-ov .wgc-pop{animation:wgcPop 1.4s cubic-bezier(.2,1.4,.4,1) forwards!important}
 @keyframes wgcPop{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(.92)}22%{transform:translate(-50%,-50%) scale(1.04)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+/* [v185] 제미나이로 그린 UI: 버튼 · 타이머 · 로비 배경 */
+#online-ov .wgb-big,#online-ov .wga-go,#online-ov .wga-sub,#online-ov #on-send,#online-ov .wgc-btn,#online-ov .wgt-go,#online-ov .wg-pop-foot button{border:0!important;border-style:solid!important;border-width:16px 18px 20px!important;border-image:url(assets/arcade/ui_btn_y.webp) 60 60 70 60 fill stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#4a2a00!important;text-shadow:0 1px 0 rgba(255,255,255,.55);padding:0 4px!important;line-height:1}
+#online-ov .wgb-big.c,#online-ov .wga-go.g,#online-ov .wgc-btn.b{border-image-source:url(assets/arcade/ui_btn_b.webp)!important;color:#fff!important;text-shadow:0 2px 0 #0a3a7a}
+#online-ov .wgb-big.d,#online-ov .wga-sub,#online-ov .wg-pop-foot .wga-sub{border-image-source:url(assets/arcade/ui_btn_n.webp)!important;color:#e8eeff!important;text-shadow:0 2px 0 #000}
+#online-ov .wgb-big.solo{border-image-source:url(assets/arcade/ui_btn_b.webp)!important;color:#fff!important;text-shadow:0 2px 0 #0a3a7a}
+#online-ov .wgb-big:active,#online-ov .wga-go:active,#online-ov .wga-sub:active,#online-ov #on-send:active{transform:translateY(2px) scale(.98)}
+#online-ov .wgb-big{height:62px!important;font-size:19px!important}
+#online-ov.wc8 #on-send{height:46px!important;width:72px!important}
+/* 타이머: 나무 틀 + 젤리 막대 */
+#online-ov.wc8 .wc-tm{height:34px!important;border-radius:0!important;background:url(assets/arcade/ui_tm_frame.webp) center/100% 100% no-repeat!important;box-shadow:none!important;overflow:visible}
+#online-ov.wc8 .wc-tm i{left:12%!important;top:25%!important;bottom:26%!important;max-width:83.3%;background:url(assets/arcade/ui_tm_fill.webp) left center/auto 100% no-repeat!important;border-radius:20px;transition:width .2s linear,filter .3s}
+#online-ov.wc8 .wc-tm.low i{filter:hue-rotate(250deg) saturate(1.6) brightness(1.05)}
+#online-ov.wc8 .wc-tm b{position:absolute!important;left:54%;transform:translateX(-50%);font-size:17px!important;color:#fff;text-shadow:0 0 3px #000,0 2px 0 #000}
+#online-ov .wgo-tm{position:relative;height:30px!important;background:url(assets/arcade/ui_tm_frame.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+#online-ov .wgo-tm i{position:absolute!important;left:12%!important;top:25%!important;bottom:26%!important;height:auto!important;max-width:83.3%;background:url(assets/arcade/ui_tm_fill.webp) left center/auto 100% no-repeat!important;border-radius:20px}
+#online-ov .wgo-tm i.low{filter:hue-rotate(250deg) saturate(1.6)}
+/* 로비 배경: 오락실 그림 */
+#online-ov .wg-scr.wg-b{background:linear-gradient(rgba(16,10,30,.72),rgba(16,10,30,.86)),url(assets/arcade/bg_arcade.jpg) center/cover!important}
+#online-ov.wc8 #wc-top{padding-right:178px!important}#online-ov.wc8 #on-host-row{top:50px!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21103,7 +21122,7 @@ window.OX_Q = [
             st.querySelectorAll('.wgo-bk').forEach(el => { if(!seats.includes(el.dataset.pid)) el.remove(); });
         }
     };
-    WG.olTimer = function(d){ const o = d.ol || {}, b = $('wgo-tm'); if(!b) return; const now = srvNow(); const p = o.ph === 'q' ? Math.max(0, Math.min(1, (o.dl - now) / OL_MS)) : 0; b.style.width = (p * 100) + '%'; b.classList.toggle('low', p < 0.3); };
+    WG.olTimer = function(d){ const o = d.ol || {}, b = $('wgo-tm'); if(!b) return; const now = srvNow(); const p = o.ph === 'q' ? Math.max(0, Math.min(1, (o.dl - now) / OL_MS)) : 0; b.style.width = (p * 83.3) + '%'; b.classList.toggle('low', p < 0.3); };
     WG.olAns = function(k){
         const d = Online.lastData; if(!d || !d.ol || d.ol.ph !== 'q' || !Online.roomRef) return;
         const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
@@ -23112,7 +23131,7 @@ window.OX_Q = [
             if(cd && cd.innerHTML){ cd.innerHTML = ''; if(o.ph === 'q'){ WG.sfx('go'); const inp = $('wgot-in'); if(inp && !(o.done || {})[Online.myId]){ inp.disabled = false; try{ inp.focus(); }catch(e){} } } }
             if(o.ph === 'q' && t && !t.dataset.r && !t.innerHTML){ const inp = $('wgot-in'); WG.otPaint(OT_Q[o.k] || '', inp ? inp.value : ''); }
         }
-        if(bar){ const p = o.ph === 'q' && now >= o.at ? Math.max(0, Math.min(1, (o.dl - now) / (o.dl - o.at))) : 0; bar.style.width = (p * 100) + '%'; bar.classList.toggle('low', p < 0.3); }
+        if(bar){ const p = o.ph === 'q' && now >= o.at ? Math.max(0, Math.min(1, (o.dl - now) / (o.dl - o.at))) : 0; bar.style.width = (p * 83.3) + '%'; bar.classList.toggle('low', p < 0.3); }
     };
     /* 끝: 타수 기록 저장 */
     const _rw = WG.gmReward;
@@ -24040,7 +24059,7 @@ window.OX_Q = [
     WG.wcTick = function(){
         const d = Online.lastData, el = $('wc-tm'); if(!el || !d || d.status !== 'playing'){ if(!el) clearInterval(WG._wcT); return; }
         let s, tot = 1; try{ const now = srvNow(); tot = onlineTurnMs(d) / 1000; s = now < (d.pauseUntil || 0) ? tot : Math.max(0, ((d.turnDeadline || 0) - now) / 1000); }catch(e){ s = 0; }
-        const sec = Math.ceil(s); el.querySelector('b').textContent = sec; el.classList.toggle('low', s <= Math.min(5, tot * 0.25)); el.querySelector('i').style.width = Math.max(0, Math.min(100, s / tot * 100)) + '%';
+        const sec = Math.ceil(s); el.querySelector('b').textContent = sec; el.classList.toggle('low', s <= Math.min(5, tot * 0.25)); el.querySelector('i').style.width = (Math.max(0, Math.min(1, s / tot)) * 83.3) + '%';
         if(el._last !== sec && sec <= 3 && sec > 0 && d.order && d.order[d.turnIndex] === Online.myId){ try{ WG.sfx('count'); }catch(e){} } el._last = sec;
     };
     const _bp = OnlineUI.buildPlaying.bind(OnlineUI);
