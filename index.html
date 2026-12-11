@@ -19551,6 +19551,26 @@ html body #online-ov #wglk-q{border-radius:0!important;background:none!important
 #online-ov #wc-jst{bottom:auto;top:4px;right:6px;flex-direction:column}
 html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #on-judge.judge-box{display:none!important}
 #online-ov #wc-jst .jr .ms{background:#ffd23f!important;color:#3a2200!important;border:0!important}
+/* [v202] 테트리스 단추 묶음: 화면 맨 오른쪽 아래 구석 */
+#online-ov .wgk-ctl{justify-content:space-between!important;align-items:flex-end!important;padding:4px 6px 8px 12px!important}
+#online-ov .wgk-btns{margin-left:auto!important;align-self:flex-end!important}
+/* [v202] 끝말잇기: 이름·계급 줄은 데스크 윗칸(점수 위 빈칸)에 딱 붙임 · 데스크는 조금 작게 */
+#online-ov.wc8 #on-deck .wgd-desk{width:76%!important}
+#online-ov.wc8 #on-deck .wgd-tag{left:var(--tl)!important;top:var(--tt)!important;width:var(--tw)!important;height:var(--th)!important;min-height:0!important;padding:0 4px!important;border:0!important;border-radius:4px!important;background:linear-gradient(180deg,#1c2a5e,#0e1638)!important;box-shadow:inset 0 0 0 2px rgba(255,210,63,.55)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#online-ov.wc8 #on-deck .wg-fig.wgd.me .wgd-tag{background:linear-gradient(180deg,#6a4800,#2a1c00)!important}
+#online-ov.wc8 #on-deck .wgd-tag b{flex:0 1 auto;min-width:0}
+#online-ov.wc8 #on-deck .wgd-tag b span{white-space:nowrap}
+/* 판정은 최근 단어 칸을 가리지 않고, 그 칸 바로 위 한 줄에 최신 하나만 */
+#online-ov #wc-jst{position:absolute!important;top:auto!important;bottom:calc(100% + 3px)!important;right:0!important;left:auto!important;flex-direction:row!important;max-width:100%}
+#online-ov #wc-jst .jr:not(:first-child){display:none}
+#online-ov #wc-jst{display:none!important}
+#online-ov.wc8 .mw-jdg{position:absolute;left:50%;top:4%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;animation:jdgUp 2.2s ease-out both}
+#online-ov.wc8 .mw-jdg img{height:26px;width:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+#online-ov.wc8 .mw-jdg b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;color:#ffd23f;font-size:18px;-webkit-text-stroke:1px #3a1d00}
+#online-ov.wc8 .mw-jdg .ms{background:#ffd23f;color:#3a2200;border-radius:8px;padding:0 6px;font-size:12px;white-space:nowrap}
+@keyframes jdgUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.1)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+#online-ov.wc8 #on-deck .wgd-tag b span{font-size:calc(var(--nf,15px) * .82)!important}
+#online-ov.wc8 #on-deck .wgd-tag .wgd-rk img{width:calc(var(--nf,15px) * 1.05)!important;height:calc(var(--nf,15px) * 1.05)!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21978,7 +21998,7 @@ window.OX_Q = [
     function cells(p){ return p.c.map(([x, y]) => [x + p.x, y + p.y]); }
     function rot(c, t){ return c.map(([x, y]) => t === 'O' ? [x, y] : [-y + (t === 'I' ? 3 : 2), x]); }
     function fits(c){ return c.every(([x, y]) => x >= 0 && x < W && y < H && (y < 0 || !E.g[y][x])); }
-    function spawn(){
+    function spawn(){ E.gnd = 0;
         if(E.q.length < 7) E.q = E.q.concat(bag());
         const t = E.q.shift(); E.p = { t, c: SH[t].map(a => a.slice()), x: 3, y: -1 }; E.held = false; E.lastRot = false;
         if(!fits(cells(E.p))){ E.p.y = -2; if(!fits(cells(E.p))) die(); }
@@ -22104,7 +22124,11 @@ window.OX_Q = [
     function move(dx, dy, grav){
         if(!E.run || !E.p) return; const n = Object.assign({}, E.p, { x: E.p.x + dx, y: E.p.y + dy });
         if(fits(cells(n))){ E.p = n; E.dirty = true; E.lastRot = false; if(dx) WG.sfx('move'); return true; }
-        if(dy && grav !== false) lock();
+        if(dy && grav !== false){
+            /* [v202] 레버를 잡고 있는 동안은 바닥에 닿아도 안 굳음 → 옆으로 밀 수 있음, 손을 떼야 굳음 (너무 오래면 5초 뒤 굳음) */
+            if(E.lvHeld){ if(!E.gnd) E.gnd = Date.now(); if(Date.now() - E.gnd < 5000) return false; }
+            E.gnd = 0; lock();
+        }
         return false;
     }
     WG.bkAct = function(a){
@@ -22212,13 +22236,13 @@ window.OX_Q = [
             const lv = $('wgk-lever'), knob = $('wgk-knob');
             if(lv){ let act = null, cx = 0, cy = 0, rep = null, dir = '';
                 const setDir = nd => { if(nd === dir) return; dir = nd; clearInterval(rep); if(!nd) return; WG.bkAct(nd); rep = setInterval(() => WG.bkAct(nd), nd === 'd' ? 45 : 95); };
-                lv.addEventListener('pointerdown', e => { e.preventDefault(); lv.setPointerCapture(e.pointerId); const r = lv.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; act = e.pointerId; move(e); });
+                lv.addEventListener('pointerdown', e => { e.preventDefault(); lv.setPointerCapture(e.pointerId); E.lvHeld = true; E.gnd = 0; const r = lv.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; act = e.pointerId; move(e); });
                 const move = e => { if(act !== e.pointerId) return; const r = lv.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy); if(m > R * 0.8){ dx *= R * 0.8 / m; dy *= R * 0.8 / m; }
                     knob.style.transform = `translate(${dx}px, ${dy}px)`;
                     const ax = Math.abs(dx), ay = Math.abs(dy);
                     setDir(dy > R * 0.45 && ay > ax * 1.6 ? 'd' : (ax > R * 0.3 ? (dx < 0 ? 'l' : 'r') : '')); };
                 lv.addEventListener('pointermove', move);
-                const end = e => { if(act !== e.pointerId) return; act = null; knob.style.transform = ''; setDir(''); };
+                const end = e => { if(act !== e.pointerId) return; act = null; knob.style.transform = ''; setDir(''); E.lvHeld = false; if(E.run && E.p && E.gnd){ E.gnd = 0; const n = Object.assign({}, E.p, { y: E.p.y + 1 }); if(!fits(cells(n))) lock(); } };
                 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => lv.addEventListener(ev, end)); }
             /* [v179] 버튼 자리 바꾸기: '버튼 옮기기'를 누르고 끌어다 놓기 — 내 폰에 저장 */
             WG.bkLayout(); const eb = $('wgk-edit'); if(eb) eb.onclick = () => WG.bkEditToggle();
@@ -23815,6 +23839,7 @@ window.OX_Q = [
     const PREV = {};
     /* [v199] 비싼 데스크는 제미나이 스프라이트로 반짝반짝 움직임 */
     const DFX = { desk_gold: 'gold', desk_throne: 'gold', desk_neon: 'neon', desk_purple: 'neon', desk_black: 'neon', desk_ice: 'ice', desk_pirate: 'coin' };
+    WG.deskVar = d => { const r = (DL[d] || DL.desk_blue).tag; return `--tl:${r[0] * 100}%;--tt:${r[1] * 100}%;--tw:${r[2] * 100}%;--th:${r[3] * 100}%`; };
     WG.deskFx = d => DFX[d] ? `<i class="dk-fx fx-${DFX[d]}"></i>` : '';
     WG.deskStyle = d => { const l = DL[d] || DL.desk_blue; return `background-image:url(${A}${d}.webp);aspect-ratio:${l.ar};width:84%`; };
     WG.deskPos = (d, k) => { const r = (DL[d] || DL.desk_blue)[k]; return `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`; };
@@ -23833,7 +23858,7 @@ window.OX_Q = [
             <div class="wgd-bg" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}></div>
             <div class="wgd-av">${p.cpu ? _avHTML(p) : (p.av ? `<img src="${esc(p.av)}" alt="">` : _avHTML(p))}</div>
             <div class="wgd-desk" style="${WG.deskStyle(desk)}">${WG.deskFx(desk)}
-                <div class="wgd-tag" style="${WG.deskPos(desk, 'tag')}"><span class="wgd-rk">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span><b><span>${esc(p.name || '???')}</span></b></div>
+                <div class="wgd-tag" style="${WG.deskPos(desk, 'tag')};${WG.deskVar(desk)}"><span class="wgd-rk">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span><b><span>${esc(p.name || '???')}</span></b></div>
                 <div class="wgd-sc" data-pid="${esc(pid)}" style="${WG.deskPos(desk, 'sc')}">${digits(from)}</div>
                 ${(p.mult || 1) > 2 ? `<em class="wgd-x">x${p.mult}</em>` : ''}
             </div>
@@ -24471,7 +24496,7 @@ window.OX_Q = [
         const a = t.getBoundingClientRect(), b = to.getBoundingClientRect(), z = parseFloat(getComputedStyle($('online-ov')).zoom) || 1;
         t.style.animation = 'none'; t.style.transition = 'transform .5s cubic-bezier(.5,-0.3,.6,1),opacity .5s';
         const dx = ((b.left + b.width / 2) - (a.left + a.width / 2)) / z, dy = ((b.top + b.height / 2) - (a.top + a.height / 2)) / z;
-        requestAnimationFrame(() => { t.style.transform = `translate(${dx}px,${dy}px) scale(.35)`; t.style.opacity = '.2'; });
+        requestAnimationFrame(() => { t.style.transform = `translate(${dx}px,${dy}px) scale(.35)`; t.style.opacity = '0'; }); setTimeout(() => { t.style.visibility = 'hidden'; }, 520);
         setTimeout(() => { anim(document.querySelector('#on-hist .wh-chip'), 'mw-push', 500); try{ WG.sfx('pop'); }catch(e){} }, 480);
     } }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
     /* 맞힘: 캐릭터 꾹 + 점수판 커짐 */
@@ -24486,13 +24511,13 @@ window.OX_Q = [
     const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const LOGO = { PERFECT: 'judge_perfect', GREAT: 'judge_great', GOOD: 'judge_good' };
     WG.wcJudge = function(j, data){
-        const top = document.getElementById('wc-top'); if(!top || !j) return;
-        let st = document.getElementById('wc-jst'); if(!st){ st = document.createElement('div'); st.id = 'wc-jst'; top.appendChild(st); }
-        const k = String(j.judgeTxt || '').toUpperCase(), p = ((data || {}).players || {})[j.by] || {};
-        const row = document.createElement('div'); row.className = 'jr';
-        row.innerHTML = `${LOGO[k] ? `<img src="assets/arcade/${LOGO[k]}.webp" alt="${esc(k)}">` : `<b>${esc(j.judgeTxt || '')}</b>`}<span class="nm">${esc(p.name || '')}</span><span class="pt">+${j.gained || 0}</span>${j.bonus ? `<span class="ms">미션 ×${j.mult || Math.pow(2, j.bonus)}</span>` : ''}`;
-        st.prepend(row); while(st.children.length > 3) st.lastChild.remove();
-        setTimeout(() => { row.classList.add('bye'); setTimeout(() => row.remove(), 400); }, 2600);
+        /* [v202] 판정은 그 사람 캐릭터 머리 위에 작게 (단어판·뜻·최근 단어를 가리지 않음) */
+        const fig = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(j.by)}"]`); if(!fig) return;
+        fig.querySelectorAll('.mw-jdg').forEach(e => e.remove());
+        const k = String(j.judgeTxt || '').toUpperCase();
+        const e = document.createElement('div'); e.className = 'mw-jdg';
+        e.innerHTML = `${LOGO[k] ? `<img src="assets/arcade/${LOGO[k]}.webp" alt="${esc(k)}">` : `<b>${esc(j.judgeTxt || '')}</b>`}${j.bonus ? `<span class="ms">미션 ×${j.mult || Math.pow(2, j.bonus)}</span>` : ''}`;
+        fig.appendChild(e); setTimeout(() => e.remove(), 2200);
     };
     /* 큰 미션 연출(MISSION CLEAR · SCORE ×2)은 끝말잇기 대전에서는 끔 — 판정 줄에 '미션 ×2'로 들어감 */
     const t = setInterval(() => { if(typeof Game === 'undefined' || !Game.missionMultFx || Game._mmWrap) return; Game._mmWrap = 1; const f = Game.missionMultFx.bind(Game); Game.missionMultFx = function(){ const ov = document.getElementById('online-ov'); if(ov && ov.classList.contains('wc8') && getComputedStyle(ov).display !== 'none') return; return f.apply(this, arguments); }; clearInterval(t); }, 500);
