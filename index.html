@@ -19056,6 +19056,68 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wgk-hint{flex:none;font-size:12px;line-height:1.2;text-align:center;white-space:nowrap}
 #online-ov .wgk-hint b{display:inline;font-size:14px}
 #online-ov .wgc-deck b{color:#fff;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;box-shadow:0 0 0 2px #ffd23f}
+/* [v178] 올라올라: 도르래 탑 (가로 그림) · 줄이 바구니를 끌어올림 */
+#online-ov .wgo:not(.wgot) .wgo-stage-wrap{align-items:center}
+#online-ov .wgo-stage.wgo-pul{aspect-ratio:1249/937;height:auto;width:100%;max-height:100%;max-width:calc((100%) );background:url(assets/arcade/bg_olla2.webp) center/100% 100% no-repeat;border-radius:6px}
+#online-ov .wgo-pul .wgo-bk{position:absolute;top:var(--top);width:11.5%;transform:translateX(-50%);transition:height 1.1s cubic-bezier(.45,0,.25,1);z-index:2;text-align:center}
+#online-ov .wgo-pul .wgo-rope{position:absolute;left:50%;top:0;bottom:62%;width:3px;margin-left:-1.5px;background:repeating-linear-gradient(170deg,#8a5a2b 0 3px,#c9945a 3px 6px);box-shadow:0 0 0 1px rgba(40,20,0,.35);z-index:1}
+#online-ov .wgo-pul .wgo-car{position:absolute;left:0;right:0;bottom:0;height:62%;max-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform-origin:50% -40%}
+#online-ov .wgo-pul .wgo-bw{width:100%;aspect-ratio:200/214;position:relative;flex:none}
+#online-ov .wgo-pul .wgo-n{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:11px;max-width:150%;overflow:hidden;text-overflow:ellipsis;padding:0 4px;border-radius:3px;background:rgba(20,10,0,.78);color:#fff;white-space:nowrap;margin:0;z-index:3}
+#online-ov .wgo-pul .wgo-bk.me .wgo-n{background:#ffd23f;color:#2a1c00}
+#online-ov .wgo-pul .wgo-tag{position:absolute;right:-14%;top:-10%;font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:11px;padding:0 4px;background:#ffd23f;color:#2a1c00;box-shadow:0 0 0 2px #000;z-index:4}
+#online-ov .wgo-pul .wgo-tag.out{background:#555;color:#ddd}
+#online-ov .wgo-pul .wgo-mk{position:absolute;left:50%;top:-30%;transform:translateX(-50%);font-style:normal;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:22px;z-index:5;text-shadow:0 2px 0 #000;animation:wgoMk .5s cubic-bezier(.2,1.6,.5,1)}
+#online-ov .wgo-pul .wgo-mk.o{color:#7dff9a}#online-ov .wgo-pul .wgo-mk.x{color:#ff6a7a}
+@keyframes wgoMk{from{transform:translateX(-50%) scale(.2);opacity:0}}
+#online-ov .wgo-pul .wgo-bk.up .wgo-car{animation:wgoSwing 1.6s ease-out}
+#online-ov .wgo-pul .wgo-bk.down .wgo-car{animation:wgoDrop .7s cubic-bezier(.5,0,.6,1.6)}
+@keyframes wgoSwing{0%{transform:rotate(0)}30%{transform:rotate(-5deg)}55%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes wgoDrop{0%{transform:translateY(-12px)}60%{transform:translateY(4px)}100%{transform:none}}
+#online-ov .wgo-pul .wgo-bk.out{opacity:.5;filter:grayscale(1)}
+#online-ov .wgo-pul .wgo-bk.out .wgo-rope{display:none}
+#online-ov .wgo-pul .wgo-rope{bottom:30px;z-index:1}
+#online-ov .wgo-pul .wgo-car{height:auto;max-height:none;z-index:2}
+#online-ov .wgo-pul .wgo-bw .wgo-av{z-index:1}
+#online-ov .wgo-pul .wgo-n{bottom:-13px;max-width:104%;font-size:10px;letter-spacing:-.3px}
+#online-ov .wgo-pul .wgo-tag{right:auto;left:50%;top:auto;bottom:100%;transform:translate(-50%,-2px);font-size:10px;white-space:nowrap}
+#online-ov .wgo-pul .wgo-mk{top:auto;bottom:100%;margin-bottom:14px}
+#online-ov .wgo-pul .wgo-bk{width:8.6%!important}
+#online-ov .wgo-pul.few .wgo-bk{width:10.5%!important}
+#online-ov .wgo-pul .wgo-n{display:block;width:112%;max-width:none;left:-6%;transform:none;text-align:center;box-sizing:border-box;padding:0 1px}
+/* [v178] 산성비: 비 오는 마을 그림 · 빗방울 단어 · 돔에 부딪히면 번쩍 */
+#online-ov .wgt{background:#2a2142 url(assets/arcade/bg_acid.webp) center bottom/cover no-repeat}
+#online-ov .wgt-sky{background:none!important}
+#online-ov .wgt-ground{display:none}
+#online-ov .wgt-sky::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-2%;height:30%;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 100%,rgba(140,255,170,.0) 40%,rgba(140,255,170,.55) 62%,rgba(140,255,170,0) 70%)}
+#online-ov .wgt-sky.domehit::after{animation:wgtDome .5s ease-out}
+@keyframes wgtDome{0%{opacity:1}100%{opacity:0}}
+#online-ov .wgt-w{animation:wgtSway 1.8s ease-in-out infinite alternate}
+@keyframes wgtSway{from{transform:rotate(calc(var(--sw,0deg) - 2deg))}to{transform:rotate(calc(var(--sw,0deg) + 2deg))}}
+#online-ov .wgt-w span{position:relative;padding:5px 12px 6px;border-radius:999px;background:linear-gradient(180deg,rgba(214,255,196,.95),rgba(126,226,120,.95));color:#0f2a12;box-shadow:0 0 0 2px #1d4a22,0 0 14px rgba(150,255,140,.55),inset 0 3px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(30,110,40,.35);font-size:19px}
+#online-ov .wgt-w span::before{content:'';position:absolute;left:50%;top:-11px;width:12px;height:14px;margin-left:-6px;background:inherit;clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.9}
+#online-ov .wgt-w.g span{background:linear-gradient(180deg,#fff2a8,#ffc21a);color:#3a2600;box-shadow:0 0 0 2px #7a4a00,0 0 18px rgba(255,210,63,.8),inset 0 3px 0 rgba(255,255,255,.7)}
+#online-ov .wgt-w.b span{background:linear-gradient(180deg,#ff9aa8,#e0304a);color:#fff;box-shadow:0 0 0 2px #5a0a14,0 0 16px rgba(255,80,100,.7),inset 0 3px 0 rgba(255,255,255,.45)}
+#online-ov .wgt-w.near span{box-shadow:0 0 0 2px #5a0a14,0 0 18px rgba(255,80,100,.8),inset 0 3px 0 rgba(255,255,255,.6)}
+#online-ov .wgt-w.got{animation:none}
+#online-ov .wgt-spl{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#online-ov .wgt-spl i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:#bfffb0;box-shadow:0 0 6px #8aff80;animation:wgtSpl .55s ease-out forwards}
+#online-ov .wgt-w.g .wgt-spl i{background:#ffe27a;box-shadow:0 0 6px #ffd23f}
+#online-ov .wgt-spl i:nth-child(1){--dx:-34px;--dy:-18px}#online-ov .wgt-spl i:nth-child(2){--dx:34px;--dy:-16px}#online-ov .wgt-spl i:nth-child(3){--dx:-22px;--dy:22px}#online-ov .wgt-spl i:nth-child(4){--dx:24px;--dy:20px}#online-ov .wgt-spl i:nth-child(5){--dx:0;--dy:-32px}#online-ov .wgt-spl i:nth-child(6){--dx:0;--dy:28px}
+@keyframes wgtSpl{from{transform:none;opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#online-ov .wgt-top{background:linear-gradient(180deg,rgba(20,12,40,.75),rgba(20,12,40,0))}
+#online-ov .wgt-form{background:linear-gradient(0deg,rgba(14,8,28,.9),rgba(14,8,28,.6))}
+#online-ov .wgt{background:#1c1530 url(assets/arcade/bg_acid.webp) center calc(100% - 76px)/100% auto no-repeat}
+/* 올라타자도 같은 탑 */
+#online-ov .wgot .wgo-stage.wgo-pul{aspect-ratio:1249/937;width:100%;height:auto;max-height:100%;background:url(assets/arcade/bg_olla2.webp) center/100% 100% no-repeat}
+#online-ov .wgot .wgo-stage-wrap{position:relative;align-items:center;overflow:hidden}
+#online-ov .wgot .wgo-stage-wrap::before{content:'';position:absolute;inset:0;background:url(assets/arcade/bg_olla2.webp) center/cover;filter:blur(6px) brightness(.45);transform:scale(1.08)}
+#online-ov .wgot .wgo-stage.wgo-pul::before{display:none}
+#online-ov .wgo-pul .wgo-mk.rk{color:#fff;font-size:15px;padding:0 5px;background:#6a6a7a;box-shadow:0 0 0 2px #000}
+#online-ov .wgo-pul .wgo-mk.rk.r1{background:#ffd23f;color:#2a1c00}#online-ov .wgo-pul .wgo-mk.rk.r2{background:#d8dde6;color:#222}#online-ov .wgo-pul .wgo-mk.rk.r3{background:#d08a4a}
+#online-ov .wgo-pul .wgo-mk.o{font-size:13px}
+#online-ov .wgo-pul .wgo-bk{transition:height .9s cubic-bezier(.45,0,.25,1)}
+#online-ov .wgo .wgo-h{padding-right:46px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20867,21 +20929,29 @@ window.OX_Q = [
             box.querySelectorAll('.wgo-ch button').forEach(b => { const k = +b.dataset.k, mk = oa[me]; b.classList.toggle('sel', mk === k && !reveal); b.classList.toggle('ok', reveal && k === q.a); b.classList.toggle('no', reveal && mk === k && k !== q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null || !(d.seats || []).includes(me); });
             const ans = $('wgo-ans');
             if(ans){ const mk = oa[me]; ans.querySelectorAll('button').forEach(b => { const k = +b.dataset.k; b.classList.toggle('sel', mk === k); b.classList.toggle('ok', reveal && k === q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null; }); ans.classList.toggle('out', !!(pl[me] || {}).out); }
-            /* 바구니 */
+            /* [v178] 도르래 줄이 바구니를 끌어올림: 사람마다 도르래 하나 · 맞히면 줄이 감기며 한 층 위로 */
             const st = $('wgo-stage'); if(!st) return;
-            const seats = d.seats || [], byFl = {};
-            seats.forEach(id => { const p = pl[id] || {}; const f = p.out ? 0 : (p.fl == null ? 1 : p.fl); (byFl[f] = byFl[f] || []).push(id); });
-            const SLOT = [29, 56, 19, 66, 9, 76, 0, 85];   /* [v178] 사다리 양옆으로 나란히 · 모두 바닥에 */
-            Object.keys(byFl).forEach(f => byFl[f].forEach((id, j) => {
+            st.classList.add('wgo-pul');
+            const seats = d.seats || []; st.classList.toggle('few', seats.length <= 4);
+            const PX = [13.2, 23.7, 34.3, 44.8, 55.2, 65.7, 76.2, 86.7], PY = 9.6;
+            const FY = [0.95, 0.948, 0.815, 0.687, 0.56, 0.431, 0.303, 0.177];
+            const lane = seats.length <= 4 ? [1, 3, 4, 6] : seats.length <= 6 ? [0, 1, 3, 4, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
+            const offs = seats.length <= 4 ? [0, 0, 0, 0] : null;
+            seats.forEach((id, j) => {
                 const p = pl[id] || {}; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
-                if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; st.appendChild(el); }
-                const fl = +f, belt = BELT[Math.min(7, Math.max(1, fl || 1))];
-                const html = `<div class="wgo-bw"><img class="wgo-bb" src="${A}olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="${A}olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}${p.out ? '' : `<em>${fl}층</em>`}</span>${reveal && p.lr != null && !(prev && prev.ol && prev.ol.ph === 'r' && prev.ol.i === o.i) ? `<i class="wgo-mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? 'O' : 'X'}</i>` : ''}`;
-                if(el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
+                if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; el.innerHTML = '<i class="wgo-rope"></i><div class="wgo-car"></div>'; st.appendChild(el); }
+                const fl = p.out ? 0 : (p.fl == null ? 1 : p.fl), belt = BELT[Math.min(7, Math.max(1, fl || 1))];
+                const x = seats.length <= 4 ? [13.2, 34.3, 65.7, 86.7][j] : PX[lane[j] != null ? lane[j] : j % 8];
+                const html = `<div class="wgo-bw"><img class="wgo-bb" src="${A}olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="${A}olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}</span>${p.out ? '<i class="wgo-tag out">탈락</i>' : `<i class="wgo-tag">${fl}층</i>`}${reveal && p.lr != null ? `<i class="wgo-mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? 'O' : 'X'}</i>` : ''}`;
+                const car = el.querySelector('.wgo-car');
+                if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
                 el.classList.toggle('out', !!p.out); el.classList.toggle('me', id === me);
-                el.style.left = SLOT[j % SLOT.length] + '%';
-                el.style.top = (FLOOR_Y[fl] * 100) + '%'; el.style.zIndex = 8 - j;
-            }));
+                const prevF = +(el.dataset.f || fl); if(fl > prevF){ el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); try{ WG.sfx('point'); }catch(e){} } else if(fl < prevF){ el.classList.remove('down'); void el.offsetWidth; el.classList.add('down'); }
+                el.dataset.f = fl;
+                el.style.left = x + '%';
+                el.style.setProperty('--top', PY + '%');
+                el.style.height = (FY[fl] * 100 - PY) + '%'; const rp = el.querySelector('.wgo-rope'); if(rp) rp.style.bottom = Math.round((car.offsetHeight || 40) * 0.55) + 'px';
+            });
             st.querySelectorAll('.wgo-bk').forEach(el => { if(!seats.includes(el.dataset.pid)) el.remove(); });
         }
     };
@@ -22656,19 +22726,19 @@ window.OX_Q = [
         for(const k in w){
             const x = w[k]; if(!x) continue;
             let el = sky.querySelector(`[data-k="${k}"]`);
-            if(!el){ el = document.createElement('div'); el.dataset.k = k; el.className = 'wgt-w' + (x.g ? ' g' : '') + (x.b ? ' b' : ''); el.innerHTML = `<span>${esc(x.t)}</span>`; el.style.left = x.x + '%'; sky.appendChild(el); }
+            if(!el){ el = document.createElement('div'); el.dataset.k = k; el.className = 'wgt-w' + (x.g ? ' g' : '') + (x.b ? ' b' : ''); el.innerHTML = `<span>${esc(x.t)}</span>`; el.style.setProperty('--sw', (k.length % 3 - 1) * 1.5 + 'deg'); el.style.left = x.x + '%'; sky.appendChild(el); }
             if(x.by && !seen[k]){
                 seen[k] = 1; el.classList.add('got'); const who = pl[x.by] || {};
-                el.innerHTML = `<span>${esc(x.t)}</span><em>${x.by === Online.myId ? (x.g ? '+3' : '+1') : esc(who.name || '')}</em>`;
+                el.innerHTML = `<span>${esc(x.t)}</span><b class="wgt-spl"><i></i><i></i><i></i><i></i><i></i><i></i></b><em>${x.by === Online.myId ? (x.g ? '+3' : '+1') : esc(who.name || '')}</em>`;
                 if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'coin' : 'pop'); }
                 else if(!x.bz) WG.sfx('move');
                 setTimeout(() => el.remove(), 700);
                 continue;
             }
-            if(x.m && !seen[k]){ seen[k] = 1; el.classList.add('miss'); setTimeout(() => el.remove(), 600); continue; }
+            if(x.m && !seen[k]){ seen[k] = 1; el.classList.add('miss'); sky.classList.remove('domehit'); void sky.offsetWidth; sky.classList.add('domehit'); try{ WG.sfx('hit'); }catch(e){} setTimeout(() => el.remove(), 600); continue; }
             if(seen[k]) continue;
             const p = Math.max(0, Math.min(1, (t - x.s) / x.d));
-            el.style.top = (p * 88) + '%';
+            el.style.top = (p * 80) + '%';   /* [v178] 돔 위까지 */
             el.classList.toggle('near', p > 0.75);
         }
         sky.querySelectorAll('.wgt-w').forEach(el => { if(!w[el.dataset.k] && !el.classList.contains('got') && !el.classList.contains('miss')) el.remove(); });
@@ -22814,22 +22884,28 @@ window.OX_Q = [
                 const t = $('wgot-t'); const g = o.gain || {}, dn = o.done || {};
                 if(t && !t.dataset.r){ t.dataset.r = 1; t.innerHTML = `<span class="ans">${esc(q)}</span><span class="rk">${Object.keys(g).sort((a, b) => g[a].rk - g[b].rk).slice(0, 5).map(id => `<i class="${id === me ? 'me' : ''}">${g[id].rk}등 ${esc((pl[id] || {}).name || '')} +${g[id].g} <small>${dn[id] ? dn[id].c + '타' : ''}</small></i>`).join('') || '<i>아무도 못 쳤어요</i>'}</span>`; }
             }
-            /* 하늘 · 사람마다 밧줄 하나 · 점수만큼 위로 */
+            /* [v178] 올라올라와 같은 도르래 탑 · 줄이 바구니를 끌어올림 (점수만큼) */
             const st = $('wgot-stage'); if(!st) return;
-            st.classList.add('wgot-sky');
-            const seats = (d.seats || []).filter(Boolean), n = Math.max(1, seats.length);
+            st.classList.add('wgo-pul');
+            const seats = (d.seats || []).filter(Boolean); st.classList.toggle('few', seats.length <= 4);
+            const PX = [13.2, 23.7, 34.3, 44.8, 55.2, 65.7, 76.2, 86.7], PY = 9.6, Y0 = 0.948, Y1 = 0.177;
+            const lane = seats.length <= 4 ? [13.2, 34.3, 65.7, 86.7] : seats.length <= 6 ? [13.2, 23.7, 44.8, 55.2, 76.2, 86.7] : PX;
             seats.forEach((id, j) => {
                 const p = pl[id] || {}, sc = p.score || 0; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
-                if(!el){ el = document.createElement('div'); el.className = 'wgot-lane'; el.dataset.pid = id; el.innerHTML = '<div class="wgot-rope"></div><div class="wgot-cl"></div>'; st.appendChild(el); }
-                const fin = (o.done || {})[id], g = o.ph === 'r' ? (o.gain || {})[id] : null;
-                const html = `<div class="wgot-av">${WG.avHTML(p, 'wgo-av')}</div><span class="wgo-n">${esc(p.name || '')}<em>${sc}칸</em></span>${g ? `<i class="wgot-rk r${Math.min(5, g.rk)}">${g.rk}등</i>` : fin && o.ph === 'q' ? '<i class="wgot-rk ok">완료</i>' : ''}`;
-                const cl = el.querySelector('.wgot-cl');
-                if(cl.dataset.h !== html){ cl.dataset.h = html; cl.innerHTML = html; }
+                if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; el.innerHTML = '<i class="wgo-rope"></i><div class="wgo-car"></div>'; st.appendChild(el); }
+                const fin = (o.done || {})[id], g = o.ph === 'r' ? (o.gain || {})[id] : null, k = Math.max(0, Math.min(1, sc / TOP));
+                const belt = ['white', 'yellow', 'green', 'blue', 'red', 'black', 'black'][Math.min(6, Math.floor(k * 6.99))];
+                const html = `<div class="wgo-bw"><img class="wgo-bb" src="assets/arcade/olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="assets/arcade/olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}</span><i class="wgo-tag">${sc}칸</i>${g ? `<i class="wgo-mk rk r${Math.min(5, g.rk)}">${g.rk}등</i>` : fin && o.ph === 'q' ? '<i class="wgo-mk o">완료</i>' : ''}`;
+                const car = el.querySelector('.wgo-car');
+                if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
                 el.classList.toggle('me', id === me);
-                el.style.left = ((j + 0.5) / n * 100) + '%';
-                el.style.width = Math.min(26, 92 / n) + '%';
-                cl.style.bottom = (4 + Math.max(0, Math.min(1, sc / TOP)) * 74) + '%';
+                const prev = +(el.dataset.s || sc); if(sc > prev){ el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); } el.dataset.s = sc;
+                el.style.left = lane[j % lane.length] + '%';
+                el.style.setProperty('--top', PY + '%');
+                el.style.height = ((Y0 - (Y0 - Y1) * k) * 100 - PY) + '%';
+                const rp = el.querySelector('.wgo-rope'); if(rp) rp.style.bottom = Math.round((car.offsetHeight || 40) * 0.55) + 'px';
             });
+            st.querySelectorAll('.wgo-bk').forEach(el => { if(!seats.includes(el.dataset.pid)) el.remove(); });
             WG.otClock(d);
         }
     };
