@@ -21259,7 +21259,7 @@ window.OX_Q = [
                 const car = el.querySelector('.wgo-car');
                 if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
                 el.classList.toggle('out', !!p.out); el.classList.toggle('me', id === me);
-                const prevF = +(el.dataset.f || fl); if(fl > prevF){ el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); try{ WG.sfx('point'); }catch(e){} } else if(fl < prevF){ el.classList.remove('down'); void el.offsetWidth; el.classList.add('down'); }
+                const prevF = +(el.dataset.f || fl); if(fl > prevF){ el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); try{ WG.sfx('point'); }catch(e){} } else if(fl < prevF){ el.classList.remove('down'); void el.offsetWidth; el.classList.add('down'); try{ WG.sfx('drop'); }catch(e){} }
                 el.dataset.f = fl;
                 el.style.left = x + '%';
                 el.style.setProperty('--top', PY + '%');
@@ -24388,7 +24388,7 @@ window.OX_Q = [
     /* 4) 끝말잇기 차례 바뀜: 이름 띠 */
     let lastTurn = '';
     setInterval(() => {
-        const d = window.Online && Online.lastData; if(!d || d.status !== 'playing' || !(d.game === 'word' || !d.game)) { lastTurn = ''; return; }
+        const d = (typeof Online !== "undefined") && Online.lastData; if(!d || d.status !== 'playing' || !(d.game === 'word' || !d.game)) { lastTurn = ''; return; }
         const cur = (d.order || [])[d.turnIndex]; if(!cur || cur === lastTurn) return; const first = !lastTurn; lastTurn = cur;
         const ov = $('online-ov'); if(!ov || !ov.classList.contains('wc8')) return;
         const p = (d.players || {})[cur] || {}, me = cur === Online.myId;
@@ -24416,6 +24416,32 @@ window.OX_Q = [
         if(rw) setTimeout(() => { rw.classList.remove('cine-wait'); rw.classList.add('cine-row'); rw.querySelectorAll('b').forEach(b => { const v = parseInt(String(b.textContent).replace(/[^\d]/g, ''), 10); if(v > 0){ const pre = b.textContent.trim().startsWith('+') ? '+' : ''; const t0 = performance.now(); const step = tt => { const k = Math.min(1, (tt - t0) / 900); b.textContent = pre + Math.round(v * (1 - Math.pow(1 - k, 3))).toLocaleString(); if(k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }); sfx('coin'); }, t);
     }
     new MutationObserver(() => { const r = document.querySelector('#online-ov .wgq-end'); if(r) directResult(r); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+/* [v197] 모든 게임 효과음 감독: 문제 시작 · 남은 3초 째깍 · 탈락 · 내 차례 · 골든벨 오답/절반 */
+(function(){
+    if(!window.WG) return;
+    const S = k => { try{ WG.sfx(k); }catch(e){} };
+    let last = {};
+    setInterval(() => {
+        const d = (typeof Online !== "undefined") && Online.lastData; if(!d || !Online.code){ last = {}; return; }
+        if(d.status !== 'playing'){ last = { st: d.status }; return; }
+        const me = Online.myId, pl = d.players || {}, inSeat = (d.seats || []).includes(me);
+        let now = Date.now(); try{ now = srvNow(); }catch(e){}
+        /* 퀴즈: 새 문제 · 마지막 3초 · 공개 */
+        ['ol', 'bl', 'ox', 'ot'].forEach(k => { const o = d[k]; if(!o || o.i == null) return;
+            const sig = k + d.startedAt + ':' + o.i;
+            if(o.ph === 'q' && last['q' + k] !== sig){ last['q' + k] = sig; setTimeout(() => S('go'), 250); }
+            if(o.ph === 'q' && o.dl && now >= (o.at || 0)){ const s = Math.ceil((o.dl - now) / 1000); if(s >= 1 && s <= 3 && last['t' + k] !== sig + s){ last['t' + k] = sig + s; S('count'); } }
+            if(k === 'bl' && o.ph === 'r' && inSeat && last.bl !== sig){ last.bl = sig; const p = pl[me] || {}; if(p.lh === 1) S('point'); else if(p.lr === 0) S('wrong'); }
+        });
+        /* 탈락: 나는 쿵 · 남은 툭 */
+        const outs = {}; Object.keys(pl).forEach(id => { if(pl[id] && pl[id].out) outs[id] = 1; });
+        ['ox', 'oc'].forEach(k => { const o = d[k]; if(o && o.out) Object.keys(o.out).forEach(id => { if(o.out[id]) outs[id] = 1; }); });
+        if(last.outs){ Object.keys(outs).forEach(id => { if(!last.outs[id]) S(id === me ? 'die' : 'hit'); }); }
+        last.outs = outs;
+        /* 보드 게임: 내 차례가 오면 알림 */
+        ['om', 'al', 'oc'].forEach(k => { const o = d[k]; if(!o || o.turn == null) return; const t = d.startedAt + ':' + k + ':' + o.turn + ':' + (o.n || o.mv || o.cnt || ''); if(last['tn' + k] !== t){ const was = last['tn' + k]; last['tn' + k] = t; if(was && o.turn === me) S('turn'); } });
+    }, 200);
 })();
 </script>
 </body></html>
