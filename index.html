@@ -20456,6 +20456,23 @@ window.OX_Q = [
  window.OLLA_Q=(window.OLLA_Q||[]).concat(O.filter(q=>!has.has(q[0])).map(q=>{const c=sh(q[1]);return [q[0],c,c.indexOf(q[1][0])];}));
 })();
 
+/* ===== [2026-12-11] 큐플레이 문제 묶음 (도장 안에서만 사용) — 게임 시작 뒤 뒤에서 불러와 문제 은행에 더함 ===== */
+(function(){
+    const base = () => { window.OLLA_BASE_N = window.OLLA_BASE_N || (window.OLLA_Q || []).length; window.OX_BASE_N = window.OX_BASE_N || (window.OX_Q || []).length; window.BELL_BASE_N = window.BELL_BASE_N || (window.BELL_Q || []).length; };
+    const get = n => fetch(n + '.json', { cache: 'force-cache' }).then(r => r.ok ? r.json() : []).catch(() => []);
+    const load = async () => {
+        base();
+        const [ox, mc, bell] = await Promise.all([get('qp-ox'), get('qp-mc'), get('qp-bell')]);
+        if(ox.length) window.OX_Q = (window.OX_Q || []).concat(ox);
+        if(mc.length) window.OLLA_Q = (window.OLLA_Q || []).concat(mc.map(q => [q[0], q[1], q[2]]));
+        if(bell.length) window.BELL_Q = (window.BELL_Q || []).concat(bell);
+        window.QP_READY = 1;
+    };
+    if(document.readyState === 'complete') setTimeout(load, 3000); else window.addEventListener('load', () => setTimeout(load, 3000));
+    /* 문제 고를 때 40%는 아이들용 기본 문제에서 */
+    window.qpIdx = (Q, baseN) => (baseN && Math.random() < 0.4) ? Math.floor(Math.random() * baseN) : Math.floor(Math.random() * Q.length);
+})();
+
 
 /* ===== [2026-12-09] 오락실: 게임 고르기(A안) · 올라올라 · 초성 골든벨 ===== */
 (function(){
@@ -20606,7 +20623,7 @@ window.OX_Q = [
     const FLOOR_Y = [0.995, 0.935, 0.81, 0.69, 0.565, 0.445, 0.32, 0.195];
     function olPick(used){
         const Q = window.OLLA_Q || []; let k = 0;
-        for(let t = 0; t < 50; t++){ k = Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
+        for(let t = 0; t < 50; t++){ k = window.qpIdx ? window.qpIdx(Q, window.OLLA_BASE_N) : Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
         const q = Q[k], order = shuffle([0, 1, 2, 3]);
         return { k, t: q[0], c: order.map(i => q[1][i]), a: order.indexOf(q[2]) };
     }
@@ -20719,7 +20736,7 @@ window.OX_Q = [
     const BL_MS = 20000, BL_GAP = 4500;
     function blPick(used, mode){
         const ns = String(mode || '').startsWith('n'), Q = (ns ? window.NONSENSE_Q : window.BELL_Q) || []; let k = 0;
-        for(let t = 0; t < 60; t++){ k = Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
+        for(let t = 0; t < 60; t++){ k = (!ns && window.qpIdx) ? window.qpIdx(Q, window.BELL_BASE_N) : Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; }
         return { k, ans: Q[k][0], cho: Cho.get(Q[k][0]), hint: Q[k][1], ns: ns ? 1 : 0 };
     }
     function blOk(v, q){
@@ -20992,7 +21009,7 @@ window.OX_Q = [
     /* ======================= OX 서바이벌 ======================= */
     const OX_MS = 10000, OX_GAP = 3500;
     const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    function oxPick(used){ const Q = window.OX_Q || []; let k = 0; for(let t = 0; t < 60; t++){ k = Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; } return { k, t: Q[k][0], a: Q[k][1] ? 'o' : 'x' }; }
+    function oxPick(used){ const Q = window.OX_Q || []; let k = 0; for(let t = 0; t < 60; t++){ k = window.qpIdx ? window.qpIdx(Q, window.OX_BASE_N) : Math.floor(Math.random() * Q.length); if(!(used || []).includes(k)) break; } return { k, t: Q[k][0], a: Q[k][1] ? 'o' : 'x' }; }
     const hash = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
     const botBusy = {};
     GM.ox = {
