@@ -23723,9 +23723,9 @@ window.OX_Q = [
     QP.init = function(){
         return initP || (initP = (async () => {
             if(!window.QPKey) await load('kkt/qpkey.js');
-            if(!(await QPKey.isMember())) return false;
+            if(!(await QPKey.isMember())){ initP = null; QP._err = 'not member'; return false; }
             await QP.start(); return true;
-        })().catch(() => { initP = null; return false; }));
+        })().catch(e => { initP = null; QP._err = String(e && e.message || e); return false; }));
     };
     QP.start = async function(){
         const [cat, man] = await Promise.all([QP.file('data/catalog.json').then(r => r.json()), QP.file('data/manifest.json').then(r => r.json())]);
@@ -23759,7 +23759,7 @@ window.OX_Q = [
         return ICON[G + id] || (ICON[G + id] = QP.file(`ic/${G}/${id}.png`).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })).catch(() => { delete ICON[G + id]; return ''; }));
     };
     /* 오락실이 Firebase를 먼저 불러온 뒤에 확인 (먼저 하면 서로 엉킴). 안 되면 한 번 더 */
-    const tryInit = n => setTimeout(async () => { if(QP.ok) return; if(!window.firebase && n < 6) return tryInit(n + 1); if(!(await QP.init()) && n < 3) tryInit(n + 1); }, n ? 6000 : 3500);
+    const tryInit = n => setTimeout(async () => { if(QP.ok) return; if(!(await QP.init()) && QP._err !== 'not member' && n < 8) tryInit(n + 1); }, n ? 5000 : 4000);
     tryInit(0);
 })();
 /* [v217] 다른 사람 아바타가 'qp:[G,얼굴,부품]' 이면 이 기기에서 그린다. 도장 코드가 없는 기기는 기본 아바타로 */
