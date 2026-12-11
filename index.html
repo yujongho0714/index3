@@ -24205,7 +24205,7 @@ window.OX_Q = [
     function want(){
         const ov = $('online-ov'); if(!ov || getComputedStyle(ov).display === 'none' || document.hidden) return '';
         const d = Online.lastData;
-        if(d && Online.code && d.status === 'playing') return 'kung';   /* 게임 중엔 신나는 곡 (오락실 곡은 제미나이 한도 풀리면 추가) */
+        if(d && Online.code && d.status === 'playing') return d.game ? 'arcade' : 'kung';   /* 끝말잇기·쿵쿵따는 쿵쿵따 곡, 퀴즈·보드 게임은 오락실 곡(제미나이) */
         return 'arcade';
     }
     function tick(){
