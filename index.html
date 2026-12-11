@@ -19597,6 +19597,16 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 #online-ov .wgk-knob{width:84px!important;height:84px!important;margin:-42px 0 0 -42px!important}
 #online-ov .wgk-lever.far{box-shadow:0 0 0 4px #ffd23f,0 0 18px rgba(255,210,63,.6)!important}
 #online-ov .wgk{touch-action:none}
+/* [v206] 상점·꾸미기: 화면 전체를 채움 (옆에 로비가 안 비치게) */
+#wgav-shop{background:#1c47a8!important;align-items:stretch!important}
+#wgav-shop .wgav-box,#wgav-shop .wgav-box.wgc{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;border:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
+#wgav-shop .wgav-box.wgc > *{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+#wgav-shop .wgc-panel{flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
+#wgav-shop .wgc-grid{flex:1 1 auto!important;align-content:start}
+#wgav-shop .wgc-foot{margin-top:auto}
+#wgav-shop .wgc .wgav-stage{aspect-ratio:0.9!important;height:auto!important;width:100%!important;max-width:240px;margin:0 auto;min-height:0!important}
+#wgav-shop .wgc-pv{display:flex;flex-direction:column;align-items:center}
+#wgav-shop .wgc-pv .wgav-gender{width:100%;max-width:240px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
