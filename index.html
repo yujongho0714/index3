@@ -22982,13 +22982,17 @@ window.OX_Q = [
         const c = document.createElement('canvas'); c.width = 292; c.height = 438; const x = c.getContext('2d');
         let hairId = WG.avFits(eq.hair, g) ? eq.hair : 'hair_basic';
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
-        if(!look.nohair){ const hb = await part(g, hairId + '_b__' + col); if(hb) x.drawImage(hb, 0, 0); }
+        const WIDE = ['cloth_dobok','cloth_santa','cloth_king','cloth_wizard','cloth_knight','cloth_gonryong','cloth_bear','cloth_pirate','cloth_idol','cloth_hanbok'].includes(eq.cloth); const hb = look.nohair ? null : await part(g, hairId + '_b__' + col); if(hb && WIDE) x.drawImage(hb, 0, 0);
         const body = await part(g, 'body'); const bhd = eq.cloth ? await part(g, 'bhide_' + eq.cloth) : null; if(body) x.drawImage(bhd ? cut(body, bhd) : body, 0, 0);
         for(const k of ORDER){
             const id = k === 'hair' ? (look.nohair ? null : hairId) : eq[k]; if(!id) continue;
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
             const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
+            if(k === 'hair' && hb && !WIDE) x.drawImage(hb, 0, 0);
             x.drawImage(im, 0, 0);
+            if(k === 'face'){ const bw = await part(g, id.replace('eyes_', 'brow_')); if(bw){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(bw, 0, 0);
+                const hf = look.nohair ? null : await part(g, hairId + '__' + col); if(hf){ tx.globalCompositeOperation = 'destination-out'; for(let dx = -4; dx <= 4; dx += 2) for(let dy = -4; dy <= 4; dy += 2) tx.drawImage(hf, dx, dy); }
+                x.drawImage(t, 0, 0); } }
         }
         return c;
     };
