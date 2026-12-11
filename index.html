@@ -19285,6 +19285,31 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 /* 로비 배경: 오락실 그림 */
 #online-ov .wg-scr.wg-b{background:linear-gradient(rgba(16,10,30,.72),rgba(16,10,30,.86)),url(assets/arcade/bg_arcade.jpg) center/cover!important}
 #online-ov.wc8 #wc-top{padding-right:178px!important}#online-ov.wc8 #on-host-row{top:50px!important}
+/* [v186] 마이워드 그대로 */
+#online-ov.wc8 #wc-top #on-hist{flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;gap:3px!important;max-height:none!important}
+#online-ov.wc8 #wc-top #on-hist .wh-chip{justify-content:center;height:22px;padding:0 8px!important;background:#fff!important;border:2px solid #555!important;border-radius:8px!important;color:#222}
+#online-ov.wc8 #wc-top #on-hist .wh-word{color:#222!important;font-size:14px!important}
+#online-ov.wc8 #wc-top #on-hist .wh-chip.newest{border-color:#ffb020!important;box-shadow:0 0 0 2px rgba(255,176,32,.35)}
+#online-ov.wc8 #wc-top{min-height:104px}
+.mw-push{animation:mwPush .45s ease-out}
+@keyframes mwPush{0%{transform:translateX(0)}40%{transform:translateX(-16px)}100%{transform:none}}
+#online-ov.wc8 .wgd-av.mw-squish{animation:mwSquish .6s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+@keyframes mwSquish{0%{transform:none}25%{transform:scale(1.12,.82)}55%{transform:scale(.94,1.1)}80%{transform:scale(1.03,.98)}100%{transform:none}}
+#online-ov.wc8 .wgd-sc.mw-bump{animation:mwBump .7s ease}
+@keyframes mwBump{0%{transform:scale(1)}30%{transform:scale(1.4)}100%{transform:scale(1)}}
+#online-ov.wc8 .wgd-av.mw-melt{animation:mwMelt 1.3s ease-in-out;transform-origin:50% 100%}
+@keyframes mwMelt{0%{transform:none;filter:none}15%{transform:translateX(-4px) rotate(-3deg)}30%{transform:translateX(4px) rotate(3deg)}45%{transform:scale(1.08,.86);filter:grayscale(.6) brightness(.8)}70%{transform:scale(1.12,.78);filter:grayscale(.8) brightness(.7)}100%{transform:none;filter:none}}
+/* 단어판: 흐르는 무늬 배경 */
+#online-ov.wc8 .stage-card{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 14px,rgba(255,255,255,0) 14px 28px),linear-gradient(#1d2c66,#141f4c)!important;background-size:40px 40px,100% 100%!important;animation:mwBg 2s linear infinite;border:4px solid #a9b4d6!important;box-shadow:0 4px 1px rgba(0,0,0,.4)!important}
+@keyframes mwBg{from{background-position:0 0,0 0}to{background-position:40px 40px,0 0}}
+/* 말풍선(치는 글자) */
+#online-ov.wc8 .wg-bub{background:#fff!important;border:3px solid #3f3f3f!important;border-radius:10px!important;color:#222!important;font-size:16px!important;padding:4px 10px!important}
+#online-ov.wc8 .mid-col{padding-top:44px!important}
+#online-ov.wc8 .wc-bar{top:4px!important}
+#online-ov.wc8 #wc-top{padding-right:0!important}
+#online-ov.wc8 #wc-top #on-hist{flex:1}
+#online-ov.wc8 #on-host-row{top:4px!important;right:auto!important;left:8px}
+#online-ov.wc8 #wc-top{width:100%!important;align-self:stretch!important;box-sizing:border-box}#online-ov.wc8 #wc-top #on-hist{min-width:0;width:auto!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -24048,7 +24073,7 @@ window.OX_Q = [
         const o = $('online-ov'), z = parseFloat(getComputedStyle(o).zoom) || 1, r = dk.getBoundingClientRect(), cs = getComputedStyle(dk);
         const W = r.width / z - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = r.height / z - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         if(W <= 0 || H <= 0) return;
-        const cols = 4, gap = 6, cw = (W - gap * (cols - 1)) / cols, h = Math.max(60, Math.min(H, cw * 1.8)), w = Math.min(cw, h / 1.3);
+        const cols = Math.max(2, Math.min(4, n)), gap = 8; dk.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`; const _g = 0, cw = (W - gap * (cols - 1)) / cols, h = Math.max(60, Math.min(H, cw * 1.8)), w = Math.min(cw, h / 1.3);
         const deskH = w * 692 / 907;   /* 데스크 그림 비율 */
         figs.forEach(f => { f.style.width = Math.floor(w) + 'px'; f.style.height = Math.floor(h) + 'px';
             const av = f.querySelector('.wgd-av'), bg = f.querySelector('.wgd-bg'); const b = Math.max(0, deskH * 0.72) / h * 100;   /* 가슴 높이에서 데스크가 가리게 */
@@ -24148,6 +24173,32 @@ window.OX_Q = [
     document.addEventListener('visibilitychange', tick);
     /* 예전 온라인 배경음은 오락실에서 끔 (겹치지 않게) */
     try{ const _on = Sound.online && Sound.online.bind(Sound); if(_on) Sound.online = function(on){ if(document.documentElement.classList.contains('wg-arcade-home')){ try{ Sound.b.pause(); }catch(e){} return; } return _on(on); }; }catch(e){}
+})();
+/* ===== [v186] 마이워드 그대로: 사용 단어 4칸(밀려나며 뽁) · 단어가 사용 단어 칸으로 빨려 들어감 · 맞히면 캐릭터 꾹/점수판 커짐 · 틀리면 녹아내림 · 흐르는 무늬 단어판 ===== */
+(function(){
+    if(!window.WG || typeof OnlineUI === 'undefined') return;
+    const $ = id => document.getElementById(id);
+    const fig = id => document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(id)}"]`);
+    function anim(el, cls, ms){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 900); }
+    /* 사용 단어: 새 단어가 맨 앞으로, 4칸만 */
+    if(OnlineUI.renderHistory){ const _rh = OnlineUI.renderHistory.bind(OnlineUI); OnlineUI.renderHistory = function(words){
+        const r = _rh.apply(this, arguments);
+        try{ const box = $('on-hist'); if(box && $('online-ov').classList.contains('wc8')){ const chips = [...box.querySelectorAll('.wh-chip')]; chips.reverse().forEach(c => box.appendChild(c)); chips.slice(4).forEach(c => c.remove());
+            const n = box.querySelector('.wh-chip'); if(n && n.classList.contains('wh-in')){ anim(n, 'mw-push', 500); } } }catch(e){}
+        return r; }; }
+    /* 단어가 끝나면 사용 단어 칸으로 빨려 들어가게 (mw-word.out 대신 실제 위치로) */
+    new MutationObserver(ms => { ms.forEach(m => { const t = m.target; if(t.classList && t.classList.contains('mw-word') && t.classList.contains('out') && !t.dataset.fly){
+        t.dataset.fly = 1; const to = document.querySelector('#on-hist .wh-chip') || $('on-hist'); if(!to) return;
+        const a = t.getBoundingClientRect(), b = to.getBoundingClientRect(), z = parseFloat(getComputedStyle($('online-ov')).zoom) || 1;
+        t.style.animation = 'none'; t.style.transition = 'transform .5s cubic-bezier(.5,-0.3,.6,1),opacity .5s';
+        const dx = ((b.left + b.width / 2) - (a.left + a.width / 2)) / z, dy = ((b.top + b.height / 2) - (a.top + a.height / 2)) / z;
+        requestAnimationFrame(() => { t.style.transform = `translate(${dx}px,${dy}px) scale(.35)`; t.style.opacity = '.2'; });
+        setTimeout(() => { anim(document.querySelector('#on-hist .wh-chip'), 'mw-push', 500); try{ WG.sfx('pop'); }catch(e){} }, 480);
+    } }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+    /* 맞힘: 캐릭터 꾹 + 점수판 커짐 */
+    if(OnlineUI.showJudge){ const _sj = OnlineUI.showJudge.bind(OnlineUI); OnlineUI.showJudge = function(j){ const r = _sj.apply(this, arguments); try{ const f = fig(j.by); if(f){ anim(f.querySelector('.wgd-av'), 'mw-squish', 700); anim(f.querySelector('.wgd-sc'), 'mw-bump', 700); } }catch(e){} return r; }; }
+    /* 틀림·시간 초과: 녹아내림 */
+    if(OnlineUI.showFail){ const _sf = OnlineUI.showFail.bind(OnlineUI); OnlineUI.showFail = function(f){ const r = _sf.apply(this, arguments); try{ const g = fig(f.by); if(g){ anim(g.querySelector('.wgd-av'), 'mw-melt', 1400); } WG.cineFlash && WG.cineFlash(); WG.sfx('hit'); }catch(e){} return r; }; }
 })();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
