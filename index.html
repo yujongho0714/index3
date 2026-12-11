@@ -19215,6 +19215,17 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov .wglk-g{position:absolute;right:112px;top:12px;z-index:31;height:36px}
 #online-ov .wga-head .wglk-any{margin-right:6px}
 #online-ov .wgk .wglk-g{right:112px}
+#online-ov .wg-mf{background:#1a1420;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#online-ov .wg-mf-h{display:flex;align-items:center;justify-content:space-between}
+#online-ov .wg-mf-h b{font-weight:400;color:#ffd23f;font-size:16px}
+#online-ov .wg-mf-sw{height:30px;padding:0 10px;border:2px solid #000;background:#555;color:#ddd;font-family:inherit;font-size:14px}
+#online-ov .wg-mf-sw.on{background:#3ddc84;color:#06301a}
+#online-ov .wg-mf-row{display:flex;gap:6px}#online-ov .wg-mf-row button{flex:1;height:34px;border:2px solid #000;background:#2f6bff;color:#fff;font-family:inherit;font-size:14px}
+#online-ov .wg-mf-row button+button{flex:0 0 72px;background:#3a2f4a}
+#online-ov .wg-mf-st{font-size:12px;color:#cbbde0}
+#online-ov .wglk-ed{flex:none;height:24px;padding:0 8px;margin-right:6px;border:2px solid #000;background:#ffd23f;color:#2a1c00;font-family:inherit;font-size:13px}
+#online-ov .wg-mf-in{width:100%;box-sizing:border-box;padding:8px;font-family:'Pretendard',sans-serif;font-size:15px;background:#0d1530;color:#fff;border:2px solid #ffd23f}
+#online-ov .wg-mf-note{font-size:12px;color:#a9b4d6;margin-top:6px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23660,6 +23671,7 @@ window.OX_Q = [
         }
         return out.join(' / ');
     }
+    WG._wikt = wikt;
     WG.webMean = async function(w){
         if(WM[w] != null) return WM[w];
         let m = '';
@@ -23772,6 +23784,94 @@ window.OX_Q = [
         const { w, m } = e.detail || {};
         document.querySelectorAll('.hint-box, #on-hint').forEach(h => { const hw = h.querySelector('.hint-word'); if(hw && hw.textContent === w){ h.innerHTML = `<span class="hint-word">${hw.innerHTML}</span> : ${m.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}`; } });
     });
+})();
+/* ===== [v183] 뜻 한꺼번에 바꾸기 (관리자): 켜면 모든 아이 폰에 바로 적용 · 낱말마다 직접 고치기도 가능 =====
+   저장 위치: Firebase  meanfix/{on, ver, map/<낱말>}   — 넣어 두신 원래 사전 파일은 그대로 두고, 보여 줄 때만 바꿔 보여 줌 */
+(function(){
+    if(!window.WG) return;
+    const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const KEY = w => String(w).replace(/[.#$\[\]\/]/g, '_');
+    const MF = WG.MF = { on: false, ver: 0, map: {} };
+    const isAdmin = () => { try{ return !!(window.JDP && JDP.isAdmin()); }catch(e){ return false; } };
+    const db = () => { try{ return typeof fbDb === 'function' ? fbDb() : null; }catch(e){ return null; } };
+    /* 폰에 저장해 둔 것 먼저 */
+    try{ const c = JSON.parse(localStorage.getItem('wg_meanfix') || 'null'); if(c && c.map){ Object.assign(MF, c); } }catch(e){}
+    function keep(){ try{ const s = JSON.stringify(MF); if(s.length < 4500000) localStorage.setItem('wg_meanfix', s); }catch(e){} }
+    async function sync(){
+        const d = db(); if(!d) return setTimeout(sync, 3000);
+        try{
+            d.ref('meanfix/on').on('value', s => { MF.on = !!s.val(); keep(); });
+            d.ref('meanfix/ver').on('value', async s => { const v = +s.val() || 0; if(v && v !== MF.ver){ const rf = d.ref('meanfix/map'); const m = (await (rf.once ? rf.once('value') : rf.get())).val() || {}; MF.map = m; MF.ver = v; keep(); } });
+        }catch(e){}
+    }
+    setTimeout(sync, 2500);
+    /* 보여 줄 때: 켜져 있고 바꾼 뜻이 있으면 그 뜻 */
+    if(typeof window.realMeaning === 'function'){
+        const _rm = window.realMeaning;
+        window.realMeaning = function(w){ if(MF.on){ const x = MF.map[KEY(w)]; if(x) return x; } return _rm(w); };
+    }
+    /* 관리자: 바꿀 낱말 고르기 — 3글자까지인 낱말 + 은어·방언·옛말처럼 특수한 뜻 + 뜻이 비어 있는 3글자까지 낱말 */
+    const RX = /(은어|낮잡아|속되게|속어|방언|옛말|북한어|비표준|잘못|예스럽게|음역어|어근|군대에서|심마니|광산에서|궁중에서|사냥꾼)/;
+    function targets(){
+        const D = (typeof Data !== 'undefined' && Data.d) || {}, L = (typeof Data !== 'undefined' && Data.l) || [], out = [];
+        for(const w of L){ if(!w || /[^가-힣]/.test(w)) continue; const m = D[w] || ''; if(w.length <= 3 || RX.test(m)) out.push(w); }
+        return out;
+    }
+    function first(txt){ try{ return (WG._wikt || (t => t))(txt); }catch(e){ return ''; } }
+    async function fetchBatch(ws){
+        const u = 'https://ko.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&exlimit=20&format=json&origin=*&redirects=1&titles=' + encodeURIComponent(ws.join('|'));
+        const r = await fetch(u); const j = await r.json(); const out = {};
+        Object.values((j.query || {}).pages || {}).forEach(p => { if(p && p.extract){ const m = first(p.extract); if(m && m.length >= 4) out[p.title] = m.slice(0, 160); } });
+        return out;
+    }
+    WG.mfRun = async function(){
+        if(!isAdmin()) return WG.ask('관리자만 할 수 있어요', '확인', null, '닫기');
+        const d = db(); if(!d) return WG.ask('인터넷 연결을 확인해 주세요', '확인', null, '닫기');
+        const T = targets(), st = +(localStorage.getItem('wg_mf_pos') || 0);
+        WG._mfStop = false; let done = st, got = Object.keys(MF.map).length, buf = {}, lastSave = Date.now();
+        const draw = () => { const b = $('wg-mf-st'); if(b) b.innerHTML = `${Math.floor(done / T.length * 100)}% · ${done.toLocaleString()} / ${T.length.toLocaleString()}개 확인 · 바꾼 뜻 ${got.toLocaleString()}개`; };
+        const flush = async () => { const ks = Object.keys(buf); if(!ks.length) return; const up = {}; ks.forEach(k => { up['meanfix/map/' + KEY(k)] = buf[k]; MF.map[KEY(k)] = buf[k]; }); buf = {}; up['meanfix/ver'] = Date.now(); try{ await d.ref().update(up); }catch(e){ WG._mfStop = true; WG.ask('저장이 막혔어요 (Firebase 권한). 지금까지 찾은 뜻은 이 폰에만 남아요.', '확인', null, '닫기'); } keep(); };
+        for(let i = st; i < T.length && !WG._mfStop; i += 20 * 3){
+            const jobs = [0, 1, 2].map(k => T.slice(i + k * 20, i + k * 20 + 20)).filter(a => a.length).map(a => fetchBatch(a).catch(() => ({})));
+            const res = await Promise.all(jobs);
+            res.forEach(o => Object.keys(o).forEach(w => { const cur = (Data.d || {})[w] || ''; if(o[w] !== cur){ buf[w] = o[w]; got++; } }));
+            done = Math.min(T.length, i + 60); localStorage.setItem('wg_mf_pos', done); draw();
+            if(Date.now() - lastSave > 4000){ lastSave = Date.now(); await flush(); }
+            await new Promise(r => setTimeout(r, 120));
+        }
+        await flush(); draw();
+        if(done >= T.length){ localStorage.removeItem('wg_mf_pos'); const b = $('wg-mf-st'); if(b) b.innerHTML += ' · 다 했어요'; }
+    };
+    WG.mfStop = () => { WG._mfStop = true; };
+    WG.mfToggle = async function(){ if(!isAdmin()) return; const d = db(); if(!d) return; const v = !MF.on; try{ await d.ref('meanfix/on').set(v); MF.on = v; keep(); WG.mfPanel(); }catch(e){ WG.ask('저장이 막혔어요 (Firebase 권한)', '확인', null, '닫기'); } };
+    WG.mfEdit = function(w){
+        if(!isAdmin()) return;
+        const cur = window.realMeaning(w) || '';
+        WG.pop(`<h3>${esc(w)} 뜻 고치기</h3><textarea id="wg-mf-in" class="wg-mf-in" rows="4">${esc(cur)}</textarea><div class="wg-mf-note">저장하면 모든 아이 폰에 바로 바뀌어요 (뜻 바꾸기가 켜져 있을 때)</div>`,
+            `<button type="button" class="wga-sub" onclick="WG.closePop()">취소</button><button type="button" class="wga-go" onclick="WG.mfSave('${esc(w).replace(/'/g, '')}')">저장</button>`);
+    };
+    WG.mfSave = async function(w){
+        const v = ($('wg-mf-in') || {}).value || ''; WG.closePop(); const d = db(); if(!d) return;
+        const up = {}; up['meanfix/map/' + KEY(w)] = v.trim() || null; up['meanfix/ver'] = Date.now();
+        try{ await d.ref().update(up); if(v.trim()) MF.map[KEY(w)] = v.trim(); else delete MF.map[KEY(w)]; keep(); WG.lkTab && WG.lkTab('word'); }catch(e){ WG.ask('저장이 막혔어요 (Firebase 권한)', '확인', null, '닫기'); }
+    };
+    WG.mfPanel = function(){
+        const p = $('wg-mf'); if(!p) return;
+        p.innerHTML = `<div class="wg-mf-h"><b>뜻 관리 (관리자)</b><button type="button" class="wg-mf-sw ${MF.on ? 'on' : ''}" onclick="WG.mfToggle()">${MF.on ? '일반 뜻 켜짐' : '일반 뜻 꺼짐'}</button></div>
+            <div class="wg-mf-row"><button type="button" onclick="WG.mfRun()">뜻 한꺼번에 바꾸기</button><button type="button" onclick="WG.mfStop()">멈추기</button></div>
+            <div id="wg-mf-st" class="wg-mf-st">바꾼 뜻 ${Object.keys(MF.map).length.toLocaleString()}개 · 낱말 옆 "고치기"로 직접 바꿀 수도 있어요</div>`;
+    };
+    /* 사전 창에 관리자 칸 · 낱말마다 '고치기' */
+    const _open = WG.lkOpen;
+    WG.lkOpen = function(){
+        const r = _open.apply(this, arguments);
+        if(isAdmin()){ const box = document.querySelector('#wglk .wglk-box'); if(box && !$('wg-mf')){ const p = document.createElement('div'); p.id = 'wg-mf'; p.className = 'wg-mf pxbox'; box.insertBefore(p, box.querySelector('.wglk-tabs')); } WG.mfPanel(); }
+        return r;
+    };
+    new MutationObserver(() => {
+        if(!isAdmin()) return;
+        document.querySelectorAll('#wglk .wglk-it .wglk-h').forEach(h => { if(h.querySelector('.wglk-ed')) return; const w = (h.querySelector('b') || {}).textContent; if(!w) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'wglk-ed'; b.textContent = '고치기'; b.onclick = () => WG.mfEdit(w); h.insertBefore(b, h.querySelector('a')); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
 /* ===== [v178] 오락실 공통 손질: 화면 높이 · 뒤로가기 · 나가기 확인 · 확대 막기 · 버튼 소리 · 대기실 캐릭터 ===== */
