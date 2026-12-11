@@ -23763,7 +23763,7 @@ window.OX_Q = [
         if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at }); try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
 
     /* ---------- 그림 불러오기 · 합치기 (v208 도트 흉상 121x136) ---------- */
-    const A3 = 'assets/arcade/av3/', IMG = {}, AW = 121, AH = 136;
+    const A3 = 'assets/arcade/av3/', IMG = {}, AW = 182, AH = 204;
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const P = n => img(A3 + n + '.png');
     const manP = Promise.resolve();
@@ -23788,16 +23788,16 @@ window.OX_Q = [
     };
     /* 자리용 상반신: 예전 크기(146x167)에 맞춰 도트 그대로 키움 */
     WG.avBust = async function(look, w){
-        const c = await WG.avCompose(look); w = w || 146; const h = Math.round(w * 335 / 292);
+        const c = await WG.avCompose(look); w = AW; const h = Math.round(w * 335 / 292);   /* 1:1 그대로 (늘리면 뭉개짐) */
         const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
-        const s = w / AW; x.drawImage(c, 0, 0, AW, AH, 0, h - AH * s, w, AH * s);
+        x.drawImage(c, 0, h - AH);
         return o;
     };
     WG._avNew = '';
     WG.avRefresh = async function(){
         try{
             const o = await WG.avBust({ g: S.g, eq: S.eq }, 146);
-            let u = o.toDataURL('image/webp', 0.82); if(!u.startsWith('data:image/webp')) u = o.toDataURL('image/png');
+            let u = o.toDataURL('image/png');
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
             if(Online.roomRef && Online.myId && Online.lastData && (Online.lastData.players || {})[Online.myId])
@@ -23881,7 +23881,7 @@ window.OX_Q = [
     async function icon(id){
         const it = BY[id], g = S.g;
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
-        const key = 'ic3_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
+        const key = 'ic4_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         let c;
         if(it.slot === 'face'){ c = await WG.avCompose({ g: it.only || g, eq: { face: id }, nohair: 1, nocloth: 1 }); }
         else if(it.slot === 'hair'){ c = await WG.avCompose({ g, eq: { hair: id, face: g + 'face0' }, nocloth: 1 }); }
