@@ -19611,6 +19611,16 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 #online-ov .wgd-av img,#online-ov .wgb-me-av img,#online-ov .wgav-mini img,#online-ov .wga-seat img.wg-av,#online-ov .wgr-fig .av,#online-ov .wgc-seat img,#online-ov .wg-av,#wgav-shop canvas,#wgav-shop .ic img,#online-ov .wgo-av,#online-ov .wgq-av{image-rendering:pixelated}
 /* [v212] 아바타는 도트가 아니라 고화질 그림: 부드럽게 */
 #online-ov .wgd-av img,#online-ov .wgb-me-av img,#online-ov .wgav-mini img,#online-ov .wga-seat img.wg-av,#online-ov .wgr-fig .av,#online-ov .wgc-seat img,#online-ov .wg-av,#wgav-shop canvas,#wgav-shop .ic img,#online-ov .wgo-av,#online-ov .wgq-av{image-rendering:auto!important}
+/* [v217] 종이인형 잠금 화면 · 원래 아바타 버튼 */
+#wgav-shop .wgqp-lock{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 14px;text-align:center;color:#fff}
+#wgav-shop .wgqp-lock>b{font-size:22px;color:#ffd23d;text-shadow:0 2px 0 #4a2a00}
+#wgav-shop .wgqp-lock p{margin:0;font-size:13px;opacity:.9;line-height:1.5}
+#wgav-shop .wgqp-lock .slot{width:min(260px,90%);background:#05244a;border-radius:10px;padding:5px;box-shadow:inset 0 3px 0 rgba(0,0,0,.4)}
+html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;border:0!important;outline:0;background:#e9f2ff;border-radius:7px;padding:11px;font-size:20px;font-weight:800;text-align:center;color:#0b2c5a;box-shadow:inset 0 3px 0 #b9cdee}
+#wgav-shop .wgqp-lock .wgc-btn{width:min(260px,90%);flex:none}
+#wgav-shop .wgqp-lock em{min-height:18px;font-style:normal;font-weight:700;color:#ffe066}
+#wgav-shop .wgc-chips .qp-off{margin-left:auto;background:#3a2a12!important;color:#ffd23d!important}
+#wgav-shop .wgc-card .ic img[data-ic^="q"]{image-rendering:pixelated}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -19707,7 +19717,7 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
     };
     WG.avHTML = function(p, cls){
         if(p && p.cpu){ const k = String(p.name || p.id || ''), m = k.match(/\d/); let n = m ? (+m[0] - 1) : [...k].reduce((a, c) => a + c.charCodeAt(0), 0); return `<img class="wg-av wg-botimg ${cls || ''}" src="assets/arcade/bot${(n % 3 + 3) % 3 + 1}.webp" alt="">`; }   /* [v189] 제미나이 로봇 그림 */
-        if(p && p.av) return `<img class="wg-av ${cls || ''}" src="${esc(p.av)}" alt="">`;
+        if(p && p.av) return `<img class="wg-av ${cls || ''}" src="${esc(WG.avSrc ? WG.avSrc(p.av) : p.av)}" data-av="${esc(p.av)}" alt="">`;
         if(p && p.rankBadge) return `<img class="wg-av wg-av-rank ${cls || ''}" src="${esc(p.rankBadge)}" alt="">`;
         return `<div class="wg-av wg-av-empty ${cls || ''}"></div>`;
     };
@@ -22476,7 +22486,7 @@ window.OX_Q = [
     const BG = new Image(); BG.src = A + 'bg_volley.jpg';
     const BALL = new Image(); BALL.src = A + 'volleyball.png';
     const avCache = {};
-    function avImg(p){ const src = p && p.av; if(!src) return null; if(!avCache[src]){ const im = new Image(); im.src = src; avCache[src] = im; } return avCache[src]; }
+    function avImg(p){ let src = p && p.av; if(!src) return null; if(String(src).slice(0, 3) === 'qp:'){ src = WG.avSrc ? WG.avSrc(src) : ''; if(!src || src.length < 100) return null; } if(!avCache[src]){ const im = new Image(); im.src = src; avCache[src] = im; } return avCache[src]; }
     function render(){
         const cv = $('wgv-cv'); if(!cv){ V.run = false; return; }
         const d = Online.lastData; if(!d){ V.raf = requestAnimationFrame(render); return; }
@@ -23681,6 +23691,100 @@ window.OX_Q = [
     (document.head || document.documentElement).appendChild(st);
 })();
 
+/* [v217] 큐플레이 종이인형 (도장 코드를 넣은 기기만). 그림은 Firebase 저장소 qp/ 에 잠겨 있고,
+   받은 파일은 쿵쿵따와 같은 보관함(kkt-qp-1)에 넣어 다시 안 받는다. 공개 저장소에는 그림이 없다. */
+(function(){
+    const WG = window.WG = window.WG || {};
+    const BUCKET = 'taekwondo-wordgame.firebasestorage.app', CACHE = 'kkt-qp-1';
+    const QP = WG.QP = { ok: false, cat: null, man: null };
+    const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    let tok = null, tokAt = 0;
+    async function token(){
+        if(tok && Date.now() - tokAt < 40 * 60e3) return tok;
+        const { auth } = await QPKey.boot(); tok = await auth.currentUser.getIdToken(); tokAt = Date.now(); return tok;
+    }
+    QP.file = async function(path){
+        const url = `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent('qp/' + path)}?alt=media`;
+        let cache = null; try{ cache = await caches.open(CACHE); const hit = await cache.match(url); if(hit) return hit; }catch(e){}
+        const r = await fetch(url, { headers: { Authorization: 'Firebase ' + await token() } });
+        if(!r.ok) throw new Error('qp ' + r.status);
+        if(cache) try{ await cache.put(url, r.clone()); }catch(e){}
+        return r;
+    };
+    let initP = null;
+    QP.init = function(){
+        return initP || (initP = (async () => {
+            if(!window.QPKey) await load('kkt/qpkey.js');
+            if(!(await QPKey.isMember())) return false;
+            await QP.start(); return true;
+        })().catch(() => { initP = null; return false; }));
+    };
+    QP.start = async function(){
+        const [cat, man] = await Promise.all([QP.file('data/catalog.json').then(r => r.json()), QP.file('data/manifest.json').then(r => r.json())]);
+        QP.cat = cat; QP.man = man; QP.ok = true;
+        try{ WG.avQPReady && WG.avQPReady(cat); }catch(e){ console.warn(e); }
+    };
+    QP.unlock = async function(code){
+        if(!window.QPKey) await load('kkt/qpkey.js');
+        if(!(await QPKey.unlock(code))) return false;
+        initP = Promise.resolve(true); await QP.start(); return true;
+    };
+    /* 부품 그림 한 장 (가로로 늘어선 프레임) */
+    const SH = {};
+    function sheet(G, name){
+        const fr = QP.man && QP.man.av[G][name]; if(!fr) return Promise.resolve(null);
+        return SH[name] || (SH[name] = QP.file(`av/${G}/${name}.png`).then(r => r.blob()).then(b => createImageBitmap(b)).then(img => ({ img, fr })).catch(() => { delete SH[name]; return null; }));
+    }
+    /* 154x200 카드에 종이인형 (배경 없이). qplay_core.Library.layers 순서 */
+    QP.render = async function(G, model, eq){
+        const L = [[`CModel${G}`, model]];
+        for(const s of ['cloth', 'set', 'chin', 'eye', 'ear']) if(eq[s]) L.push([`CITEM${G}${eq[s]}`, model, 1]);
+        if(!eq.set) L.push(eq.hair ? [`CITEM${G}${eq.hair}`, model, 1] : [`CModel${G}_Head`, model]);
+        const sh = await Promise.all(L.map(([n]) => sheet(G, n)));
+        const c = document.createElement('canvas'); c.width = 154; c.height = 200; const x = c.getContext('2d');
+        L.forEach(([, f, worn], i) => { const s = sh[i]; if(!s || (worn && f >= s.fr.length)) return;
+            const [sx, w, h, px, py] = s.fr[Math.min(f, s.fr.length - 1)]; x.drawImage(s.img, sx, 0, w, h, 77 - px, 134 - py, w, h); });
+        return c;
+    };
+    const ICON = {};
+    QP.icon = function(G, id){
+        return ICON[G + id] || (ICON[G + id] = QP.file(`ic/${G}/${id}.png`).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })).catch(() => { delete ICON[G + id]; return ''; }));
+    };
+    setTimeout(() => QP.init(), 1500);
+})();
+/* [v217] 다른 사람 아바타가 'qp:[G,얼굴,부품]' 이면 이 기기에서 그린다. 도장 코드가 없는 기기는 기본 아바타로 */
+(function(){
+    const WG = window.WG, RES = {}, RUN = {}, FB = {};
+    const TRANSP = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    const parse = av => { try{ const [G, m, eq] = JSON.parse(av.slice(3)); if(G !== 'M' && G !== 'F') return null; return { G, m: +m || 1, eq: eq || {} }; }catch(e){ return null; } };
+    const fallback = G => FB[G] || (FB[G] = WG.avBust({ g: G === 'F' ? 'f' : 'm', eq: {} }, 146).then(c => c.toDataURL('image/png')).catch(() => TRANSP));
+    function paint(av, url){
+        RES[av] = url;
+        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av) im.src = url; });
+        WG._avImgDrop && WG._avImgDrop(av);
+    }
+    function kick(av){
+        if(RUN[av]) return; const p = parse(av);
+        RUN[av] = (async () => {
+            if(!p) return paint(av, TRANSP);
+            const ok = WG.QP && (WG.QP.ok || await WG.QP.init());
+            if(!ok){ RUN[av] = null; return paint(av, await fallback(p.G)); }
+            const eq = { qface: `q${p.G}_m${p.m}` }; for(const k in p.eq) eq['q' + k] = `q${p.G}_${p.eq[k]}`;
+            const c = await WG.avBust({ g: p.G === 'F' ? 'f' : 'm', eq }, 146);
+            paint(av, c.toDataURL('image/png'));
+        })().catch(() => { RUN[av] = null; });
+    }
+    WG.avSrc = function(av){
+        if(!av || String(av).slice(0, 3) !== 'qp:') return av;
+        if(RES[av]) return RES[av];
+        kick(av); return TRANSP;
+    };
+    WG.avSrcRefresh = function(){            /* 코드를 막 넣었을 때: 기본 아바타로 그려둔 것을 다시 그림 */
+        for(const k in RES){ delete RES[k]; delete RUN[k]; }
+        document.querySelectorAll('img[data-av]').forEach(im => { if(String(im.dataset.av).slice(0, 3) === 'qp:') im.src = WG.avSrc(im.dataset.av); });
+    };
+})();
+
 /* ===== [2026-12-10] 아바타 꾸미기 · 점수 데스크 · 상점 · 레이드 아이템 ===== */
 (function(){
     if(typeof Online === 'undefined' || !window.WG) return;
@@ -23803,7 +23907,18 @@ window.OX_Q = [
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; return !it.only || it.only === g; };
     const fixG = (g, eq) => { if(!WG.avFits(eq.face, g)) eq.face = g + 'face0'; if(!WG.avFits(eq.hair, g)) eq.hair = DEFH[g]; if(!WG.avFits(eq.cloth, g)) eq.cloth = DEFC[g]; return eq; };
     fixG(S.g || 'm', S.eq);
+    /* [v217] 큐플레이 종이인형: eq.qface(얼굴 모델)가 있으면 종이인형으로 그림 (도장 코드 넣은 기기만) */
+    const QS = ['hair', 'cloth', 'eye', 'chin', 'ear', 'set'];
+    const qLook = look => { const e = look.eq || {}; if(!e.qface) return null; const G = (look.g || 'm') === 'f' ? 'F' : 'M', m = +String(e.qface).split('_m')[1] || 1, eq = {};
+        QS.forEach(k => { const v = e['q' + k]; if(v && v.startsWith('q' + G + '_')) eq[k] = v.slice(3); }); return { G, m, eq }; };
     WG.avCompose = async function(look){
+        const ql = qLook(look);
+        if(ql && WG.QP && WG.QP.ok){
+            const card = await WG.QP.render(ql.G, ql.m, ql.eq);
+            const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+            x.drawImage(card, 33, 32, 88, 103, (AW - 220) / 2, AH - 257, 220, 257); return c;
+        }
+        if(ql){ look = { g: look.g, eq: Object.fromEntries(Object.entries(look.eq).filter(([k]) => !/^q/.test(k))) }; }
         const g = look.g || 'm', eq = fixG(g, Object.assign({}, BASE, look.eq || {}));
         if(!BY[eq.hair]) eq.hair = BASE.hair; if(!BY[eq.cloth]) eq.cloth = BASE.cloth;
         let hat = eq.hat && BY[eq.hat] ? eq.hat : ''; if(hat && WG.avNoHat(eq.hair, hat)) hat = '';
@@ -23835,8 +23950,9 @@ window.OX_Q = [
     WG._avNew = '';
     WG.avRefresh = async function(){
         try{
-            const o = await WG.avBust({ g: S.g, eq: S.eq }, 146);
-            let u = o.toDataURL('image/png');
+            let u;
+            if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]); }
+            else { const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); u = o.toDataURL('image/png'); }
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
             if(Online.roomRef && Online.myId && Online.lastData && (Online.lastData.players || {})[Online.myId])
@@ -23846,7 +23962,7 @@ window.OX_Q = [
     WG.myAvatar = function(){ return WG._avNew || ''; };
     const _me = WG.me;
     WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; return o; };
-    WG.meAvHTML = () => `<div class="wgav-mini" style="${S.eq.bg ? `background-image:url(${A}${S.eq.bg}.webp)` : ''}">${WG._avNew ? `<img src="${WG._avNew}" alt="">` : ''}</div>`;
+    WG.meAvHTML = () => `<div class="wgav-mini" style="${S.eq.bg ? `background-image:url(${A}${S.eq.bg}.webp)` : ''}">${WG._avNew ? `<img src="${WG.avSrc ? WG.avSrc(WG._avNew) : WG._avNew}" data-av="${esc(WG._avNew)}" alt="">` : ''}</div>`;
     setTimeout(WG.avRefresh, 300);
 
     /* 대기실 자리: 배경 깔기 */
@@ -23878,7 +23994,7 @@ window.OX_Q = [
         return `<div class="wg-fig wgd ${act ? 'act' : ''} ${pid === Online.myId ? 'me' : ''}" data-pid="${esc(pid)}">
             ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
             <div class="wgd-bg" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}></div>
-            <div class="wgd-av">${p.cpu ? _avHTML(p) : (p.av ? `<img src="${esc(p.av)}" alt="">` : _avHTML(p))}</div>
+            <div class="wgd-av">${p.cpu ? _avHTML(p) : (p.av ? `<img src="${esc(WG.avSrc ? WG.avSrc(p.av) : p.av)}" data-av="${esc(p.av)}" alt="">` : _avHTML(p))}</div>
             <div class="wgd-desk" style="${WG.deskStyle(desk)}">${WG.deskFx(desk)}
                 <div class="wgd-tag" style="${WG.deskPos(desk, 'tag')};${WG.deskVar(desk)}"><span class="wgd-rk">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span><b><span>${esc(p.name || '???')}</span></b></div>
                 <div class="wgd-sc" data-pid="${esc(pid)}" style="${WG.deskPos(desk, 'sc')}">${digits(from)}</div>
@@ -23919,6 +24035,12 @@ window.OX_Q = [
     /* [v208] 아이콘: 그 부품만 잘라서 (머리는 앞·뒤 같이, 성형은 얼굴만) */
     async function icon(id){
         const it = BY[id], g = S.g;
+        if(it && it.q){   /* [v217] 종이인형 아이콘 */
+            if(it.slot !== 'qface') return WG.QP.icon(it.q, id.slice(3));
+            const key = 'qic_' + id; if(IMG[key]) return IMG[key];
+            const c = await WG.QP.render(it.q, +id.split('_m')[1], {}); const o = document.createElement('canvas'); o.width = 96; o.height = 96; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
+            x.drawImage(c, 37, 30, 80, 80, 0, 0, 96, 96); return (IMG[key] = o.toDataURL('image/png'));
+        }
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         const key = 'ic6_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         let c;
@@ -23941,8 +24063,9 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']]];
+    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']], ['qp', '종이인형', ['qface', 'qhair', 'qcloth', 'qeye', 'qchin', 'qear', 'qset']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
+    Object.assign(SLN, { qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
     WG.shopPage = d => { SH.page = Math.max(0, (SH.page || 0) + d); WG.shopDraw(); };
@@ -23969,8 +24092,8 @@ window.OX_Q = [
                 <div class="wgc-tiles">${GROUPS.map(tile).join('')}</div>
             </div>
             <div class="wgc-panel">
-                <div class="wgc-chips">${G[2].map(k => `<button type="button" class="${SH.slot === k ? 'sel' : ''}" onclick="WG.shopSlot('${k}')">${SLN[k] || k}</button>`).join('')}</div>
-                <div class="wgc-grid">${list.length ? list.slice(pg * PER, pg * PER + PER).map(cardC).join('') : `<div class="wgav-note">${SH.tab === 'bag' ? '아직 가진 아이템이 없어요 · 상점에서 사 보세요' : '팔 물건이 없어요'}</div>`}</div>
+                <div class="wgc-chips">${G[0] === 'qp' && !(WG.QP && WG.QP.ok) ? '' : G[2].map(k => `<button type="button" class="${SH.slot === k ? 'sel' : ''}" onclick="WG.shopSlot('${k}')">${SLN[k] || k}</button>`).join('')}${G[0] === 'qp' && S.eq.qface ? `<button type="button" class="qp-off" onclick="WG.qpOff()">원래 아바타</button>` : ''}</div>
+                <div class="wgc-grid">${G[0] === 'qp' && !(WG.QP && WG.QP.ok) ? qpLock() : list.length ? list.slice(pg * PER, pg * PER + PER).map(cardC).join('') : `<div class="wgav-note">${SH.tab === 'bag' ? '아직 가진 아이템이 없어요 · 상점에서 사 보세요' : '팔 물건이 없어요'}</div>`}</div>
                 ${pages > 1 ? `<div class="wgc-pager"><button type="button" ${pg <= 0 ? 'disabled' : ''} onclick="WG.shopPage(-1)">&lt;</button><b>${pg + 1} / ${pages}</b><button type="button" ${pg >= pages - 1 ? 'disabled' : ''} onclick="WG.shopPage(1)">&gt;</button></div>` : ''}
                 <div class="wgc-foot">${foot}</div>
             </div>
@@ -23981,14 +24104,39 @@ window.OX_Q = [
         const bust = await WG.avBust(L, 220); bust.className = 'bust'; st.innerHTML = ''; st.appendChild(bust);
         const d = document.createElement('img'); d.className = 'desk'; d.src = A + (L.eq.desk || 'desk_blue') + '.webp'; st.appendChild(d);
     };
+    /* [v217] 종이인형: 도장 코드 넣은 기기에서 카탈로그를 받으면 상점에 등록 */
+    const QGR = { hair: 'r', cloth: 'r', eye: 'n', chin: 'n', ear: 'n', set: 'e' };
+    WG.avQPReady = function(cat){
+        if(WG._qpReg) return; WG._qpReg = 1;
+        for(const G of ['M', 'F']){ const only = G === 'M' ? 'm' : 'f';
+            for(let m = 1; m <= 18; m++){ const it = { id: `q${G}_m${m}`, slot: 'qface', nm: '얼굴 ' + m, g: 'n', only, q: G, free: 1, raid: 0, price: 0, sell: 0 }; I.push(it); BY[it.id] = it; }
+            for(const k of QS) for(const id of (cat[G] && cat[G][k]) || []){ const g = QGR[k]; const it = { id: `q${G}_${id}`, slot: 'q' + k, nm: 'No.' + id, g, only, q: G, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[it.id] = it; } }
+        if($('wgav-shop')) WG.shopDraw();
+        if(S.eq.qface) WG.avRefresh();
+        WG.avSrcRefresh && WG.avSrcRefresh();
+    };
+    function qpLock(){
+        return `<div class="wgqp-lock"><b>종이인형</b><p>도장 코드를 넣으면 큐플레이 종이인형 2,500여 개를 쓸 수 있어요</p>
+            <div class="slot"><input id="wgqp-code" class="wg-in" maxlength="20" autocomplete="off" placeholder="도장 코드" onkeydown="if(event.key==='Enter')WG.qpUnlock()"></div>
+            <button type="button" class="wgc-btn o" onclick="WG.qpUnlock()">열기</button><em id="wgqp-msg"></em></div>`;
+    }
+    WG.qpUnlock = async function(){
+        const v = ($('wgqp-code') || {}).value || ''; if(!v.trim()) return; const msg = $('wgqp-msg'); if(msg) msg.textContent = '확인 중...';
+        let ok = false; try{ ok = await WG.QP.unlock(v); }catch(e){}
+        if(!ok){ if(msg) msg.textContent = '코드가 달라요'; return; }
+        toast('종이인형이 열렸어요'); WG.shopDraw();
+    };
+    WG.qpOff = function(){ Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); SH.try = null; S.at = Date.now(); save(); WG.shopDraw(); };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(/^q/.test(k) ? !String(S.eq[k]).startsWith('q' + (g === 'f' ? 'F' : 'M') + '_') : !WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         const cur = Object.assign({}, S.eq, SH.try || {});
         if(it.slot === 'hat' && WG.avNoHat(cur.hair, id)){ toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요'); }
         SH.try = Object.assign({}, SH.try || {}); SH.try[it.slot] = id;
+        if(it.q && it.slot !== 'qface' && !cur.qface) SH.try.qface = 'q' + it.q + '_m1';
+        if(it.slot === 'qset') delete SH.try.qhair; if(it.slot === 'qhair') delete SH.try.qset;
         if(it.slot === 'hair' && WG.avNoHat(id, cur.hat)) SH.try.hat = '';   /* 고르면 바로 미리 입혀 봄 */
         if(has(id)) { SH.try = null; WG.shopWear(id, true); return; }
         WG.shopDraw();
@@ -23998,6 +24146,7 @@ window.OX_Q = [
         if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요');
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
+        if(it.q){ if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(!S.eq.desk) S.eq.desk = 'desk_blue'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
@@ -24005,7 +24154,8 @@ window.OX_Q = [
     WG.shopBuy = function(id){
         const it = BY[id]; if(!it || it.raid || has(id)) return;
         if(!(window.LOOT && LOOT.spendGold && LOOT.spendGold(it.price))) return toast('골드가 모자라요');
-        S.own[id] = (S.own[id] || 0) + 1; if(!(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id))) S.eq[it.slot] = id; S.at = Date.now(); SH.try = null; save();
+        S.own[id] = (S.own[id] || 0) + 1; if(!(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id))) S.eq[it.slot] = id;
+        if(it.q){ if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset') delete S.eq.qhair; if(it.slot === 'qhair') delete S.eq.qset; } S.at = Date.now(); SH.try = null; save();
         try{ WG.sfx && WG.sfx('coin'); }catch(e){}
         toast(it.nm + ' 샀어요'); WG.shopDraw();
     };
@@ -24750,7 +24900,7 @@ window.OX_Q = [
     }
     function fig(x){
         const ad = x.ad || 'desk_blue';
-        return `<span class="wgr-fig">${x.ab ? `<i class="bg" style="background-image:url(${A}${esc(x.ab)}.webp)"></i>` : ''}${x.av ? `<img class="av" src="${esc(x.av)}" alt="">` : '<i class="av0"></i>'}<i class="dk" style="background-image:url(${A}${esc(ad)}.webp)"></i></span>`;
+        return `<span class="wgr-fig">${x.ab ? `<i class="bg" style="background-image:url(${A}${esc(x.ab)}.webp)"></i>` : ''}${x.av ? `<img class="av" src="${esc(WG.avSrc ? WG.avSrc(x.av) : x.av)}" data-av="${esc(x.av)}" alt="">` : '<i class="av0"></i>'}<i class="dk" style="background-image:url(${A}${esc(ad)}.webp)"></i></span>`;
     }
     OnlineUI.renderRanking = async function(){
         this._view = 'home'; try{ WG.stopLobbyWatch(); }catch(e){}
