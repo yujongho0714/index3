@@ -19421,6 +19421,16 @@ html body #online-ov #wglk-q{border-radius:0!important;background:none!important
 #online-ov .wgq-end .wgq-rw{background:none!important;box-shadow:none!important;border-style:solid!important;border-width:16px 18px!important;border-color:transparent!important;border-image:url(assets/arcade/lb_marquee.webp) 60 80 fill / 16px 18px stretch!important;padding:0 4px!important}
 #online-ov .wgq-end .wgr-row.top1,#online-ov .wgq-end .wgr-row.me{outline:0!important;box-shadow:none!important;filter:drop-shadow(0 0 6px rgba(255,210,63,.9))}
 #online-ov .wgq-end .wgr-row.top1{border-image-source:url(assets/arcade/lb_marquee.webp)!important;border-image-slice:60 80 fill!important}
+/* [v196] 마이워드: 단어판 배경이 천천히 흐름 · 판정별 글자 테두리 색 · 보너스 로고 */
+#online-ov.wc8 .mw-word[data-j="PERFECT"] .mw-ch::before{-webkit-text-stroke-color:#6a00c0;color:#6a00c0}
+#online-ov.wc8 .mw-word[data-j="GREAT"] .mw-ch::before{-webkit-text-stroke-color:#9e8600;color:#9e8600}
+#online-ov.wc8 .mw-word[data-j="GOOD"] .mw-ch::before{-webkit-text-stroke-color:#1460b3;color:#1460b3}
+#online-ov.wc8 .stage-card{position:relative}
+#online-ov .mw-blc{position:absolute;left:50%;top:50%;width:0;height:0;z-index:30;pointer-events:none}
+#online-ov .mw-bl{position:absolute;left:0;top:0;width:260px;max-width:70vw;height:auto;animation:mwLogo 1.2s both;z-index:1}
+#online-ov .mw-tw{position:absolute;left:0;top:0;width:300px;max-width:80vw;height:auto;animation:mwTw 1.2s both;z-index:0;opacity:.9}
+@keyframes mwLogo{0%{transform:translate(-50%,-50%) scaleX(1.2) scaleY(0)}10%,95%{transform:translate(-50%,-50%) scale(.6)}100%{transform:translate(-50%,-50%) scaleX(1.2) scaleY(0)}}
+@keyframes mwTw{0%{transform:translate(-50%,-50%) scaleX(.9) scaleY(0)}10%,95%{transform:translate(-50%,-50%) scale(.4)}100%{transform:translate(-50%,-50%) scaleX(.9) scaleY(0)}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -24231,7 +24241,7 @@ window.OX_Q = [
             if(anim && j.word){
                 this._animToken = (this._animToken || 0) + 1; const tk = this._animToken;
                 const chars = [...j.word], gap = Math.min(150, 600 / chars.length);
-                anim.innerHTML = ''; const box = document.createElement('div'); box.className = 'mw-word'; anim.appendChild(box);
+                anim.innerHTML = ''; const box = document.createElement('div'); box.className = 'mw-word'; anim.appendChild(box); box.dataset.j = String(j.judgeTxt || '').toUpperCase();   /* [v196] 마이워드처럼 판정마다 글자 테두리 색 */
                 chars.forEach((c, i) => { const sp = document.createElement('span'); sp.className = 'mw-ch'; sp.textContent = c; sp.dataset.c = c; box.appendChild(sp);
                     setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx('chr'); }catch(e){} }, i * gap); });
                 this._animUntil = Date.now() + chars.length * gap + 1500;
@@ -24240,6 +24250,8 @@ window.OX_Q = [
             /* 판정: 그림 로고가 있으면 로고 */
             const jb = $('on-judge'), key = String(j.judgeTxt || '').toUpperCase();
             if(jb && JLOGO[key] && WG._jlogoOk){ const g = jb.querySelector('.grd'); if(g) g.innerHTML = `<img class="mw-jl" src="assets/arcade/${JLOGO[key]}.webp" alt="${key}">`; }
+            /* [v196] 마이워드 보너스 로고: 가운데서 납작하게 튀어나와 커졌다가 다시 납작하게 사라짐 + 뒤에 반짝이 */
+            if(JLOGO[key] && WG._jlogoOk && (key === 'PERFECT' || key === 'GREAT')){ const st = document.querySelector('#online-ov.wc8 .stage-card'); if(st){ const L = document.createElement('div'); L.className = 'mw-blc'; L.innerHTML = `<img class="mw-tw" src="assets/arcade/fx_sparkle.png" alt=""><img class="mw-bl" src="assets/arcade/${JLOGO[key]}.webp" alt="">`; st.appendChild(L); setTimeout(() => L.remove(), 1300); } }
             /* 데스크 위 +점수 (마이워드처럼 옆에서 들어와 위로 사라짐) */
             const fig = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(j.by)}"]`);
             if(fig && j.gained){ const e = document.createElement('div'); e.className = 'mw-gs'; e.textContent = '+' + j.gained; e.dataset.c = e.textContent; fig.appendChild(e); e.addEventListener('animationend', () => e.remove()); }
