@@ -19609,6 +19609,8 @@ html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #o
 #wgav-shop .wgc-pv .wgav-gender{width:100%;max-width:240px}
 /* [v208] 도트 아바타는 또렷하게 */
 #online-ov .wgd-av img,#online-ov .wgb-me-av img,#online-ov .wgav-mini img,#online-ov .wga-seat img.wg-av,#online-ov .wgr-fig .av,#online-ov .wgc-seat img,#online-ov .wg-av,#wgav-shop canvas,#wgav-shop .ic img,#online-ov .wgo-av,#online-ov .wgq-av{image-rendering:pixelated}
+/* [v212] 아바타는 도트가 아니라 고화질 그림: 부드럽게 */
+#online-ov .wgd-av img,#online-ov .wgb-me-av img,#online-ov .wgav-mini img,#online-ov .wga-seat img.wg-av,#online-ov .wgr-fig .av,#online-ov .wgc-seat img,#online-ov .wg-av,#wgav-shop canvas,#wgav-shop .ic img,#online-ov .wgo-av,#online-ov .wgq-av{image-rendering:auto!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23701,7 +23703,7 @@ window.OX_Q = [
     [['긴 생머리', 'n'], ['포니테일', 'n'], ['분홍 트윈테일', 'e'], ['은발 허쉬컷', 'r'], ['웨이브 롱', 'r'], ['똥머리', 'n'], ['보라 단발', 'r'], ['금발 반묶음', 'e']].forEach(([nm, g], i) => add('hf' + i, 'hair', nm, g, { free: i === 0 ? 1 : 0, back: 1 }));
     [['교복 재킷', 'n'], ['여름 교복', 'n'], ['니트 조끼', 'n'], ['바람막이', 'n'], ['흰 후드티', 'n'], ['태권도 도복', 'r'], ['데님 재킷', 'n'], ['체크 셔츠', 'n'],
      ['롱코트', 'r'], ['테크웨어', 'e'], ['아이돌 무대의상', 'l'], ['왕자 제복', 'l'], ['산타 옷', 'e'], ['기사 갑옷', 'l'], ['마법사 로브', 'e'], ['야구 점퍼', 'r']].forEach(([nm, g], i) => add('cl' + i, 'cloth', nm, g, { free: i === 0 ? 1 : 0 }));
-    add('hat_santa', 'hat', '산타 모자', 'r'); add('hat_beanie', 'hat', '비니', 'n'); add('hat_cap', 'hat', '야구모자', 'n'); add('acc_catear', 'hat', '고양이귀 머리띠', 'r'); add('acc_headset', 'hat', '게이밍 헤드셋', 'e');
+    add('acc_catear', 'hat', '고양이귀 머리띠', 'r'); add('acc_headset', 'hat', '게이밍 헤드셋', 'e');
     add('acc_glasses', 'glasses', '동그란 안경', 'n'); add('acc_sunglass', 'glasses', '머리 위 선글라스', 'r');
     add('nose_rudolph', 'nose', '반짝이는 산타 코', 'e');
     /* [v210] 2차 추가 */
@@ -23712,9 +23714,12 @@ window.OX_Q = [
     add('hat_crown', 'hat', '황금 왕관', 'l'); add('acc_hairband', 'hat', '파랑 리본 머리띠', 'n'); add('acc_bunny', 'hat', '토끼귀 머리띠', 'r'); add('acc_starpin', 'hat', '별 머리핀', 'n');
     add('acc_hornrim', 'glasses', '검정 뿔테', 'n'); add('acc_heartsun', 'glasses', '하트 선글라스', 'r');
     add('acc_mask', 'deco', '흰 마스크', 'n'); add('acc_blush', 'deco', '발그레 볼', 'n');
-    /* 모자를 쓰면 머리카락이 삐져나오는 머리는 모자 착용불가 */
-    const NOHAT = { hm2: 1, hm6: 1, hf2: 1, hf3: 1 }, CUTHAT = { hat_santa: 1, hat_beanie: 1, hat_cap: 1 };
-    WG.avNoHat = (hair, hat) => !!(NOHAT[hair] && CUTHAT[hat]);
+    /* [v212] 모자는 따로 안 팔고 '모자 쓴 머리'로 (머리+모자 한 장이라 삐져나올 일 없음) */
+    [['산타 모자 머리', 'r'], ['검정 비니 머리', 'n'], ['남색 야구모자 머리', 'n'], ['뒤로 쓴 야구모자', 'r'], ['버킷햇 은발', 'e'], ['뉴스보이캡 머리', 'r'], ['빨강 스냅백 금발', 'r'], ['선장 모자 머리', 'l']].forEach(([nm, g], i) => add('hh' + i, 'hair', nm, g, { hh: 1 }));
+    [['산타 모자 긴 생머리', 'r'], ['크림 비니 웨이브', 'r'], ['야구모자 포니테일', 'n'], ['베레모 단발', 'e']].forEach(([nm, g], i) => add('hhf' + i, 'hair', nm, g, { hh: 1, back: 1 }));
+    const GONE_HAT = { hat_santa: 4000, hat_beanie: 1500, hat_cap: 1500 };
+    const CUTHAT = {};
+    WG.avNoHat = (hair, hat) => !!(hat && BY[hair] && BY[hair].hh);   /* 모자 쓴 머리엔 머리띠·왕관 같이 못 씀 */
     const OLD_REFUND = {"hair_basic": 1500, "hair_brown": 1500, "hair_red": 1500, "hair_pink": 4000, "hair_silver": 4000, "hair_blue": 4000, "hair_slick": 9000, "hair_basic_cap": 1500, "hair_brown_cap": 1500, "hair_red_cap": 1500, "hair_pink_cap": 4000, "hair_silver_cap": 4000, "hair_blue_cap": 4000, "hair_slick_cap": 1500, "hair_basic_beanie": 4000, "hair_brown_beanie": 4000, "hair_red_beanie": 4000, "hair_pink_beanie": 4000, "hair_silver_beanie": 4000, "hair_blue_beanie": 4000, "hair_slick_beanie": 4000, "hair_basic_bucket": 4000, "hair_brown_bucket": 4000, "hair_red_bucket": 4000, "hair_pink_bucket": 4000, "hair_silver_bucket": 4000, "hair_blue_bucket": 4000, "hair_slick_bucket": 4000, "cloth_tee": 1500, "cloth_hoodie": 1500, "cloth_sweater": 1500, "cloth_dobok": 1500, "cloth_uniform": 4000, "cloth_varsity": 4000, "cloth_track": 4000, "cloth_hanbok": 9000, "cloth_idol": 9000, "cloth_denim": 1500, "cloth_leather": 4000, "cloth_vest": 9000, "cloth_king": 20000, "cloth_gonryong": 20000, "cloth_knight": 9000, "cloth_wizard": 9000, "cloth_pirate": 9000, "cloth_ninja": 4000, "cloth_sailor": 4000, "cloth_soccer": 1500, "cloth_bear": 4000, "cloth_santa": 4000, "hat_ribbon": 4000, "hat_catear": 9000, "hat_bunny": 9000, "acc_glasses_round": 1500, "acc_glasses_sun": 4000, "acc_glasses_heart": 9000, "acc_glasses_redframe": 1500, "acc_glasses_detective": 1500, "acc_glasses_star": 4000, "acc_glasses_goggle": 4000, "acc_glasses_visor": 9000, "acc_glasses_medpatch": 1500, "acc_glasses_pirate": 4000, "deco_blush": 1500, "deco_bandaid": 1500, "deco_hearts": 4000, "deco_stars": 4000, "deco_mask": 1500, "acc_ear_stud": 1500, "acc_ear_pearl": 4000, "acc_ear_hoop": 4000, "eyes_basic": 1500, "eyes_cool": 4000, "eyes_big": 4000, "eyes_sleepy": 1500, "eyes_fierce": 9000, "mouth_basic": 1500, "mouth_cool": 4000, "mouth_big": 1500, "mouth_sleepy": 1500, "mouth_fierce": 4000, "mouth_gum": 4000, "back_angel": 20000, "back_devil": 20000, "back_fairy": 9000, "back_ice": 9000, "back_butterfly": 9000, "back_phoenix": 20000, "back_jet": 20000, "back_dragon": 20000};
     add('bg_dojang', 'bg', '도장', 'n');
     add('bg_classroom', 'bg', '노을 교실', 'n');
@@ -23746,7 +23751,7 @@ window.OX_Q = [
     const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
-    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && /^hat_(cap|beanie|bucket)$/.test(st.eq.hat)){ const hb = (st.eq.hair || 'hair_basic').replace(/_(cap|beanie|bucket)$/, ''); st.eq.hair = hb + '_' + st.eq.hat.slice(4); delete st.eq.hat; } for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
+    const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && GONE_HAT[st.eq.hat]) delete st.eq.hat; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
     WG.avFixLook = fixEq;
     let S; try{ S = JSON.parse(localStorage.getItem('wg_av3') || 'null'); }catch(e){}
     /* [v208] 예전 아바타 아이템은 산 값 그대로 골드로 돌려줌 (한 번만) · 배경·데스크는 그대로 옮김 */
@@ -23760,6 +23765,9 @@ window.OX_Q = [
         try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} }
     if(!S || !S.eq) S = JSON.parse(JSON.stringify(DEF));
     fixEq(S);
+    /* [v212] 없어진 모자(산타·비니·야구모자)는 산 값 그대로 골드로 돌려줌 */
+    const hatRefund = st => { let b = 0; for(const k in GONE_HAT){ if(st.own && st.own[k]){ b += GONE_HAT[k] * st.own[k]; delete st.own[k]; } } return b; };
+    { const b = hatRefund(S); if(b > 0){ try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} setTimeout(() => { try{ LOOT.addGold(b); OnlineUI.err('모자가 머리스타일로 바뀌어서 갖고 있던 모자 값 ' + b.toLocaleString() + '골드를 돌려드렸어요'); }catch(e){} }, 3500); } }
     WG.avState = () => S;
     const has = id => { const it = BY[id]; return !!(it && (it.free || (S.own[id] || 0) > 0)); };
     function save(){
@@ -23768,10 +23776,10 @@ window.OX_Q = [
         save._t = setTimeout(async () => { try{ const db = await fbReady(); const n = WG.myName(); if(db && n) db.ref('avatar3/' + WG.rkKey(n)).set({ g: S.g, eq: S.eq, own: S.own, at: Date.now() }); }catch(e){} }, 1500);
     }
     (async () => { try{ const db = await fbReady(); const n = WG.myName(); if(!db || !n) return; const v = (await db.ref('avatar3/' + WG.rkKey(n)).get()).val();
-        if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at }); try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
+        if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at }); for(const k in GONE_HAT) delete S.own[k]; try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
 
     /* ---------- 그림 불러오기 · 합치기 (v208 도트 흉상 121x136) ---------- */
-    const A3 = 'assets/arcade/av3/', IMG = {}, AW = 182, AH = 204;
+    const A3 = 'assets/arcade/av3/', IMG = {}, AW = 242, AH = 272;
     const img = src => IMG[src] || (IMG[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
     const P = n => img(A3 + n + '.png');
     const manP = Promise.resolve();
@@ -23782,7 +23790,7 @@ window.OX_Q = [
         if(!BY[eq.hair]) eq.hair = BASE.hair; if(!BY[eq.cloth]) eq.cloth = BASE.cloth;
         let hat = eq.hat && BY[eq.hat] ? eq.hat : ''; if(hat && WG.avNoHat(eq.hair, hat)) hat = '';
         const hx = (!look.nohair && eq.hair) ? eq.hair : '', suf = hat && CUTHAT[hat] ? '__' + hat : '';
-        const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+        const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d');
         const L = [];
         if(hx && BY[hx].back) L.push(P(hx + '_b' + suf));
         const ci = String(eq.cloth).replace('cl', '');
@@ -23802,7 +23810,7 @@ window.OX_Q = [
     /* 자리용 상반신: 예전 크기(146x167)에 맞춰 도트 그대로 키움 */
     WG.avBust = async function(look, w){
         const c = await WG.avCompose(look); w = AW; const h = Math.round(w * 335 / 292);   /* 1:1 그대로 (늘리면 뭉개짐) */
-        const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
+        const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d');
         x.drawImage(c, 0, h - AH);
         return o;
     };
@@ -23894,7 +23902,7 @@ window.OX_Q = [
     async function icon(id){
         const it = BY[id], g = S.g;
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
-        const key = 'ic5_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
+        const key = 'ic6_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         let c;
         if(it.slot === 'face'){ c = await WG.avCompose({ g: it.only || g, eq: { face: id }, nohair: 1, nocloth: 1 }); }
         else if(it.slot === 'hair'){ c = await WG.avCompose({ g, eq: { hair: id, face: g + 'face0' }, nocloth: 1 }); }
@@ -23902,7 +23910,7 @@ window.OX_Q = [
         const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
         for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
         if(it.slot === 'face' || it.slot === 'hair'){ y1 = Math.min(y1, y0 + Math.round((x1 - x0) * 1.05)); }
-        const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = false;
+        const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
         const k = Math.min(88 / bw, 88 / bh); ox.drawImage(c, x0, y0, bw, bh, (96 - bw * k) / 2, (96 - bh * k) / 2, bw * k, bh * k);
         return (IMG[key] = o.toDataURL('image/png'));
     }
@@ -23961,7 +23969,7 @@ window.OX_Q = [
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         const cur = Object.assign({}, S.eq, SH.try || {});
-        if(it.slot === 'hat' && WG.avNoHat(cur.hair, id)){ toast('이 머리는 모자 착용불가예요'); }
+        if(it.slot === 'hat' && WG.avNoHat(cur.hair, id)){ toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요'); }
         SH.try = Object.assign({}, SH.try || {}); SH.try[it.slot] = id;
         if(it.slot === 'hair' && WG.avNoHat(id, cur.hat)) SH.try.hat = '';   /* 고르면 바로 미리 입혀 봄 */
         if(has(id)) { SH.try = null; WG.shopWear(id, true); return; }
@@ -23969,10 +23977,10 @@ window.OX_Q = [
     };
     WG.shopWear = function(id, keep){
         const it = BY[id]; if(!has(id)) return;
-        if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('이 머리는 모자 착용불가예요');
+        if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요');
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
-        if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('이 머리는 모자 착용불가라 모자를 벗었어요'); }
+        if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(!S.eq.hair) S.eq.hair = BASE.hair; if(!S.eq.cloth) S.eq.cloth = BASE.cloth; if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!WG.avFits(S.eq.face, S.g)) S.eq.face = S.g + 'face0';
         S.at = Date.now(); save(); WG.shopDraw();
     };
