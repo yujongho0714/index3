@@ -23687,7 +23687,7 @@ window.OX_Q = [
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크']
     ];
     const GR = { n: ['일반', 1500, '#9aa6c4'], r: ['고급', 4000, '#4fa3ff'], e: ['희귀', 9000, '#b072ff'], l: ['전설', 20000, '#ffb020'] };
     const I = [];
@@ -23704,6 +23704,14 @@ window.OX_Q = [
     add('hat_santa', 'hat', '산타 모자', 'r'); add('hat_beanie', 'hat', '비니', 'n'); add('hat_cap', 'hat', '야구모자', 'n'); add('acc_catear', 'hat', '고양이귀 머리띠', 'r'); add('acc_headset', 'hat', '게이밍 헤드셋', 'e');
     add('acc_glasses', 'glasses', '동그란 안경', 'n'); add('acc_sunglass', 'glasses', '머리 위 선글라스', 'r');
     add('nose_rudolph', 'nose', '반짝이는 산타 코', 'e');
+    /* [v210] 2차 추가 */
+    [['애쉬 가르마펌', 'r'], ['검정 리프컷', 'n'], ['밀크브라운 쉐도우펌', 'r'], ['와인 반깐머리', 'e'], ['민트 컷', 'e'], ['백금발 투블럭', 'r'], ['꽁지 묶은 머리', 'e'], ['주황 곱슬', 'r']].forEach(([nm, g], i) => add('hm' + (8 + i), 'hair', nm, g));
+    [['검정 보브', 'n'], ['애쉬블루 웨이브', 'e'], ['한 갈래 땋은 머리', 'r'], ['빨강 레이어드', 'r'], ['금발 긴 생머리', 'r'], ['히메컷', 'e'], ['갈색 숏컷', 'n'], ['라벤더 하프업', 'e']].forEach(([nm, g], i) => add('hf' + (8 + i), 'hair', nm, g, { back: 1 }));
+    [['트렌치코트', 'r'], ['라이더 재킷', 'r'], ['셔츠+가디건', 'n'], ['럭비 셔츠', 'n'], ['트랙 재킷', 'n'], ['검정 패딩', 'r'], ['분홍 맨투맨', 'n'], ['야상', 'r'],
+     ['해적 선장', 'l'], ['닌자', 'e'], ['우주비행사', 'l'], ['한복(남색)', 'e'], ['한복(분홍)', 'e'], ['셰프', 'r'], ['아이스하키', 'r'], ['연미복 턱시도', 'l']].forEach(([nm, g], i) => add('cl' + (16 + i), 'cloth', nm, g));
+    add('hat_crown', 'hat', '황금 왕관', 'l'); add('acc_hairband', 'hat', '파랑 리본 머리띠', 'n'); add('acc_bunny', 'hat', '토끼귀 머리띠', 'r'); add('acc_starpin', 'hat', '별 머리핀', 'n');
+    add('acc_hornrim', 'glasses', '검정 뿔테', 'n'); add('acc_heartsun', 'glasses', '하트 선글라스', 'r');
+    add('acc_mask', 'deco', '흰 마스크', 'n'); add('acc_blush', 'deco', '발그레 볼', 'n');
     /* 모자를 쓰면 머리카락이 삐져나오는 머리는 모자 착용불가 */
     const NOHAT = { hm2: 1, hm6: 1, hf2: 1, hf3: 1 }, CUTHAT = { hat_santa: 1, hat_beanie: 1, hat_cap: 1 };
     WG.avNoHat = (hair, hat) => !!(NOHAT[hair] && CUTHAT[hat]);
@@ -23780,6 +23788,7 @@ window.OX_Q = [
         L.push(P(g + '_' + ((BY[eq.face] || {}).f || 'face0')));
         if(!look.nocloth) L.push(P(g + '_cloth' + String(eq.cloth).replace('cl', '')));
         if(hx) L.push(P(hx + suf));
+        if(eq.deco) L.push(P(eq.deco));
         if(eq.nose) L.push(P(eq.nose));
         if(eq.glasses) L.push(P(eq.glasses));
         if(hat) L.push(P(hat));
@@ -23902,7 +23911,7 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'nose']], ['bg', '배경', ['bg', 'desk']]];
+    const GROUPS = [['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
