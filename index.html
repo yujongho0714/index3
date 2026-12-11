@@ -19535,6 +19535,22 @@ html body #online-ov #wglk-q{border-radius:0!important;background:none!important
 #online-ov.wc8 #on-deck .wgd-tag .wgd-rk{flex:none;display:flex}
 #online-ov .wg-a .wga-seat .wga-nm span{font-size:15px!important}
 #online-ov .wg-a .wga-seat .wga-nm img{width:20px!important;height:20px!important}
+/* [v201] 끝말잇기 판정: 큰 판정 글자·가운데 로고는 숨기고, 최근 단어 칸 위에 작은 줄로 */
+#online-ov.wc8 #on-judge{display:none!important}
+#online-ov.wc8 .mw-blc{display:none!important}
+#online-ov.wc8 #wc-top{position:relative}
+#online-ov #wc-jst{position:absolute;right:4px;bottom:calc(100% - 8px);display:flex;flex-direction:column-reverse;gap:3px;z-index:20;pointer-events:none;max-width:62%}
+#online-ov #wc-jst .jr{display:flex;align-items:center;gap:4px;height:22px;padding:0 6px 0 3px;border-radius:11px;background:rgba(8,14,40,.88);border:1.5px solid #ffd23f;color:#fff;font-size:12px;white-space:nowrap;animation:jrIn .3s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#online-ov #wc-jst .jr img{height:15px;width:auto}
+#online-ov #wc-jst .jr b{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400;color:#ffd23f;font-size:12px}
+#online-ov #wc-jst .jr .nm{max-width:64px;overflow:hidden;text-overflow:ellipsis;color:#c9d6ff}
+#online-ov #wc-jst .jr .pt{color:#7dff9a;font-family:'Black Han Sans','Do Hyeon',sans-serif}
+#online-ov #wc-jst .jr .ms{color:#3a2200;background:#ffd23f;border-radius:7px;padding:0 5px;font-size:11px}
+#online-ov #wc-jst .jr.bye{opacity:0;transform:translateX(12px);transition:.35s}
+@keyframes jrIn{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:none}}
+#online-ov #wc-jst{bottom:auto;top:4px;right:6px;flex-direction:column}
+html body #online-ov.wc8 #on-judge.judge-box,html body #online-ov.wc8.kb-open #on-judge.judge-box{display:none!important}
+#online-ov #wc-jst .jr .ms{background:#ffd23f!important;color:#3a2200!important;border:0!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -24377,8 +24393,8 @@ window.OX_Q = [
             /* 판정: 그림 로고가 있으면 로고 */
             const jb = $('on-judge'), key = String(j.judgeTxt || '').toUpperCase();
             if(jb && JLOGO[key] && WG._jlogoOk){ const g = jb.querySelector('.grd'); if(g) g.innerHTML = `<img class="mw-jl" src="assets/arcade/${JLOGO[key]}.webp" alt="${key}">`; }
-            /* [v196] 마이워드 보너스 로고: 가운데서 납작하게 튀어나와 커졌다가 다시 납작하게 사라짐 + 뒤에 반짝이 */
-            if(JLOGO[key] && WG._jlogoOk && (key === 'PERFECT' || key === 'GREAT')){ const st = document.querySelector('#online-ov.wc8 .stage-card'); if(st){ if(jb){ jb.classList.add('mw-hide'); clearTimeout(jb._mh); jb._mh = setTimeout(() => jb.classList.remove('mw-hide'), 1400); } const L = document.createElement('div'); L.className = 'mw-blc'; L.innerHTML = `<img class="mw-tw" src="assets/arcade/fx_sparkle.png" alt=""><img class="mw-bl" src="assets/arcade/${JLOGO[key]}.webp" alt="">`; st.appendChild(L); setTimeout(() => L.remove(), 1300); } }
+            /* [v201] 판정은 최근 단어 칸 위에 작게 한 줄씩 쌓임 (뜻·단어판을 가리지 않게, 서로 안 겹치게) */
+            WG.wcJudge(j, data);
             /* 데스크 위 +점수 (마이워드처럼 옆에서 들어와 위로 사라짐) */
             const fig = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(j.by)}"]`);
             if(fig && j.gained){ const e = document.createElement('div'); e.className = 'mw-gs'; e.textContent = '+' + j.gained; e.dataset.c = e.textContent; fig.appendChild(e); e.addEventListener('animationend', () => e.remove()); }
@@ -24462,6 +24478,24 @@ window.OX_Q = [
     if(OnlineUI.showJudge){ const _sj = OnlineUI.showJudge.bind(OnlineUI); OnlineUI.showJudge = function(j){ const r = _sj.apply(this, arguments); try{ const f = fig(j.by); if(f){ anim(f.querySelector('.wgd-av'), 'mw-squish', 700); anim(f.querySelector('.wgd-sc'), 'mw-bump', 700); } }catch(e){} return r; }; }
     /* 틀림·시간 초과: 녹아내림 */
     if(OnlineUI.showFail){ const _sf = OnlineUI.showFail.bind(OnlineUI); OnlineUI.showFail = function(f){ const r = _sf.apply(this, arguments); try{ const g = fig(f.by); if(g){ anim(g.querySelector('.wgd-av'), 'mw-melt', 1400); } WG.cineFlash && WG.cineFlash(); WG.sfx('hit'); }catch(e){} return r; }; }
+})();
+
+/* [v201] 끝말잇기 판정 쌓기 */
+(function(){
+    if(!window.WG) return;
+    const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const LOGO = { PERFECT: 'judge_perfect', GREAT: 'judge_great', GOOD: 'judge_good' };
+    WG.wcJudge = function(j, data){
+        const top = document.getElementById('wc-top'); if(!top || !j) return;
+        let st = document.getElementById('wc-jst'); if(!st){ st = document.createElement('div'); st.id = 'wc-jst'; top.appendChild(st); }
+        const k = String(j.judgeTxt || '').toUpperCase(), p = ((data || {}).players || {})[j.by] || {};
+        const row = document.createElement('div'); row.className = 'jr';
+        row.innerHTML = `${LOGO[k] ? `<img src="assets/arcade/${LOGO[k]}.webp" alt="${esc(k)}">` : `<b>${esc(j.judgeTxt || '')}</b>`}<span class="nm">${esc(p.name || '')}</span><span class="pt">+${j.gained || 0}</span>${j.bonus ? `<span class="ms">미션 ×${j.mult || Math.pow(2, j.bonus)}</span>` : ''}`;
+        st.prepend(row); while(st.children.length > 3) st.lastChild.remove();
+        setTimeout(() => { row.classList.add('bye'); setTimeout(() => row.remove(), 400); }, 2600);
+    };
+    /* 큰 미션 연출(MISSION CLEAR · SCORE ×2)은 끝말잇기 대전에서는 끔 — 판정 줄에 '미션 ×2'로 들어감 */
+    const t = setInterval(() => { if(typeof Game === 'undefined' || !Game.missionMultFx || Game._mmWrap) return; Game._mmWrap = 1; const f = Game.missionMultFx.bind(Game); Game.missionMultFx = function(){ const ov = document.getElementById('online-ov'); if(ov && ov.classList.contains('wc8') && getComputedStyle(ov).display !== 'none') return; return f.apply(this, arguments); }; clearInterval(t); }, 500);
 })();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
