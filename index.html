@@ -18,7 +18,7 @@
 <style>:root{--yjha3cee8-f897:0}</style>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
-<title>정도태권도 끝말잇기</title>
+<title>끝말 오락실</title>
 
 
 <!-- [용량 절약] 계급 이미지와 대형 사전(뜻 있는/없는) 데이터를 파일 안에 그대로 박아두지 않고,
@@ -23641,7 +23641,7 @@ window.OX_Q = [
     const NAVER_WEB = w => 'https://search.naver.com/search.naver?query=' + encodeURIComponent(w);
     const LK = { tab: 'word', q: '', lim: 80, t: 0 };
     const cho = w => { try{ return Cho.get(w); }catch(e){ return w; } };
-    const mean = w => { try{ return realMeaning(w); }catch(e){ return ''; } };
+    const mean = w => { try{ return window.realMeaning(w); }catch(e){ return ''; } };
 
     /* [v180] 인터넷 사전: 위키낱말사전 → 없으면 위키백과 첫 문장 (폰에 기억) */
     const WM = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean') || '{}'); }catch(e){ return {}; } })();
@@ -23746,6 +23746,31 @@ window.OX_Q = [
         const th = document.querySelector('.wgb-head .wgb-ib');
         if(th && !document.querySelector('.wgb-head .wglk-open')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wglk-open'; b.textContent = '사전'; b.setAttribute('aria-label', '단어 사전 · 문제 찾기'); b.onclick = () => WG.lkOpen(); th.parentNode.insertBefore(b, th); }
     };
+})();
+/* ===== [v181] 뜻을 더 일반적인 뜻으로: 짧은 낱말(3글자까지)은 위키낱말사전 첫 뜻을 먼저, 특수한 뜻(은어·방언·옛말 등)은 인터넷 뜻으로 바꿔 보여 줌 · 깨진 기호 정리 ===== */
+(function(){
+    if(!window.WG) return;
+    const RX = /(은어|낮잡아|속되게|속어|방언|옛말|북한어|비표준|잘못|예스럽게|음역어|어근|군대에서|심마니|광산에서|궁중에서|사냥꾼)/;
+    const clean = m => String(m || '').replace(/&amp;/g, '&').replace(/&lt;DR \/&gt;|<DR \/>/g, ' ').replace(/&lt;[^&]*&gt;|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+    const OV = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean') || '{}'); }catch(e){ return {}; } })();
+    const busy = {};
+    WG.needGeneral = (w, m) => !!w && (String(w).length <= 3 || RX.test(m || ''));
+    WG.goodMean = function(w, m){
+        const c = clean(m);
+        try{ const raw = localStorage.getItem('wg_webmean'); if(raw && raw.length !== WG._ovLen){ WG._ovLen = raw.length; Object.assign(OV, JSON.parse(raw)); } }catch(e){}
+        if(OV[w]) return OV[w];
+        if(WG.needGeneral(w, c) && OV[w] == null && !busy[w] && WG.webMean){ busy[w] = 1; WG.webMean(w).then(x => { busy[w] = 0; if(x){ OV[w] = x; try{ document.dispatchEvent(new CustomEvent('wg-mean', { detail: { w, m: x } })); }catch(e){} } }); }
+        return c;
+    };
+    if(typeof window.realMeaning === 'function'){
+        const _rm = window.realMeaning;
+        window.realMeaning = function(w){ const m = _rm(w); return m ? WG.goodMean(w, m) : m; };
+    }
+    /* 인터넷 뜻이 도착하면 화면에 떠 있는 그 낱말의 뜻을 바로 바꿈 */
+    document.addEventListener('wg-mean', e => {
+        const { w, m } = e.detail || {};
+        document.querySelectorAll('.hint-box, #on-hint').forEach(h => { const hw = h.querySelector('.hint-word'); if(hw && hw.textContent === w){ h.innerHTML = `<span class="hint-word">${hw.innerHTML}</span> : ${m.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}`; } });
+    });
 })();
 
 /* ===== [v178] 오락실 공통 손질: 화면 높이 · 뒤로가기 · 나가기 확인 · 확대 막기 · 버튼 소리 · 대기실 캐릭터 ===== */

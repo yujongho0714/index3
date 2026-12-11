@@ -1,7 +1,7 @@
 {
   "id": "app-2",
-  "name": "정도태권도 끝말잇기 2",
-  "short_name": "끝말잇기2",
+  "name": "끝말 오락실",
+  "short_name": "끝말 오락실",
   "start_url": "./index.html?app=2",
   "scope": "./",
   "display": "standalone",
