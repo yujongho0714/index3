@@ -23723,8 +23723,6 @@ window.OX_Q = [
      ['pink', '분홍', 'e'], ['mint', '민트', 'e'], ['silver', '은발', 'e'], ['purple', '보라', 'e']]
         .forEach(c => add('col_' + c[0], 'col', c[1] + ' 염색', c[2], { col: c[0], free: c[3] }));
     add('cloth_tee', 'cloth', '흰 티셔츠', 'n', { free: 1 });
-    add('cloth_stripe', 'cloth', '빨강 줄무늬 티', 'n'); add('cloth_banana', 'cloth', '바나나 티', 'n'); add('cloth_berry', 'cloth', '딸기 티', 'n'); add('cloth_dino', 'cloth', '공룡 티', 'n');
-    add('cloth_hawaii', 'cloth', '하와이안 셔츠', 'r'); add('cloth_skull', 'cloth', '해골 티', 'r'); add('cloth_star', 'cloth', '별자리 티', 'r'); add('cloth_rainbow', 'cloth', '무지개 티', 'e');
     add('cloth_hoodie', 'cloth', '빨간 후드집업', 'n');
     add('cloth_sweater', 'cloth', '노랑 니트', 'n');
     add('cloth_dobok', 'cloth', '태권도 도복', 'n');
@@ -23753,7 +23751,7 @@ window.OX_Q = [
     add('acc_glasses_sun', 'glasses', '선글라스', 'r');
     add('acc_glasses_heart', 'glasses', '하트 선글라스', 'e');
     add('acc_glasses_redframe', 'glasses', '빨간 뿔테', 'n'); add('acc_glasses_detective', 'glasses', '탐정 금테', 'n');
-    add('acc_glasses_star', 'glasses', '반짝이 별 선글라스', 'r'); add('acc_glasses_goggle', 'glasses', '스키 고글', 'r'); add('acc_glasses_rainbow', 'glasses', '무지개 미러 선글라스', 'r');
+    add('acc_glasses_star', 'glasses', '반짝이 별 선글라스', 'r'); add('acc_glasses_goggle', 'glasses', '스키 고글', 'r');
     add('acc_glasses_visor', 'glasses', '사이버 바이저', 'e');
     add('acc_glasses_medpatch', 'glasses', '병원 안대', 'n'); add('acc_glasses_pirate', 'glasses', '해적 안대', 'r');
     add('deco_blush', 'deco', '발그레 볼', 'n'); add('deco_bandaid', 'deco', '반창고', 'n'); add('deco_hearts', 'deco', '하트 볼 스티커', 'r'); add('deco_stars', 'deco', '별 볼 스티커', 'r'); add('deco_mask', 'deco', '하얀 마스크', 'n');
@@ -23838,16 +23836,24 @@ window.OX_Q = [
         if(eq.back){ const b = await part(g, eq.back); if(b) x.drawImage(b, 0, 0); }
         const WIDE = ['cloth_dobok','cloth_santa','cloth_king','cloth_wizard','cloth_knight','cloth_gonryong','cloth_bear','cloth_pirate','cloth_idol','cloth_hanbok'].includes(eq.cloth); const hb = look.nohair ? null : await part(g, hairId + '_b__' + col); if(hb && WIDE) x.drawImage(hb, 0, 0);
         const body = await part(g, 'body'); const bhd = eq.cloth ? await part(g, 'bhide_' + eq.cloth) : null; if(body) x.drawImage(bhd ? cut(body, bhd) : body, 0, 0);
+        let BROW = null;
         for(const k of ORDER){
             const id = k === 'hair' ? (look.nohair ? null : hairId) : eq[k]; if(!id) continue;
             if(k !== 'nose' && k !== 'hair' && !WG.avFits(id, g)) continue;
             const im = await part(g, k === 'hair' ? id + '__' + col : id); if(!im) continue;
             if(k === 'hair' && hb && !WIDE) x.drawImage(hb, 0, 0);
             x.drawImage(im, 0, 0);
-            if(k === 'face'){ const bw = await part(g, id.replace('eyes_', 'brow_')); if(bw){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(bw, 0, 0); const BH = ({"m":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[1,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,0],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,0],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,0],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,0],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,0],"hair_slick_bucket":[0,0]},"f":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[0,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,1],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,1],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,1],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,1],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,1],"hair_slick_bucket":[0,0]}})[g][hairId] || [0, 0]; if(!look.nohair){ if(BH[0]) tx.clearRect(0, 0, 146, 438); if(BH[1]) tx.clearRect(146, 0, 146, 438); }
+            if(k === 'hair' && BROW){ /* 앞머리가 비치는 것처럼: 눈썹 둘레를 살색으로 살짝 밝힌 뒤 눈썹 */
+                const h = document.createElement('canvas'); h.width = 292; h.height = 438; const hx = h.getContext('2d');
+                for(let dx = -2; dx <= 2; dx++) for(let dy = -2; dy <= 2; dy++) if(dx * dx + dy * dy <= 5) hx.drawImage(BROW, dx, dy);
+                hx.globalCompositeOperation = 'source-in'; hx.fillStyle = g === 'f' ? '#f6d2bd' : '#f1cdb4'; hx.fillRect(0, 0, 292, 438);
+                x.save(); x.globalAlpha = 0.95; x.drawImage(h, 0, 0); x.restore();
+                x.drawImage(BROW, 0, 0); BROW = null; }   /* [v207] 눈썹은 앞머리 위에 (애니 그림처럼 늘 보이게) */
+            if(k === 'face'){ const bw = await part(g, id.replace('eyes_', 'brow_')); if(bw){ const t = document.createElement('canvas'); t.width = 292; t.height = 438; const tx = t.getContext('2d'); tx.drawImage(bw, 0, 0); const BH = ({"m":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[1,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,0],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,0],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,0],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,0],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,0],"hair_slick_bucket":[0,0]},"f":{"hair_basic":[1,1],"hair_basic_cap":[0,0],"hair_basic_beanie":[0,0],"hair_basic_bucket":[0,0],"hair_brown":[0,1],"hair_brown_cap":[0,0],"hair_brown_beanie":[0,1],"hair_brown_bucket":[0,0],"hair_red":[1,1],"hair_red_cap":[0,0],"hair_red_beanie":[0,1],"hair_red_bucket":[0,0],"hair_pink":[0,1],"hair_pink_cap":[0,0],"hair_pink_beanie":[0,0],"hair_pink_bucket":[0,0],"hair_silver":[0,1],"hair_silver_cap":[0,0],"hair_silver_beanie":[0,1],"hair_silver_bucket":[0,0],"hair_blue":[1,1],"hair_blue_cap":[0,0],"hair_blue_beanie":[0,0],"hair_blue_bucket":[0,0],"hair_slick":[0,1],"hair_slick_cap":[0,0],"hair_slick_beanie":[0,1],"hair_slick_bucket":[0,0]}})[g][hairId] || [0, 0]; /* [v207] 눈썹은 지우지 않음 — 앞머리가 실제로 덮는 곳만 머리에 가려짐 */
                 
-                x.drawImage(t, 0, 0); } }
+                BROW = t; } }
         }
+        if(BROW) x.drawImage(BROW, 0, 0);
         return c;
     };
     /* 자리용 상반신 (명치선까지) */
