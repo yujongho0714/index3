@@ -23743,6 +23743,13 @@ window.OX_Q = [
     add('desk_neon', 'desk', '네온 사이버 데스크', 'e');
     add('desk_pirate', 'desk', '해적 보물상자 데스크', 'l', { raid: 1 });
     add('desk_throne', 'desk', '황금 왕좌 데스크', 'l', { raid: 1 });
+    /* [v213] 여자 옷 */
+    [['세일러 교복', 'n'], ['가디건+리본 블라우스', 'n'], ['퍼프 블라우스', 'n'], ['프릴 블라우스+코르셋', 'r'], ['토끼 후드티', 'r'], ['걸그룹 무대의상', 'l'], ['공주 드레스', 'l'], ['크롭 데님+줄티', 'r']].forEach(([nm, g], i) => add('cl' + (32 + i), 'cloth', nm, g, { free: i === 0 ? 1 : 0 }));
+    /* [v213] 남녀 나누기: 헤어는 전부, 옷은 남녀 티 나는 것만 (후드·패딩·갑옷 같은 건 같이) */
+    const CL_M = { cl0: 1, cl10: 1, cl11: 1, cl27: 1, cl31: 1 }, CL_F = { cl1: 1, cl28: 1 };
+    I.forEach(it => { if(it.slot === 'hair') it.only = /^(hm|hh)\d/.test(it.id) ? 'm' : 'f';
+        if(it.slot === 'cloth'){ const n = +it.id.slice(2); if(CL_M[it.id]) it.only = 'm'; else if(CL_F[it.id] || n >= 32) it.only = 'f'; } });
+    const DEFH = { m: 'hm1', f: 'hf0' }, DEFC = { m: 'cl0', f: 'cl32' };
     const BY = {}; I.forEach(it => { BY[it.id] = it; it.raid = 0; it.price = GR[it.g][1]; it.sell = Math.round(it.price * 0.3); });
     const DL = {"desk_blue":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_throne":{"tag":[0.1382,0.2141,0.7247,0.1141],"sc":[0.2342,0.4244,0.5327,0.3436],"ar":1.2154},"desk_neon":{"tag":[0.135,0.209,0.73,0.1218],"sc":[0.23,0.4128,0.5401,0.3564],"ar":1.2154},"desk_candy":{"tag":[0.1403,0.2154,0.7205,0.1141],"sc":[0.2342,0.4231,0.5327,0.3462],"ar":1.2154},"desk_korean":{"tag":[0.1414,0.2167,0.7184,0.109],"sc":[0.2373,0.4282,0.5264,0.3359],"ar":1.2154},"desk_ice":{"tag":[0.1403,0.2128,0.7205,0.1167],"sc":[0.2331,0.4231,0.5348,0.3462],"ar":1.2154},"desk_pirate":{"tag":[0.1382,0.2115,0.7247,0.1179],"sc":[0.2289,0.4192,0.5422,0.3513],"ar":1.2154},"desk_gold":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_pink":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_black":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_mint":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_red":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_purple":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154}};
     WG.AV = { I, BY, SLOTS, GR, DL };
@@ -23784,7 +23791,8 @@ window.OX_Q = [
     const P = n => img(A3 + n + '.png');
     const manP = Promise.resolve();
     WG.avFits = (id, g) => { const it = BY[id]; if(!it) return false; return !it.only || it.only === g; };
-    const fixG = (g, eq) => { if(!WG.avFits(eq.face, g)) eq.face = g + 'face0'; return eq; };
+    const fixG = (g, eq) => { if(!WG.avFits(eq.face, g)) eq.face = g + 'face0'; if(!WG.avFits(eq.hair, g)) eq.hair = DEFH[g]; if(!WG.avFits(eq.cloth, g)) eq.cloth = DEFC[g]; return eq; };
+    fixG(S.g || 'm', S.eq);
     WG.avCompose = async function(look){
         const g = look.g || 'm', eq = fixG(g, Object.assign({}, BASE, look.eq || {}));
         if(!BY[eq.hair]) eq.hair = BASE.hair; if(!BY[eq.cloth]) eq.cloth = BASE.cloth;
@@ -23965,7 +23973,7 @@ window.OX_Q = [
     };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
-    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); if(!S.eq.face) S.eq.face = g + 'face0'; if(g === 'f' && (!S.eq.hair || S.eq.hair === 'hm1')) S.eq.hair = 'hf0'; if(g === 'm' && S.eq.hair === 'hf0') S.eq.hair = 'hm1'; SH.try = null; save(); WG.shopDraw(); };
+    WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(!WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); SH.try = null; save(); WG.shopDraw(); };
     WG.shopPick = function(id){
         const it = BY[id]; SH.sel = id;
         const cur = Object.assign({}, S.eq, SH.try || {});
@@ -23981,7 +23989,7 @@ window.OX_Q = [
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
-        if(!S.eq.hair) S.eq.hair = BASE.hair; if(!S.eq.cloth) S.eq.cloth = BASE.cloth; if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!WG.avFits(S.eq.face, S.g)) S.eq.face = S.g + 'face0';
+        if(!S.eq.desk) S.eq.desk = 'desk_blue'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
     };
     WG.shopBuy = function(id){
