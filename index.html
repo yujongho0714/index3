@@ -19310,6 +19310,36 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #online-ov.wc8 #wc-top #on-hist{flex:1}
 #online-ov.wc8 #on-host-row{top:4px!important;right:auto!important;left:8px}
 #online-ov.wc8 #wc-top{width:100%!important;align-self:stretch!important;box-sizing:border-box}#online-ov.wc8 #wc-top #on-hist{min-width:0;width:auto!important}
+/* [v187] 원카드: 큐플레이처럼 탁자 뒤 캐릭터들 */
+#online-ov .wgc{background:#2f8a46 url(assets/arcade/bg_cards2.webp) center top/100% auto no-repeat!important}
+#online-ov .wgc .wgc-opp{display:none!important}
+#online-ov .wgc-court{position:relative;width:100%;aspect-ratio:1345/896;flex:none;margin-top:-46px}
+#online-ov .wgc-tbl{position:absolute;left:0;right:0;bottom:0;height:21.3%;background:url(assets/arcade/bg_cards2_table.webp) center/100% 100% no-repeat;z-index:3;pointer-events:none}
+#online-ov .wgc-seats{position:absolute;inset:0;z-index:2}
+#online-ov .wgc-seat{position:absolute;bottom:12%;width:19%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+#online-ov .wgc-seat .av{width:100%;display:flex;justify-content:center;align-items:flex-end;height:0;padding-bottom:110%;position:relative}
+#online-ov .wgc-seat .av > *{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:92%!important;height:auto!important;max-height:none!important}
+#online-ov .wgc-seat .cnt{position:absolute;bottom:-38%;left:50%;transform:translateX(-50%);z-index:4;min-width:46px;text-align:center;padding:1px 6px;background:#fffdf6;border:2px solid #3a2a10;border-radius:6px;color:#3a2a10;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:13px}
+#online-ov .wgc-seat .cnt b{font-weight:400;font-size:17px;color:#d42a3c;margin-right:1px}
+#online-ov .wgc-seat .cnt.bump{animation:mwBump .5s ease}
+#online-ov .wgc-seat .nm{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:0 6px;background:rgba(0,0,0,.6);color:#fff;border-radius:4px}
+#online-ov .wgc-seat.me .nm{background:#ffd23f;color:#2a1c00}
+#online-ov .wgc-seat.turn .av > *{filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 2px #fff);animation:wgcBob .9s ease-in-out infinite}
+@keyframes wgcBob{50%{transform:translateX(-50%) translateY(-5px)}}
+#online-ov .wgc-seat.turn::after{content:'';position:absolute;top:-34px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:12px solid #ffd23f;animation:wgcBob2 .7s ease-in-out infinite}
+@keyframes wgcBob2{50%{transform:translateY(-5px)}}
+#online-ov .wgc-seat.out{filter:grayscale(1);opacity:.5}
+#online-ov .wgc-msg{position:absolute;left:8%;right:8%;top:16%;z-index:5;padding:6px 10px;border-radius:10px;background:rgba(40,70,130,.88);border:2px solid #fff;color:#fff;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#online-ov .wgc-msg:empty{display:none}
+#online-ov .wgc-msg.in{animation:cineCh .35s cubic-bezier(.2,1.5,.5,1)}
+#online-ov .wgc-seats{z-index:auto!important}
+#online-ov .wgc-seat{bottom:16%!important;width:23%!important}
+#online-ov .wgc-seat .av{z-index:1}
+#online-ov .wgc-seat .cnt{bottom:-50%!important;z-index:6}
+#online-ov .wgc-seat .nm{z-index:6}
+#online-ov .wgc-seat.turn::after{z-index:6}
+#online-ov .wgc-seat .av .wg-bot{transform:translateX(-50%) scale(1.5);transform-origin:bottom center}
+#online-ov .wgc-seat .cnt{bottom:-30%!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22425,6 +22455,7 @@ window.OX_Q = [
             const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
             $('online-content').innerHTML = `<div class="wg-scr wgc">
                 <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgc-court" id="wgc-court"><div class="wgc-msg" id="wgc-msg"></div><div class="wgc-seats" id="wgc-seats"></div><div class="wgc-tbl"></div></div>
                 <div class="wgc-opp" id="wgc-opp"></div>
                 <div class="wgc-table">
                     <div class="wgc-dir" id="wgc-dir"></div>
@@ -22449,6 +22480,14 @@ window.OX_Q = [
             const others = mi < 0 ? seats : seats.slice(mi + 1).concat(seats.slice(0, mi));
             $('wgc-opp').innerHTML = others.map(id => { const p = pl[id] || {}, n = L(h[id]).length; return `<div class="wgc-op ${o.turn === id && d.status === 'playing' ? 'turn' : ''} ${out[id] ? 'out' : ''}" data-id="${id}">${WG.avHTML(p, 'wgc-av')}<span class="nm">${esc(p.name || '')}</span><span class="fan">${Array.from({ length: Math.min(n, 10) }, () => '<i></i>').join('')}</span><b>${out[id] ? '파산' : n + '장'}</b>${o.one && o.one.id === id ? '<em>1장!</em>' : ''}</div>`; }).join('');
             $('wgc-dir').className = 'wgc-dir ' + ((o.dir || 1) > 0 ? 'cw' : 'ccw');
+            /* [v187] 큐플레이처럼: 모두(나 포함) 긴 탁자 뒤 의자에 앉아 있고, 앞에 남은 카드 수 · 차례 알림 띠 */
+            { const sb = $('wgc-seats'); if(sb){ const X = seats.length <= 2 ? [30, 70] : seats.length === 3 ? [21, 50, 79] : [21, 40.5, 59.5, 78.5];
+                if(sb.dataset.n !== String(seats.length)){ sb.dataset.n = seats.length; sb.innerHTML = seats.map((id, i) => `<div class="wgc-seat" data-id="${id}" style="left:${X[i] || 50}%"><div class="av">${WG.avHTML(pl[id] || {}, 'wgc-cav')}</div><div class="cnt"><b></b>장</div><div class="nm"></div></div>`).join(''); }
+                seats.forEach(id => { const el = sb.querySelector(`.wgc-seat[data-id="${CSS.escape(id)}"]`); if(!el) return; const p = pl[id] || {}, n = L(h[id]).length;
+                    el.classList.toggle('turn', o.turn === id && d.status === 'playing'); el.classList.toggle('out', !!out[id]); el.classList.toggle('me', id === me);
+                    const cb = el.querySelector('.cnt b'); if(cb.textContent !== String(n)){ cb.textContent = n; el.querySelector('.cnt').classList.remove('bump'); void el.offsetWidth; el.querySelector('.cnt').classList.add('bump'); }
+                    el.querySelector('.nm').textContent = (p.name || '') + (id === me ? ' (나)' : ''); });
+                const msg = $('wgc-msg'); if(msg){ const tp = pl[o.turn] || {}; const t = d.status === 'playing' ? (o.turn === me ? '[내 차례] 카드를 내거나 덱에서 먹어요' : `[${tp.name || ''}]님의 차례입니다.`) : ''; if(msg.textContent !== t){ msg.textContent = t; msg.classList.remove('in'); void msg.offsetWidth; msg.classList.add('in'); } } } }
             $('wgc-dkn').textContent = L(o.dk).length;
             const pile = $('wgc-pile');
             if(pile.dataset.top !== o.top){ pile.dataset.top = o.top;
