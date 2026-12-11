@@ -19209,6 +19209,12 @@ html.wg-arcade-home.wg-inst-on #online-ov{top:var(--wg-inst,56px)!important;heig
 #wgav-shop .wgc-tile .ic{position:relative}
 #wgav-shop .wgc-card b{white-space:normal;line-height:1.2;min-height:32px;display:flex;flex-direction:column;justify-content:center}#wgav-shop .wgc-card b em{display:block;font-size:12px}
 #online-ov .wgk-edit{right:auto!important;left:6px;top:112px!important;width:74px;height:auto!important;padding:6px 4px!important;line-height:1.2;white-space:normal}
+#online-ov .wglk-wb{flex:none;margin-left:auto;margin-right:6px;height:24px;padding:0 8px;border:2px solid #000;background:#3ddc84;color:#06301a;font-family:inherit;font-size:13px;cursor:pointer}
+#online-ov .wglk-webm{display:inline-block;font-size:11px;padding:0 5px;margin-right:4px;background:#2f6bff;color:#fff;border-radius:3px;vertical-align:1px}
+#online-ov .wglk-any{width:auto!important;padding:0 10px}
+#online-ov .wglk-g{position:absolute;right:112px;top:12px;z-index:31;height:36px}
+#online-ov .wga-head .wglk-any{margin-right:6px}
+#online-ov .wgk .wglk-g{right:112px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23637,6 +23643,36 @@ window.OX_Q = [
     const cho = w => { try{ return Cho.get(w); }catch(e){ return w; } };
     const mean = w => { try{ return realMeaning(w); }catch(e){ return ''; } };
 
+    /* [v180] 인터넷 사전: 위키낱말사전 → 없으면 위키백과 첫 문장 (폰에 기억) */
+    const WM = (() => { try{ return JSON.parse(localStorage.getItem('wg_webmean') || '{}'); }catch(e){ return {}; } })();
+    const wmSave = () => { try{ const k = Object.keys(WM); if(k.length > 400) k.slice(0, k.length - 400).forEach(x => delete WM[x]); localStorage.setItem('wg_webmean', JSON.stringify(WM)); }catch(e){} };
+    function wikt(txt){
+        const ko = String(txt || '').split(/\n== (?!한국어)[^=]+ ==\n/)[0];
+        const lines = ko.split('\n').map(x => x.trim()).filter(Boolean);
+        const out = [];
+        for(let i = 0; i < lines.length; i++){
+            const l = lines[i];
+            if(/^=+/.test(l) || /^(어원|발음|IPA|\(표준어|파생어|합성어|유의어|반의어|동사|형용사|참고|관련|번역|틀:)/.test(l)) continue;
+            if(/^===? *(명사|동사|형용사|부사|감탄사|의존 명사|대명사|수사|관형사)/.test(lines[i - 1] || '') || (out.length === 0 && i > 0 && /^===/.test(lines[i - 1]))) out.push(l);
+            else if(out.length === 0 && /[.다]$/.test(l) && l.length > 4) out.push(l);
+            if(out.length >= 2) break;
+        }
+        return out.join(' / ');
+    }
+    WG.webMean = async function(w){
+        if(WM[w] != null) return WM[w];
+        let m = '';
+        try{ const r = await fetch('https://ko.wiktionary.org/w/api.php?action=query&prop=extracts&titles=' + encodeURIComponent(w) + '&format=json&origin=*&explaintext=1&redirects=1'); const j = await r.json(); const pg = Object.values((j.query || {}).pages || {})[0] || {}; if(pg.extract) m = wikt(pg.extract); }catch(e){}
+        if(!m){ try{ const r = await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(w)); if(r.ok){ const j = await r.json(); if(j.type !== 'disambiguation' && j.extract) m = String(j.extract).split(/(?<=다\.)\s/)[0].slice(0, 160); } }catch(e){} }
+        WM[w] = m; wmSave(); return m;
+    };
+    WG.lkWeb = async function(btn, w){
+        const box = btn.closest('.wglk-it'), p = box && box.querySelector('p'); if(!p) return;
+        btn.disabled = true; btn.textContent = '찾는 중';
+        const m = await WG.webMean(w);
+        p.innerHTML = m ? `<span class="wglk-webm">인터넷 사전</span> ${esc(m)}` : '<i>인터넷 사전에도 뜻이 없어요</i>';
+        btn.remove();
+    };
     function words(q){
         const DT = (typeof Data !== 'undefined') ? Data : {}, src = DT.l || [], D = DT.d || {};
         const isCho = /^[ㄱ-ㅎ]+$/.test(q), out = []; let n = 0;
@@ -23665,7 +23701,8 @@ window.OX_Q = [
             const r = words(q);
             info.textContent = `찾은 단어 ${r.n.toLocaleString()}개`;
             box.innerHTML = web + r.list.map(w => { const m = mean(w);
-                return `<div class="wglk-it pxbox"><div class="wglk-h"><b>${esc(w)}</b><a href="${NAVER_DICT(w)}" target="_blank" rel="noopener">사전</a></div><p>${m ? esc(m) : '<i>뜻이 등록되지 않았어요 · 오른쪽 사전을 눌러 보세요</i>'}</p></div>`; }).join('')
+                const wm = !m && WM[w] ? WM[w] : '';
+                return `<div class="wglk-it pxbox"><div class="wglk-h"><b>${esc(w)}</b>${!m && !wm ? `<button type="button" class="wglk-wb" onclick="WG.lkWeb(this, '${esc(w).replace(/'/g, '')}')">인터넷 뜻</button>` : ''}<a href="${NAVER_DICT(w)}" target="_blank" rel="noopener">네이버</a></div><p>${m ? esc(m) : wm ? `<span class="wglk-webm">인터넷 사전</span> ${esc(wm)}` : '<i>등록된 뜻이 없어요 · 인터넷 뜻을 눌러 보세요</i>'}</p></div>`; }).join('')
                 + (r.n > r.list.length ? '<button type="button" class="wglk-more pxbox" onclick="WG.lkMore()">더 보기</button>' : '') + (r.n ? '' : '<div class="wglk-none">사전에 없는 말이에요</div>');
         } else {
             if(!window.QP_READY) info.textContent = '문제를 더 불러오는 중이에요…';
@@ -23675,6 +23712,7 @@ window.OX_Q = [
                 + (r.n > r.list.length ? '<button type="button" class="wglk-more pxbox" onclick="WG.lkMore()">더 보기</button>' : '') + (r.n ? '' : '<div class="wglk-none">이 말이 들어간 문제가 없어요</div>');
         }
         box.scrollTop = 0;
+        if(LK.tab === 'word') [...box.querySelectorAll('.wglk-wb')].slice(0, 3).forEach(b => b.click());
     }
     WG.lkMore = () => { LK.lim += 120; const s = $('wglk-list').scrollTop; draw(); $('wglk-list').scrollTop = s; };
     WG.lkTab = k => { LK.tab = k; LK.lim = 80; document.querySelectorAll('#wglk .wglk-tabs button').forEach(b => b.classList.toggle('sel', b.dataset.k === k)); $('wglk-q').placeholder = k === 'word' ? '단어나 초성을 적어요' : '문제에 나온 말을 적어요'; draw(); };
@@ -23696,6 +23734,12 @@ window.OX_Q = [
     };
     WG.lkClose = () => { const o = $('wglk'); if(o) o.style.display = 'none'; };
 
+    const addDict = () => {
+        const bar = document.getElementById('wc-bar'); if(bar && !bar.querySelector('.wglk-any')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wglk-any'; b.textContent = '사전'; b.onclick = () => WG.lkOpen(); bar.insertBefore(b, bar.firstChild); }
+        const wa = document.querySelector('#online-ov .wga-head'); if(wa && !wa.querySelector('.wglk-any')){ const ib = wa.querySelector('.wga-ib'); if(ib){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wga-ib wglk-any'; b.textContent = '사전'; b.onclick = () => WG.lkOpen(); ib.parentNode.insertBefore(b, ib); } }
+        const x = document.querySelector('#online-ov .wg-scr > .wgo-x'); if(x && !x.parentNode.querySelector(':scope > .wglk-g')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wglk-any wglk-g'; b.textContent = '사전'; b.onclick = () => WG.lkOpen(); x.parentNode.appendChild(b); }
+    };
+    new MutationObserver(() => { if(addDict._t) return; addDict._t = setTimeout(() => { addDict._t = 0; addDict(); }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
     const _lobby = WG.renderLobby;
     WG.renderLobby = function(){
         _lobby.apply(this, arguments);
@@ -23893,7 +23937,7 @@ window.OX_Q = [
     function want(){
         const ov = $('online-ov'); if(!ov || getComputedStyle(ov).display === 'none' || document.hidden) return '';
         const d = Online.lastData;
-        if(d && Online.code && d.status === 'playing') return (!d.game || d.game === 'word') ? 'kung' : 'arcade';
+        if(d && Online.code && d.status === 'playing') return 'kung';   /* 게임 중엔 신나는 곡 (오락실 곡은 제미나이 한도 풀리면 추가) */
         return 'arcade';
     }
     function tick(){
