@@ -20048,6 +20048,14 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .wc-bn.wcb-spd b{color:#ffe25a;text-shadow:0 2px 0 #4a0010}
 #online-ov .wc-bn.wcb-ms{background:linear-gradient(90deg,rgba(0,70,40,0),rgba(0,110,60,.94) 18%,rgba(0,110,60,.94) 82%,rgba(0,70,40,0))}
 #online-ov .wc-bn.wcb-ms b{color:#c8ffda;text-shadow:0 2px 0 #00301a}
+
+/* v244 먼저 맞힌 순서 추가 점수 */
+#online-ov .cl2-nm{flex-direction:column;align-items:center;line-height:1.15}
+#online-ov .cl2-nm em{display:block;font-style:normal;font-size:10px;line-height:1.1;color:#ffe25a}
+#online-ov .cl2-p.me .cl2-nm em{color:#6a3c00}
+#online-ov .cl2-bn{position:absolute;left:50%;top:-48%;z-index:8;transform:translateX(-50%);font:400 20px/1 'Black Han Sans','Do Hyeon',sans-serif;font-style:normal;color:#ffe25a;-webkit-text-stroke:1.5px #5a3000;paint-order:stroke;text-shadow:0 2px 0 #5a3000;white-space:nowrap;animation:clBn 1.6s ease-out both;pointer-events:none}
+@keyframes clBn{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+#online-ov .mk em.bn{font-style:normal;margin-left:3px;color:#ffe25a;-webkit-text-stroke:1px #5a3000;paint-order:stroke}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21662,6 +21670,9 @@ window.OX_Q = [
         cards: { nm: '원카드', ic: A + 'arc_cards.png', cat: 'board', ready: false, sub: '2~4명' }
     };
     const GM = WG.GM = {};
+    /* [v244] 먼저 맞힌 순서대로 추가 점수: 1번째 20×인원, 그다음 20점씩 적게 (4명이면 80·60·40·20) */
+    WG.fastBonus = function(alive, isOk, T){ const T2 = T || {}, ok = alive.filter(isOk).sort((a, b) => (T2[a] || 9e15) - (T2[b] || 9e15)), n = alive.length, r = {};
+        ok.forEach((id, i) => { r[id] = 20 * Math.max(1, n - i); }); return r; };
     const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
 
@@ -21803,7 +21814,7 @@ window.OX_Q = [
         start: async function(d){
             const now = srvNow(), ord = (d.order || []).slice(), q = olPick([]);
             const upd = { status: 'playing', seats: ord, ol: { n: d.qn || 15, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + OL_MS, ph: 'q' }, oa: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/fl'] = 2; upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; });
+            ord.forEach(id => { upd['players/' + id + '/fl'] = 2; upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/pt'] = 0; upd['players/' + id + '/bn'] = null; }); upd.oat = null;
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
         tick: function(d){
@@ -21812,16 +21823,17 @@ window.OX_Q = [
                 /* 봇 답 */
                 al.forEach(id => { const p = d.players[id]; if(!p.cpu || oa[id] != null || botBusy[id + o.i] || now < o.at) return; botBusy[id + o.i] = 1;
                     const lv = p.lv || 'normal', pr = lv === 'easy' ? 0.55 : lv === 'hard' ? 0.9 : 0.72;
-                    setTimeout(() => { const k = Math.random() < pr ? o.q.a : [0, 1, 2, 3].filter(x => x !== o.q.a)[Math.floor(Math.random() * 3)]; Online.roomRef && Online.roomRef.child('oa/' + id).transaction(c => c == null ? k : undefined); }, 1500 + Math.random() * (OL_MS - 4000)); });
+                    setTimeout(() => { const k = Math.random() < pr ? o.q.a : [0, 1, 2, 3].filter(x => x !== o.q.a)[Math.floor(Math.random() * 3)]; Online.roomRef && Online.roomRef.child('oa/' + id).transaction(c => c == null ? k : undefined).then(r => { if(r && r.committed) Online.roomRef.child('oat/' + id).set(srvNow()); }); }, 1500 + Math.random() * (OL_MS - 4000)); });
                 const all = al.length && al.every(id => oa[id] != null);
                 if(now >= o.dl || (all && now >= o.at + 1500)){
                     if(WG._olBusy === o.i) return; WG._olBusy = o.i;
                     Online.roomRef.transaction(room => {
                         if(!room || !room.ol || room.ol.ph !== 'q' || room.ol.i !== o.i) return;
-                        const A2 = room.oa || {}; let top = false;
+                        const A2 = room.oa || {}, AT = room.oat || {}; let top = false;
+                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT);
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
-                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0);
-                            p.fl = (p.fl || 1) + (ok ? 1 : -1); if(ok){ p.ok = (p.ok || 0) + 1; }
+                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0); p.bn = ok ? BN[id] : null;
+                            p.fl = (p.fl || 1) + (ok ? 1 : -1); if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + (BN[id] || 0); }
                             if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; top = true; } p.score = p.fl; });
                         room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || null;
                         return room;
@@ -21837,15 +21849,15 @@ window.OX_Q = [
                     if(!room || !room.ol || room.ol.ph !== 'r' || room.ol.i !== o.i) return;
                     if(end){ room.status = 'ended'; room.ol.ph = 'end'; room.endedAt = srvNow(); return room; }
                     const q = olPick(room.ol.used || []); const now2 = srvNow();
-                    room.ol.i++; room.ol.q = q; room.ol.used = (room.ol.used || []).concat(q.k).slice(-200); room.ol.at = now2 + 600; room.ol.dl = now2 + 600 + OL_MS; room.ol.ph = 'q'; room.ol.top = null; room.oa = null;
+                    room.ol.i++; room.ol.q = q; room.ol.used = (room.ol.used || []).concat(q.k).slice(-200); room.ol.at = now2 + 600; room.ol.dl = now2 + 600 + OL_MS; room.ol.ph = 'q'; room.ol.top = null; room.oa = null; room.oat = null;
                     return room;
                 });
             }
         },
         rank: function(d){
             const pl = d.players || {};
-            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).fl || 0, ok: (pl[id] || {}).ok || 0, sub: `${(pl[id] || {}).ok || 0}문제 맞힘${(pl[id] || {}).out ? ' · 탈락' : ''}` }))
-                .sort((a, b) => b.v - a.v || b.ok - a.ok);
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).fl || 0, ok: (pl[id] || {}).ok || 0, pt: (pl[id] || {}).pt || 0, sub: `${(pl[id] || {}).ok || 0}문제 맞힘 · ${(pl[id] || {}).pt || 0}점${(pl[id] || {}).out ? ' · 탈락' : ''}` }))
+                .sort((a, b) => b.v - a.v || b.pt - a.pt || b.ok - a.ok);
         },
         build: function(d){
             OnlineUI._view = 'gm-olla';
@@ -21909,7 +21921,7 @@ window.OX_Q = [
         const d = Online.lastData; if(!d || !d.ol || d.ol.ph !== 'q' || !Online.roomRef) return;
         const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
         if(srvNow() < d.ol.at) return;
-        Online.roomRef.child('oa/' + Online.myId).transaction(c => c == null ? k : undefined).catch(() => {});
+        Online.roomRef.child('oa/' + Online.myId).transaction(c => c == null ? k : undefined).then(r => { if(r && r.committed) Online.roomRef.child('oat/' + Online.myId).set(srvNow()); }).catch(() => {});
         try{ Sound.play && Sound.play('tap'); }catch(e){}
     };
 
@@ -21932,7 +21944,7 @@ window.OX_Q = [
         start: async function(d){
             const now = srvNow(), ord = (d.order || []).slice(), q = blPick([], d.bm);
             const upd = { status: 'playing', seats: ord, bl: { n: d.qn || 10, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + BL_MS, ph: 'q', mode: d.bm || 'score' }, ba: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/lv2'] = null; });
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/lv2'] = null; upd['players/' + id + '/bn'] = null; }); upd.bat = null;
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
         tick: function(d){
@@ -21941,17 +21953,18 @@ window.OX_Q = [
                 al.forEach(id => { const p = d.players[id]; if(!p.cpu || ba[id] != null || botBusy[id + 'b' + o.i] || now < o.at) return; botBusy[id + 'b' + o.i] = 1;
                     const lv = p.lv || 'normal', pr = lv === 'easy' ? 0.5 : lv === 'hard' ? 0.88 : 0.7;
                     setTimeout(() => { let w = o.q.ans; if(Math.random() >= pr){ let pool = []; try{ pool = WordIdx.starts(o.q.ans.charAt(0)) || []; }catch(e){} w = pool.length ? pool[Math.floor(Math.random() * pool.length)] : ''; }
-                        if(w && Online.roomRef) Online.roomRef.child('ba/' + id).set(w).catch(() => {}); }, 3000 + Math.random() * (BL_MS - 6000)); });
+                        if(w && Online.roomRef){ Online.roomRef.child('ba/' + id).set(w).catch(() => {}); Online.roomRef.child('bat/' + id).set(srvNow()).catch(() => {}); } }, 3000 + Math.random() * (BL_MS - 6000)); });
                 const all = al.length && al.every(id => ba[id] != null);
                 if(now >= o.dl || (all && now >= o.at + 2500)){
                     if(WG._blBusy === o.i) return; WG._blBusy = o.i;
                     const marks = {}; al.forEach(id => { marks[id] = blOk(ba[id], o.q) || 0; });
                     Online.roomRef.transaction(room => {
                         if(!room || !room.bl || room.bl.ph !== 'q' || room.bl.i !== o.i) return;
-                        const B = room.ba || {};
+                        const B = room.ba || {}, BT = room.bat || {};
+                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => B[id] === ba[id] && (marks[id] || 0) > 0, BT);
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
-                            const mk = B[id] === (ba[id]) ? (marks[id] || 0) : 0, ok = mk > 0; p.lr = ok ? 1 : 0; p.lh = mk === 0.5 ? 1 : null; p.lv2 = B[id] || '';
-                            if(ok){ p.ok = (p.ok || 0) + 1; p.score = (p.score || 0) + (mk === 1 ? 100 : 50); }
+                            const mk = B[id] === (ba[id]) ? (marks[id] || 0) : 0, ok = mk > 0; p.lr = ok ? 1 : 0; p.lh = mk === 0.5 ? 1 : null; p.lv2 = B[id] || ''; p.bn = ok ? BN[id] : null;
+                            if(ok){ p.ok = (p.ok || 0) + 1; p.score = (p.score || 0) + (mk === 1 ? 100 : 50) + (BN[id] || 0); }
                             else if(String(room.bl.mode || '').endsWith('gold')) p.out = true; });
                         room.bl.ph = 'r'; room.bl.nextAt = srvNow() + BL_GAP;
                         return room;
@@ -21967,7 +21980,7 @@ window.OX_Q = [
                     if(!room || !room.bl || room.bl.ph !== 'r' || room.bl.i !== o.i) return;
                     if(end){ room.status = 'ended'; room.bl.ph = 'end'; room.endedAt = srvNow(); return room; }
                     const q = blPick(room.bl.used || [], room.bl.mode), now2 = srvNow();
-                    room.bl.i++; room.bl.q = q; room.bl.used = (room.bl.used || []).concat(q.k).slice(-200); room.bl.at = now2 + 600; room.bl.dl = now2 + 600 + BL_MS; room.bl.ph = 'q'; room.ba = null;
+                    room.bl.i++; room.bl.q = q; room.bl.used = (room.bl.used || []).concat(q.k).slice(-200); room.bl.at = now2 + 600; room.bl.dl = now2 + 600 + BL_MS; room.bl.ph = 'q'; room.ba = null; room.bat = null;
                     (room.seats || []).forEach(id => { const p = room.players[id]; if(p){ p.lr = null; p.lv2 = null; } });
                     return room;
                 });
@@ -22010,7 +22023,7 @@ window.OX_Q = [
             if(box) box.innerHTML = seats.map(id => {
                 const p = pl[id] || {}, sub = ba[id] != null;
                 let slip, mk = '';
-                if(reveal && p.lr != null){ slip = `<span class="sl ${p.lr === 1 ? 'o' : 'x'}">${esc(p.lv2 || '(못 씀)')}</span>`; mk = `<span class="mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? (p.lh ? '+50' : '+100') : '+0'}</span>`; }
+                if(reveal && p.lr != null){ slip = `<span class="sl ${p.lr === 1 ? 'o' : 'x'}">${esc(p.lv2 || '(못 씀)')}</span>`; mk = `<span class="mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? (p.lh ? '+50' : '+100') + (p.bn ? `<em class="bn">+${p.bn}</em>` : '') : '+0'}</span>`; }
                 else if(p.out) slip = `<span class="sl wait">탈락</span>`;
                 else slip = sub ? `<span class="sl">제출 완료</span>` : `<span class="sl wait">생각 중…</span>`;
                 return `<div class="seat ${p.out ? 'out' : ''} ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgg-av')}<span class="nm">${esc(p.name || '')}</span>${slip}${mk}<span class="sc">${p.score || 0}점</span></div>`;
@@ -22023,6 +22036,7 @@ window.OX_Q = [
         if(d.bl.ph !== 'q' || srvNow() < d.bl.at) return;
         const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
         const v = String(i.value || '').trim().replace(/\s+/g, ''); if(v.length < 2) return toast('두 글자 이상 써요');
+        Online.roomRef.child('bat/' + Online.myId).set(srvNow()).catch(() => {});
         Online.roomRef.child('ba/' + Online.myId).set(v).then(() => { toast('제출 완료! 시간 안에는 다시 고쳐 쓸 수 있어요'); }).catch(() => {});
         try{ Sound.play && Sound.play('tap'); }catch(e){}
     };
@@ -26084,8 +26098,8 @@ document.addEventListener('pointerdown', e => {
             const html = `<img class="cl2-b" src="${A}olla_basket_${o.belt}.png" alt="">
                 <div class="cl2-av">${WG.avHTML(bare(o.p), 'cl2-img')}<div class="cl2-tag" style="--b:${BELTC[o.belt] || '#fff'}">${esc(o.tag)}</div></div>
                 <img class="cl2-f" src="${A}olla_bfront_${o.belt}.png" alt="">
-                <b class="cl2-nm"><span>${esc(o.p.name || '')}</span></b>
-                ${o.mark ? `<i class="cl2-mk ${o.mark}">${o.mark === 'o' ? 'O' : 'X'}</i>` : ''}${o.out ? '<i class="cl2-out">탈락</i>' : ''}`;
+                <b class="cl2-nm"><span>${esc(o.p.name || '')}</span>${o.pt != null ? `<em>${o.pt}점</em>` : ''}</b>
+                ${o.mark ? `<i class="cl2-mk ${o.mark}">${o.mark === 'o' ? 'O' : 'X'}</i>` : ''}${o.bn ? `<i class="cl2-bn">+${o.bn}</i>` : ''}${o.out ? '<i class="cl2-out">탈락</i>' : ''}`;
             if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
             el.style.width = cw + 'px'; el.style.left = lanes[j % lanes.length] + '%';
             el.classList.toggle('me', !!o.me); el.classList.toggle('out', !!o.out);
@@ -26110,7 +26124,7 @@ document.addEventListener('pointerdown', e => {
             _u.apply(this, arguments);
             const o = d.ol || {}, pl = d.players || {}, me = Online.myId, reveal = o.ph === 'r' || o.ph === 'end';
             const list = (d.seats || []).map(id => { const p = pl[id] || {}, fl = p.out ? 0 : (p.fl == null ? 1 : p.fl);
-                return { id, p, k: Math.max(0, Math.min(1, fl / 7)), belt: BELT[Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= 7 ? '꼭대기!' : fl + '단계', mark: reveal && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', out: !!p.out, me: id === me }; });
+                return { id, p, k: Math.max(0, Math.min(1, fl / 7)), belt: BELT[Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= 7 ? '꼭대기!' : fl + '단계', mark: reveal && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', bn: reveal && p.bn ? p.bn : 0, pt: p.pt || 0, out: !!p.out, me: id === me }; });
             WG.climbDraw('#online-content .wgo:not(.wgot) .wgo-stage-wrap', list);
         };
     }
