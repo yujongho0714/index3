@@ -20143,6 +20143,24 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #wgav-shop .wgav-bn{left:4px!important;top:4px!important;font-size:11px!important}
 #online-ov .wgr2 .wgb-tabs{display:flex;gap:4px}
 #online-ov .wgr2 .wgb-tabs .wgb-tab{flex:1 1 0;min-width:0;padding-left:2px!important;padding-right:2px!important;font-size:14px!important;white-space:nowrap}
+/* v249 출석 연결 */
+.wgat{min-width:280px;color:#f4ecff}
+.wgat h3{margin:0 0 6px;font:400 20px 'Black Han Sans','Do Hyeon',sans-serif;color:#ffe25a}
+.wgat p{margin:0 0 10px;font-size:13px;line-height:1.45;opacity:.9}
+.wgat-now{margin-bottom:10px;padding:6px 10px;border-radius:8px;background:rgba(80,200,120,.18);font-size:13px}
+.wgat-in{display:flex;gap:6px}
+.wgat-in .wg-in{flex:1;min-width:0;font-size:20px;letter-spacing:4px;text-align:center}
+.wgat-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wgat-msg{font-size:13px;opacity:.85;text-align:center;padding:6px}
+.wgat-pick{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:0;border-radius:10px;background:linear-gradient(#3a4fa8,#26357a);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 3px 0 #121a46;cursor:pointer}
+.wgat-pick b{font:400 18px 'Black Han Sans','Do Hyeon',sans-serif}
+.wgat-pick span{font-size:12px;color:#bfe0ff}
+.wgat-pick:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+#online-ov .wgr-att{margin-top:2px;font-size:10.5px;color:#9ff0c0;white-space:normal}
+#online-ov .wgr-att.dup{color:#ff8a8a}
+#online-ov .wgr-att button{margin-left:4px;padding:1px 6px;border:0;border-radius:4px;background:#7a1f2a;color:#fff;font-size:10px}
+.wgat-in .wg-in{flex:1 1 auto!important;width:auto!important;min-width:120px!important;height:48px;box-sizing:border-box}
+.wgat-in .wga-go{flex:0 0 84px!important;width:84px!important;min-width:0!important;height:48px;margin:0!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25207,7 +25225,7 @@ window.OX_Q = [
     I.forEach(it => { if(it.slot === 'face' && !it.free){ it.price = FACEP[it.g] || it.price; it.sell = 0; } });
     WG.AVPCT = { n: 1, r: 2, e: 4, l: 8, x: 10 };
     WG.avBonus = function(eq){ eq = eq || S.eq; let b = 0; Object.keys(eq || {}).forEach(k => { const it = BY[eq[k]]; if(it && !it.free && !/^q/.test(it.slot)) b += WG.AVPCT[it.g] || 0; }); return b; };
-    WG.attBonus = function(){ try{ const a = JSON.parse(localStorage.getItem('wg_att') || 'null'); if(!a) return 0; const lv = Math.min(150, a.lv || 0), gem = { n: 1, r: 2, e: 3, u: 4, l: 5 }[a.gr] || 0; return Math.min(30, Math.floor(lv / 10) * 2) + gem; }catch(e){ return 0; } };
+    WG.attBonus = function(){ try{ const a = JSON.parse(localStorage.getItem('wg_att') || 'null'); if(!a) return 0; const lv = Math.min(150, a.lv || 0), gem = { normal: 1, rare: 2, epic: 3, unique: 4, legendary: 5 }[a.gr] || 0; return Math.min(30, Math.floor(lv / 10) * 2) + gem; }catch(e){ return 0; } };
     /* 받는 골드·경험치에 패션 능력(+출석 보너스) */
     const _rw0 = WG.reward;
     if(_rw0) WG.reward = function(gold, exp, anchor){ const b = WG.avBonus(), a = WG.attBonus();
@@ -26065,6 +26083,82 @@ window.OX_Q = [
 /* 랭킹에 내 모습 미리 올려 두기 (처음 한 번) */
 setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) return; const db = await fbReady(); if(!db) return; const me = WG.me ? WG.me(nm) : {}; await db.ref('ranking/' + WG.rkKey(nm)).update({ n: nm, av: WG._avNew, ad: me.ad || 'desk_blue', ab: me.ab || '' }); }catch(e){} }, 9000);
 
+/* ===== [v249] 태권도장 출석 연결: 출결번호로 키오스크 계급·장착 보석을 읽어 경험치 보너스 (운영자가 랭킹에서 감시·끊기) ===== */
+(function(){
+    if(!window.WG) return;
+    const $ = id => document.getElementById(id), toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const URL = no => `https://firestore.googleapis.com/v1/projects/jungdo-attend-c2f06/databases/(default)/documents/pokeRank/arc-${no}`;
+    const GRN = { normal: '노말', rare: '레어', epic: '에픽', unique: '유니크', legendary: '레전드리' };
+    async function fetchNo(no){
+        const r = await fetch(URL(no)); if(r.status === 404) return []; if(!r.ok) throw new Error('net');
+        const j = await r.json(), m = ((((j.fields || {}).s || {}).mapValue || {}).fields) || {};
+        return Object.entries(m).map(([tok, v]) => { const f = (v.mapValue || {}).fields || {}; const num = k => +(((f[k] || {}).integerValue) || ((f[k] || {}).doubleValue) || 0);
+            return { tok, n: (f.n || {}).stringValue || '', lv: num('lv'), gr: (f.gr || {}).stringValue || '', st: num('st'), t: num('t') }; });
+    }
+    const get = () => { try{ return JSON.parse(localStorage.getItem('wg_att') || 'null'); }catch(e){ return null; } };
+    WG.attLabel = () => { const a = get(); if(!a) return '연결 안 됨'; return `+${WG.attBonus ? WG.attBonus() : 0}%`; };
+    async function saveLink(a){
+        localStorage.setItem('wg_att', JSON.stringify(a));
+        try{ const db = await fbReady(), nm = WG.myName(); if(db && nm) await db.ref('attLink/' + WG.rkKey(nm)).set({ no: a.no, tok: a.tok, n: a.n, lv: a.lv, gr: a.gr || '', at: a.at, by: nm }); }catch(e){}
+        document.querySelectorAll('#online-ov .q-att').forEach(e => { e.textContent = WG.attLabel(); });
+    }
+    WG.attOpen = function(){
+        const a = get();
+        WG.pop(`<div class="wgat"><h3>태권도장 출석 연결</h3><p>출결번호를 넣으면 도장 출석 계급과 장착한 보석만큼 게임 경험치가 더 올라가요.</p>
+            ${a ? `<div class="wgat-now">지금 연결: <b>${esc(a.n)}</b> · 출석 Lv.${a.lv}${a.gr ? ' · ' + (GRN[a.gr] || '') + ' 보석' : ''} · 경험치 +${WG.attBonus()}%</div>` : ''}
+            <div class="wgat-in"><input id="wgat-no" class="wg-in" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="출결번호 4자리"><button type="button" class="wga-go" onclick="WG.attFind()">찾기</button></div>
+            <div id="wgat-list" class="wgat-list"></div></div>`,
+            `${a ? '<button type="button" class="wga-sub" onclick="WG.attOff()">연결 끊기</button>' : ''}<button type="button" class="wga-sub" onclick="WG.closePop()">닫기</button>`);
+        setTimeout(() => { const i = $('wgat-no'); if(i){ i.focus(); i.onkeydown = e => { if(e.key === 'Enter') WG.attFind(); }; } }, 100);
+    };
+    let found = [], foundNo = '';
+    WG.attFind = async function(){
+        const no = String(($('wgat-no') || {}).value || '').replace(/\D/g, ''), box = $('wgat-list'); if(!box) return;
+        if(no.length < 4){ box.innerHTML = '<div class="wgat-msg">출결번호 4자리를 넣어 주세요</div>'; return; }
+        box.innerHTML = '<div class="wgat-msg">찾는 중...</div>';
+        try{ found = await fetchNo(no); foundNo = no; }catch(e){ box.innerHTML = '<div class="wgat-msg">지금은 출석 자료를 못 읽었어요. 잠시 뒤에 다시 해 보세요</div>'; return; }
+        if(!found.length){ box.innerHTML = '<div class="wgat-msg">이 번호로 출석한 기록이 없어요. 도장에서 등원·하원을 한 번 하면 나와요</div>'; return; }
+        box.innerHTML = found.map((x, i) => `<button type="button" class="wgat-pick" onclick="WG.attPick(${i})"><b>${esc(x.n)}</b><span>출석 Lv.${x.lv}${x.gr ? ' · ' + (GRN[x.gr] || '') + ' 보석' : ' · 보석 없음'}</span></button>`).join('');
+    };
+    WG.attPick = async function(i){
+        const x = found[i]; if(!x) return;
+        await saveLink({ no: foundNo, tok: x.tok, n: x.n, lv: x.lv, gr: x.gr, at: Date.now() });
+        WG.closePop(); toast(`${x.n} 출석과 연결했어요 · 경험치 +${WG.attBonus()}%`);
+        try{ WG.sfx('coin'); }catch(e){}
+    };
+    WG.attOff = async function(){
+        localStorage.removeItem('wg_att');
+        try{ const db = await fbReady(), nm = WG.myName(); if(db && nm) await db.ref('attLink/' + WG.rkKey(nm)).remove(); }catch(e){}
+        WG.closePop(); toast('출석 연결을 끊었어요'); document.querySelectorAll('#online-ov .q-att').forEach(e => { e.textContent = WG.attLabel(); });
+    };
+    /* 들어올 때: 운영자가 끊었으면 끊고, 아니면 최신 계급·보석으로 */
+    async function refresh(){
+        const a = get(); if(!a) return;
+        try{ const db = await fbReady(), nm = WG.myName();
+            if(db && nm){ const b = (await db.ref('wgcfg/attBan/' + WG.rkKey(nm)).get()).val(); if(b && (+b) > (a.at || 0)){ localStorage.removeItem('wg_att'); toast('운영자가 출석 연결을 끊었어요. 내 출결번호로 다시 연결해 주세요'); return; } } }catch(e){}
+        try{ const list = await fetchNo(a.no), x = list.find(y => y.tok === a.tok); if(x && (x.lv !== a.lv || x.gr !== a.gr)){ a.lv = x.lv; a.gr = x.gr; await saveLink(a); } }catch(e){}
+    }
+    setTimeout(refresh, 5000);
+    /* 운영자: 랭킹 줄에 출석 연결 정보 · 같은 원생에 여러 명이 붙으면 빨갛게 · 끊기 */
+    WG.admAttCut = function(name){
+        if(!WG.isAdm || !WG.isAdm()) return;
+        WG.ask(`${name} 님의 출석 연결을 끊을까요?`, '끊기', async () => { try{ const db = await fbReady(), k = WG.rkKey(name); await db.ref('wgcfg/attBan/' + k).set(Date.now()); await db.ref('attLink/' + k).remove(); toast('끊었어요'); OnlineUI.renderRanking(); }catch(e){ toast('끊지 못했어요'); } }, '그만두기');
+    };
+    const _rr = OnlineUI.renderRanking;
+    OnlineUI.renderRanking = async function(){
+        const r = await _rr.apply(this, arguments);
+        try{ if(!(WG.isAdm && WG.isAdm())) return r; const db = await fbReady(); if(!db) return r;
+            const L = (await db.ref('attLink').get()).val() || {}, cnt = {}; Object.values(L).forEach(v => { if(v && v.tok) cnt[v.tok] = (cnt[v.tok] || 0) + 1; });
+            document.querySelectorAll('#wg-rk-list .wgr-row').forEach(row => { const nm = row.getAttribute('data-prof'); const v = L[WG.rkKey(nm || '')]; if(!v) return;
+                const t = document.createElement('div'); t.className = 'wgr-att' + (cnt[v.tok] > 1 ? ' dup' : '');
+                t.innerHTML = `출석 ${esc(v.no)} · ${esc(v.n)} · Lv.${v.lv}${cnt[v.tok] > 1 ? ' · 같은 원생 ' + cnt[v.tok] + '명' : ''} <button type="button" onclick="event.stopPropagation(); WG.admAttCut('${esc(nm).replace(/'/g, '&#39;')}')">끊기</button>`;
+                (row.querySelector('.wgr-nm') || row).appendChild(t); });
+        }catch(e){}
+        return r;
+    };
+})();
+
 /* ===== [v229] 게임 방법 영상: 방 만들기 화면에 「방법 영상」 버튼 ===== */
 (function(){
     if(!window.WG) return;
@@ -26148,6 +26242,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
                         <button type="button" class="q-btn q-blue2" onclick="WG.codePop()">번호로 입장</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
+                        <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button>
                     </div>
                     <div class="q-me">
                         <div class="q-frame q-card">
@@ -26156,6 +26251,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
                                 <button type="button" class="q-nm" onclick="OnlineUI.W.role='lobby'; OnlineUI.wName()">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<b>${esc(name)}</b></button>
                                 <div class="q-row"><span>계급</span><b>${rk.level}</b></div>
                                 <div class="q-row"><span>전적</span><b id="wg-my-wl" class="q-wl">-</b></div>
+                                <div class="q-row"><span>출석</span><b class="q-att">${WG.attLabel ? WG.attLabel() : '-'}</b></div>
                             </div>
                         </div>
                         <button type="button" class="q-btn q-blue q-wide" onclick="WG.shopOpen && WG.shopOpen('bag')">캐릭터 분장실</button>
