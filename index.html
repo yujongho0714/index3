@@ -19648,6 +19648,10 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 /* [v224] 종이인형은 머리가 그림 아래쪽에 있어서 바구니 속에 묻힘 → 위로 올림 */
 #online-ov .wgo-bw .wgo-av.qpav{bottom:52%;width:66%;left:17%}
 #online-ov .wgot-av .qpav,#online-ov .wgx-av.qpav{object-position:50% 100%}
+/* [v225] 산성비 터짐: 고퀄 한 장 그림을 단어 크기로 · 검은 배경은 빛으로 더함 */
+#online-ov .wgt-burst,#online-ov .wgt-burst.me{margin:0;transform:translate(-50%,-50%) scale(.3);background:url(assets/arcade/fx_burst_a.webp) center/contain no-repeat;animation:wgtBurst2 .5s ease-out forwards}
+#online-ov .wgt-burst.g{filter:none;background-image:url(assets/arcade/fx_burst_b.webp)}
+@keyframes wgtBurst2{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}35%{transform:translate(-50%,-50%) scale(1) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15) rotate(14deg);opacity:0}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23332,7 +23336,9 @@ window.OX_Q = [
                 seen[k] = 1; el.classList.add('got'); const who = pl[x.by] || {};
                 el.innerHTML = `<span>${esc(x.t)}</span>`;   /* [v223] 맞힌 단어 위에 글자 안 띄움 */
                 { const mine = x.by === Online.myId, b = document.createElement('i'); b.className = 'wgt-burst' + (mine ? ' me' : '') + (x.g ? ' g' : '');   /* 터지는 그림 */
-                  b.style.left = el.style.left; b.style.top = el.style.top; sky.appendChild(b); setTimeout(() => b.remove(), 650);
+                  const bw = Math.max(64, el.offsetWidth * 1.35);   /* [v225] 단어 크기만큼만 */
+                  b.style.width = b.style.height = bw + 'px'; b.style.left = (el.offsetLeft + el.offsetWidth / 2) + 'px'; b.style.top = (el.offsetTop + el.offsetHeight / 2) + 'px';
+                  sky.appendChild(b); setTimeout(() => b.remove(), 600);
                   if(mine){ sky.classList.remove('hitshake'); void sky.offsetWidth; sky.classList.add('hitshake');
                     const chip = document.querySelector('#wgt-ps .wgt-p.me'); if(chip){ chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } } }
                 if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'coin' : 'pop'); try{ navigator.vibrate && navigator.vibrate(25); }catch(e){} }
@@ -23627,7 +23633,7 @@ window.OX_Q = [
                 const x = Object.values(w).find(v => v && v.t === text);
                 const el = sky && [...sky.querySelectorAll('.wgt-w')].find(e => e.textContent.startsWith(text));
                 const left = x ? x.x + 6 : 50, top = el ? parseFloat(el.style.top) || 40 : 40;
-                if(x && x.b) WG.fxPop(sky, 'boom', left, top, 300);   /* 일반 단어는 wgt-burst 그림이 터짐 */
+                if(x && x.b) WG.fxPop(sky, 'boom', left, top, Math.max(90, (el ? el.offsetWidth : 70) * 1.8));   /* [v225] 폭탄도 단어 크기 근처로 */   /* 일반 단어는 wgt-burst 그림이 터짐 */
             }
             return pts;
         };
