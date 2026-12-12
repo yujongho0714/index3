@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>끝말 오락실 새 화면 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Jua','Do Hyeon',sans-serif;color:#fff;user-select:none}
+#app{position:fixed;inset:0;overflow:hidden}
+/* ---------- 배경 ---------- */
+.bg{position:absolute;inset:0;overflow:hidden}
+.bg .img{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*900/1530));aspect-ratio:900/1530;transform:translate(-50%,-50%);animation:drift 26s ease-in-out infinite alternate}
+.bg .img img{width:100%;height:100%;display:block}
+@keyframes drift{from{transform:translate(-50%,-50%) scale(1.04)}to{transform:translate(-51.5%,-49%) scale(1.09)}}
+.glow{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,190,90,.85),rgba(255,140,40,.25) 45%,transparent 70%);mix-blend-mode:screen;animation:flick 3s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:.7}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none}
+.beam{position:absolute;top:-10%;left:-30%;width:60%;height:130%;background:linear-gradient(100deg,transparent 30%,rgba(255,236,180,.22) 50%,transparent 70%);transform:skewX(-18deg);animation:beam 9s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes beam{0%{left:-60%}60%,100%{left:120%}}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 4px);mix-blend-mode:multiply}
+.neonpulse{position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 8%,rgba(255,60,200,.35),transparent 70%),radial-gradient(50% 25% at 80% 20%,rgba(60,220,255,.3),transparent 70%);mix-blend-mode:screen;animation:neon 4s steps(1) infinite}
+@keyframes neon{0%,100%{opacity:1}12%{opacity:.4}14%{opacity:1}55%{opacity:.85}57%{opacity:.3}59%{opacity:1}}
+/* ---------- 화면 ---------- */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 52px) 14px 0;transition:transform .45s cubic-bezier(.2,.9,.25,1.1),opacity .35s}
+.scr.off-r{transform:translateX(105%);opacity:0;pointer-events:none}
+.scr.off-l{transform:translateX(-30%) scale(.94);opacity:0;pointer-events:none}
+/* 위쪽 줄 */
+.top{display:flex;align-items:center;gap:8px}
+.me{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ava{width:54px;height:54px;border-radius:50%;position:relative;flex:none;animation:breathe 3.2s ease-in-out infinite}
+.ava i{position:absolute;inset:4px;border-radius:50%;background:url(../assets/arcade/bot1.webp) 50% 20%/cover,#fff}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04) translateY(-1px)}}
+.nm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nm b{font:400 18px 'Black Han Sans';letter-spacing:.5px;white-space:nowrap}
+.nm span{font-size:11px;opacity:.85}
+.coin{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;font:400 16px 'Black Han Sans'}
+.coin i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd23f 40%,#c98a00 75%);box-shadow:inset 0 -2px 0 #9a6400;animation:coin 2.4s ease-in-out infinite}
+@keyframes coin{0%,80%,100%{transform:rotateY(0)}90%{transform:rotateY(180deg)}}
+/* 제목판 */
+.plaque{margin:14px auto 6px;padding:10px 26px 12px;text-align:center;position:relative;animation:sway 5s ease-in-out infinite;transform-origin:50% -40px}
+@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.plaque h1{margin:0;font:400 32px/1.1 'Black Han Sans';letter-spacing:1px}
+.plaque small{display:block;font-size:11px;letter-spacing:3px;opacity:.85;margin-top:2px}
+.plaque::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:shine 4.5s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes shine{0%,55%{background-position:150% 0}100%{background-position:-60% 0}}
+/* 버튼 공통: 두께 있는 눌리는 버튼 */
+.btn3d{position:relative;border:0;cursor:pointer;font:400 22px 'Black Han Sans';transform:translateY(0);transition:transform .07s,box-shadow .07s,filter .2s}
+.btn3d:active,.btn3d.press{transform:translateY(var(--d,6px))!important;box-shadow:0 0 0 var(--edge,#000),0 2px 4px rgba(0,0,0,.4)!important}
+.btn3d .ripple{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:rgba(255,255,255,.55);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 로비 */
+.rooms{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 14px}
+.room{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;--d:4px;animation:pop .5s backwards}
+.room .th{width:74px;height:56px;border-radius:9px;background-size:cover;background-position:center;flex:none;animation:kb 8s ease-in-out infinite alternate}
+.room .tx{flex:1;min-width:0}
+.room .tx b{display:block;font:400 17px 'Black Han Sans'}
+.room .tx span{font-size:12px;opacity:.85}
+.room .go{padding:8px 12px;border-radius:10px;font:400 15px 'Black Han Sans'}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes kb{from{background-size:110%;background-position:40% 40%}to{background-size:130%;background-position:60% 55%}}
+.bar{display:flex;gap:10px;padding:10px 0 12px}
+.big{flex:1;height:68px;border-radius:18px;font-size:26px;--d:7px;animation:bigpulse 2.2s ease-in-out infinite}
+@keyframes bigpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.big::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:250% 100%;animation:shine 3s ease-in-out infinite;pointer-events:none}
+.small{width:68px;height:68px;border-radius:18px;font-size:15px;--d:6px;line-height:1.05}
+.nav{display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);margin:0 -14px}
+.nav button{background:none;border:0;color:inherit;font:400 13px 'Do Hyeon';display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.85;transition:transform .15s}
+.nav button:active{transform:scale(.88)}
+.nav button i{width:26px;height:26px;border-radius:8px;display:block}
+.nav button.on{opacity:1}
+/* 게임 고르기 */
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.back{width:46px;height:46px;border-radius:12px;font-size:22px;--d:5px}
+.hd h2{margin:0;font:400 24px 'Black Han Sans'}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}
+.tab{flex:1;height:40px;border-radius:12px;font-size:16px;--d:4px}
+.grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 2px 18px;align-content:start}
+.card{border-radius:16px;padding:7px 7px 9px;--d:6px;animation:pop .5s backwards;text-align:center}
+.card .pic{position:relative;border-radius:11px;aspect-ratio:4/3;overflow:hidden;background:#222}
+.card .pic i{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:kb2 7s ease-in-out infinite alternate}
+@keyframes kb2{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-3%,2%)}}
+.card .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);background-size:300% 100%;animation:shine 5s ease-in-out infinite;pointer-events:none}
+.card b{display:block;margin-top:7px;font:400 17px 'Black Han Sans'}
+.card span{display:block;font-size:11px;opacity:.85;margin-top:2px}
+.card.sel{animation:selp .35s}
+@keyframes selp{40%{transform:scale(1.07) rotate(-1.5deg)}}
+/* 스타일 고르기(시안용) */
+.styler{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.55);z-index:50;backdrop-filter:blur(4px)}
+.styler button{white-space:nowrap;border:0;border-radius:8px;padding:5px 12px;font:400 14px 'Black Han Sans';background:#333;color:#fff}
+.styler button.on{background:#ffd23f;color:#3a2600}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:16px 24px;border-radius:16px;font:400 20px 'Black Han Sans';z-index:60;transition:.25s;pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ================= 스타일 A: 한옥 야시장 ================= */
+.sA .shade{background:linear-gradient(rgba(10,12,40,.35),transparent 30%,transparent 55%,rgba(10,8,20,.75))}
+.sA .ava{background:conic-gradient(#ffe08a,#b8741a,#ffe08a,#b8741a,#ffe08a);box-shadow:0 0 0 3px #3a210c,0 4px 10px rgba(0,0,0,.5)}
+.sA .nm b{color:#ffe6a8;text-shadow:0 2px 0 #3a210c}
+.sA .coin{background:linear-gradient(#5a3415,#3a210c);box-shadow:inset 0 0 0 2px #c9922f,0 3px 0 #1d0f05;color:#ffe6a8}
+.sA .plaque{border-radius:14px;background:linear-gradient(#7b4a1f,#4e2c10);box-shadow:inset 0 0 0 3px #e2b04a,inset 0 0 0 6px #5a3415,0 6px 0 #2b170a,0 10px 24px rgba(0,0,0,.55);color:#ffe9b0;text-shadow:0 3px 0 #2b170a}
+.sA .btn3d{background:linear-gradient(#ffe48a,#f3b52a 55%,#d88a12);color:#4a2a00;box-shadow:0 var(--d,6px) 0 #8a5300,0 calc(var(--d,6px) + 6px) 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.7);--edge:#8a5300}
+.sA .room,.sA .card{background:linear-gradient(#6d4019,#45260d);box-shadow:inset 0 0 0 2px #d9a441,0 var(--d) 0 #24130a,0 calc(var(--d) + 6px) 14px rgba(0,0,0,.5);color:#ffe9b0;--edge:#24130a}
+.sA .room .go{background:linear-gradient(#ffe48a,#d88a12);color:#4a2a00;box-shadow:0 3px 0 #8a5300}
+.sA .card .pic{box-shadow:inset 0 0 0 2px #2b170a}
+.sA .nav{background:linear-gradient(#4e2c10,#2b170a);box-shadow:inset 0 2px 0 #c9922f;color:#ffe6a8}
+.sA .nav i{background:linear-gradient(#ffe48a,#d88a12)}
+.sA .tab{background:linear-gradient(#5a3415,#3a210c);color:#ffe6a8;box-shadow:0 4px 0 #1d0f05,inset 0 0 0 2px #8a5a20;--edge:#1d0f05}
+.sA .tab.on{background:linear-gradient(#ffe48a,#d88a12);color:#4a2a00;box-shadow:0 4px 0 #8a5300}
+.sA .toast{background:linear-gradient(#6d4019,#45260d);box-shadow:inset 0 0 0 3px #e2b04a;color:#ffe9b0}
+/* ================= 스타일 B: 밝은 도장 ================= */
+.sB .shade{background:linear-gradient(rgba(255,240,210,.15),transparent 35%,transparent 60%,rgba(60,30,10,.45))}
+.sB .ava{background:#fff;box-shadow:0 0 0 4px #1d1d1d,0 0 0 7px #fff,0 5px 10px rgba(0,0,0,.35)}
+.sB .nm b{color:#fff;text-shadow:0 2px 0 #1d1d1d,0 0 6px rgba(0,0,0,.4)}
+.sB .nm span{color:#fff;text-shadow:0 1px 2px #000}
+.sB .coin{background:#fff;color:#3a2a10;box-shadow:0 3px 0 #c9a46a,inset 0 0 0 2px #1d1d1d}
+.sB .plaque{border-radius:20px;background:linear-gradient(#fff,#ffeccc);box-shadow:0 0 0 4px #1d1d1d,0 8px 0 #1d1d1d,0 14px 24px rgba(0,0,0,.35);color:#e2412f;text-shadow:0 2px 0 #ffd23f}
+.sB .plaque small{color:#2a5fd0}
+.sB .btn3d{background:linear-gradient(#ffd84a,#ffb300);color:#3a2600;box-shadow:0 0 0 3px #1d1d1d,0 var(--d,6px) 0 3px #1d1d1d,0 calc(var(--d,6px) + 8px) 14px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.75);--edge:#1d1d1d}
+.sB .btn3d:active,.sB .btn3d.press{box-shadow:0 0 0 3px #1d1d1d,0 2px 0 3px #1d1d1d!important}
+.sB .room,.sB .card{background:#fff;color:#2a2a2a;box-shadow:0 0 0 3px #1d1d1d,0 var(--d) 0 3px #1d1d1d,0 calc(var(--d) + 8px) 14px rgba(0,0,0,.3)}
+.sB .card:nth-child(6n+1){background:linear-gradient(#fff 60%,#ffe2e0)}.sB .card:nth-child(6n+2){background:linear-gradient(#fff 60%,#fff3c4)}.sB .card:nth-child(6n+3){background:linear-gradient(#fff 60%,#dff5df)}.sB .card:nth-child(6n+4){background:linear-gradient(#fff 60%,#dde9ff)}.sB .card:nth-child(6n+5){background:linear-gradient(#fff 60%,#ffe6cc)}.sB .card:nth-child(6n){background:linear-gradient(#fff 60%,#ece0ff)}
+.sB .room .go{background:#2a5fd0;color:#fff;box-shadow:0 0 0 2px #1d1d1d,0 3px 0 2px #1d1d1d}
+.sB .card .pic{box-shadow:0 0 0 2px #1d1d1d}
+.sB .nav{background:#fff;box-shadow:0 -3px 0 #1d1d1d;color:#2a2a2a}
+.sB .nav i{background:linear-gradient(#ff6a5a,#e2412f);box-shadow:0 0 0 2px #1d1d1d}
+.sB .nav button:nth-child(2) i{background:linear-gradient(#ffd84a,#ffb300)}.sB .nav button:nth-child(3) i{background:linear-gradient(#5ad06a,#2aa84a)}.sB .nav button:nth-child(4) i{background:linear-gradient(#5a9aff,#2a5fd0)}
+.sB .tab{background:#fff;color:#2a2a2a;box-shadow:0 0 0 3px #1d1d1d,0 4px 0 3px #1d1d1d}
+.sB .tab.on{background:linear-gradient(#ff6a5a,#e2412f);color:#fff}
+.sB .back{background:#fff}
+.sB .toast{background:#fff;color:#2a2a2a;box-shadow:0 0 0 4px #1d1d1d}
+/* ================= 스타일 C: 네온 오락실 ================= */
+.sC .shade{background:linear-gradient(rgba(5,0,20,.35),transparent 30%,transparent 50%,rgba(5,0,20,.8))}
+.sC .ava{background:#0b0620;box-shadow:0 0 0 2px #ff4fd8,0 0 14px #ff4fd8,inset 0 0 10px #3ae0ff}
+.sC .nm b{color:#fff;text-shadow:0 0 8px #3ae0ff}
+.sC .coin{background:rgba(10,5,30,.8);box-shadow:0 0 0 2px #3ae0ff,0 0 12px rgba(58,224,255,.6);color:#bff6ff}
+.sC .plaque{border-radius:12px;background:rgba(10,4,30,.75);box-shadow:0 0 0 2px #ff4fd8,0 0 18px #ff4fd8,inset 0 0 18px rgba(255,79,216,.5);color:#fff;text-shadow:0 0 6px #ff4fd8,0 0 16px #ff4fd8;animation:sway 5s ease-in-out infinite,neon 6s steps(1) infinite}
+.sC .plaque small{color:#bff6ff;text-shadow:0 0 6px #3ae0ff}
+.sC .btn3d{background:linear-gradient(#3a3f55,#1d2033);color:#fff;text-shadow:0 0 8px #ff4fd8;box-shadow:0 var(--d,6px) 0 #0a0b14,0 0 0 2px #ff4fd8,0 0 16px rgba(255,79,216,.6),inset 0 2px 0 rgba(255,255,255,.25);--edge:#0a0b14}
+.sC .big{background:linear-gradient(#ff6ad8,#c02aa0);text-shadow:0 2px 0 #5a0a48;box-shadow:0 var(--d) 0 #5a0a48,0 0 22px rgba(255,79,216,.8),inset 0 2px 0 rgba(255,255,255,.5)}
+.sC .room,.sC .card{background:linear-gradient(#262a3d,#13152a);color:#fff;box-shadow:0 var(--d) 0 #07080f,0 0 0 2px #3ae0ff,0 0 14px rgba(58,224,255,.35)}
+.sC .card .pic{box-shadow:inset 0 0 0 2px #000,0 0 10px rgba(58,224,255,.5)}
+.sC .card .pic::before{content:'';position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 4px);pointer-events:none}
+.sC .room .go{background:#3ae0ff;color:#04121a;box-shadow:0 3px 0 #0a6a80,0 0 10px #3ae0ff}
+.sC .nav{background:rgba(8,4,24,.92);box-shadow:inset 0 2px 0 #ff4fd8,0 -4px 16px rgba(255,79,216,.35);color:#bff6ff}
+.sC .nav i{background:transparent;box-shadow:0 0 0 2px #3ae0ff,0 0 8px #3ae0ff}
+.sC .tab{background:rgba(10,5,30,.8);color:#bff6ff;box-shadow:0 4px 0 #07080f,0 0 0 2px #3ae0ff}
+.sC .tab.on{background:#3ae0ff;color:#04121a;box-shadow:0 4px 0 #0a6a80,0 0 14px #3ae0ff}
+.sC .toast{background:rgba(10,4,30,.9);box-shadow:0 0 0 2px #ff4fd8,0 0 18px #ff4fd8}
+</style>
+</head>
+<body>
+<div id="app" class="sA">
+  <div class="bg"><div class="img" id="bgimg"><img id="bgpic" src="bg_A.webp" alt=""><div id="glows"></div></div><div class="shade"></div><div id="bgfx"></div><canvas id="fx"></canvas></div>
+
+  <section class="scr" id="lobby">
+    <div class="top">
+      <div class="me"><div class="ava"><i></i></div><div class="nm"><b>유종호</b><span>정도태권도 · 빨간띠</span></div></div>
+      <div class="coin"><i></i>12,500</div>
+    </div>
+    <div class="plaque"><h1>끝말 오락실</h1><small>JEONGDO WORD ARCADE</small></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="bar">
+      <button class="btn3d small" onclick="tapFx(event);toast('방 번호로 들어가기')">번호로<br>입장</button>
+      <button class="btn3d big" onclick="tapFx(event);go('pick')">방 만들기</button>
+      <button class="btn3d small" onclick="tapFx(event);toast('빈 방 바로 찾기')">빠른<br>입장</button>
+    </div>
+    <nav class="nav"><button class="on"><i></i>오락실</button><button><i></i>랭킹</button><button><i></i>꾸미기</button><button><i></i>상점</button></nav>
+  </section>
+
+  <section class="scr off-r" id="pick">
+    <div class="hd"><button class="btn3d back" onclick="tapFx(event);go('lobby')">&lt;</button><h2>게임 고르기</h2></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="styler" id="styler"><button data-s="A" class="on">A 한옥</button><button data-s="B">B 도장</button><button data-s="C">C 네온</button></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const G=[['word','끝말잇기 대전','word','끝말 · 쿵쿵따 · 초성'],['olla','올라올라','quiz','4지선다 사다리'],['ot','올라타자','quiz','속담 빨리 치기'],['bell','초성 골든벨','quiz','몰래 쓰고 한꺼번에'],['ox','OX 서바이벌','quiz','틀리면 탈락'],['tz','산성비 타자','word','떨어지는 단어 치기'],['cw','가로세로','quiz','뜻 보고 낱말 맞히기'],['omok','오목','board','다섯 개 먼저'],['blocks','블록 대전','board','줄 지우고 공격'],['cards','원카드','board','공격 카드로 역전'],['alkkagi','장기 알까기','board','궁을 떨어뜨려라'],['mem','같은그림찾기','board','짝 맞추기']];
+const ROOMS=[['olla','태권 퀴즈왕 모여라','3/4명 · 대기 중'],['word','끝말잇기 한 판!','2/6명 · 대기 중'],['tz','산성비 빨리 치기','1/4명 · 대기 중'],['mem','포켓몬 짝 맞추기','2/4명 · 게임 중']];
+const $=id=>document.getElementById(id);
+$('rooms').innerHTML=ROOMS.map((r,i)=>`<div class="room btn3d" style="animation-delay:${.08*i}s" onclick="tapFx(event);toast('${r[1]} 입장')"><div class="th" style="background-image:url(th_${r[0]}.webp)"></div><div class="tx"><b>${r[1]}</b><span>${r[2]}</span></div><span class="go">입장</span></div>`).join('');
+const CAT=[['all','전체'],['word','낱말'],['quiz','퀴즈'],['board','보드']];
+let cat='all';
+function renderTabs(){$('tabs').innerHTML=CAT.map(c=>`<button class="btn3d tab ${cat===c[0]?'on':''}" onclick="tapFx(event);cat='${c[0]}';renderTabs();renderGrid()">${c[1]}</button>`).join('')}
+function renderGrid(){$('grid').innerHTML=G.filter(g=>cat==='all'||g[2]===cat).map((g,i)=>`<div class="card btn3d" style="animation-delay:${.05*i}s" onclick="tapFx(event);this.classList.remove('sel');void this.offsetWidth;this.classList.add('sel');toast('${g[1]}<br><small style=font-size:13px>방 만들기 화면으로</small>')"><div class="pic"><i style="background-image:url(th_${g[0]}.webp);animation-delay:-${i*1.3}s"></i></div><b>${g[1]}</b><span>${g[3]}</span></div>`).join('')}
+renderTabs();renderGrid();
+function go(id){const cur=document.querySelector('.scr:not(.off-r):not(.off-l)');const nx=$(id);if(cur===nx)return;
+  if(id==='pick'){cur.classList.add('off-l');nx.classList.remove('off-r');renderGrid()}else{cur.classList.add('off-r');nx.classList.remove('off-l')}}
+function tapFx(e){const b=e.currentTarget,r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,i=document.createElement('i');i.className='ripple';i.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px`;b.appendChild(i);setTimeout(()=>i.remove(),600);
+  b.classList.add('press');setTimeout(()=>b.classList.remove('press'),110);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}click()}
+let ac;function click(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(660,ac.currentTime);o.frequency.exponentialRampToValueAtTime(330,ac.currentTime+.08);g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.1);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.11)}catch(_){}}
+function toast(t){const e=$('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1100)}
+/* ---------- 배경 움직임 ---------- */
+const LANT=[[322,959],[405,1009],[500,989],[689,949],[785,1069],[892,939],[960,1094],[1095,864],[1128,1074],[1305,1074],[1310,834],[136,1530],[358,1520],[1262,1540],[1472,1545]];
+let style='A',parts=[],sky=new Image();sky.src='fx_skylantern.png';
+function setStyle(s){style=s;$('app').className='s'+s;$('bgpic').src='bg_'+s+'.webp';
+  document.querySelectorAll('#styler button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  $('glows').innerHTML=s==='A'?LANT.map((p,i)=>`<i class="glow" style="left:${p[0]/1555*100}%;top:${p[1]/2644*100}%;animation-delay:-${(i*.37)%3}s;animation-duration:${2.4+(i%4)*.5}s"></i>`).join(''):'';
+  $('bgfx').innerHTML=s==='B'?'<div class="beam"></div><div class="beam" style="animation-delay:-4.5s;opacity:.7"></div>':s==='C'?'<div class="neonpulse"></div><div class="scan"></div>':'';
+  parts=[];}
+document.querySelectorAll('#styler button').forEach(b=>b.onclick=e=>{tapFx(e);setStyle(b.dataset.s)});
+const cv=$('fx'),cx=cv.getContext('2d');let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+function spawn(){const d=devicePixelRatio;
+  if(style==='A'){ if(Math.random()<.5) parts.push({k:'fly',x:Math.random()*W,y:H*(.45+Math.random()*.5),vx:(Math.random()-.5)*.3*d,vy:-(.1+Math.random()*.3)*d,r:(1+Math.random()*1.8)*d,t:0,life:300+Math.random()*300});
+    else if(Math.random()<.06) parts.push({k:'sky',x:Math.random()*W,y:H*(.55+Math.random()*.2),vx:(Math.random()-.5)*.15*d,vy:-(.25+Math.random()*.25)*d,s:(.25+Math.random()*.35)*d,t:0,life:1400});}
+  else if(style==='B'){ parts.push({k:'dust',x:Math.random()*W,y:Math.random()*H,vx:(.05+Math.random()*.2)*d,vy:(Math.random()-.3)*.15*d,r:(.8+Math.random()*1.6)*d,t:0,life:400+Math.random()*400}); }
+  else { if(Math.random()<.6) parts.push({k:'spark',x:Math.random()*W,y:H*(.6+Math.random()*.4),vx:0,vy:-(.2+Math.random()*.5)*d,r:(.8+Math.random()*1.4)*d,t:0,life:250+Math.random()*250,c:Math.random()<.5?'255,79,216':'58,224,255'}); }}
+function loop(){cx.clearRect(0,0,W,H);if(parts.length<(style==='B'?70:60))spawn();
+  for(const p of parts){p.t++;p.x+=p.vx+Math.sin(p.t/40)*.15;p.y+=p.vy;const f=Math.min(1,p.t/60,(p.life-p.t)/60);
+    if(p.k==='sky'){if(sky.complete){cx.globalAlpha=f*.9;const w=sky.width*p.s,h=sky.height*p.s;cx.drawImage(sky,p.x-w/2,p.y-h/2,w,h)}}
+    else{const c=p.k==='fly'?'255,210,120':p.k==='dust'?'255,240,200':p.c;const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,`rgba(${c},${.9*f*(.6+.4*Math.sin(p.t/9))})`);g.addColorStop(1,`rgba(${c},0)`);cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,7);cx.fill()}}
+  cx.globalAlpha=1;parts=parts.filter(p=>p.t<p.life&&p.y>-50);requestAnimationFrame(loop)}
+setStyle(new URLSearchParams(location.search).get('s')||'A');loop();
+</script>
+</body>
+</html>
