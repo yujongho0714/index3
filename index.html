@@ -20030,6 +20030,17 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .wgo-h{display:flex;justify-content:space-between;width:100%}
 #online-ov .cl2-tag[style*="#f4f4f0"]{color:#222;text-shadow:none}
 #online-ov .rz.still *{animation-delay:0s!important;animation-duration:0s!important}#online-ov .rz.still .rz-rays{animation:rzRay 30s linear infinite!important}
+
+/* v237 결과 화면 진행 캐릭터 */
+#online-ov .rz-mine{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-top:-6px}
+#online-ov .rz-host{width:108px;height:150px;position:relative;flex:none}
+#online-ov .rz-host img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 4px 0 rgba(0,40,70,.35))}
+#online-ov .rz-host::after{content:'';position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(0,30,60,.35);z-index:-1}
+#online-ov .rz-host.slump img{animation:rzSlump 2.4s ease-in-out infinite}
+@keyframes rzSlump{50%{transform:translateY(2px) scaleY(.975)}}
+#online-ov .rz-say{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:14px}
+#online-ov .rz-line{position:relative;padding:6px 11px;border-radius:10px;background:#fff;color:#0b4a6e;font:400 14px 'Do Hyeon';box-shadow:0 3px 0 #0a5f8c;white-space:nowrap}
+#online-ov .rz-line::before{content:'';position:absolute;left:-7px;bottom:9px;border:6px solid transparent;border-right:8px solid #fff;border-left:0}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26010,7 +26021,7 @@ document.addEventListener('pointerdown', e => {
                 <div class="rz-rays"></div>
                 <div class="rz-head"><img class="rz-gic" src="${esc((GAMES[d.game] || {}).ic || '')}" alt=""><span>${esc((GAMES[d.game] || {}).nm || '')} 결과</span></div>
                 <img class="rz-banner" src="${A}${win ? 'rb_victory' : 'rb_goodgame'}.png" alt="${win ? '우승' : '수고했어요'}">
-                ${myRank ? `<div class="rz-my">내 순위 <b>${myRank}등</b></div>` : ''}
+                ${myRank ? `<div class="rz-mine"><div class="rz-host"><img src="assets/arcade/host/host_${myRank === 1 ? 'cheer' : myRank <= 3 && rows.length > 2 ? 'idle' : 'sad'}.webp" alt=""></div><div class="rz-say"><div class="rz-my">내 순위 <b>${myRank}등</b></div><span class="rz-line">${myRank === 1 ? '1등이다! 정말 잘했어' : myRank <= 3 && rows.length > 2 ? '아깝다, 거의 다 왔어' : '괜찮아, 다음 판에 이기자'}</span></div></div>` : ''}
                 <div class="rz-stage">${pod}</div>
                 <div class="rz-list">${list}</div>
                 ${rw ? `<div class="rz-rw"><img src="${A}md_coins.png" alt=""><span>골드 <b class="rz-cnt" data-v="${rw.gold}">0</b></span><span>경험치 <b class="rz-cnt" data-v="${rw.exp}">0</b></span></div>` : ''}
@@ -26029,6 +26040,16 @@ document.addEventListener('pointerdown', e => {
             document.querySelectorAll('.rz-cnt').forEach(e => roll(e, 1100));
             const box = document.querySelector('.rz');
             if(win && W.fxPop && !still) for(let i = 0; i < 5; i++) setTimeout(() => W.fxPop(box, 'victory', 12 + Math.random() * 76, 6 + Math.random() * 30), 300 + i * 420);
+            /* 진행 캐릭터: 순위에 따라 환호·점프 / 대기 / 실망 */
+            const hi = document.querySelector('.rz-host img');
+            if(hi){ const H = 'assets/arcade/host/host_', mood = myRank === 1 ? 'win' : (myRank <= 3 && rows.length > 2) ? 'mid' : 'lose';
+                ['idle','cheer','sad','jump'].forEach(n => { const im = new Image(); im.src = H + n + '.webp'; });
+                const seq = mood === 'win' ? ['cheer','jump'] : mood === 'mid' ? ['idle','cheer'] : ['sad'];
+                const pop = (big) => { try{ hi.animate(big ? [{ transform: 'scale(1.12,.86) translateY(6px)' }, { transform: 'scale(.94,1.08) translateY(-10px)', offset: .45 }, { transform: 'none' }] : [{ transform: 'scale(1.06,.94)' }, { transform: 'none' }], { duration: big ? 420 : 300, easing: 'cubic-bezier(.2,1.4,.4,1)' }); }catch(_){} };
+                if(!still) try{ hi.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: 200, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }); }catch(_){}
+                clearInterval(W._rzHostT); let k = 0;
+                if(seq.length > 1) W._rzHostT = setInterval(() => { if(!document.body.contains(hi)){ clearInterval(W._rzHostT); return; } k = (k + 1) % seq.length; hi.src = H + seq[k] + '.webp'; pop(seq[k] === 'jump'); }, mood === 'win' ? 650 : 1400);
+                else hi.parentNode.classList.add('slump'); }
             setTimeout(() => { try{ W.sfx('coin'); }catch(e){} }, 1200);
             W.fit && W.fit();
         }catch(e){ console.warn('result', e); }
