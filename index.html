@@ -19808,6 +19808,76 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgQ .q-row{display:flex;justify-content:space-between;align-items:center;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px;color:#d6ecff}
 #online-ov .wgQ .q-row b{font:400 14px 'Black Han Sans';color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
 #online-ov .wgQ .q-wide{width:100%}
+/* ===== [v233] 게임 고르기 · 방 만들기 · 대기실도 큐플레이식 ===== */
+html.wgQP #online-ov :is(.wgp,.wg-a){--q1:#0b4a6e;--q2:#1d82b8;--q3:#3aa9dc;background:radial-gradient(120% 60% at 50% 0%,#18b4ea,#0598cf 60%)!important;color:#fff;font-family:'Do Hyeon','Black Han Sans',sans-serif;position:relative;overflow:hidden}
+html.wgQP #online-ov :is(.wgp,.wg-a)::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px);animation:qbg 18s linear infinite;pointer-events:none;z-index:0}
+html.wgQP #online-ov :is(.wgp,.wg-a)>*{position:relative;z-index:1}
+html.wgQP #online-ov :is(.wgp-bg,.wga-roombg){display:none!important}
+/* 테두리 그림 걷어내기 */
+html.wgQP #online-ov :is(.wgp,.wg-a) :is(.wgb-head,.wgb-ib,.wgp-tile,.wgp-feat,.wga-head,.wga-back,.wga-ib,.wga-go,.wga-sub,.wga-seg button,.wga-step,.wga-step button,.wga-tog,.wga-opt,.wg-in,.wga-seat,.wga-chat,.wga-chat-row button,.wga-bots button,.wgq-hero,.wga-chips span,.wga-tag){border-image:none!important;border:0!important;filter:none!important}
+/* 글씨 테두리 */
+html.wgQP #online-ov :is(.wgp,.wg-a) :is(.wga-ttl,.wgb-head h1,.wga-go,.wgp-tile b,.wgp-feat b,.wga-bots button,.wgp-sec h2,.wgp-sec b){text-shadow:-2px 0 0 #0b3a5a,2px 0 0 #0b3a5a,0 -2px 0 #0b3a5a,0 2px 0 #0b3a5a,-1.5px -1.5px 0 #0b3a5a,1.5px 1.5px 0 #0b3a5a,-1.5px 1.5px 0 #0b3a5a,1.5px -1.5px 0 #0b3a5a!important;color:#fff!important}
+/* 머리줄 */
+html.wgQP #online-ov :is(.wgp .wgb-head,.wg-a .wga-head){margin:8px 8px 4px!important;padding:8px 10px!important;border-radius:14px!important;background:var(--q2)!important;box-shadow:inset 0 0 0 3px var(--q3),inset 0 0 0 6px var(--q1),0 0 0 3px var(--q1),0 4px 0 3px #07324c!important}
+html.wgQP #online-ov :is(.wgp .wgb-ib,.wg-a .wga-back,.wg-a .wga-ib){height:34px!important;min-width:40px;padding:0 10px!important;border-radius:9px!important;background:linear-gradient(#ffe25a,#ffc400)!important;color:#3a2a00!important;font-family:'Black Han Sans','Do Hyeon',sans-serif!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #fff7c0,0 0 0 2px #b38600,0 3px 0 2px #8a6600!important}
+html.wgQP #online-ov :is(.wgp .wgb-ib,.wg-a .wga-back,.wg-a .wga-ib):active{transform:translateY(3px)!important;box-shadow:inset 0 0 0 2px #fff7c0,0 0 0 2px #b38600!important}
+html.wgQP #online-ov .wg-a .wga-ttl small,html.wgQP #online-ov .wg-a .wga-head small{color:#d6f3ff!important;text-shadow:none!important}
+/* 게임 고르기 */
+html.wgQP #online-ov .wgp .wgp-sec{margin:14px 12px 8px!important;padding:6px 12px;border-radius:9px 9px 4px 4px;background:#1d6eb0;box-shadow:inset 0 -3px 0 #0e4a80,0 0 0 2px #fff;width:fit-content}
+html.wgQP #online-ov .wgp .wgp-sec *{color:#fff!important}
+html.wgQP #online-ov .wgp :is(.wgp-tile,.wgp-feat){border-radius:12px!important;background:#51718f!important;box-shadow:inset 0 0 0 2px #8eb2d1,0 0 0 2px #2a4560,0 4px 0 2px #2a4560!important;color:#fff!important;animation:qpop .45s cubic-bezier(.2,1.4,.4,1) backwards;transition:transform .08s,box-shadow .08s,filter .15s}
+html.wgQP #online-ov .wgp .wgp-feat{background:linear-gradient(#2c8fd0,#1a6aa8)!important;box-shadow:inset 0 0 0 2px #9fd8ff,0 0 0 2px #0b3a6a,0 4px 0 2px #08294c!important}
+html.wgQP #online-ov .wgp .wgp-kkt{background:linear-gradient(#4fcc1f,#36a80e)!important;box-shadow:inset 0 0 0 2px #d8ffbe,0 0 0 2px #1f6a08,0 4px 0 2px #164f05!important}
+html.wgQP #online-ov .wgp :is(.wgp-tile,.wgp-feat):active{transform:translateY(4px)!important;box-shadow:inset 0 0 0 2px #8eb2d1,0 0 0 2px #2a4560!important}
+html.wgQP #online-ov .wgp :is(.wgp-tile,.wgp-feat) img{border-radius:8px;background:#d9f2ff;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #2a6a99}
+html.wgQP #online-ov .wgp :is(.wgp-tile,.wgp-feat) small,html.wgQP #online-ov .wgp :is(.wgp-tile,.wgp-feat) span{color:#e3f2ff!important;text-shadow:none!important}
+html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(1){animation-delay:.03s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(2){animation-delay:.06s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(3){animation-delay:.09s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(4){animation-delay:.12s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(5){animation-delay:.15s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(6){animation-delay:.18s}html.wgQP #online-ov .wgp .wgp-grid>*:nth-child(n+7){animation-delay:.21s}
+/* 방 만들기 */
+html.wgQP #online-ov .wg-a .wga-body{margin:4px 8px;padding:12px 12px 14px!important;border-radius:14px;background:var(--q2);box-shadow:inset 0 0 0 3px var(--q3),inset 0 0 0 6px var(--q1),0 0 0 3px var(--q1),0 4px 0 3px #07324c}
+html.wgQP #online-ov .wg-a .wg-lbl{color:#fff!important;font-family:'Black Han Sans','Do Hyeon',sans-serif;text-shadow:0 2px 0 #0b3a5a}
+html.wgQP #online-ov .wg-a .wgq-hero{border-radius:10px!important;background:#2f6496!important;box-shadow:inset 0 0 0 2px #6ea0cf!important}
+html.wgQP #online-ov .wg-a .wgq-hero *{color:#fff}
+html.wgQP #online-ov .wg-a .wgq-hero small{color:#d6ecff!important}
+html.wgQP #online-ov .wg-a .wg-in{border-radius:8px!important;background:#fff!important;color:#1a3a5a!important;box-shadow:inset 0 2px 0 #c0d8ea,0 0 0 2px #0b4a7a!important;font-family:'Do Hyeon',sans-serif}
+html.wgQP #online-ov .wg-a :is(.wga-seg button,.wga-opt,.wga-step){border-radius:9px!important;background:#bfe6f7!important;color:#1a6a99!important;box-shadow:inset 0 -3px 0 #8fcbe6,0 0 0 2px #2a6a99!important;font-family:'Black Han Sans','Do Hyeon',sans-serif;text-shadow:none!important}
+html.wgQP #online-ov .wg-a :is(.wga-seg button.sel,.wga-seg button.on,.wga-opt.sel,.wga-opt.on){background:linear-gradient(#5fd2ff,#1aa7ec 55%,#0a86cf)!important;color:#fff!important;box-shadow:inset 0 0 0 2px #b9ecff,0 0 0 2px #0b4a7a,0 3px 0 2px #08385e!important;text-shadow:0 1px 0 #0b3a5a!important}
+html.wgQP #online-ov .wg-a .wga-step button{background:linear-gradient(#5fd2ff,#0a86cf)!important;color:#fff!important;border-radius:7px!important;box-shadow:0 2px 0 #08385e!important}
+html.wgQP #online-ov .wg-a .wga-step b{color:#1a3a5a!important}
+html.wgQP #online-ov .wg-a .wga-tog{border-radius:9px!important;background:#2f6496!important;color:#fff!important;box-shadow:inset 0 0 0 2px #6ea0cf!important;padding:0 12px!important}
+/* 큰 버튼 */
+html.wgQP #online-ov .wg-a .wga-go{height:56px!important;border-radius:11px!important;background:linear-gradient(#8ff05a,#4fcc1f 55%,#36a80e)!important;box-shadow:inset 0 0 0 2px #d8ffbe,0 0 0 3px #1f6a08,0 5px 0 3px #164f05!important;font-family:'Black Han Sans','Do Hyeon',sans-serif!important;font-size:22px!important;animation:qmk 2.4s ease-in-out infinite}
+html.wgQP #online-ov .wg-a .wga-go.dim{background:linear-gradient(#a9b9c8,#7d8fa0)!important;box-shadow:inset 0 0 0 2px #dfe8f0,0 0 0 3px #4a5a6a,0 5px 0 3px #3a4a5a!important;animation:none}
+html.wgQP #online-ov .wg-a .wga-go:active{transform:translateY(5px)!important;box-shadow:inset 0 0 0 2px #d8ffbe,0 0 0 3px #1f6a08!important}
+html.wgQP #online-ov .wg-a .wga-foot{background:none!important;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)!important}
+/* 대기실: 방 정보 칩 */
+html.wgQP #online-ov .wg-a .wga-chips span{border-radius:6px!important;background:#3d5670!important;color:#fff!important;box-shadow:inset 0 0 0 1px #2a4058!important}
+html.wgQP #online-ov .wg-a .wga-chips span.k{background:#5ed13a!important;box-shadow:inset 0 -2px 0 #3a9a1f!important}
+/* 대기실 자리: 큐플레이 자리 칸 */
+html.wgQP #online-ov .wg-a .wga-seats{margin:6px 8px!important;padding:8px!important;border-radius:14px;background:#51718f;box-shadow:inset 0 0 0 2px #8eb2d1,0 0 0 3px #2a4560,0 4px 0 3px #1d3247}
+html.wgQP #online-ov .wg-a .wga-seat{border-radius:9px!important;background:linear-gradient(#d9f2ff,#9fd6f2)!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #2a6a99!important;color:#1a3a5a!important;animation:qseat .4s backwards}
+html.wgQP #online-ov .wg-a .wga-seat.me{background:linear-gradient(#fff6c0,#ffd84a)!important;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #b38600!important}
+html.wgQP #online-ov .wg-a .wga-seat.ready{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #3ac00f,0 0 10px rgba(80,220,40,.8)!important}
+html.wgQP #online-ov .wg-a .wga-seat.empty{background:#6f879e!important;box-shadow:inset 0 0 0 2px #8ea5bb,inset 0 -3px 0 #4f667c!important;color:transparent!important;font-size:0!important}
+html.wgQP #online-ov .wg-a .wga-seat.empty::after{content:'EMPTY';font:900 11px/1 Arial,sans-serif;color:#5a7088;background:#c8d4df;border-radius:50%;padding:12px 7px;box-shadow:inset 0 0 0 1px #9fb0c0}
+html.wgQP #online-ov .wg-a .wga-seat :is(.wga-nm,b,.wga-tag){color:#1a3a5a!important;text-shadow:none!important}
+html.wgQP #online-ov .wg-a .wga-seat .wga-tag{border-radius:5px!important;background:#fff!important;box-shadow:inset 0 -2px 0 #c0d8ea!important}
+html.wgQP #online-ov .wg-a .wga-floor{background:rgba(10,60,100,.35)!important}
+html.wgQP #online-ov .wg-a .wga-fig img{animation:qbreathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+/* 대기실 채팅: 큐플레이 아래 채팅판 */
+html.wgQP #online-ov .wg-a .wga-chat{margin:8px 8px 0!important;border-radius:12px!important;background:#2f6496!important;box-shadow:inset 0 0 0 3px #4a7fb5,0 0 0 3px var(--q1),0 4px 0 3px #07324c!important}
+html.wgQP #online-ov .wg-a .wga-chat-log{color:#fff!important}
+html.wgQP #online-ov .wg-a .wga-chat-log .sys{color:#ffe25a!important}
+html.wgQP #online-ov .wg-a .wga-chat-row .wg-in{border-radius:6px!important}
+html.wgQP #online-ov .wg-a .wga-chat-row button{border-radius:8px!important;background:linear-gradient(#5fd2ff,#0a86cf)!important;color:#fff!important;box-shadow:inset 0 0 0 2px #b9ecff,0 3px 0 #08385e!important;font-family:'Black Han Sans','Do Hyeon',sans-serif!important;text-shadow:0 1px 0 #0b3a5a!important}
+/* 봇 추가 */
+html.wgQP #online-ov .wg-a .wga-bots{color:#fff!important}
+html.wgQP #online-ov .wg-a .wga-bots button{border-radius:9px!important;background:linear-gradient(#4a8fd0,#2a68b0)!important;box-shadow:inset 0 0 0 2px #8ec0ef,0 0 0 2px #0b3a6a,0 3px 0 2px #08294c!important;font-family:'Black Han Sans','Do Hyeon',sans-serif!important}
+html.wgQP #online-ov .wg-a .wga-bots button:active{transform:translateY(3px)!important}
+html.wgQP #online-ov .wg-a input.wg-in,html.wgQP #online-ov .wg-a .wg-in{border-image:none!important;border:0!important;border-radius:8px!important;background:#fff!important;color:#1a3a5a!important;box-shadow:inset 0 2px 0 #c0d8ea,0 0 0 2px #0b4a7a!important;padding:0 12px!important}
+html.wgQP #online-ov .wgp .wgp-tile img.l2t,html.wgQP #online-ov .wgp .wgp-feat img.l2t{object-fit:cover;aspect-ratio:4/3;height:auto!important;width:72px!important;animation:l2kbq 7s ease-in-out infinite alternate}
+@keyframes l2kbq{from{object-position:40% 40%}to{object-position:60% 60%}}
+html.wgQP body #online-ov #online-content .wg-a input.wg-in{border-image:none!important;border:0!important;border-radius:8px!important;background:#fff!important;background-color:#fff!important;color:#1a3a5a!important;box-shadow:inset 0 2px 0 #c0d8ea,0 0 0 2px #0b4a7a!important;padding:0 12px!important;height:42px}
+html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!important;object-fit:cover;border-radius:8px;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #0b4a7a}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25667,6 +25737,38 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
         box.innerHTML = html;
         if(WG.avSrcRefresh) try{ WG.avSrcRefresh(); }catch(e){}
     };
+})();
+/* 게임 고르기 · 방 만들기 · 대기실도 큐플레이식 (v233) */
+document.documentElement.classList.add('wgQP');
+document.addEventListener('pointerdown', e => {
+    if(!document.documentElement.classList.contains('wgQP')) return;
+    const b = e.target.closest && e.target.closest('#online-ov :is(.wgp,.wg-a) :is(button,.wgp-tile,.wgp-feat)');
+    if(!b || b.closest('.wgQ')) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = document.createElement('i');
+    i.className = 'q-rip'; i.style.cssText = `position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:rgba(255,255,255,.55);pointer-events:none;animation:qrip .5s ease-out forwards;z-index:5;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${s}px;height:${s}px`;
+    if(getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.style.overflow = 'hidden'; b.appendChild(i); setTimeout(() => i.remove(), 600);
+    try{ window.WG.sfx('tap'); }catch(_){} try{ navigator.vibrate && navigator.vibrate(10); }catch(_){}
+}, true);
+/* 게임 고르기 카드에 제미나이 게임 그림 */
+(function(){
+    const W = window.WG; if(!W || !W.pickGame) return;
+    const TH = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
+    const _p = W.pickGame;
+    W.pickGame = function(){
+        const r = _p.apply(this, arguments);
+        try{ document.querySelectorAll('#online-ov .wgp :is(.wgp-tile,.wgp-feat)').forEach(t => {
+            const m = /gameSet\('([a-z0-9]+)'\)/.exec(t.getAttribute('onclick') || '') || (t.classList.contains('wgp-feat') && !t.classList.contains('wgp-kkt') ? [0, 'word'] : null);
+            const im = t.querySelector('img'); if(m && TH[m[1]] && im && !im.classList.contains('l2t')){ im.src = 'assets/l2/th_' + m[1] + '.webp'; im.classList.add('l2t'); }
+        }); }catch(e){}
+        return r;
+    };
+})();
+(function(){
+    const W = window.WG; if(!W || !W.renderQuizCreate) return;
+    const TH = { olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
+    const _q = W.renderQuizCreate;
+    W.renderQuizCreate = function(){ const r = _q.apply(this, arguments); try{ const k = W.qc && W.qc.game, im = document.querySelector('#online-ov .wgq-hero img'); if(im && TH[k]){ im.src = 'assets/l2/th_' + k + '.webp'; im.classList.add('l2h'); } }catch(e){} return r; };
 })();
 </script>
 </body></html>
