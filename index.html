@@ -21874,11 +21874,15 @@ window.OX_Q = [
         const humans = (d.seats || []).filter(id => !((d.players || {})[id] || {}).cpu).length;
         const played = rows[idx] ? (rows[idx].v || 0) > 0 || ok > 0 : false;
         let gold, exp;
-        if(N <= 1){ gold = 20 + ok * 2; exp = 40 + ok * 6; }
+        /* [v247] 경험치는 계급표 속도(1분에 2,400)에 맞춰 '한 시간 × 등수 배율' + 맞힌 수 */
+        const mins = Math.max(0.5, Math.min(10, ((d.endedAt || Date.now()) - (d.startedAt || Date.now())) / 60000));
+        const EPM = 2400;
+        if(N <= 1){ gold = 20 + ok * 2; exp = Math.round(mins * EPM * 0.8) + ok * 200; }
         else {
             gold = 30 + (place === 1 ? 80 + 20 * N : place === 2 ? 60 : place === 3 ? 40 : 20) + ok * 4;
-            exp = 50 + (place === 1 ? 130 : place === 2 ? 90 : place === 3 ? 70 : 50) + ok * 8;
-            if(!played){ gold = Math.round(gold * 0.4); exp = Math.round(exp * 0.5); }
+            const mult = place === 1 ? 1.4 : place === 2 ? 1.1 : place === 3 ? 0.9 : 0.7;
+            exp = Math.round(mins * EPM * mult) + ok * 200;
+            if(!played){ gold = Math.round(gold * 0.4); exp = Math.round(exp * 0.3); }
         }
         if(humans <= 1) gold = Math.round(gold * 0.5);
         return { gold, exp };
@@ -21974,7 +21978,7 @@ window.OX_Q = [
                     <div class="wgo-ch">${q.c.map((c, k) => `<button type="button" data-k="${k}" class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}" onclick="WG.olAns(${k})"><i>${k + 1}</i>${esc(c)}</button>`).join('')}</div>
                     <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
                 if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 12); }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 300); }
                     }
             }
             /* [v178] 칠판 보기를 바로 누르기 — 내가 고른 것 · 정답 표시 */
@@ -22106,7 +22110,7 @@ window.OX_Q = [
                     : (q.ns ? `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 넌센스${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="nsq">${esc(q.hint || '')}</div><div class="big">${esc(q.cho || '')}</div>` : `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 초성 맞히기${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="big">${esc(q.cho || '')}</div><small>힌트: ${esc(q.hint || '')}</small>`);
                 bt.classList.remove('in'); void bt.offsetWidth; bt.classList.add('in');
                 if(!reveal){ const i = $('wgg-in'); if(i){ i.value = ''; i.disabled = !!(pl[me] || {}).out; } }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(10, 15); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(10, 400); } }
             }
             const seats = d.seats || [];
             const cnt = $('wgg-cnt'); if(cnt) cnt.innerHTML = reveal ? `맞힌 사람 <b>${seats.filter(id => (pl[id] || {}).lr === 1).length}</b>명` : `제출 <b>${alive(d).filter(id => ba[id] != null).length}</b> / ${alive(d).length}`;
@@ -22388,7 +22392,7 @@ window.OX_Q = [
                     <p class="wgx-t">${esc(q.t || '')}</p>
                     ${reveal ? `<div class="wgx-ans ${q.a}">정답은 <b>${q.a === 'o' ? 'O' : 'X'}</b>${o.save ? ' · 모두 틀려서 아무도 탈락하지 않아요' : ''}</div>` : '<div class="wgo-tm"><i id="wgo-tm"></i></div>'}`;
                 if(!reveal){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(8, 12); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(8, 300); } }
             }
             const st = $('wgx-stage'); if(!st) return;
             st.classList.toggle('rev-o', reveal && q.a === 'o'); st.classList.toggle('rev-x', reveal && q.a === 'x');
@@ -24020,7 +24024,7 @@ window.OX_Q = [
                 box.innerHTML = `<div class="wgo-h"><span>문장 <b>${(o.i || 0) + 1}</b> / ${o.n}</span><span>꼭대기 <b>${TOP}</b>칸</span></div><p class="wgot-t" id="wgot-t"></p><div class="wgo-tm"><i id="wgot-tm"></i></div>`;
                 const inp = $('wgot-in');
                 if(inp && o.ph === 'q'){ inp.value = ''; inp.disabled = false; }
-                if(o.ph === 'r'){ const g = (o.gain || {})[me]; if(g){ WG.reward(5 + g.g * 3, 10 + g.g * 5); } if(inp) inp.disabled = true; }
+                if(o.ph === 'r'){ const g = (o.gain || {})[me]; if(g){ WG.reward(5 + g.g * 3, 150 + g.g * 75); } if(inp) inp.disabled = true; }
                 WG._otCdLast = -1;
             }
             /* 순위 표시 */
