@@ -19703,6 +19703,27 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgm2-cd.gone.mine .fr{border-color:#4fd0ff}
 #online-ov .wgm2-board.hit{animation:wgtShake .25s}
 .wgm2-th{margin:0 0 12px}.wgm2-th .wga-seg{display:flex}.wgm2-th .wga-seg button{flex:1;white-space:nowrap}
+#online-ov .wgm2-prev{display:grid;gap:3px;margin:10px auto 0;padding:8px;background:rgba(0,0,0,.25);border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,210,63,.35)}
+#online-ov .wgm2-prev i{aspect-ratio:3/4;border-radius:3px;background:radial-gradient(circle,#ffd23f 0 14%,transparent 16%),linear-gradient(#2f5fd0,#1b3a8f);box-shadow:inset 0 0 0 2px #fff}
+#online-ov .wgm2-prev i.o{background:linear-gradient(#fff,#e6ecff);box-shadow:inset 0 0 0 2px #ffd23f}
+#online-ov .wgm2-board[data-n="12"],#online-ov .wgm2-board[data-n="16"]{max-width:380px}
+#online-ov .wgm2-board[data-n="20"]{max-width:460px}
+/* [v229] 방법 영상 */
+.wgq-hero{position:relative}
+.wght-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border:0;border-radius:8px;background:linear-gradient(#ffd84a,#f29a00);color:#4a2a00;font:900 14px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 3px 0 #8a5300,0 0 0 2px #000;cursor:pointer;white-space:nowrap}
+.wght-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5300,0 0 0 2px #000}
+.wght-btn i{width:18px;height:18px;border-radius:50%;background:#4a2a00;position:relative;flex:none}
+.wght-btn i::after{content:'';position:absolute;left:7px;top:5px;border-left:7px solid #ffd84a;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.wgq-hero .wght-btn{position:absolute;right:10px;bottom:-14px}
+.wgb-head .wght-btn{margin-left:auto}
+#wght-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,8,20,.82)}
+#wght-ov .wght-box{display:flex;flex-direction:column;max-height:96vh;max-width:94vw;padding:8px;background:linear-gradient(#1d2b5a,#101a3a);border:3px solid #ffd23f;border-radius:12px;box-shadow:0 0 0 2px #000,0 10px 30px rgba(0,0,0,.7)}
+#wght-ov .wght-hd{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;color:#fff}
+#wght-ov .wght-hd b{font:900 20px 'Black Han Sans','Do Hyeon',sans-serif;color:#ffd23f}
+#wght-ov .wght-hd span{font-size:13px;color:#9fb6ff}
+#wght-ov .wght-hd button{margin-left:auto}
+#wght-ov video{display:block;height:calc(94vh - 64px);width:auto;max-width:100%;object-fit:contain;background:#000;border-radius:6px}
+#wght-ov .wght-x{margin-left:auto;width:36px;height:36px;border:0;border-radius:8px;background:linear-gradient(#3a4f8f,#22325f);color:#ffd23f;font:900 18px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #ffd23f;cursor:pointer}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23210,6 +23231,7 @@ window.OX_Q = [
         inEl.addEventListener('pointerup', end); inEl.addEventListener('pointercancel', () => { drag = null; svg.innerHTML = ''; });
     }
     /* 봇: 여러 방향을 시험해 보고 가장 좋은 샷 고르기 */
+    WG._alShot = (a, c, lv) => botShot(a, c, lv);
     function botShot(a, c, lv){
         const opp = c === 'b' ? 'w' : 'b', mine = [], theirs = [];
         a.s.forEach((p, i) => { if(p.out) return; (p.c === c ? mine : theirs).push(i); });
@@ -23390,6 +23412,7 @@ window.OX_Q = [
         const seen = WG._tzSeen;
         for(const k in w){
             const x = w[k]; if(!x) continue;
+            if(seen[k]) continue;   /* [v229] 맞힌·떨어진 단어는 다시 만들지 않음 (위에 남던 문제) */
             let el = sky.querySelector(`[data-k="${k}"]`);
             if(!el){ el = document.createElement('div'); el.dataset.k = k; el.className = 'wgt-w' + (x.g ? ' g' : '') + (x.b ? ' b' : ''); el.innerHTML = `<span>${esc(x.t)}</span>`; el.style.setProperty('--sw', (k.length % 3 - 1) * 1.5 + 'deg'); el.style.left = x.x + '%'; sky.appendChild(el); }
             if(x.by && !seen[k]){
@@ -23715,13 +23738,13 @@ window.OX_Q = [
     const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
-    const N_PAIR = 12, TURN_MS = 12000, SHOW_MS = 1100;
+    const SIZES = [12, 16, 20, 24], COLS = { 12: 4, 16: 4, 20: 5, 24: 6 }, N_PAIR = 12, TURN_MS = 12000, SHOW_MS = 1100;
     GAMES.mem = { nm: '같은그림찾기', ic: A + 'arc_cards.png', cat: 'board', ready: true, sub: '카드 두 장 뒤집어 짝 맞추기 · 2~4명' };
     /* 카드 그림 세트: 포켓몬 · 디지몬 · 오락실 캐릭터(아바타) */
     const DIGI = ['Agumon','Gabumon','Patamon','Tentomon','Palmon','Gomamon','Piyomon','Tailmon','Greymon','Garurumon','Angemon','V-mon','Guilmon','Terriermon','Renamon','Impmon','Gaomon','Lalamon','Wormmon','Hawkmon','Armadimon','Lopmon','Elecmon','Kabuterimon','Birdramon','Leomon','Numemon','Betamon','Floramon','Hagurumon','Lucemon','Plotmon','Tokomon','Koromon','Shoutmon','Monodramon','Falcomon','Kudamon','Coronamon','Lunamon','Kamemon','Penmon','Otamamon'];
     const THEMES = { poke: '포켓몬', digi: '디지몬', av: '내 캐릭터' };
     const pickN = (n, arr) => shuffle(arr).slice(0, n);
-    function makeFaces(th){
+    function makeFaces(th, N_PAIR){
         if(th === 'digi') return pickN(N_PAIR, DIGI).map(n => 'd:' + n);
         if(th === 'av'){ const I = (WG.AV && WG.AV.I) || [], out = [], used = {};
             for(let t = 0; out.length < N_PAIR && t < 400; t++){ const g = Math.random() < 0.5 ? 'm' : 'f';
@@ -23733,6 +23756,7 @@ window.OX_Q = [
         return pickN(N_PAIR, [...Array(386).keys()].map(i => i + 1)).map(n => 'p:' + n);
     }
     const AVC = {};
+    const parseBm = bm => { const [th, n] = String(bm || 'poke').split(':'); return { th: THEMES[th] ? th : 'poke', n: SIZES.includes(+n) ? +n : 24 }; };
     function faceHTML(f){
         f = String(f || '');
         if(f.startsWith('p:')) return `<img alt="" draggable="false" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${+f.slice(2)}.png">`;
@@ -23755,11 +23779,14 @@ window.OX_Q = [
         if(C.game !== 'mem') return;
         const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '차례가 되면 카드 두 장을 뒤집어요. 같은 그림이면 가져가고 한 번 더! 짝을 가장 많이 찾은 사람이 우승해요.';
         const row = document.querySelector('.wga-row2');
-        if(row){ row.innerHTML = `<div><div class="wg-lbl">카드</div><div class="wga-step"><b>12쌍</b></div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
-            const th = document.createElement('div'); th.className = 'wgm2-th'; th.innerHTML = `<div class="wg-lbl">카드 그림</div><div class="wga-seg">${Object.keys(THEMES).map(t => `<button type="button" class="${(C.th || 'poke') === t ? 'sel' : ''}" onclick="WG.qcSet('th','${t}')">${THEMES[t]}</button>`).join('')}</div>`; row.parentNode.insertBefore(th, row); }
+        if(row){ const N = SIZES.includes(C.sz) ? C.sz : 16, cols = COLS[N];
+            row.innerHTML = `<div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+            const th = document.createElement('div'); th.className = 'wgm2-th'; th.innerHTML = `<div class="wg-lbl">카드 그림</div><div class="wga-seg">${Object.keys(THEMES).map(t => `<button type="button" class="${(C.th || 'poke') === t ? 'sel' : ''}" onclick="WG.qcSet('th','${t}')">${THEMES[t]}</button>`).join('')}</div>`; row.parentNode.insertBefore(th, row);
+            const sz = document.createElement('div'); sz.className = 'wgm2-th'; sz.innerHTML = `<div class="wg-lbl">카드 수 <small style="opacity:.7">${N / 2}쌍 · ${cols}x${N / cols}</small></div><div class="wga-seg">${SIZES.map(n => `<button type="button" class="${N === n ? 'sel' : ''}" onclick="WG.qcSet('sz',${n})">${n}장</button>`).join('')}</div>
+                <div class="wgm2-prev" style="grid-template-columns:repeat(${cols},1fr);width:${cols * 30}px">${Array.from({ length: N }, (_, i) => `<i class="${i === 1 || i === N - 2 ? 'o' : ''}"></i>`).join('')}</div>`; row.parentNode.insertBefore(sz, row); }
     };
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
-    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mem'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">같은그림찾기</span><span>' + (THEMES[data.bm] || '포켓몬') + '</span><span>2~4명</span><span>12쌍</span>'; } };
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mem'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">같은그림찾기</span><span>' + THEMES[parseBm(data.bm).th] + '</span><span>' + parseBm(data.bm).n + '장</span><span>2~4명</span>'; } };
 
     const _qcGo = WG.qcGo;
     WG.qcGo = async function(){
@@ -23767,7 +23794,7 @@ window.OX_Q = [
         const t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
         if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
         try{ Sound.unlock(); }catch(e){}
-        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || '같은그림찾기', pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: 'mem', qn: null, bm: THEMES[C.th] ? C.th : 'poke' });
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || '같은그림찾기', pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: 'mem', qn: null, bm: (THEMES[C.th] ? C.th : 'poke') + ':' + (SIZES.includes(C.sz) ? C.sz : 16) });
     };
     /* 판 상태: mm = { c: '3,7,...'(카드 그림 번호), got: {칸: 주인}, up: [열린 칸], turn, n, dl, at } */
     GM.mem = {
@@ -23775,9 +23802,9 @@ window.OX_Q = [
         start: async function(d){
             const ord = (d.order || []).slice(0, 4);
             if(ord.length < 2) return toast('같은그림찾기는 2명부터 해요 (봇도 돼요)');
-            const cards = shuffle([...Array(N_PAIR).keys()].flatMap(k => [k, k]));
+            const B = parseBm(d.bm), cards = shuffle([...Array(B.n / 2).keys()].flatMap(k => [k, k]));
             const now = srvNow();
-            const upd = { status: 'playing', seats: ord, mm: { f: makeFaces(d.bm).join('|'), c: cards.join(','), got: null, up: null, turn: ord[Math.floor(Math.random() * ord.length)], n: 0, at: now + 2000, dl: now + 2000 + TURN_MS, seen: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            const upd = { status: 'playing', seats: ord, mm: { f: makeFaces(B.th, B.n / 2).join('|'), c: cards.join(','), got: null, up: null, turn: ord[Math.floor(Math.random() * ord.length)], n: 0, at: now + 2000, dl: now + 2000 + TURN_MS, seen: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
             ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
@@ -23871,7 +23898,7 @@ window.OX_Q = [
         update: function(d){
             const m = d.mm || {}, pl = d.players || {}, me = Online.myId, bd = $('wgm2-board'); if(!bd) return;
             const C = String(m.c || '').split(',').map(Number), F = String(m.f || '').split('|'), got = m.got || {}, up = m.up || [];
-            if(bd.dataset.c !== m.c){ bd.dataset.c = m.c;
+            if(bd.dataset.c !== m.c){ bd.dataset.c = m.c; bd.style.gridTemplateColumns = `repeat(${COLS[C.length] || 6},1fr)`; bd.dataset.n = C.length;
                 bd.innerHTML = C.map((k, i) => `<button type="button" class="wgm2-cd" data-i="${i}" aria-label="카드 ${i + 1}"><span class="in"><span class="bk"></span><span class="fr">${faceHTML(F[k])}</span></span></button>`).join(''); paintAv(bd); }
             bd.querySelectorAll('.wgm2-cd').forEach(b => { const i = +b.dataset.i, own = got['c' + i];
                 b.classList.toggle('open', own != null || up.includes(i)); b.classList.toggle('mine', own === me); b.classList.toggle('gone', own != null); });
@@ -25421,5 +25448,33 @@ window.OX_Q = [
 })();
 /* 랭킹에 내 모습 미리 올려 두기 (처음 한 번) */
 setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) return; const db = await fbReady(); if(!db) return; const me = WG.me ? WG.me(nm) : {}; await db.ref('ranking/' + WG.rkKey(nm)).update({ n: nm, av: WG._avNew, ad: me.ad || 'desk_blue', ab: me.ab || '' }); }catch(e){} }, 9000);
+
+/* ===== [v229] 게임 방법 영상: 방 만들기 화면에 「방법 영상」 버튼 ===== */
+(function(){
+    if(!window.WG) return;
+    const WG = window.WG, $ = id => document.getElementById(id);
+    const HAS = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
+    const NM = k => ((window.WG_GAMES || {})[k] || {}).nm || '';
+    WG.howto = function(k){
+        if(!HAS[k]) return;
+        let ov = $('wght-ov'); if(ov) ov.remove();
+        ov = document.createElement('div'); ov.id = 'wght-ov';
+        ov.innerHTML = `<div class="wght-box pxbox"><div class="wght-hd"><b>${NM(k)}</b><span>게임 방법</span><button type="button" class="wght-x" aria-label="닫기" onclick="WG.howtoClose()">X</button></div>
+            <video src="assets/howto/howto_${k}.mp4" controls autoplay playsinline preload="auto"></video></div>`;
+        ov.onclick = e => { if(e.target === ov) WG.howtoClose(); };
+        document.body.appendChild(ov);
+        try{ Sound.unlock(); }catch(e){}
+    };
+    WG.howtoClose = function(){ const ov = $('wght-ov'); if(!ov) return; const v = ov.querySelector('video'); if(v) v.pause(); ov.remove(); };
+    const btn = k => `<button type="button" class="wght-btn" onclick="event.stopPropagation();WG.howto('${k}')"><i></i>방법 영상</button>`;
+    const _q = WG.renderQuizCreate;
+    if(_q) WG.renderQuizCreate = function(){ const r = _q.apply(this, arguments); const k = WG.qc && WG.qc.game, h = document.querySelector('.wgq-hero');
+        if(h && HAS[k] && !h.querySelector('.wght-btn')) h.insertAdjacentHTML('beforeend', btn(k)); return r; };
+    const _c = WG.renderCreate;
+    if(_c) WG.renderCreate = function(){ const r = _c.apply(this, arguments);
+        if(WG.cr && WG.cr.game === 'word'){ const h = document.querySelector('#online-content .wgb-head') || document.querySelector('#online-content header');
+            if(h && !h.querySelector('.wght-btn')) h.insertAdjacentHTML('beforeend', btn('word')); }
+        return r; };
+})();
 </script>
 </body></html>
