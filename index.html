@@ -11431,9 +11431,10 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                     let gained = 40;   // 한 단어 40점 (미션은 배수) + [2026-12-09] 족보 보너스
 
                     const pl = (room.players || {})[myId];
+                    if(pl && pl.cpu) gained = { hard: 30, normal: 20, easy: 10 }[pl.lv] || 20;   // [v222] 봇은 고수 30 · 보통 20 · 쉬움 10
                     // [2026-12-09 족보] 스트레이트 · 투페어 · 풀하우스 · 잭팟 · 스피드 토스
                     let _rules = [], _extra = 0;
-                    if(pl && room.bonus !== false){
+                    if(pl && !pl.cpu && room.bonus !== false){
                         const prevW = (room.recent || []).slice(-1)[0] || '';
                         const hist = (pl.h || []).slice(-2), seq = [...hist, v];
                         const jong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && (c % 28) !== 0; };
@@ -20158,10 +20159,9 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
         if(srvNow() < (d.pauseUntil || 0)){ clearTimeout(this._cpuWait); this._cpuWait = setTimeout(() => { try{ Online.cpuDrive(); }catch(e){} }, Math.max(80, (d.pauseUntil || 0) - srvNow() + 80)); return; }
         const tk = onlineTurnKey(d); if(this._cpuTk === tk) return; this._cpuTk = tk;
         const lv = p.lv || 'normal';
-        const delay = lv === 'easy' ? 3000 + Math.random() * 4000 : lv === 'hard' ? 900 + Math.random() * 1100 : 1800 + Math.random() * 2200;
+        const delay = lv === 'easy' ? 2500 + Math.random() * 2000 : lv === 'hard' ? 800 + Math.random() * 1000 : 1500 + Math.random() * 1500;   /* [v222] 늦어도 5초 안에 */
         setTimeout(async () => {
             const d2 = this.lastData; if(!d2 || d2.status !== 'playing' || onlineTurnKey(d2) !== tk) return;
-            if(lv === 'easy' && Math.random() < 0.05) return;   // 쉬운 봇은 아주 가끔 못 찾고 시간 초과
             const lc = d2.lastChar, cho = onlineChoMode(d2.mode);
             const pool = cho ? WordIdx.byCho(lc) : WordIdx.follow(lc);
             const used = new Set([...(d2.used || []), ...(d2.recent || [])]);
