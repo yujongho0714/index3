@@ -20056,6 +20056,26 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .cl2-bn{position:absolute;left:50%;top:-48%;z-index:8;transform:translateX(-50%);font:400 20px/1 'Black Han Sans','Do Hyeon',sans-serif;font-style:normal;color:#ffe25a;-webkit-text-stroke:1.5px #5a3000;paint-order:stroke;text-shadow:0 2px 0 #5a3000;white-space:nowrap;animation:clBn 1.6s ease-out both;pointer-events:none}
 @keyframes clBn{0%{opacity:0;transform:translate(-50%,14px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
 #online-ov .mk em.bn{font-style:normal;margin-left:3px;color:#ffe25a;-webkit-text-stroke:1px #5a3000;paint-order:stroke}
+
+/* v245 이름 앞 계급 · 프로필 캐릭터 */
+#online-ov .wgrk{display:inline-flex;align-items:center;position:relative;vertical-align:middle;height:1.5em;margin-right:.22em;font-style:normal;flex:none;line-height:1}
+#online-ov .wgrk img{height:100%;width:auto;image-rendering:pixelated}
+#online-ov .wgrk b{position:absolute;right:-.25em;bottom:-.2em;min-width:1.05em;padding:0 .12em;border-radius:.5em;background:#1b1446;color:#ffe25a;font:400 .58em/1.3 'Black Han Sans','Do Hyeon',sans-serif;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+#online-ov .wgrk:not(:has(img)){height:auto}
+#online-ov .wgrk:not(:has(img)) b{position:static;font-size:.75em;padding:0 .3em}
+.wgpf .pav{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.wgpf .pav-fig{position:relative;flex:none;width:124px;height:140px;border-radius:10px;overflow:hidden;background:linear-gradient(#2b2260,#16123a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);display:flex;align-items:flex-end;justify-content:center}
+.wgpf .pav-bg{position:absolute;inset:0;background:center/cover no-repeat}
+.wgpf .pav-im{position:relative;z-index:1;width:100%;height:auto;margin-bottom:14px}
+.wgpf .pav-dk{position:absolute;z-index:2;left:0;right:0;bottom:0;height:30px;background:center bottom/100% auto no-repeat}
+.wgpf .pav-ld{font-size:12px;opacity:.75;padding:10px;text-align:center;align-self:center}
+.wgpf .pav-eq{flex:1;display:grid;grid-template-columns:1fr;gap:4px;align-content:start;max-height:150px;overflow:auto}
+.wgpf .pe{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 3px;border-radius:8px;background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 var(--gc)}
+.wgpf .pe .ic{width:30px;height:30px;flex:none;border-radius:6px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wgpf .pe .ic img{max-width:100%;max-height:100%}
+.wgpf .pe .t{display:flex;flex-direction:column;min-width:0}
+.wgpf .pe small{font-size:10px;color:var(--gc);opacity:.95}
+.wgpf .pe b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22167,7 +22187,7 @@ window.OX_Q = [
         const cell = (k, line) => `<div class="pc"><img src="${GAMES[k].ic}" alt=""><div class="t"><b>${GAMES[k].nm}</b><span>${line}</span></div></div>`;
         const s = k => g[k] || {};
         const box = document.querySelector('.wgpf'); if(!box) return;
-        box.innerHTML = `<div class="ptop">${badge ? `<img class="rk" src="${esc(badge)}" alt="">` : ''}<div class="t"><b>${esc(name)}</b><div>${lv}계급 · 월드 보스 누적 데미지 <em>${(s('wb').dmg || 0).toLocaleString()}</em></div></div></div>
+        box.innerHTML = `<div class="pav" id="wgpf-av"><div class="pav-fig"><span class="pav-ld">캐릭터 불러오는 중</span></div><div class="pav-eq"></div></div><div class="ptop">${badge ? `<img class="rk" src="${esc(badge)}" alt="">` : ''}<div class="t"><b>${esc(name)}</b><div>${lv}계급 · 월드 보스 누적 데미지 <em>${(s('wb').dmg || 0).toLocaleString()}</em></div></div></div>
             <div class="pg">
                 <div class="pc w"><img src="${GAMES.word.ic}" alt=""><div class="t"><b>끝말잇기 대전</b><span><em>${r.w || 0}</em>승 <em>${r.d || 0}</em>무 <em>${r.l || 0}</em>패 · 승률 ${pct}%</span></div></div>
                 ${cell('olla', `우승 <em>${s('olla').w || 0}</em> · 최고 <em>${s('olla').best || 0}</em>층 · ${s('olla').p || 0}판`)}
@@ -22180,6 +22200,24 @@ window.OX_Q = [
                 ${window.WG_GAMES.alkkagi ? cell('alkkagi', `<em>${s('alkkagi').w || 0}</em>승 · ${s('alkkagi').p || 0}판`) : ''}
                 ${window.WG_GAMES.cards ? cell('cards', `<em>${s('cards').w || 0}</em>승 · ${s('cards').p || 0}판`) : ''}
             </div>`;
+        WG.profAvatar(name, r).catch(e => console.warn(e));
+    };
+
+    /* [v245] 프로필: 그 사람 캐릭터와 끼고 있는 것 */
+    WG.profAvatar = async function(name, r){
+        const box = $('wgpf-av'); if(!box || !WG.AV) return;
+        let v = null; try{ const db = await fbReady(); if(db) v = (await db.ref('avatar3/' + WG.rkKey(name)).get()).val(); }catch(e){}
+        if(name === WG.myName() && WG.avState) try{ const st = WG.avState(); if(st && st.eq) v = { g: st.g, eq: st.eq }; }catch(e){}
+        const fig = box.querySelector('.pav-fig'), list = box.querySelector('.pav-eq'); if(!fig) return;
+        if(!v || !v.eq){ fig.innerHTML = r && r.av ? `<img class="pav-im" src="${esc(WG.avSrc ? WG.avSrc(r.av) : r.av)}" alt="">` : '<span class="pav-ld">꾸민 캐릭터가 없어요</span>'; list.innerHTML = ''; return; }
+        const g = v.g || 'm', eq = v.eq || {}, BY = WG.AV.BY, GR = WG.AV.GR;
+        try{ const c = await WG.avCompose({ g, eq }); fig.innerHTML = `${eq.bg ? `<i class="pav-bg" style="background-image:url(${A}av/w/${esc(eq.bg)}.webp)"></i>` : ''}<img class="pav-im" src="${c.toDataURL('image/png')}" alt="">${r && r.ad ? `<i class="pav-dk" style="background-image:url(${A}av/w/${esc(r.ad)}.webp)"></i>` : ''}`; }
+        catch(e){ fig.innerHTML = '<span class="pav-ld">캐릭터를 못 그렸어요</span>'; }
+        const NM = { hair: '헤어', cloth: '옷', face: '성형', hat: '머리띠', glasses: '안경', deco: '얼굴', nose: '코', bg: '배경', desk: '데스크' };
+        const ids = Object.keys(NM).map(k => [k, eq[k]]).filter(([k, id]) => id && BY[id]);
+        if(r && r.ad && BY[r.ad] && !ids.some(x => x[0] === 'desk')) ids.push(['desk', r.ad]);
+        list.innerHTML = ids.map(([k, id]) => { const it = BY[id], gr = GR[it.g] || ['', 0, '#fff']; return `<div class="pe" style="--gc:${gr[2]}"><span class="ic"><img data-pic="${esc(id)}" alt=""></span><span class="t"><small>${NM[k]} · ${gr[0]}</small><b>${esc(it.nm)}</b></span></div>`; }).join('') || '<div class="pav-ld">기본 차림</div>';
+        for(const [k, id] of ids){ try{ const src = await WG.avIcon(id, BY[id].only || g); const im = list.querySelector(`img[data-pic="${CSS.escape(id)}"]`); if(im && src) im.src = src; }catch(e){} }
     };
 
     /* ======================= 방 설정 화면: OX · 오목 ======================= */
@@ -24717,6 +24755,7 @@ window.OX_Q = [
     const BY = {}; I.forEach(it => { BY[it.id] = it; it.raid = 0; it.price = GR[it.g][1]; it.sell = Math.round(it.price * 0.3); });
     const DL = {"desk_blue":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_throne":{"tag":[0.1382,0.2141,0.7247,0.1141],"sc":[0.2342,0.4244,0.5327,0.3436],"ar":1.2154},"desk_neon":{"tag":[0.135,0.209,0.73,0.1218],"sc":[0.23,0.4128,0.5401,0.3564],"ar":1.2154},"desk_candy":{"tag":[0.1403,0.2154,0.7205,0.1141],"sc":[0.2342,0.4231,0.5327,0.3462],"ar":1.2154},"desk_korean":{"tag":[0.1414,0.2167,0.7184,0.109],"sc":[0.2373,0.4282,0.5264,0.3359],"ar":1.2154},"desk_ice":{"tag":[0.1403,0.2128,0.7205,0.1167],"sc":[0.2331,0.4231,0.5348,0.3462],"ar":1.2154},"desk_pirate":{"tag":[0.1382,0.2115,0.7247,0.1179],"sc":[0.2289,0.4192,0.5422,0.3513],"ar":1.2154},"desk_gold":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_pink":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_black":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_mint":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_red":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_purple":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154}};
     WG.AV = { I, BY, SLOTS, GR, DL };
+    WG.avIcon = (id, g) => icon(id, g);   /* [v245] 다른 사람 장비 아이콘 */
 
     /* ---------- 내 상태 ---------- */
     const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0' };
@@ -24886,8 +24925,8 @@ window.OX_Q = [
     WG.shopClose = function(){ const o = $('wgav-shop'); if(o) o.remove(); WG.avRefresh(); };
     const ICON_BOX = { hair: [36, 0, 220, 230], hat: [36, 0, 220, 230], glasses: [76, 70, 140, 110], deco: [66, 80, 160, 140], ear: [46, 90, 200, 160], face: [76, 70, 140, 110], brow: [76, 60, 140, 110], mouth: [86, 110, 120, 90], cloth: [0, 150, 292, 288], col: [36, 0, 220, 230], back: [0, 0, 292, 330] };
     /* [v208] 아이콘: 그 부품만 잘라서 (머리는 앞·뒤 같이, 성형은 얼굴만) */
-    async function icon(id){
-        const it = BY[id], g = S.g;
+    async function icon(id, gOver){
+        const it = BY[id], g = gOver || S.g;
         if(it && it.q){   /* [v217] 종이인형 아이콘 */
             if(it.slot !== 'qface') return WG.QP.icon(it.q, id.slice(3));
             const key = 'qic_' + id; if(IMG[key]) return IMG[key];
@@ -26168,6 +26207,35 @@ document.addEventListener('pointerdown', e => {
         if(Game.missionBanner){ const mb = Game.missionBanner.bind(Game);
             Game.missionBanner = function(n){ if(!WG.wcBanner(`<b>MISSION CLEAR</b><span>+${n * 100}</span>`, 'wcb-ms', 1500)) return mb(n); }; }
     }, 300);
+})();
+
+/* ===== [v245] 어느 게임이든 이름 앞에 계급 (이름 글자를 찾아 계급 그림 + 숫자를 붙임) ===== */
+(function(){
+    if(!window.WG || typeof Online === 'undefined') return;
+    const $ = id => document.getElementById(id);
+    const SKIP = 'input,textarea,button,.wgrk,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf';
+    function badge(p){
+        let src = p.rankBadge || ''; if(!src){ try{ src = getRankImageSrc(p.rankLevel || 1) || ''; }catch(e){} }
+        const i = document.createElement('i'); i.className = 'wgrk'; i.title = (p.rankLevel || 1) + '계급';
+        i.innerHTML = `${src ? `<img src="${src.replace(/"/g, '&quot;')}" alt="">` : ''}<b>${p.rankLevel || 1}</b>`; return i;
+    }
+    function pass(){
+        const ov = $('online-ov'), root = $('online-content'); if(!ov || !root || getComputedStyle(ov).display === 'none') return;
+        const d = Online.lastData; if(!d || !d.players) return;
+        const by = {}; Object.values(d.players).forEach(p => { if(p && p.name && p.rankLevel != null) by[String(p.name).trim()] = p; });
+        if(d.spec) Object.values(d.spec).forEach(p => { if(p && p.name && !by[p.name]) by[String(p.name).trim()] = p; });
+        if(!Object.keys(by).length) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+            const t = n.nodeValue.trim(); if(!t || !by[t]) return NodeFilter.FILTER_SKIP;
+            const el = n.parentElement; if(!el || el.closest(SKIP)) return NodeFilter.FILTER_SKIP;
+            const prev = n.previousSibling; if(prev && prev.classList && prev.classList.contains('wgrk')) return NodeFilter.FILTER_SKIP;
+            return NodeFilter.FILTER_ACCEPT; } });
+        const hits = []; let n; while((n = w.nextNode())) hits.push(n);
+        hits.forEach(t => { t.parentNode.insertBefore(badge(by[t.nodeValue.trim()]), t); });
+    }
+    let q = 0; const kick = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ pass(); }catch(e){} }); };
+    new MutationObserver(kick).observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(kick, 1000);
 })();
 </script>
 </body></html>
