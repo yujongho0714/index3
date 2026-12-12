@@ -19645,6 +19645,9 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 @keyframes wgtShake{0%,100%{transform:none}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
 #online-ov .wgt-p.bump b{display:inline-block;animation:wgtBump .35s}
 @keyframes wgtBump{50%{transform:scale(1.6);color:#fff}}
+/* [v224] 종이인형은 머리가 그림 아래쪽에 있어서 바구니 속에 묻힘 → 위로 올림 */
+#online-ov .wgo-bw .wgo-av.qpav{bottom:52%;width:66%;left:17%}
+#online-ov .wgot-av .qpav,#online-ov .wgx-av.qpav{object-position:50% 100%}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -19741,7 +19744,7 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
     };
     WG.avHTML = function(p, cls){
         if(p && p.cpu){ const k = String(p.name || p.id || ''), m = k.match(/\d/); let n = m ? (+m[0] - 1) : [...k].reduce((a, c) => a + c.charCodeAt(0), 0); return `<img class="wg-av wg-botimg ${cls || ''}" src="assets/arcade/bot${(n % 3 + 3) % 3 + 1}.webp" alt="">`; }   /* [v189] 제미나이 로봇 그림 */
-        if(p && p.av) return `<img class="wg-av ${cls || ''}" src="${esc(WG.avSrc ? WG.avSrc(p.av) : p.av)}" data-av="${esc(p.av)}" alt="">`;
+        if(p && p.av) return `<img class="wg-av ${cls || ''}" src="${esc(WG.avSrc ? WG.avSrc(p.av) : p.av)}" data-av="${esc(p.av)}" alt="">`.replace('class="wg-av ', String(p.av).slice(0, 3) === 'qp:' ? 'class="wg-av qpav ' : 'class="wg-av ');
         if(p && p.rankBadge) return `<img class="wg-av wg-av-rank ${cls || ''}" src="${esc(p.rankBadge)}" alt="">`;
         return `<div class="wg-av wg-av-empty ${cls || ''}"></div>`;
     };
@@ -23800,8 +23803,10 @@ window.OX_Q = [
     const parse = av => { try{ const [G, m, eq] = JSON.parse(av.slice(3)); if(G !== 'M' && G !== 'F') return null; return { G, m: +m || 1, eq: eq || {} }; }catch(e){ return null; } };
     const fallback = G => FB[G] || (FB[G] = WG.avBust({ g: G === 'F' ? 'f' : 'm', eq: {} }, 146).then(c => c.toDataURL('image/png')).catch(() => TRANSP));
     function paint(av, url){
+        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av) im.classList.add('qpav'); });
         RES[av] = url;
-        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av) im.src = url; });
+        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av){ im.src = url; im.removeAttribute('srcset'); } });
+        document.querySelectorAll('[data-h]').forEach(e => { if(e.dataset.h && e.dataset.h.includes('data-av=')) e.dataset.h = ''; });   /* 바구니처럼 html을 기억해 두는 곳은 다시 그리게 */
         WG._avImgDrop && WG._avImgDrop(av);
     }
     function kick(av){
