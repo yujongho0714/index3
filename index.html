@@ -20033,6 +20033,21 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 
 
 
+
+/* v243 끝말잇기: 판정·점수 안 겹치게 · 차례 띠/SPEED UP/MISSION 은 시간 막대 자리 */
+#online-ov.wc8 .mw-gs{top:calc(4% + 34px)!important;font-size:26px!important;animation:mwGs2 1.5s forwards!important}
+@keyframes mwGs2{0%{transform:translateX(-30%);opacity:0}30%,70%{transform:translateX(0);opacity:1}100%{transform:translateY(-8px);opacity:0}}
+#online-ov.wc8 .wg-pop-score{display:none!important}
+#cine-turn.wc-slot{margin-top:-20px}
+#cine-turn.wc-slot span{font-size:21px;padding:4px 26px}
+#online-ov .wc-bn{position:absolute;left:0;right:0;z-index:56;margin-top:-20px;display:flex;justify-content:center;align-items:center;gap:8px;padding:4px 0;pointer-events:none;animation:cineTurn 1.5s cubic-bezier(.3,.9,.3,1) forwards}
+#online-ov .wc-bn b,#online-ov .wc-bn span{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-weight:400}
+#online-ov .wc-bn b{font-size:21px;letter-spacing:1px}
+#online-ov .wc-bn span{font-size:15px;color:#fff}
+#online-ov .wc-bn.wcb-spd{background:linear-gradient(90deg,rgba(120,0,20,0),rgba(150,10,30,.94) 18%,rgba(150,10,30,.94) 82%,rgba(120,0,20,0))}
+#online-ov .wc-bn.wcb-spd b{color:#ffe25a;text-shadow:0 2px 0 #4a0010}
+#online-ov .wc-bn.wcb-ms{background:linear-gradient(90deg,rgba(0,70,40,0),rgba(0,110,60,.94) 18%,rgba(0,110,60,.94) 82%,rgba(0,70,40,0))}
+#online-ov .wc-bn.wcb-ms b{color:#c8ffda;text-shadow:0 2px 0 #00301a}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25594,6 +25609,7 @@ window.OX_Q = [
         const p = (d.players || {})[cur] || {}, me = cur === Online.myId;
         let b = $('cine-turn'); if(!b){ b = document.createElement('div'); b.id = 'cine-turn'; ov.appendChild(b); }
         b.className = me ? 'me' : ''; b.innerHTML = `<span>${me ? '내 차례!' : (String(p.name || '').replace(/[&<>]/g, '') + ' 차례')}</span>`;
+        WG.wcTopSlot && WG.wcTopSlot(b);   /* [v243] 단어판·뜻·판정을 가리지 않게 '누구 차례' 줄 자리에 */
         void b.offsetWidth; b.classList.add('go'); if(!first) sfx(me ? 'ding' : 'tap');
     }, 150);
 
@@ -26110,6 +26126,34 @@ document.addEventListener('pointerdown', e => {
         };
     }
     addEventListener('resize', () => { const d = Online && Online.lastData; if(d && d.status === 'playing' && (d.game === 'olla' || d.game === 'ot')) try{ GM[d.game].update(d); }catch(e){} });
+})();
+
+/* ===== [v243] 끝말잇기: 차례 띠 · SPEED UP · MISSION CLEAR 는 시간 막대 자리에 차례로 (단어·뜻·판정을 안 가림) ===== */
+(function(){
+    if(!window.WG) return;
+    const $ = id => document.getElementById(id);
+    const onWc = () => { const ov = $('online-ov'); return ov && ov.classList.contains('wc8') && getComputedStyle(ov).display !== 'none' ? ov : null; };
+    WG.wcTopSlot = function(el){
+        try{ const ov = $('online-ov'), t = $('wc-tm'); if(!ov || !t || !t.offsetParent){ el.style.top = ''; el.classList.remove('wc-slot'); return; }
+            const z = parseFloat(getComputedStyle(ov).zoom) || 1, a = ov.getBoundingClientRect(), b = t.getBoundingClientRect();
+            el.style.top = ((b.top + b.height / 2 - a.top) / z) + 'px'; el.classList.add('wc-slot'); }catch(e){}
+    };
+    let busyTill = 0;
+    WG.wcBanner = function(html, cls, ms){
+        const ov = onWc(); if(!ov) return false;
+        const now = Date.now(), turn = $('cine-turn'), tb = turn && turn.classList.contains('go') ? now + 900 : now;
+        const at = Math.max(now, busyTill, tb); busyTill = at + ms;
+        setTimeout(() => { const o = onWc(); if(!o) return; const b = document.createElement('div'); b.className = 'wc-bn ' + cls; b.innerHTML = html; b.style.animationDuration = ms + 'ms';
+            o.appendChild(b); WG.wcTopSlot(b); try{ WG.sfx('swoosh'); }catch(e){} setTimeout(() => b.remove(), ms); }, at - now);
+        return true;
+    };
+    const hook = setInterval(() => {
+        if(typeof Game === 'undefined' || !Game.speedBanner || Game._spdWrap) return; Game._spdWrap = 1; clearInterval(hook);
+        const sp = Game.speedBanner.bind(Game);
+        Game.speedBanner = function(lim, s){ if(!WG.wcBanner(`<b>SPEED UP</b><span>${lim}초 · x${(+s).toFixed(2)}</span>`, 'wcb-spd', 1500)) return sp(lim, s); };
+        if(Game.missionBanner){ const mb = Game.missionBanner.bind(Game);
+            Game.missionBanner = function(n){ if(!WG.wcBanner(`<b>MISSION CLEAR</b><span>+${n * 100}</span>`, 'wcb-ms', 1500)) return mb(n); }; }
+    }, 300);
 })();
 </script>
 </body></html>
