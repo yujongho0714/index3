@@ -19724,6 +19724,98 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #wght-ov .wght-hd button{margin-left:auto}
 #wght-ov video{display:block;height:calc(94vh - 64px);width:auto;max-width:100%;object-fit:contain;background:#000;border-radius:6px}
 #wght-ov .wght-x{margin-left:auto;width:36px;height:36px;border:0;border-radius:8px;background:linear-gradient(#3a4f8f,#22325f);color:#ffd23f;font:900 18px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #ffd23f;cursor:pointer}
+/* ===== [v231] 새 로비 (한옥 야시장) ===== */
+#online-ov .wg-b.wgL2{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0b0d24;--l2gold:#e2b04a;--l2wood1:#6d4019;--l2wood2:#45260d;--l2ink:#24130a;--l2tx:#ffe9b0}
+#online-ov .wgL2>*:not(.l2-bg){position:relative;z-index:1}
+#online-ov .wgL2 .l2-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#online-ov .wgL2 .l2-img{position:absolute;left:50%;top:50%;width:max(100%,calc(100% * 0 + 100vh * 1555 / 2644));aspect-ratio:1555/2644;min-height:100%;transform:translate(-50%,-50%) scale(1.05);animation:l2drift 26s ease-in-out infinite alternate}
+#online-ov .wgL2 .l2-img img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes l2drift{from{transform:translate(-50%,-50%) scale(1.05)}to{transform:translate(-51.5%,-49%) scale(1.1)}}
+#online-ov .wgL2 .l2-glow{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,190,90,.85),rgba(255,140,40,.25) 45%,transparent 70%);mix-blend-mode:screen;animation:l2flick 3s ease-in-out infinite}
+@keyframes l2flick{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}70%{opacity:.7}}
+#online-ov .wgL2 .l2-shade{position:absolute;inset:0;background:linear-gradient(rgba(8,10,36,.55),rgba(8,10,36,.1) 24%,rgba(8,10,36,.15) 60%,rgba(10,6,16,.82))}
+#online-ov .wgL2 .l2-fx{position:absolute;inset:0;width:100%;height:100%}
+/* 버튼 공통 눌림 */
+#online-ov .wgL2 button,#online-ov .wgL2 .wgb-room{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .07s,box-shadow .07s,filter .2s}
+#online-ov .wgL2 .l2-rip{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:rgba(255,255,255,.5);pointer-events:none;animation:l2rip .55s ease-out forwards;z-index:5}
+@keyframes l2rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 머리 */
+#online-ov .wgL2 .wgb-head{margin:8px 12px 4px;padding:8px 10px 8px 14px;border-radius:14px;background:linear-gradient(var(--l2wood1),var(--l2wood2));box-shadow:inset 0 0 0 2px var(--l2gold),inset 0 0 0 5px #5a3415,0 5px 0 var(--l2ink),0 9px 18px rgba(0,0,0,.5);border:0}
+#online-ov .wgL2 .wgb-head h1{color:var(--l2tx);text-shadow:0 3px 0 var(--l2ink);font-family:'Black Han Sans','Do Hyeon',sans-serif;letter-spacing:1px}
+#online-ov .wgL2 .wgb-head .wgb-on{color:#ffd88a}
+#online-ov .wgL2 .wgb-head .wgb-ib{background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #c9922f,0 4px 0 #1d0f05}
+#online-ov .wgL2 .wgb-head .wgb-ib:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05}
+/* 분류 */
+#online-ov .wgL2 .wgb-tabs{padding:6px 12px 4px;gap:6px}
+#online-ov .wgL2 .wgb-tab{border:0;border-radius:12px;background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);box-shadow:inset 0 0 0 2px #8a5a20,0 4px 0 #1d0f05;font-family:'Black Han Sans','Do Hyeon',sans-serif}
+#online-ov .wgL2 .wgb-tab.sel{background:linear-gradient(#ffe48a,#d88a12);color:#4a2a00;box-shadow:0 4px 0 #8a5300,inset 0 2px 0 rgba(255,255,255,.6)}
+#online-ov .wgL2 .wgb-tab:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0f05}
+/* 방 목록 */
+#online-ov .wgL2 .wgb-grid{grid-template-columns:1fr;gap:10px;padding:8px 12px 12px}
+#online-ov .wgL2 .wgb-room{min-height:0;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto;column-gap:10px;padding:8px;border:0;border-radius:14px;background:linear-gradient(var(--l2wood1),var(--l2wood2));color:var(--l2tx);box-shadow:inset 0 0 0 2px #d9a441,0 5px 0 var(--l2ink),0 10px 16px rgba(0,0,0,.45);animation:l2pop .5s backwards}
+#online-ov .wgL2 .wgb-room:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px #d9a441,0 1px 0 var(--l2ink)}
+@keyframes l2pop{from{opacity:0;transform:translateY(22px) scale(.92)}}
+#online-ov .wgL2 .l2-th{grid-row:1/4;grid-column:1;border-radius:10px;background-size:120%;background-position:50% 45%;box-shadow:inset 0 0 0 2px var(--l2ink);min-height:74px;animation:l2kb 8s ease-in-out infinite alternate}
+@keyframes l2kb{from{background-size:112%;background-position:40% 40%}to{background-size:134%;background-position:60% 55%}}
+#online-ov .wgL2 .wgb-room-top,#online-ov .wgL2 .wgb-room-mid,#online-ov .wgL2 .wgb-room-bot{grid-column:2;background:none;padding:0}
+#online-ov .wgL2 .wgb-room-top{order:0}
+#online-ov .wgL2 .wgb-no{color:#ffd88a}
+#online-ov .wgL2 .wgb-room-mid{display:none}
+#online-ov .wgL2 .wgb-title{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:17px;color:#fff3d0}
+#online-ov .wgL2 .wgb-meta{color:#f3d9a0}
+#online-ov .wgL2 .wgb-meta b{color:#ffe48a}
+#online-ov .wgL2 .l2-seats{grid-column:2;display:flex;gap:4px;margin-top:5px}
+#online-ov .wgL2 .l2-seats i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px #8a5a20}
+#online-ov .wgL2 .l2-seats i.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83f 50%,#c47f00);box-shadow:0 0 6px rgba(255,200,60,.8)}
+#online-ov .wgL2 .wgb-empty{grid-column:1/-1;margin:18px 10px;padding:22px 14px;border-radius:16px;background:rgba(20,12,40,.6);box-shadow:inset 0 0 0 2px rgba(226,176,74,.6);color:var(--l2tx);text-align:center}
+/* 아래: 버튼 + 내 캐릭터 */
+#online-ov .wgL2 .l2-foot{display:flex;align-items:flex-end;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom) + 10px)}
+#online-ov .wgL2 .wgb-act{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none}
+#online-ov .wgL2 .wgb-big{height:58px;border:0;border-radius:16px;font-size:18px;background:linear-gradient(#5a6fc0,#2f4590);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:0 6px 0 #1a2550,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)}
+#online-ov .wgL2 .wgb-big.o{grid-column:1/-1;order:-1;height:66px;font-size:24px;background:linear-gradient(#ffe48a,#f3b52a 55%,#d88a12);color:#4a2a00;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 0 #8a5300,0 12px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7);animation:l2pulse 2.2s ease-in-out infinite}
+#online-ov .wgL2 .wgb-big.o::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:250% 100%;animation:l2shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes l2pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+@keyframes l2shine{0%,55%{background-position:150% 0}100%{background-position:-60% 0}}
+#online-ov .wgL2 .wgb-big.solo{background:linear-gradient(#5fc38a,#2a8a55);box-shadow:0 6px 0 #145233,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)}
+#online-ov .wgL2 .wgb-big:active{transform:translateY(5px);box-shadow:0 1px 0 #1a2550,inset 0 2px 0 rgba(255,255,255,.3)}
+#online-ov .wgL2 .wgb-big.o:active{box-shadow:0 2px 0 #8a5300}
+#online-ov .wgL2 .l2-dock{width:36%;max-width:170px;flex:none;display:flex;flex-direction:column;align-items:center;position:relative}
+#online-ov .wgL2 .l2-side{position:absolute;left:-2px;top:0;display:flex;flex-direction:column;gap:6px;z-index:2}
+#online-ov .wgL2 .l2-mini{width:46px;height:30px;padding:0;border:0;border-radius:9px;font:400 12px 'Black Han Sans','Do Hyeon',sans-serif;background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);box-shadow:inset 0 0 0 2px #c9922f,0 3px 0 #1d0f05}
+#online-ov .wgL2 .l2-mini:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05}
+#online-ov .wgL2 .l2-me{width:100%;aspect-ratio:242/272;max-height:150px;padding:0;border:0;background:none;display:flex;justify-content:flex-end;align-items:flex-end}
+#online-ov .wgL2 .l2-av{display:block;width:78%;height:100%;transform-origin:50% 100%;animation:l2breathe 3.4s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+#online-ov .wgL2 .l2-av .wgav-mini{background:none!important;border-radius:0}
+#online-ov .wgL2 .l2-av img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+@keyframes l2breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
+#online-ov .wgL2 .l2-me::after{content:'';position:absolute;left:28%;right:4%;bottom:-4px;height:12px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
+#online-ov .wgL2 .l2-tag{margin-top:4px;display:flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;border:0;border-radius:12px;background:linear-gradient(var(--l2wood1),var(--l2wood2));color:var(--l2tx);box-shadow:inset 0 0 0 2px var(--l2gold),0 4px 0 var(--l2ink);max-width:100%}
+#online-ov .wgL2 .l2-tag img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+#online-ov .wgL2 .l2-tag span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#online-ov .wgL2 .l2-tag b{font:400 14px 'Black Han Sans','Do Hyeon',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+#online-ov .wgL2 .l2-tag small{font-size:11px;color:#ffd88a;white-space:nowrap}
+#online-ov .wgL2 .l2-tag:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--l2gold),0 1px 0 var(--l2ink)}
+/* 새 로비: 옛 픽셀 테두리 지우기 */
+#online-ov .wgL2 :is(.wgb-room,.wgb-tab,.wgb-big,.wgb-ib,.wgb-head,.l2-mini){border-image:none!important;border:0!important;filter:none!important}
+#online-ov .wgL2 .wgb-room::before,#online-ov .wgL2 .wgb-room::after{display:none!important}
+#online-ov .wgL2 .wgb-room{background:linear-gradient(var(--l2wood1),var(--l2wood2))!important;box-shadow:inset 0 0 0 2px #d9a441,0 5px 0 var(--l2ink),0 10px 16px rgba(0,0,0,.45)!important;padding:8px!important;min-height:0!important;overflow:hidden!important}
+#online-ov .wgL2 .wgb-room:active{transform:translateY(4px)!important;box-shadow:inset 0 0 0 2px #d9a441,0 1px 0 var(--l2ink)!important}
+#online-ov .wgL2 .wgb-tab{background:linear-gradient(#5a3415,#3a210c)!important;color:var(--l2tx)!important;box-shadow:inset 0 0 0 2px #8a5a20,0 4px 0 #1d0f05!important;height:38px}
+#online-ov .wgL2 .wgb-tab.sel{background:linear-gradient(#ffe48a,#d88a12)!important;color:#4a2a00!important;box-shadow:0 4px 0 #8a5300,inset 0 2px 0 rgba(255,255,255,.6)!important}
+#online-ov .wgL2 .wgb-tab:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #1d0f05!important}
+#online-ov .wgL2 .wgb-big{background-clip:padding-box}
+#online-ov .wgL2 .wgb-big:active{transform:translateY(5px)!important}
+#online-ov .wgL2 .wgb-big{height:58px!important;font-size:18px!important;border-radius:16px!important;background:linear-gradient(#5a6fc0,#2f4590)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.4)!important;box-shadow:0 6px 0 #1a2550,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)!important;padding:0!important}
+#online-ov .wgL2 .wgb-big.o{height:66px!important;font-size:24px!important;background:linear-gradient(#ffe48a,#f3b52a 55%,#d88a12)!important;color:#4a2a00!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important;box-shadow:0 7px 0 #8a5300,0 12px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)!important}
+#online-ov .wgL2 .wgb-big.solo{background:linear-gradient(#5fc38a,#2a8a55)!important;box-shadow:0 6px 0 #145233,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)!important}
+#online-ov .wgL2 .wgb-big.d{background:linear-gradient(#7b5aa8,#4a3275)!important;box-shadow:0 6px 0 #2a1a48,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4)!important}
+#online-ov .wgL2 .wgb-big:active{transform:translateY(5px)!important;box-shadow:0 1px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)!important}
+#online-ov .wgL2 .wgb-act{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+#online-ov .wgL2 .wgb-big.o{grid-column:1/-1!important}
+#online-ov .wgL2 .wgb-big:not(.o){height:52px!important;font-size:15px!important;border-radius:14px!important}
+#online-ov .wgL2 .wgb-head .wgb-ib{background:linear-gradient(#5a3415,#3a210c)!important;color:var(--l2tx)!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #c9922f,0 4px 0 #1d0f05!important;text-shadow:none!important}
+#online-ov .wgL2 .wgb-head .wgb-ib:active{transform:translateY(3px)!important;box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05!important}
+#online-ov .wgL2 .wgb-head{border:0!important;padding:8px 10px 8px 14px!important;background:linear-gradient(var(--l2wood1),var(--l2wood2))!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25475,6 +25567,109 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
         if(WG.cr && WG.cr.game === 'word'){ const h = document.querySelector('#online-content .wgb-head') || document.querySelector('#online-content header');
             if(h && !h.querySelector('.wght-btn')) h.insertAdjacentHTML('beforeend', btn('word')); }
         return r; };
+})();
+
+/* ===== [v231] 새 로비: 한옥 야시장 배경(움직임) · 화면엔 방 목록만 · 오른쪽 아래 내 캐릭터와 계급 ===== */
+(function(){
+    if(!window.WG || typeof OnlineUI === 'undefined') return;
+    const WG = window.WG, $ = id => document.getElementById(id), A = 'assets/l2/';
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const TH = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
+    const thumb = g => A + 'th_' + (TH[g] ? g : 'word') + '.webp';
+    /* 배경 등불 자리 (그림 1555x2644 기준) */
+    const LANT = [[322,959],[405,1009],[500,989],[689,949],[785,1069],[892,939],[960,1094],[1095,864],[1128,1074],[1305,1074],[1310,834],[136,1530],[358,1520],[1262,1540],[1472,1545]];
+
+    /* ---------- 움직이는 배경 ---------- */
+    let raf = 0, parts = [], sky = new Image(); sky.src = A + 'fx_skylantern.png';
+    function bgHTML(){
+        return `<div class="l2-bg" aria-hidden="true"><div class="l2-img"><img src="${A}bg_A.webp" alt="">${LANT.map((p, i) => `<i class="l2-glow" style="left:${(p[0] / 1555 * 100).toFixed(2)}%;top:${(p[1] / 2644 * 100).toFixed(2)}%;animation-delay:-${((i * .37) % 3).toFixed(2)}s;animation-duration:${(2.4 + (i % 4) * .5).toFixed(1)}s"></i>`).join('')}</div><div class="l2-shade"></div><canvas class="l2-fx"></canvas></div>`;
+    }
+    function startFx(){
+        cancelAnimationFrame(raf); parts = [];
+        const cv = document.querySelector('.l2-fx'); if(!cv) return;
+        const cx = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1);
+        const rs = () => { cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; }; rs();
+        const loop = () => {
+            if(!cv.isConnected){ cancelAnimationFrame(raf); return; }
+            if(cv.width !== cv.clientWidth * d) rs();
+            const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
+            if(parts.length < 46){
+                if(Math.random() < .55) parts.push({ k: 0, x: Math.random() * W, y: H * (.35 + Math.random() * .6), vx: (Math.random() - .5) * .3 * d, vy: -(.1 + Math.random() * .3) * d, r: (1 + Math.random() * 1.6) * d, t: 0, life: 300 + Math.random() * 300 });
+                else if(Math.random() < .05) parts.push({ k: 1, x: Math.random() * W, y: H * (.5 + Math.random() * .25), vx: (Math.random() - .5) * .15 * d, vy: -(.22 + Math.random() * .22) * d, s: (.22 + Math.random() * .3) * d, t: 0, life: 1500 });
+            }
+            for(const p of parts){
+                p.t++; p.x += p.vx + Math.sin(p.t / 40) * .15; p.y += p.vy;
+                const f = Math.max(0, Math.min(1, p.t / 60, (p.life - p.t) / 60));
+                if(p.k === 1){ if(sky.complete && sky.naturalWidth){ cx.globalAlpha = f * .9; const w = sky.width * p.s, h = sky.height * p.s; cx.drawImage(sky, p.x - w / 2, p.y - h / 2, w, h); } }
+                else { const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, `rgba(255,210,120,${.9 * f * (.6 + .4 * Math.sin(p.t / 9))})`); g.addColorStop(1, 'rgba(255,210,120,0)'); cx.globalAlpha = 1; cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r * 4, 0, 7); cx.fill(); }
+            }
+            cx.globalAlpha = 1; parts = parts.filter(p => p.t < p.life && p.y > -60);
+            raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+    }
+
+    /* ---------- 누르는 느낌: 쑥 들어가고 빛이 퍼지고 소리·진동 ---------- */
+    function press(e){
+        const b = e.target.closest && e.target.closest('#online-ov .wgL2 button, #online-ov .wgL2 .wgb-room');
+        if(!b) return;
+        const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = document.createElement('i');
+        i.className = 'l2-rip'; i.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${s}px;height:${s}px`;
+        b.appendChild(i); setTimeout(() => i.remove(), 600);
+        try{ WG.sfx('tap'); }catch(_){} try{ navigator.vibrate && navigator.vibrate(10); }catch(_){}
+    }
+    document.addEventListener('pointerdown', press, true);
+
+    /* ---------- 로비 ---------- */
+    const _lobby = WG.renderLobby;
+    WG.renderLobby = function(){
+        const res = _lobby.apply(this, arguments);
+        try{ build(); }catch(e){ console.warn('lobby2', e); }
+        return res;
+    };
+    function build(){
+        const scr = document.querySelector('#online-content > .wg-scr.wg-b'); if(!scr || !document.getElementById('wg-rooms')) return;
+        scr.classList.add('wgL2');
+        if(!scr.querySelector('.l2-bg')) scr.insertAdjacentHTML('afterbegin', bgHTML());
+        const head = scr.querySelector('.wgb-head'); if(head) head.classList.add('l2-head');
+        /* 내 카드 → 오른쪽 아래 캐릭터 자리 */
+        const me = scr.querySelector('.wgb-me');
+        if(me && !scr.querySelector('.l2-dock')){
+            const name = WG.myName();
+            let rk = { level: 1, badge: '' }; try{ rk = myRankInfo(name); }catch(e){}
+            const dock = document.createElement('div'); dock.className = 'l2-dock';
+            dock.innerHTML = `<div class="l2-side"></div>
+                <button type="button" class="l2-me" aria-label="내 캐릭터 꾸미기"><span class="l2-av">${WG.meAvHTML ? WG.meAvHTML() : ''}</span></button>
+                <button type="button" class="l2-tag" aria-label="이름 바꾸기">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<span><b>${esc(name)}</b><small>${rk.level}계급<span id="wg-my-wl2"></span></small></span></button>`;
+            dock.querySelector('.l2-me').onclick = () => WG.shopOpen ? WG.shopOpen('bag') : null;
+            dock.querySelector('.l2-tag').onclick = () => { OnlineUI.W.role = 'lobby'; OnlineUI.wName(); };
+            const side = dock.querySelector('.l2-side');
+            me.querySelectorAll('.wgb-rank').forEach(b => { b.classList.add('l2-mini'); side.appendChild(b); });
+            me.style.display = 'none';
+            const act = scr.querySelector('.wgb-act');
+            const foot = document.createElement('div'); foot.className = 'l2-foot';
+            if(act){ act.parentNode.insertBefore(foot, act); foot.appendChild(act); }
+            else scr.appendChild(foot);
+            foot.appendChild(dock);
+            setTimeout(() => { const a = $('wg-my-wl'), b = $('wg-my-wl2'); if(a && b) b.textContent = a.textContent; }, 1500);
+        }
+        dress(); startFx();
+    }
+    /* 방 카드: 게임 그림 · 자리 표시 */
+    function dress(){
+        const box = document.querySelector('#online-ov .wgL2 #wg-rooms'); if(!box) return;
+        box.querySelectorAll('.wgb-room').forEach((el, i) => {
+            if(el.querySelector('.l2-th')) return;
+            const m = /tryJoin\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''), r = m && (WG.rooms || []).find(x => x.code === m[1]);
+            const g = (r && r.g) || 'word';
+            el.style.animationDelay = (i * .06) + 's';
+            el.insertAdjacentHTML('afterbegin', `<i class="l2-th" style="background-image:url(${thumb(g)})"></i>`);
+            if(r){ const n = Math.min(8, r.x || 0); el.insertAdjacentHTML('beforeend', `<span class="l2-seats">${Array.from({ length: n }, (_, k) => `<i class="${k < r.c ? 'on' : ''}"></i>`).join('')}</span>`); }
+        });
+        const em = box.querySelector('.wgb-empty'); if(em && !em.querySelector('.l2-empty')){ em.classList.add('l2-emptybox'); }
+    }
+    const _draw = WG.drawRooms;
+    WG.drawRooms = function(){ const r = _draw.apply(this, arguments); try{ dress(); }catch(e){} return r; };
 })();
 </script>
 </body></html>
