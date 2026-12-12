@@ -19625,6 +19625,26 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 /* [v219] 쿵쿵따 카드 */
 #online-ov .wgp .wgp-kkt{margin-top:10px;filter:hue-rotate(160deg) saturate(1.1)}
 #online-ov .wgp .wgp-kkt img{filter:hue-rotate(-160deg)}
+/* [v223] 원카드: 손패 위 '내 차례예요' */
+#online-ov #wgc-myturn{position:relative;z-index:5;align-self:center;margin:0 auto -6px;width:max-content;padding:7px 22px;border-radius:999px;
+  font-weight:900;font-size:20px;letter-spacing:1px;color:#fff;background:linear-gradient(#ffd84a,#f29a00);border:3px solid #6b3a00;
+  -webkit-text-stroke:1.5px #6b3a00;paint-order:stroke fill;box-shadow:0 4px 0 #6b3a00,0 0 18px rgba(255,210,60,.7);
+  opacity:0;transform:translateY(10px) scale(.8);transition:opacity .2s,transform .2s;pointer-events:none}
+#online-ov #wgc-myturn.on{opacity:1;transform:none;animation:wgcTurn 1.1s ease-in-out infinite}
+#online-ov #wgc-myturn.atk{background:linear-gradient(#ff7a6b,#d81f1f);border-color:#5a0000;-webkit-text-stroke-color:#5a0000;box-shadow:0 4px 0 #5a0000,0 0 18px rgba(255,80,60,.7)}
+@keyframes wgcTurn{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* [v223] 산성비: 맞힌 단어가 터짐 */
+#online-ov .wgt-w em{display:none!important}
+#online-ov .wgt-burst{position:absolute;width:150px;height:150px;margin:-50px 0 0 -40px;z-index:6;pointer-events:none;background:url(assets/arcade/fx_hitburst.webp) 0 0/800% 100% no-repeat;animation:wgtBurst .6s steps(7) forwards}
+#online-ov .wgt-burst.me{width:220px;height:220px;margin:-85px 0 0 -75px}
+#online-ov .wgt-burst.g{filter:hue-rotate(-55deg) saturate(1.4)}
+@keyframes wgtBurst{to{background-position:100% 0}}
+#online-ov .wgt-w.got span{animation:wgtPop .3s ease-out forwards!important}
+@keyframes wgtPop{0%{transform:scale(1)}40%{transform:scale(1.5);filter:brightness(2)}100%{transform:scale(.2);opacity:0}}
+#online-ov .wgt-sky.hitshake{animation:wgtShake .22s}
+@keyframes wgtShake{0%,100%{transform:none}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+#online-ov .wgt-p.bump b{display:inline-block;animation:wgtBump .35s}
+@keyframes wgtBump{50%{transform:scale(1.6);color:#fff}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22868,6 +22888,9 @@ window.OX_Q = [
         const o = d.oc || {}, el = $('wgc-info'); if(!el) return;
         if(d.status !== 'playing'){ el.textContent = o.win ? ((d.players || {})[o.win] || {}).name + ' 우승!' : '끝!'; return; }
         const s = Math.max(0, Math.ceil((o.dl - srvNow()) / 1000)), mine = o.turn === Online.myId;
+        { const hand = $('wgc-hand'); let bd = $('wgc-myturn');   /* [v223] 손패 카드 바로 위에 크게 */
+          if(hand && !bd){ bd = document.createElement('div'); bd.id = 'wgc-myturn'; hand.parentNode.insertBefore(bd, hand); }
+          if(bd){ const on = mine && srvNow() >= (o.at || 0); bd.textContent = o.atk > 0 ? '공격 받았어요!' : '내 차례예요'; if(bd.classList.contains('on') !== on){ bd.classList.toggle('on', on); } bd.classList.toggle('atk', on && o.atk > 0); } }
         const pre = srvNow() < (o.at || 0) ? '곧 시작해요 · ' : '';
         el.innerHTML = pre + (mine ? (o.atk > 0 ? `<b>공격 받는 중!</b> 공격 카드로 막거나 ${o.atk}장 먹기` : '<b>내 차례</b> · 낼 카드를 누르면 바로 내요') : esc(((d.players || {})[o.turn] || {}).name || '') + ' 차례') + ` · <span class="${s <= 5 ? 'low' : ''}">${s}초</span>`;
     };
@@ -23304,8 +23327,12 @@ window.OX_Q = [
             if(!el){ el = document.createElement('div'); el.dataset.k = k; el.className = 'wgt-w' + (x.g ? ' g' : '') + (x.b ? ' b' : ''); el.innerHTML = `<span>${esc(x.t)}</span>`; el.style.setProperty('--sw', (k.length % 3 - 1) * 1.5 + 'deg'); el.style.left = x.x + '%'; sky.appendChild(el); }
             if(x.by && !seen[k]){
                 seen[k] = 1; el.classList.add('got'); const who = pl[x.by] || {};
-                el.innerHTML = `<span>${esc(x.t)}</span><b class="wgt-spl"><i></i><i></i><i></i><i></i><i></i><i></i></b><em>${x.by === Online.myId ? (x.g ? '+3' : '+1') : esc(who.name || '')}</em>`;
-                if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'coin' : 'pop'); }
+                el.innerHTML = `<span>${esc(x.t)}</span>`;   /* [v223] 맞힌 단어 위에 글자 안 띄움 */
+                { const mine = x.by === Online.myId, b = document.createElement('i'); b.className = 'wgt-burst' + (mine ? ' me' : '') + (x.g ? ' g' : '');   /* 터지는 그림 */
+                  b.style.left = el.style.left; b.style.top = el.style.top; sky.appendChild(b); setTimeout(() => b.remove(), 650);
+                  if(mine){ sky.classList.remove('hitshake'); void sky.offsetWidth; sky.classList.add('hitshake');
+                    const chip = document.querySelector('#wgt-ps .wgt-p.me'); if(chip){ chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } } }
+                if(x.by === Online.myId){ WG.sfx(x.b ? 'boom' : x.g ? 'coin' : 'pop'); try{ navigator.vibrate && navigator.vibrate(25); }catch(e){} }
                 else if(!x.bz) WG.sfx('move');
                 setTimeout(() => el.remove(), 700);
                 continue;
@@ -23597,7 +23624,7 @@ window.OX_Q = [
                 const x = Object.values(w).find(v => v && v.t === text);
                 const el = sky && [...sky.querySelectorAll('.wgt-w')].find(e => e.textContent.startsWith(text));
                 const left = x ? x.x + 6 : 50, top = el ? parseFloat(el.style.top) || 40 : 40;
-                WG.fxPop(sky, x && x.b ? 'boom' : 'sparkle', left, top, x && x.b ? 300 : 150);
+                if(x && x.b) WG.fxPop(sky, 'boom', left, top, 300);   /* 일반 단어는 wgt-burst 그림이 터짐 */
             }
             return pts;
         };
@@ -23779,6 +23806,7 @@ window.OX_Q = [
     }
     function kick(av){
         if(RUN[av]) return; const p = parse(av);
+        setTimeout(async () => { if(!RES[av] && p){ RUN[av] = null; RES[av] = await fallback(p.G); paint(av, RES[av]); delete RES[av]; } }, 10000);   /* 10초 안에 못 그리면 기본 아바타 */
         RUN[av] = (async () => {
             if(!p) return paint(av, TRANSP);
             const ok = WG.QP && (WG.QP.ok || await WG.QP.init());
@@ -23793,6 +23821,7 @@ window.OX_Q = [
         if(RES[av]) return RES[av];
         kick(av); return TRANSP;
     };
+    WG.avSrcSeed = function(av, url){ if(av && url){ RES[av] = url; paint(av, url); } };
     WG.avSrcRefresh = function(){            /* 코드를 막 넣었을 때: 기본 아바타로 그려둔 것을 다시 그림 */
         for(const k in RES){ delete RES[k]; delete RUN[k]; }
         document.querySelectorAll('img[data-av]').forEach(im => { if(String(im.dataset.av).slice(0, 3) === 'qp:') im.src = WG.avSrc(im.dataset.av); });
@@ -23967,7 +23996,8 @@ window.OX_Q = [
     WG.avRefresh = async function(){
         try{
             let u;
-            if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]); }
+            if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]);
+                if(WG.QP && WG.QP.ok){ try{ const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed(u, o.toDataURL('image/png')); }catch(e){} } }   /* [v223] 내 종이인형은 내 기기에서 바로 그려 둠 */
             else { const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); u = o.toDataURL('image/png'); }
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
