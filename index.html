@@ -19689,17 +19689,20 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgm2-av{width:30px;height:30px;object-fit:cover;object-position:50% 20%}
 #online-ov .wgm2-msg{padding:6px 20px;border-radius:999px;background:rgba(10,20,40,.8);color:#fff;font-weight:800;font-size:16px;min-height:22px}
 #online-ov .wgm2-msg.me{background:linear-gradient(#ffd84a,#f29a00);color:#4a2a00;box-shadow:0 3px 0 #8a5300}
-#online-ov .wgm2-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(94vw,480px);perspective:800px}
+#online-ov .wgm2-board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;max-width:560px;box-sizing:border-box;perspective:800px}
 #online-ov .wgm2-cd{aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer}
 #online-ov .wgm2-cd .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
 #online-ov .wgm2-cd.open .in{transform:rotateY(180deg)}
 #online-ov .wgm2-cd .bk,#online-ov .wgm2-cd .fr{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;box-shadow:0 3px 0 rgba(0,0,0,.4)}
-#online-ov .wgm2-cd .bk{background:url(assets/arcade/mem_back.webp) center/cover,linear-gradient(#e0483a,#a51e1e);border:3px solid #fff}
+#online-ov .wgm2-cd .bk{background:radial-gradient(circle at 50% 50%,#ffd23f 0 14%,#b87a00 15% 18%,transparent 19%),repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,transparent 6px 12px),linear-gradient(#2f5fd0,#1b3a8f);border:3px solid #fff;box-shadow:inset 0 0 0 3px #1b3a8f,0 3px 0 rgba(0,0,0,.4)}
 #online-ov .wgm2-cd .fr{transform:rotateY(180deg);background:#fff;border:3px solid #ffd23f;overflow:hidden}
-#online-ov .wgm2-cd .fr i{position:absolute;inset:6%;background:url(assets/arcade/mem_faces.webp) 0 0/400% 300% no-repeat}
+#online-ov .wgm2-cd .fr{background:radial-gradient(circle at 50% 40%,#fff 0 45%,#eef3ff 70%,#d6e2ff)}
+#online-ov .wgm2-cd .fr img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;-webkit-user-drag:none}
+#online-ov .wgm2-cd .fr img.av{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 #online-ov .wgm2-cd.gone .fr{border-color:#8fe38a;filter:saturate(.8)}
 #online-ov .wgm2-cd.gone.mine .fr{border-color:#4fd0ff}
 #online-ov .wgm2-board.hit{animation:wgtShake .25s}
+.wgm2-th{margin:0 0 12px}.wgm2-th .wga-seg{display:flex}.wgm2-th .wga-seg button{flex:1;white-space:nowrap}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21330,7 +21333,7 @@ window.OX_Q = [
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
                 <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz', 'cw'].filter(k => GAMES[k]).map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'hid'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -23703,6 +23706,196 @@ window.OX_Q = [
         const scr = document.querySelector('#online-content .wg-scr.wg-a');
         if(scr && !scr.querySelector('.wga-roombg')){ const bg = document.createElement('div'); bg.className = 'wga-roombg'; scr.prepend(bg); scr.classList.add('has-roombg'); }
     };
+})();
+
+/* ===== [v227] 같은그림찾기 (2~4명, 봇 가능) =====
+   카드 24장(12쌍)을 뒤집어 놓고, 차례대로 2장을 뒤집어 같으면 가져가고 한 번 더. 많이 가져간 사람이 우승 */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const N_PAIR = 12, TURN_MS = 12000, SHOW_MS = 1100;
+    GAMES.mem = { nm: '같은그림찾기', ic: A + 'arc_cards.png', cat: 'board', ready: true, sub: '카드 두 장 뒤집어 짝 맞추기 · 2~4명' };
+    /* 카드 그림 세트: 포켓몬 · 디지몬 · 오락실 캐릭터(아바타) */
+    const DIGI = ['Agumon','Gabumon','Patamon','Tentomon','Palmon','Gomamon','Piyomon','Tailmon','Greymon','Garurumon','Angemon','V-mon','Guilmon','Terriermon','Renamon','Impmon','Gaomon','Lalamon','Wormmon','Hawkmon','Armadimon','Lopmon','Elecmon','Kabuterimon','Birdramon','Leomon','Numemon','Betamon','Floramon','Hagurumon','Lucemon','Plotmon','Tokomon','Koromon','Shoutmon','Monodramon','Falcomon','Kudamon','Coronamon','Lunamon','Kamemon','Penmon','Otamamon'];
+    const THEMES = { poke: '포켓몬', digi: '디지몬', av: '내 캐릭터' };
+    const pickN = (n, arr) => shuffle(arr).slice(0, n);
+    function makeFaces(th){
+        if(th === 'digi') return pickN(N_PAIR, DIGI).map(n => 'd:' + n);
+        if(th === 'av'){ const I = (WG.AV && WG.AV.I) || [], out = [], used = {};
+            for(let t = 0; out.length < N_PAIR && t < 400; t++){ const g = Math.random() < 0.5 ? 'm' : 'f';
+                const of = sl => I.filter(it => it.slot === sl && (!it.only || it.only === g));
+                const h = pickN(1, of('hair'))[0], c = pickN(1, of('cloth'))[0], f = pickN(1, of('face'))[0];
+                if(!h || !c) continue; if(used[h.id] || used[c.id]) continue; used[h.id] = used[c.id] = 1;
+                out.push('a:' + [g, h.id, c.id, f ? f.id : g + 'face0'].join('.')); }
+            if(out.length >= N_PAIR) return out; }
+        return pickN(N_PAIR, [...Array(386).keys()].map(i => i + 1)).map(n => 'p:' + n);
+    }
+    const AVC = {};
+    function faceHTML(f){
+        f = String(f || '');
+        if(f.startsWith('p:')) return `<img alt="" draggable="false" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${+f.slice(2)}.png">`;
+        if(f.startsWith('d:')) return `<img alt="" draggable="false" src="https://digi-api.com/images/digimon/w/${encodeURIComponent(f.slice(2))}.png">`;
+        if(f.startsWith('a:')) return `<img alt="" draggable="false" class="av" data-mav="${esc(f)}"${AVC[f] ? ` src="${AVC[f]}"` : ''}>`;
+        return '';
+    }
+    async function paintAv(root){
+        for(const im of root.querySelectorAll('img[data-mav]:not([src])')){ const f = im.dataset.mav;
+            if(!AVC[f]){ const [g, hair, cloth, face] = f.slice(2).split('.'); try{ const c = await WG.avCompose({ g, eq: { hair, cloth, face } }); AVC[f] = c.toDataURL(); }catch(e){ continue; } }
+            root.querySelectorAll(`img[data-mav="${CSS.escape(f)}"]`).forEach(x => x.src = AVC[f]); }
+    }
+    const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'mem') C.max = Math.min(4, Math.max(2, C.max || 4));
+        _rqc();
+        if(C.game !== 'mem') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '차례가 되면 카드 두 장을 뒤집어요. 같은 그림이면 가져가고 한 번 더! 짝을 가장 많이 찾은 사람이 우승해요.';
+        const row = document.querySelector('.wga-row2');
+        if(row){ row.innerHTML = `<div><div class="wg-lbl">카드</div><div class="wga-step"><b>12쌍</b></div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+            const th = document.createElement('div'); th.className = 'wgm2-th'; th.innerHTML = `<div class="wg-lbl">카드 그림</div><div class="wga-seg">${Object.keys(THEMES).map(t => `<button type="button" class="${(C.th || 'poke') === t ? 'sel' : ''}" onclick="WG.qcSet('th','${t}')">${THEMES[t]}</button>`).join('')}</div>`; row.parentNode.insertBefore(th, row); }
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mem'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">같은그림찾기</span><span>' + (THEMES[data.bm] || '포켓몬') + '</span><span>2~4명</span><span>12쌍</span>'; } };
+
+    const _qcGo = WG.qcGo;
+    WG.qcGo = async function(){
+        const C = WG.qc; if(C.game !== 'mem') return _qcGo();
+        const t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
+        if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
+        try{ Sound.unlock(); }catch(e){}
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || '같은그림찾기', pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: 'mem', qn: null, bm: THEMES[C.th] ? C.th : 'poke' });
+    };
+    /* 판 상태: mm = { c: '3,7,...'(카드 그림 번호), got: {칸: 주인}, up: [열린 칸], turn, n, dl, at } */
+    GM.mem = {
+        unit: '쌍',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            if(ord.length < 2) return toast('같은그림찾기는 2명부터 해요 (봇도 돼요)');
+            const cards = shuffle([...Array(N_PAIR).keys()].flatMap(k => [k, k]));
+            const now = srvNow();
+            const upd = { status: 'playing', seats: ord, mm: { f: makeFaces(d.bm).join('|'), c: cards.join(','), got: null, up: null, turn: ord[Math.floor(Math.random() * ord.length)], n: 0, at: now + 2000, dl: now + 2000 + TURN_MS, seen: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        flip: async function(i, asId){
+            const me = asId || Online.myId;
+            try{
+                await Online.roomRef.transaction(room => {
+                    if(!room || !room.mm || room.status !== 'playing') return;
+                    const m = room.mm, now = srvNow();
+                    if(m.turn !== me || now < (m.at || 0)) return;
+                    const got = m.got || {}, up = (m.up || []).slice();
+                    if(got['c' + i] != null || up.includes(i) || up.length >= 2) return;
+                    up.push(i); m.up = up;
+                    const seen = m.seen || {}; seen['c' + i] = 1; m.seen = seen;   /* 봇 기억용: 한 번이라도 열린 칸 */
+                    m.dl = now + TURN_MS;
+                    if(up.length === 2){ m.res = now + SHOW_MS; }
+                    return room;
+                });
+            }catch(e){}
+        },
+        /* 두 장 열린 뒤 SHOW_MS 지나면 판정 (방장 폰이 함) */
+        settle: async function(n0){
+            try{
+                await Online.roomRef.transaction(room => {
+                    if(!room || !room.mm || room.status !== 'playing') return;
+                    const m = room.mm, up = m.up || [];
+                    if(m.n !== n0 || up.length !== 2) return;
+                    const C = String(m.c).split(',').map(Number), [a, b] = up, seats = room.seats || [];
+                    const got = m.got || {};
+                    if(C[a] === C[b]){
+                        got['c' + a] = m.turn; got['c' + b] = m.turn; m.got = got;
+                        const p = room.players[m.turn]; if(p) p.score = (p.score || 0) + 1;
+                        m.fx = { t: 'ok', id: m.turn, k: C[a], at: srvNow() };
+                    } else {
+                        const i = seats.indexOf(m.turn); m.turn = seats[(i + 1) % seats.length];
+                        m.fx = { t: 'no', at: srvNow() };
+                    }
+                    m.up = null; m.res = null; m.n = (m.n || 0) + 1; m.dl = srvNow() + TURN_MS;
+                    if(Object.keys(got).length >= C.length){
+                        let best = -1, win = null; seats.forEach(id => { const s = (room.players[id] || {}).score || 0; if(s > best){ best = s; win = id; } });
+                        m.win = win; room.status = 'ended'; room.endedAt = srvNow();
+                        if(win && room.players[win]) room.players[win].ok = 3;
+                    }
+                    return room;
+                });
+            }catch(e){}
+        },
+        pass: async function(n0){   /* 시간 초과: 다음 사람 */
+            try{
+                await Online.roomRef.transaction(room => {
+                    if(!room || !room.mm || room.status !== 'playing') return;
+                    const m = room.mm; if(m.n !== n0 || (m.up || []).length === 2) return;
+                    const seats = room.seats || [], i = seats.indexOf(m.turn);
+                    m.turn = seats[(i + 1) % seats.length]; m.up = null; m.n = (m.n || 0) + 1; m.dl = srvNow() + TURN_MS;
+                    return room;
+                });
+            }catch(e){}
+        },
+        tick: function(d){
+            const m = d.mm; if(!m || !Online.isHost) return; const now = srvNow(), pl = d.players || {};
+            if(m.res && now >= m.res && WG._mmRes !== m.n){ WG._mmRes = m.n; GM.mem.settle(m.n); return; }
+            if(!m.res && now >= m.dl && WG._mmTo !== m.n){ WG._mmTo = m.n; GM.mem.pass(m.n); return; }
+            const tp = pl[m.turn];
+            if(tp && tp.cpu && now >= (m.at || 0) && !m.res){
+                const up = m.up || [], key = m.n + ':' + up.length;
+                if(WG._mmBot === key) return; WG._mmBot = key;
+                setTimeout(() => {
+                    const d2 = Online.lastData; if(!d2 || !d2.mm || d2.mm.n !== m.n || d2.status !== 'playing') return;
+                    const i = botPick(d2.mm, tp.lv || 'normal'); if(i != null) GM.mem.flip(i, m.turn);
+                }, 700 + Math.random() * 700);
+            }
+        },
+        rank: function(d){
+            const m = d.mm || {}, pl = d.players || {};
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: ((pl[id] || {}).score || 0) + '쌍' })).sort((a, b) => b.v - a.v);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-mem';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgm2">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgm2-ps" id="wgm2-ps"></div>
+                <div class="wgm2-msg" id="wgm2-msg"></div>
+                <div class="wgm2-board" id="wgm2-board"></div>
+            </div>`;
+            $('wgm2-board').onclick = e => { const b = e.target.closest('button[data-i]'); if(!b) return; const d2 = Online.lastData, m = d2 && d2.mm;
+                if(!m || m.turn !== Online.myId) return toast('내 차례가 아니에요'); GM.mem.flip(+b.dataset.i); };
+            clearInterval(WG._mmT); WG._mmT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'mem' || d2.status !== 'playing' || !$('wgm2-board')){ clearInterval(WG._mmT); return; } GM.mem.update(d2); }, 500);
+            WG.fit();
+        },
+        update: function(d){
+            const m = d.mm || {}, pl = d.players || {}, me = Online.myId, bd = $('wgm2-board'); if(!bd) return;
+            const C = String(m.c || '').split(',').map(Number), F = String(m.f || '').split('|'), got = m.got || {}, up = m.up || [];
+            if(bd.dataset.c !== m.c){ bd.dataset.c = m.c;
+                bd.innerHTML = C.map((k, i) => `<button type="button" class="wgm2-cd" data-i="${i}" aria-label="카드 ${i + 1}"><span class="in"><span class="bk"></span><span class="fr">${faceHTML(F[k])}</span></span></button>`).join(''); paintAv(bd); }
+            bd.querySelectorAll('.wgm2-cd').forEach(b => { const i = +b.dataset.i, own = got['c' + i];
+                b.classList.toggle('open', own != null || up.includes(i)); b.classList.toggle('mine', own === me); b.classList.toggle('gone', own != null); });
+            const seats = d.seats || [];
+            $('wgm2-ps').innerHTML = seats.map(id => { const p = pl[id] || {}; return `<div class="wgm2-p ${m.turn === id && d.status === 'playing' ? 'turn' : ''} ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgm2-av')}<span>${esc(p.name || '')}</span><b>${p.score || 0}</b></div>`; }).join('');
+            const msg = $('wgm2-msg');
+            const left = Math.max(0, Math.ceil(((m.dl || 0) - srvNow()) / 1000)), tl = !m.res && srvNow() >= (m.at || 0) ? ' · ' + left + '초' : '';
+            msg.textContent = d.status !== 'playing' ? '' : srvNow() < (m.at || 0) ? '곧 시작해요' : m.turn === me ? (up.length ? '한 장 더 골라요' : '내 차례예요! 카드 두 장을 골라요') : ((pl[m.turn] || {}).name || '') + ' 차례'; if(tl && d.status === 'playing') msg.textContent += tl;
+            msg.classList.toggle('me', m.turn === me && d.status === 'playing');
+            if(m.fx && WG._mmFx !== m.fx.at){ WG._mmFx = m.fx.at; try{ WG.sfx(m.fx.t === 'ok' ? 'correct' : 'wrong'); }catch(e){}
+                if(m.fx.t === 'ok'){ bd.classList.remove('hit'); void bd.offsetWidth; bd.classList.add('hit'); } }
+        }
+    };
+    /* 봇: 기억한 짝이 있으면 그걸, 없으면 아무거나. 쉬움은 잘 잊음 */
+    function botPick(m, lv){
+        const C = String(m.c).split(',').map(Number), got = m.got || {}, up = m.up || [], seen = m.seen || {};
+        const mem = lv === 'hard' ? 0.95 : lv === 'easy' ? 0.35 : 0.65;
+        const known = Object.keys(seen).map(k => +k.slice(1)).filter(i => got['c' + i] == null && !up.includes(i) && Math.random() < mem);
+        const free = C.map((_, i) => i).filter(i => got['c' + i] == null && !up.includes(i));
+        if(up.length === 1){ const t = known.find(i => C[i] === C[up[0]]); if(t != null) return t; const un = free.filter(i => !seen['c' + i]); return (un.length ? un : free)[Math.floor(Math.random() * (un.length ? un : free).length)]; }
+        for(const a of known) for(const b of known) if(a !== b && C[a] === C[b]) return a;
+        const un = free.filter(i => !seen['c' + i]); const pool = un.length ? un : free;
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
 })();
 
 /* ===== [v227] 가로세로 낱말퍼즐 (1~4명, 봇 가능) =====
