@@ -6179,6 +6179,10 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         return stored;
     }
     let wrSaveChain = Promise.resolve();
+    /* [v246] 오락실: 이름을 정해서 경험치 더하기 · 운영자 계급 초기화 */
+    window.JD_RANK_ADD = function(name, n){ n = Math.max(0, Math.round(n || 0)); if(!name || !n) return null; const prev = getWordLevelForStrokes(wordRankLog[name] || 0), total = (wordRankLog[name] || 0) + n; wordRankLog[name] = total; try{ (Game.pl || []).forEach(x => { if(x && x.n === name) x.rankTotal = total; }); }catch(e){} queueSaveWordRankLog(); try{ Game.ui(); }catch(e){} return { name, add: n, prev, next: getWordLevelForStrokes(total), total }; };
+    window.JD_RANK_SET = function(name, total){ if(!name) return; wordRankLog[name] = Math.max(0, total | 0); try{ (Game.pl || []).forEach(x => { if(x && x.n === name) x.rankTotal = wordRankLog[name]; }); }catch(e){} queueSaveWordRankLog(); try{ Game.ui(); }catch(e){} };
+    window.JD_RANK_LV = function(name){ try{ return getWordLevelForStrokes(wordRankLog[name] || 0); }catch(e){ return 1; } };
     window.JD_FLUSH = function(){ try{ queueSaveWordRankLog(); }catch(e){} try{ if(window.LOOT && LOOT.flush) LOOT.flush(); }catch(e){} };   // [종료 대비] 경험치·아이템 즉시 저장
     function queueSaveWordRankLog(){
         wrSaveChain = wrSaveChain.then(async () => {
@@ -20058,11 +20062,11 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .mk em.bn{font-style:normal;margin-left:3px;color:#ffe25a;-webkit-text-stroke:1px #5a3000;paint-order:stroke}
 
 /* v245 이름 앞 계급 · 프로필 캐릭터 */
-#online-ov .wgrk{display:inline-flex;align-items:center;position:relative;vertical-align:middle;height:1.5em;margin-right:.22em;font-style:normal;flex:none;line-height:1}
+#online-ov .wgrk{display:inline-flex;align-items:center;gap:.15em;vertical-align:middle;height:1.45em;margin-right:.25em;font-style:normal;flex:none;line-height:1;white-space:nowrap}
 #online-ov .wgrk img{height:100%;width:auto;image-rendering:pixelated}
-#online-ov .wgrk b{position:absolute;right:-.25em;bottom:-.2em;min-width:1.05em;padding:0 .12em;border-radius:.5em;background:#1b1446;color:#ffe25a;font:400 .58em/1.3 'Black Han Sans','Do Hyeon',sans-serif;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
-#online-ov .wgrk:not(:has(img)){height:auto}
-#online-ov .wgrk:not(:has(img)) b{position:static;font-size:.75em;padding:0 .3em}
+#online-ov .wgrk b{padding:.12em .32em;border-radius:.35em;background:#1b1446;color:#ffe25a;font:400 .7em/1.1 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+#online-ov .wgk-me{color:#fff;font-size:13px}
+#online-ov .wgk-fn{font-style:normal}
 .wgpf .pav{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
 .wgpf .pav-fig{position:relative;flex:none;width:124px;height:140px;border-radius:10px;overflow:hidden;background:linear-gradient(#2b2260,#16123a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);display:flex;align-items:flex-end;justify-content:center}
 .wgpf .pav-bg{position:absolute;inset:0;background:center/cover no-repeat}
@@ -20076,6 +20080,58 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 .wgpf .pe .t{display:flex;flex-direction:column;min-width:0}
 .wgpf .pe small{font-size:10px;color:var(--gc);opacity:.95}
 .wgpf .pe b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* v246 가로세로: 입체 칸 · 이전/다음 문제 · 키보드 모드 */
+#online-ov .wgcw-board{gap:4px!important;padding:10px!important;border:0!important;border-radius:12px!important;
+  background:radial-gradient(120% 90% at 50% 30%,#4a7d5d,#2b4d39 70%,#22402f)!important;
+  box-shadow:inset 0 0 0 3px #22402f,inset 0 6px 14px rgba(0,0,0,.55),0 0 0 7px #8a5a2a,0 0 0 9px #4a2d10,0 9px 0 6px #3a220b,0 16px 24px rgba(0,0,0,.55)!important}
+#online-ov .wgcw-board b{border-radius:6px!important;background:linear-gradient(#fffef8 0%,#f6efd9 55%,#e9dcb8 100%)!important;
+  box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #cbb68a,0 3px 0 #8f7a4e,0 5px 6px rgba(0,0,0,.45)!important;transform:translateY(-2px);transition:transform .12s,box-shadow .12s}
+#online-ov .wgcw-board b:active{transform:translateY(1px);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #cbb68a,0 1px 0 #8f7a4e,0 2px 3px rgba(0,0,0,.4)!important}
+#online-ov .wgcw-board b.sel{background:linear-gradient(#fff6c4 0%,#ffe36a 60%,#f5c536 100%)!important;box-shadow:inset 0 2px 0 #fffbe0,inset 0 -4px 0 #d49a10,0 3px 0 #9a6a00,0 0 0 2px #ff9d00,0 6px 10px rgba(255,160,0,.45)!important;transform:translateY(-4px)}
+#online-ov .wgcw-board b.done{background:linear-gradient(#eaf7ff 0%,#bfe3fa 60%,#94c9ee 100%)!important;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #5f9bc6,0 3px 0 #3f6f93,0 5px 6px rgba(0,0,0,.4)!important;color:#12324d;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#online-ov .wgcw-board b.mine{background:linear-gradient(#efffe8 0%,#bff0a8 60%,#8fd472 100%)!important;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #4f9a3a,0 3px 0 #356b25,0 5px 6px rgba(0,0,0,.4)!important;color:#173a0e;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#online-ov .wgcw-board b sup{top:2px!important;left:4px!important;font:400 10px 'Black Han Sans',sans-serif!important;color:#a07a35!important}
+#online-ov .wgcw-cl{display:flex;align-items:stretch;gap:6px;width:min(94vw,520px)}
+#online-ov .wgcw-cl .wgcw-clue{flex:1;width:auto!important;min-width:0}
+#online-ov .wgcw-nv{flex:none;width:40px;border:0;border-radius:8px;background:linear-gradient(#8a5a2a,#5a3a1a);color:#ffe9b0;font:400 26px/1 'Black Han Sans',sans-serif;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 0 #2a1808;cursor:pointer}
+#online-ov .wgcw-nv:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 1px 0 #2a1808}
+#online-ov .wgcw.kb{padding-top:44px!important;gap:6px!important;min-height:0!important}
+#online-ov .wgcw.kb .wgcw-top{display:none!important}
+#online-ov .wgcw.kb .wgcw-board{padding:6px!important;gap:3px!important}
+#online-ov .wgcw.kb .wgcw-board b{font-size:clamp(12px,3.8vw,22px)!important}
+#online-ov .wgcw.kb .wgcw-clue{min-height:0!important;padding:5px 10px!important;font-size:14px!important}
+#online-ov .wgcw-p{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:5px;row-gap:1px;align-items:center;padding:3px 8px 3px 3px!important}
+#online-ov .wgcw-p>.wg-av,#online-ov .wgcw-p>img{grid-row:1/3}
+#online-ov .wgcw-p>.wgrk{grid-column:2;grid-row:1;height:15px;justify-self:start}
+#online-ov .wgcw-p>span{grid-column:2;grid-row:2;max-width:none!important}
+#online-ov .wgcw-p>.wgrk:not(:has(+ span)){grid-row:1/3}
+#online-ov .wgcw-p>b{grid-column:3;grid-row:1/3}
+#online-ov .wgk-top{gap:9px!important;font-size:13px!important;white-space:nowrap;flex-wrap:nowrap}
+#online-ov .wgk-top>span{white-space:nowrap;flex:none}
+#online-ov .wgk-top b{font-size:16px!important}
+#online-ov .wgk-me .wgrk{height:22px;margin:0}
+#online-ov .wgk-foe span{white-space:normal!important;overflow:visible!important;line-height:1.15}
+#online-ov .wgk-foe em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}
+#online-ov .wgk-foe .wgrk{display:flex;width:max-content;margin:0 auto 1px;height:13px}
+#online-ov .wgt-ps{flex-wrap:wrap;overflow:visible!important}
+#online-ov .wgt-p{display:grid!important;grid-template-columns:auto auto auto;grid-template-rows:auto auto;column-gap:4px;align-items:center;flex:0 1 auto!important;min-width:0}
+#online-ov .wgt-p>.wg-av,#online-ov .wgt-p>img{grid-row:1/3}
+#online-ov .wgt-p>.wgrk{grid-column:2;grid-row:1;height:14px;justify-self:start}
+#online-ov .wgt-p>span{grid-column:2;grid-row:2;white-space:nowrap}
+#online-ov .wgt-p>b{grid-column:3;grid-row:1/3}
+#online-ov .wg-a .wga-seat .wga-nm{font-size:15px}
+#online-ov .wg-a .wga-seat .wga-nm span{font-size:inherit!important;flex:none;overflow:visible!important}
+#online-ov .wgk-top{flex-wrap:wrap!important;row-gap:2px}
+#online-ov .wgwd-rw{margin:8px auto;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font:400 15px 'Black Han Sans','Do Hyeon',sans-serif;text-align:center;width:max-content;max-width:94%}
+#online-ov .wgwd-rw b{color:#ffd23f}
+#online-ov .wgr-adm{display:flex;flex-direction:column;gap:3px;margin-left:4px;flex:none}
+#online-ov .wgr-adm button{padding:3px 6px;border:0;border-radius:5px;background:#7a1f2a;color:#fff;font:400 11px 'Black Han Sans','Do Hyeon',sans-serif;cursor:pointer}
+#online-ov .wgr-adm button:first-child{background:#3a4a8a}
+#online-ov .wgr-adm-all{background:#7a1f2a!important;color:#fff!important}
+.wgr-lv{display:inline-block;padding:1px 6px;margin-right:4px;border-radius:5px;background:#1b1446;color:#ffe25a;font:400 12px/1.3 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 0 0 1px rgba(255,255,255,.5);vertical-align:middle}
+#online-ov .rz-step .rz-nm{display:flex!important;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
+#online-ov .rz-step .rz-nm .wgrk{margin:0;height:16px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20850,13 +20906,14 @@ setTimeout(() => document.documentElement.classList.add('wg-booted'), 7000);
         try{ if(window.LOOT && gold) LOOT.addGold(gold); }catch(e){}
         if(exp){
             try{
-                const ok = window.RPG_GIVE_EXP && RPG_GIVE_EXP(exp);
+                const nm0 = WG.myName && WG.myName();
+                const ok = (nm0 && window.JD_RANK_ADD) ? JD_RANK_ADD(nm0, exp) : (window.RPG_GIVE_EXP && RPG_GIVE_EXP(exp));
                 if(!ok){ const nm = WG.myName(); if(nm){ wordRankLog[nm] = (wordRankLog[nm] || 0) + exp; queueSaveWordRankLog(); } }
             }catch(e){}
         }
         if(gold) WG.goldPop(gold, anchor);
     };
-    WG.wordGold = w => 20 + String(w || '').length * 10;
+    WG.wordGold = w => 6 + String(w || '').length * 3;   /* [v246] 골드 밸런스 */
     /* 유저 대전: 단어마다 골드 (경험치는 원래대로 단어 획수만큼 올라감) */
     const _submit = Online.submitWord.bind(Online);
     Online.submitWord = async function(v, itemIdx, opts){
@@ -21804,13 +21861,27 @@ window.OX_Q = [
         if(!(d.seats || []).includes(Online.myId)) return null;
         const k = 'wg_gm_' + d.game + '_' + (d.startedAt || 0) + '_' + Online.code;
         try{ const o = localStorage.getItem(k); if(o) return JSON.parse(o); }catch(e){}
-        const me = (d.players || {})[Online.myId] || {}, ok = me.ok || 0;
-        const win = rows.length && rows[0].id === Online.myId && rows[0].v > 0;
-        const out = { gold: 50 + ok * 30 + (win ? 300 : 0), exp: 20 + ok * 15 + (win ? 100 : 0) };
+        const out = WG.calcReward(d, rows);
         WG.reward(out.gold, out.exp);
-        WG.stat(d.game, g => { g.p = (g.p || 0) + 1; if(win) g.w = (g.w || 0) + 1; const best = rows.find(r => r.id === Online.myId); if(best && (best.v || 0) > (g.best || 0)) g.best = best.v; });
+        WG.stat(d.game, g => { g.p = (g.p || 0) + 1; if(rows.length && rows[0].id === Online.myId && rows[0].v > 0) g.w = (g.w || 0) + 1; const best = rows.find(r => r.id === Online.myId); if(best && (best.v || 0) > (g.best || 0)) g.best = best.v; });
         try{ localStorage.setItem(k, JSON.stringify(out)); }catch(e){}
         return out;
+    };
+    WG.calcReward = function(d, rows){
+        const me = (d.players || {})[Online.myId] || {}, ok = Math.min(30, me.ok || 0);
+        /* [v246] 모든 게임 같은 기준: 등수 + 맞힌 수 · 봇하고만 하면 골드 반 */
+        const N = rows.length, idx = rows.findIndex(r => r.id === Online.myId), place = idx < 0 ? N : idx + 1;
+        const humans = (d.seats || []).filter(id => !((d.players || {})[id] || {}).cpu).length;
+        const played = rows[idx] ? (rows[idx].v || 0) > 0 || ok > 0 : false;
+        let gold, exp;
+        if(N <= 1){ gold = 20 + ok * 2; exp = 40 + ok * 6; }
+        else {
+            gold = 30 + (place === 1 ? 80 + 20 * N : place === 2 ? 60 : place === 3 ? 40 : 20) + ok * 4;
+            exp = 50 + (place === 1 ? 130 : place === 2 ? 90 : place === 3 ? 70 : 50) + ok * 8;
+            if(!played){ gold = Math.round(gold * 0.4); exp = Math.round(exp * 0.5); }
+        }
+        if(humans <= 1) gold = Math.round(gold * 0.5);
+        return { gold, exp };
     };
     WG.gmAgain = async function(){
         if(!Online.isHost || !Online.roomRef) return;
@@ -21903,7 +21974,7 @@ window.OX_Q = [
                     <div class="wgo-ch">${q.c.map((c, k) => `<button type="button" data-k="${k}" class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}" onclick="WG.olAns(${k})"><i>${k + 1}</i>${esc(c)}</button>`).join('')}</div>
                     <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
                 if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(30, 15); }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 12); }
                     }
             }
             /* [v178] 칠판 보기를 바로 누르기 — 내가 고른 것 · 정답 표시 */
@@ -22035,7 +22106,7 @@ window.OX_Q = [
                     : (q.ns ? `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 넌센스${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="nsq">${esc(q.hint || '')}</div><div class="big">${esc(q.cho || '')}</div>` : `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 초성 맞히기${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="big">${esc(q.cho || '')}</div><small>힌트: ${esc(q.hint || '')}</small>`);
                 bt.classList.remove('in'); void bt.offsetWidth; bt.classList.add('in');
                 if(!reveal){ const i = $('wgg-in'); if(i){ i.value = ''; i.disabled = !!(pl[me] || {}).out; } }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(40, 20); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(10, 15); } }
             }
             const seats = d.seats || [];
             const cnt = $('wgg-cnt'); if(cnt) cnt.innerHTML = reveal ? `맞힌 사람 <b>${seats.filter(id => (pl[id] || {}).lr === 1).length}</b>명` : `제출 <b>${alive(d).filter(id => ba[id] != null).length}</b> / ${alive(d).length}`;
@@ -22187,7 +22258,7 @@ window.OX_Q = [
         const cell = (k, line) => `<div class="pc"><img src="${GAMES[k].ic}" alt=""><div class="t"><b>${GAMES[k].nm}</b><span>${line}</span></div></div>`;
         const s = k => g[k] || {};
         const box = document.querySelector('.wgpf'); if(!box) return;
-        box.innerHTML = `<div class="pav" id="wgpf-av"><div class="pav-fig"><span class="pav-ld">캐릭터 불러오는 중</span></div><div class="pav-eq"></div></div><div class="ptop">${badge ? `<img class="rk" src="${esc(badge)}" alt="">` : ''}<div class="t"><b>${esc(name)}</b><div>${lv}계급 · 월드 보스 누적 데미지 <em>${(s('wb').dmg || 0).toLocaleString()}</em></div></div></div>
+        box.innerHTML = `<div class="pav" id="wgpf-av"><div class="pav-fig"><span class="pav-ld">캐릭터 불러오는 중</span></div><div class="pav-eq"></div></div><div class="ptop">${badge ? `<img class="rk" src="${esc(badge)}" alt="">` : ''}<div class="t"><b>${esc(name)}</b><div><b class="wgr-lv">Lv.${lv}</b> · 월드 보스 누적 데미지 <em>${(s('wb').dmg || 0).toLocaleString()}</em></div></div></div>
             <div class="pg">
                 <div class="pc w"><img src="${GAMES.word.ic}" alt=""><div class="t"><b>끝말잇기 대전</b><span><em>${r.w || 0}</em>승 <em>${r.d || 0}</em>무 <em>${r.l || 0}</em>패 · 승률 ${pct}%</span></div></div>
                 ${cell('olla', `우승 <em>${s('olla').w || 0}</em> · 최고 <em>${s('olla').best || 0}</em>층 · ${s('olla').p || 0}판`)}
@@ -22317,7 +22388,7 @@ window.OX_Q = [
                     <p class="wgx-t">${esc(q.t || '')}</p>
                     ${reveal ? `<div class="wgx-ans ${q.a}">정답은 <b>${q.a === 'o' ? 'O' : 'X'}</b>${o.save ? ' · 모두 틀려서 아무도 탈락하지 않아요' : ''}</div>` : '<div class="wgo-tm"><i id="wgo-tm"></i></div>'}`;
                 if(!reveal){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(30, 15); } }
+                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(8, 12); } }
             }
             const st = $('wgx-stage'); if(!st) return;
             st.classList.toggle('rev-o', reveal && q.a === 'o'); st.classList.toggle('rev-x', reveal && q.a === 'x');
@@ -22760,7 +22831,7 @@ window.OX_Q = [
             const amP = (d.seats || []).includes(Online.myId);
             $('online-content').innerHTML = `<div class="wg-scr wgk">
                 <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
-                <div class="wgk-top"><span class="wgk-time" id="wgk-time">3:00</span><span>점수 <b id="wgk-sc">0</b></span><span>줄 <b id="wgk-ln">0</b></span><span>KO <b id="wgk-ko">0</b></span><span>속도 <b id="wgk-sp">0</b></span>${d.bm === 'item' ? '<span class="wgk-itm">아이템전</span>' : ''}</div>
+                <div class="wgk-top"><span class="wgk-time" id="wgk-time">3:00</span><span class="wgk-me">${WG.rkChip ? WG.rkChip(d.players[Online.myId] || {}) : ''}</span><span>점수 <b id="wgk-sc">0</b></span><span>줄 <b id="wgk-ln">0</b></span><span>KO <b id="wgk-ko">0</b></span><span>속도 <b id="wgk-sp">0</b></span>${d.bm === 'item' ? '<span class="wgk-itm">아이템전</span>' : ''}</div>
                 <div class="wgk-mid">
                     <div class="wgk-well pxbox"><canvas id="wgk-cv" width="300" height="600"></canvas><div class="wgk-warn" id="wgk-warn">공격이 와요!</div><div class="wgk-over" id="wgk-over">쓰러졌어요<small>다른 친구들을 응원해요</small></div><div class="wgk-cd" id="wgk-cd"></div></div>
                     <div class="wgk-side"><div class="wgk-nx pxbox wgk-holdb" id="wgk-holdb" role="button" aria-label="홀드"><small>홀드</small><canvas id="wgk-hold" width="80" height="56"></canvas></div><div class="wgk-nx pxbox"><small>다음</small><canvas id="wgk-next" width="80" height="230"></canvas></div><div class="wgk-foes" id="wgk-foes"></div></div>
@@ -22812,7 +22883,7 @@ window.OX_Q = [
             const foes = (d.seats || []).filter(id => id !== Online.myId);
             if(box.dataset.n !== String(foes.length)){ box.dataset.n = foes.length; box.innerHTML = foes.map(id => `<div class="wgk-foe" data-pid="${esc(id)}"><canvas width="50" height="100"></canvas><span></span></div>`).join(''); }
             foes.forEach(id => { const el = box.querySelector(`[data-pid="${CSS.escape(id)}"]`); if(!el) return; const p = pl[id] || {}, b = p.bk || {};
-                el.classList.toggle('dead', !!b.dead); el.querySelector('span').textContent = `${p.name || ''} ${(b.sc || 0).toLocaleString()}`;
+                el.classList.toggle('dead', !!b.dead); { const sp = el.querySelector('span'), k = (p.name || '') + '|' + (b.sc || 0); if(sp.dataset.k !== k){ sp.dataset.k = k; sp.innerHTML = `<em class="wgk-fn">${esc(p.name || '')}</em> ${(b.sc || 0).toLocaleString()}`; } }
                 if(el.dataset.m !== b.m){ el.dataset.m = b.m || ''; drawMini(el.querySelector('canvas'), b.m); } });
         }
     };
@@ -23949,7 +24020,7 @@ window.OX_Q = [
                 box.innerHTML = `<div class="wgo-h"><span>문장 <b>${(o.i || 0) + 1}</b> / ${o.n}</span><span>꼭대기 <b>${TOP}</b>칸</span></div><p class="wgot-t" id="wgot-t"></p><div class="wgo-tm"><i id="wgot-tm"></i></div>`;
                 const inp = $('wgot-in');
                 if(inp && o.ph === 'q'){ inp.value = ''; inp.disabled = false; }
-                if(o.ph === 'r'){ const g = (o.gain || {})[me]; if(g){ WG.reward(20 + g.g * 10, 10 + g.g * 5); } if(inp) inp.disabled = true; }
+                if(o.ph === 'r'){ const g = (o.gain || {})[me]; if(g){ WG.reward(5 + g.g * 3, 10 + g.g * 5); } if(inp) inp.disabled = true; }
                 WG._otCdLast = -1;
             }
             /* 순위 표시 */
@@ -24426,18 +24497,29 @@ window.OX_Q = [
                 <div class="wgcw-top"><div class="wgcw-map" id="wgcw-map"></div><div class="wgcw-side"><div class="wgcw-time" id="wgcw-time"></div><div class="wgcw-ps" id="wgcw-ps"></div></div></div>
                 <div class="wgcw-area" id="wgcw-area"></div>
                 <div class="wgcw-board" id="wgcw-board"></div>
-                <div class="wgcw-clue" id="wgcw-clue">칸을 눌러 뜻을 보세요</div>
+                <div class="wgcw-cl"><button type="button" class="wgcw-nv" data-d="-1" aria-label="이전 문제">‹</button><div class="wgcw-clue" id="wgcw-clue">칸을 눌러 뜻을 보세요</div><button type="button" class="wgcw-nv" data-d="1" aria-label="다음 문제">›</button></div>
                 <form class="wgcw-form" id="wgcw-form" autocomplete="off"><input id="wgcw-in" class="wgcw-in" maxlength="8" placeholder="낱말을 쳐요" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="wgcw-go">확인</button></form>
             </div>`;
-            WG._cwSel = -1; WG._cwCombo = 0; WG._cwLast = 0;
+            WG._cwSel = -1; WG._cwAuto = 1; WG._cwCombo = 0; WG._cwLast = 0;
             $('wgcw-board').onclick = e => { const b = e.target.closest('[data-k]'); if(!b) return; const ks = b.dataset.k.split(',').map(Number);
                 WG._cwSel = ks.length > 1 && ks[0] === WG._cwSel ? ks[1] : ks[0]; GM.cw.update(Online.lastData); $('wgcw-in').focus(); };
+            /* 이전·다음 안 푼 문제로 */
+            WG.cwNav = function(dir){ const d2 = Online.lastData; if(!d2 || !d2.cw) return; const c2 = d2.cw, B2 = boards(c2), bi2 = (c2.pos || {})[Online.myId] || 0, W2 = B2[bi2] || [], by2 = c2.by || {};
+                const open = W2.map((x, i) => i).filter(i => by2[bkey(bi2, i)] == null); if(!open.length) return;
+                const cur = WG._cwSel; let nx;
+                if(dir > 0) nx = open.find(i => i > cur); else nx = [...open].reverse().find(i => i < cur);
+                if(nx == null) nx = dir > 0 ? open[0] : open[open.length - 1];
+                WG._cwSel = nx; GM.cw.update(d2); };
+            document.querySelectorAll('#wgcw .wgcw-nv').forEach(b => b.onclick = () => { WG.cwNav(+b.dataset.d); try{ WG.sfx('tap'); }catch(_){} });
             $('wgcw-map').onclick = e => { const t = e.target.closest('[data-b]'); if(t) GM.cw.go(+t.dataset.b); };
             $('wgcw-form').onsubmit = async e => { e.preventDefault(); const inp = $('wgcw-in'), v = inp.value; inp.value = '';
-                const k = await GM.cw.answer(v); if(k < 0){ WG._cwCombo = 0; inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); try{ WG.sfx('wrong'); }catch(_){} } };
-            /* 키보드가 올라오면 화면 전체를 줄여서 다 보이게 */
-            const fitKb = () => { const el = $('wgcw'); if(!el) return; const vv = window.visualViewport; const vh = vv ? vv.height : innerHeight;
-                el.style.zoom = ''; const need = el.scrollHeight, z = Math.min(1, (vh - 4) / need); el.style.zoom = z < .98 ? z.toFixed(3) : ''; if(z < .98) window.scrollTo(0, 0); };
+                const k = await GM.cw.answer(v); if(k >= 0) setTimeout(() => WG.cwNav(1), 350); if(k < 0){ WG._cwCombo = 0; inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); try{ WG.sfx('wrong'); }catch(_){} } };
+            /* [v246] 키보드가 올라오면: 위 지도·사람 칸은 접고, 판·뜻·입력칸이 화면 폭 그대로 다 보이게 판 크기만 줄임 */
+            const fitKb = () => { const el = $('wgcw'), bd = $('wgcw-board'), inp = $('wgcw-in'); if(!el || !bd) return; const vv = window.visualViewport; const vh = vv ? vv.height : innerHeight;
+                const kb = document.activeElement === inp && (WG._cwKbForce || matchMedia('(pointer:coarse)').matches || (vv && vv.height < innerHeight * .85));
+                el.style.zoom = ''; el.classList.toggle('kb', kb); bd.style.width = '';
+                if(kb){ const z = parseFloat(getComputedStyle($('online-ov')).zoom) || 1, fixed = [...el.children].filter(x => x !== bd && getComputedStyle(x).display !== 'none' && getComputedStyle(x).position !== 'absolute').reduce((a, x) => a + x.offsetHeight + 6, 0);
+                    const avail = vh / z - fixed - 46; bd.style.width = Math.max(180, Math.min(el.clientWidth * .94, avail)) + 'px'; window.scrollTo(0, 0); el.scrollTop = 0; } };
             if(window.visualViewport){ visualViewport.removeEventListener('resize', WG._cwKb || (() => {})); WG._cwKb = fitKb; visualViewport.addEventListener('resize', fitKb); }
             $('wgcw-in').addEventListener('focus', () => setTimeout(fitKb, 350)); $('wgcw-in').addEventListener('blur', () => setTimeout(fitKb, 350));
             clearInterval(WG._cwT); WG._cwT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'cw' || d2.status !== 'playing' || !$('wgcw-time')){ clearInterval(WG._cwT); return; }
@@ -24450,6 +24532,7 @@ window.OX_Q = [
             if(WG._cwBi !== bi){ WG._cwBi = bi; WG._cwSel = -1; bd.classList.remove('slide'); void bd.offsetWidth; bd.classList.add('slide'); }
             W.forEach((x, i) => { for(let t = 0; t < x.w.length; t++){ const r = x.r + (x.d === 'v' ? t : 0), q = x.c + (x.d === 'h' ? t : 0), key = r + '_' + q;
                 (cell[key] = cell[key] || { ch: x.w[t], ks: [], n: 0 }).ks.push(i); if(t === 0) cell[key].n = i + 1; } });
+            if(WG._cwSel < 0 && W.length){ const f = W.findIndex((x, i) => by[bkey(bi, i)] == null); if(f >= 0) WG._cwSel = f; }
             const sel = WG._cwSel, selW = W[sel];
             let html = '';
             for(let r = 0; r < SZ; r++) for(let q = 0; q < SZ; q++){
@@ -24908,7 +24991,7 @@ window.OX_Q = [
         requestAnimationFrame(step);
     };
     /* 이름이 길면 글자 줄이기 */
-    const fitNames = () => document.querySelectorAll('.wgd-tag b').forEach(b => { const sp = b.firstChild; if(!sp) return; const H = b.clientHeight || 12; let f = Math.max(7, Math.min(14, H * 0.78)), n = 0; sp.style.fontSize = f + 'px'; while(sp.scrollWidth > b.clientWidth - 4 && f > 6 && n++ < 30){ f -= .5; sp.style.fontSize = f + 'px'; } const rk = b.previousElementSibling; if(rk) rk.style.width = rk.style.height = H + 'px'; });
+    const fitNames = () => document.querySelectorAll('.wgd-tag b').forEach(b => { const sp = b.querySelector("span") || b.firstElementChild; if(!sp || !sp.style) return; const H = b.clientHeight || 12; let f = Math.max(7, Math.min(14, H * 0.78)), n = 0; sp.style.fontSize = f + 'px'; while(sp.scrollWidth > b.clientWidth - 4 && f > 6 && n++ < 30){ f -= .5; sp.style.fontSize = f + 'px'; } const rk = b.previousElementSibling; if(rk) rk.style.width = rk.style.height = H + 'px'; });
     new MutationObserver(() => { clearTimeout(fitNames._t); fitNames._t = setTimeout(fitNames, 30); }).observe(document.body, { childList: true, subtree: true });
     const _build = OnlineUI.buildPlaying.bind(OnlineUI);
     OnlineUI.buildPlaying = function(data){ for(const k in PREV) delete PREV[k]; for(const k in ROLL) delete ROLL[k]; return _build(data); };
@@ -25796,7 +25879,9 @@ window.OX_Q = [
     /* 내 모습(캐릭터·데스크·배경)을 랭킹에도 올려 둠 */
     async function pushMe(db){
         try{ const nm = WG.myName(); if(!nm || !WG._avNew) return; const me = WG.me ? WG.me(nm) : {};
-            await db.ref('ranking/' + WG.rkKey(nm)).update({ n: nm, av: WG._avNew, ad: me.ad || 'desk_blue', ab: me.ab || '' }); }catch(e){}
+            const up = { n: nm, av: WG._avNew, ad: me.ad || 'desk_blue', ab: me.ab || '' };
+            try{ if(window.LOOT && LOOT.goldOk) up.gd = Math.round(LOOT.gold || 0); }catch(e){} try{ if(window.JD_RANK_LV) up.lv = JD_RANK_LV(nm); }catch(e){}
+            await db.ref('ranking/' + WG.rkKey(nm)).update(up); }catch(e){}
     }
     function fig(x){
         const ad = x.ad || 'desk_blue';
@@ -25805,13 +25890,13 @@ window.OX_Q = [
     OnlineUI.renderRanking = async function(){
         this._view = 'home'; try{ WG.stopLobbyWatch(); }catch(e){}
         const me = WG.myName(), sort = WG.rkSort || 'lv', gk = WG.rkGame || 'all';
-        const sub = sort !== 'lv';
+        const sub = sort === 'w' || sort === 'rate', adm = WG.isAdm();
         $('online-content').innerHTML = `<div class="wg-scr wg-b wgr2">
             <header class="wgb-head"><button type="button" class="wgb-ib pxbox" onclick="WG.renderLobby()" aria-label="로비로">&lt;</button><h1>대전 랭킹</h1><span class="wgb-on" id="wg-rk-st">불러오는 중</span></header>
-            <div class="wgb-tabs">${[['lv', '계급순'], ['w', '승리순'], ['rate', '승률순']].map(t => `<button type="button" class="wgb-tab pxbox ${sort === t[0] ? 'sel' : ''}" onclick="WG.rkSort='${t[0]}'; OnlineUI.renderRanking()">${t[1]}</button>`).join('')}</div>
+            <div class="wgb-tabs">${[['lv', '계급'], ['gd', '골드'], ['w', '승리'], ['rate', '승률']].map(t => `<button type="button" class="wgb-tab pxbox ${sort === t[0] ? 'sel' : ''}" onclick="WG.rkSort='${t[0]}'; OnlineUI.renderRanking()">${t[1]}</button>`).join('')}</div>
             ${sub ? `<div class="wgr-games">${GK().map(t => `<button type="button" class="${gk === t[0] ? 'sel' : ''}" onclick="WG.rkGame='${t[0]}'; OnlineUI.renderRanking()">${esc(t[1])}</button>`).join('')}</div>` : ''}
             <div class="wgr-list" id="wg-rk-list"></div>
-            <div class="wgr-foot"><button type="button" class="wga-sub" onclick="WG.rkResetAsk()">내 승패 초기화 · ${RESET_PRICE.toLocaleString()}골드</button></div>
+            <div class="wgr-foot"><button type="button" class="wga-sub" onclick="WG.rkResetAsk()">내 승패 초기화 · ${RESET_PRICE.toLocaleString()}골드</button>${adm ? `<button type="button" class="wga-sub wgr-adm-all" onclick="WG.admGoldZero()">운영자 · 모든 골드 0</button>` : ''}</div>
         </div>`;
         WG.fit();
         try{
@@ -25820,11 +25905,12 @@ window.OX_Q = [
             const o = (await db.ref('ranking').get()).val() || {};
             const all = Object.keys(o).map(k => o[k]).filter(x => x && x.n);
             const G = x => { const r = rec(x, sub ? gk : 'word'); return r.w + r.d + r.l; };
-            let arr = sort === 'lv' ? all.filter(x => (x.lv || 0) > 0 || G(x) > 0) : all.filter(x => G(x) > 0);
+            let arr = sort === 'lv' ? all.filter(x => (x.lv || 0) > 0 || G(x) > 0) : sort === 'gd' ? all.filter(x => (x.gd || 0) > 0) : all.filter(x => G(x) > 0);
             const R = x => rec(x, sub ? gk : 'all');
             const rate = x => { const r = R(x), n = r.w + r.d + r.l; return n ? r.w / n : 0; };
             if(sort === 'w') arr.sort((a, b) => R(b).w - R(a).w || R(a).l - R(b).l || (b.lv || 1) - (a.lv || 1));
             else if(sort === 'rate') arr.sort((a, b) => ((G(b) >= 3) - (G(a) >= 3)) || rate(b) - rate(a) || R(b).w - R(a).w);
+            else if(sort === 'gd') arr.sort((a, b) => (b.gd || 0) - (a.gd || 0));
             else arr.sort((a, b) => (b.lv || 1) - (a.lv || 1) || (b.st || 0) - (a.st || 0) || (b.w || 0) - (a.w || 0));
             const st = $('wg-rk-st'); if(st) st.textContent = `총 ${arr.length}명`;
             const list = $('wg-rk-list'); if(!list) return;
@@ -25834,8 +25920,9 @@ window.OX_Q = [
                 let src = ''; try{ src = getRankImageSrc(x.lv || 1) || ''; }catch(e){}
                 return `<div class="wgr-row pxbox ${x.n === me ? 'me' : ''} ${i < 3 ? 'top' + (i + 1) : ''}" data-prof="${esc(x.n)}">
                     <span class="wgr-no">${i + 1}</span>${fig(x)}
-                    <span class="wgr-nm">${esc(x.n)}<small>${src ? `<img class="wgr-rk2" src="${esc(src)}" alt="">` : ''}${x.lv || 1}계급</small></span>
-                    <span class="wgr-wdl"><span><b>${r.w}</b>승 ${r.d ? `<b>${r.d}</b>무 ` : ''}<b>${r.l}</b>패</span><small>승률 ${pct}%</small></span></div>`;
+                    <span class="wgr-nm">${esc(x.n)}<small><b class="wgr-lv">Lv.${x.lv || 1}</b>${src ? `<img class="wgr-rk2" src="${esc(src)}" alt="">` : ''}</small></span>
+                    ${sort === 'gd' ? `<span class="wgr-wdl"><span><b>${(x.gd || 0).toLocaleString()}</b></span><small>골드</small></span>` : `<span class="wgr-wdl"><span><b>${r.w}</b>승 ${r.d ? `<b>${r.d}</b>무 ` : ''}<b>${r.l}</b>패</span><small>승률 ${pct}%</small></span>`}
+                    ${adm ? `<span class="wgr-adm"><button type="button" onclick="event.stopPropagation(); WG.admRank('${esc(x.n).replace(/'/g, '&#39;')}', 'lv')">계급 초기화</button><button type="button" onclick="event.stopPropagation(); WG.admRank('${esc(x.n).replace(/'/g, '&#39;')}', 'del')">삭제</button></span>` : ''}</div>`;
             }).join('');
             const mine = list.querySelector('.wgr-row.me'); if(mine) mine.scrollIntoView({ block: 'nearest' });
         }catch(e){ const st = $('wg-rk-st'); if(st) st.textContent = '불러오지 못했어요'; }
@@ -25855,6 +25942,60 @@ window.OX_Q = [
             }catch(e){ try{ LOOT.addGold(RESET_PRICE); toast('지우지 못해서 골드를 돌려드렸어요'); }catch(_){} }
         }, '그만두기');
     };
+})();
+/* [v246] 운영자: 계급 초기화 · 랭킹 삭제 · 모든 골드 0 / 골드 0 맞추기 · 계급 초기화 받기 */
+(function(){
+    if(!window.WG) return;
+    const GOLD_RESET_AT = 1797092770015;   /* 이 버전에서 모든 사람 골드 0 */
+    WG.isAdm = () => { try{ return !!(window.JDP && JDP.isAdmin && JDP.isAdmin()); }catch(e){ return false; } };
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    WG.admRank = function(name, kind){
+        if(!WG.isAdm()) return;
+        WG.ask(kind === 'del' ? `${name} 님을 랭킹에서 지울까요?\n계급·승패·골드 기록도 처음부터예요` : `${name} 님 계급을 1로 되돌릴까요?`, kind === 'del' ? '삭제' : '초기화', async () => {
+            try{ const db = await fbReady(); if(!db) throw 0; const k = WG.rkKey(name), now = Date.now();
+                await db.ref('wgcfg/rkReset/' + k).set({ at: now, kind });
+                if(kind === 'del') await db.ref('ranking/' + k).remove(); else await db.ref('ranking/' + k + '/lv').set(1);
+                if(name === WG.myName()) WG.rkResetCheck();
+                toast(kind === 'del' ? '랭킹에서 지웠어요' : '계급을 1로 되돌렸어요'); OnlineUI.renderRanking();
+            }catch(e){ toast('바꾸지 못했어요'); }
+        }, '그만두기');
+    };
+    WG.admGoldZero = function(){
+        if(!WG.isAdm()) return;
+        WG.ask('모든 사람의 골드를 0으로 만들까요?\n각자 다음에 들어올 때 0이 돼요', '모두 0', async () => {
+            try{ const db = await fbReady(); if(!db) throw 0; await db.ref('wgcfg/goldReset').set(Date.now());
+                const o = (await db.ref('ranking').get()).val() || {}; const up = {}; Object.keys(o).forEach(k => { up[k + '/gd'] = 0; }); if(Object.keys(up).length) await db.ref('ranking').update(up);
+                WG.goldCheck(); toast('모든 골드를 0으로 했어요'); OnlineUI.renderRanking(); }catch(e){ toast('바꾸지 못했어요'); }
+        }, '그만두기');
+    };
+    /* 이 기기 가방(IndexedDB jd-loot)에 직접 */
+    const kv = (k, v) => new Promise(res => { try{ const r = indexedDB.open('jd-loot', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { try{ const t = r.result.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), st = t.objectStore('kv');
+        if(v === undefined){ const q = st.get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } else { st.put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); } }catch(e){ res(null); } }; r.onerror = () => res(null); }catch(e){ res(null); } });
+    let cfgEp = 0;
+    WG.goldCheck = async function(){
+        try{ if(!window.LOOT || !LOOT.goldOk) return;
+            try{ const db = await fbReady(); if(db){ const v = (await db.ref('wgcfg/goldReset').get()).val(); cfgEp = +v || cfgEp; } }catch(e){}
+            const ep = Math.max(GOLD_RESET_AT, cfgEp), seen = +(await kv('goldEpoch')) || 0; if(seen >= ep) return;
+            LOOT.gold = 0; LOOT.goldQ = 0; await kv('gold', 0); await kv('goldEpoch', ep);
+            try{ const nm = WG.myName(), db = await fbReady(); if(db && nm) db.ref('ranking/' + WG.rkKey(nm) + '/gd').set(0); }catch(e){}
+            document.querySelectorAll('[data-gold],.gold-num,#loot-gold,.lt-gold').forEach(e => { if(/\d/.test(e.textContent)) e.textContent = '0'; });
+        }catch(e){}
+    };
+    WG.rkResetCheck = async function(){
+        try{ const nm = WG.myName(); if(!nm) return; const db = await fbReady(); if(!db) return;
+            const v = (await db.ref('wgcfg/rkReset/' + WG.rkKey(nm)).get()).val(); if(!v || !v.at) return;
+            const K = 'wg_rkReset_' + WG.rkKey(nm), seen = +(localStorage.getItem(K) || 0); if(seen >= v.at) return;
+            if(window.JD_RANK_SET) JD_RANK_SET(nm, 0);
+            if(v.kind === 'del'){ try{ localStorage.removeItem('wg_stats'); }catch(e){} }
+            localStorage.setItem(K, String(v.at));
+        }catch(e){}
+    };
+    /* 골드·경험치를 받으면 잠시 뒤 랭킹에 내 골드·계급 올림 */
+    const _rw = WG.reward; let pT = 0;
+    if(_rw) WG.reward = function(){ const r = _rw.apply(this, arguments); clearTimeout(pT); pT = setTimeout(async () => { try{ const nm = WG.myName(), db = await fbReady(); if(!db || !nm) return; const up = { n: nm };
+        try{ if(window.LOOT && LOOT.goldOk) up.gd = Math.round(LOOT.gold || 0); }catch(e){} try{ if(window.JD_RANK_LV) up.lv = JD_RANK_LV(nm); }catch(e){} await db.ref('ranking/' + WG.rkKey(nm)).update(up); }catch(e){} }, 4000); return r; };
+    setTimeout(() => { WG.goldCheck(); WG.rkResetCheck(); }, 4000);
+    setInterval(() => { WG.goldCheck(); }, 20000);
 })();
 /* 랭킹에 내 모습 미리 올려 두기 (처음 한 번) */
 setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) return; const db = await fbReady(); if(!db) return; const me = WG.me ? WG.me(nm) : {}; await db.ref('ranking/' + WG.rkKey(nm)).update({ n: nm, av: WG._avNew, ad: me.ad || 'desk_blue', ab: me.ab || '' }); }catch(e){} }, 9000);
@@ -26213,12 +26354,13 @@ document.addEventListener('pointerdown', e => {
 (function(){
     if(!window.WG || typeof Online === 'undefined') return;
     const $ = id => document.getElementById(id);
-    const SKIP = 'input,textarea,button,.wgrk,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf';
+    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf';
     function badge(p){
         let src = p.rankBadge || ''; if(!src){ try{ src = getRankImageSrc(p.rankLevel || 1) || ''; }catch(e){} }
         const i = document.createElement('i'); i.className = 'wgrk'; i.title = (p.rankLevel || 1) + '계급';
-        i.innerHTML = `${src ? `<img src="${src.replace(/"/g, '&quot;')}" alt="">` : ''}<b>${p.rankLevel || 1}</b>`; return i;
+        i.innerHTML = `<b>Lv.${p.rankLevel || 1}</b>${src ? `<img src="${src.replace(/"/g, '&quot;')}" alt="">` : ''}`; return i;
     }
+    WG.rkChip = p => { const i = badge(p || {}); return i.outerHTML; };
     function pass(){
         const ov = $('online-ov'), root = $('online-content'); if(!ov || !root || getComputedStyle(ov).display === 'none') return;
         const d = Online.lastData; if(!d || !d.players) return;
@@ -26229,13 +26371,39 @@ document.addEventListener('pointerdown', e => {
             const t = n.nodeValue.trim(); if(!t || !by[t]) return NodeFilter.FILTER_SKIP;
             const el = n.parentElement; if(!el || el.closest(SKIP)) return NodeFilter.FILTER_SKIP;
             const prev = n.previousSibling; if(prev && prev.classList && prev.classList.contains('wgrk')) return NodeFilter.FILTER_SKIP;
+            if(el.tagName === 'SPAN' && el.childNodes.length === 1){ const pv = el.previousSibling; if(pv && pv.classList && pv.classList.contains('wgrk')) return NodeFilter.FILTER_SKIP; }
             return NodeFilter.FILTER_ACCEPT; } });
         const hits = []; let n; while((n = w.nextNode())) hits.push(n);
-        hits.forEach(t => { t.parentNode.insertBefore(badge(by[t.nodeValue.trim()]), t); });
+        hits.forEach(t => { const par = t.parentNode, nm = t.nodeValue.trim(), p = by[nm];
+            /* 이름만 든 span(글자 크기 맞추는 칸)이면 그 밖에 붙여서 이름이 작아지거나 잘리지 않게 */
+            if(par.tagName === 'SPAN' && par.childNodes.length === 1 && par.parentNode && !par.parentNode.closest(SKIP)){
+                const pv = par.previousSibling; if(pv && pv.classList && pv.classList.contains('wgrk')) return; par.parentNode.insertBefore(badge(p), par); }
+            else par.insertBefore(badge(p), t); });
     }
     let q = 0; const kick = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ pass(); }catch(e){} }); };
     new MutationObserver(kick).observe(document.documentElement, { childList: true, subtree: true });
     setInterval(kick, 1000);
+})();
+
+/* ===== [v246] 끝말잇기 대전도 끝나면 등수대로 골드·경험치 (다른 게임과 같은 기준) ===== */
+(function(){
+    if(!window.WG || typeof OnlineUI === 'undefined' || !OnlineUI.renderEnded) return;
+    const _re = OnlineUI.renderEnded.bind(OnlineUI);
+    OnlineUI.renderEnded = function(data){
+        const r = _re.apply(this, arguments);
+        try{
+            if(data && (!data.game || data.game === 'word') && data.kind !== 'rpg' && (data.seats || data.order || []).includes(Online.myId) && WG.calcReward){
+                const k = 'wg_wd_' + (data.startedAt || data.createdAt || 0) + '_' + Online.code; let out = null;
+                try{ out = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){}
+                if(!out){ const pl = data.players || {}; const rows = (data.seats || data.order || []).filter(id => pl[id]).map(id => ({ id, v: pl[id].score || 0 })).sort((a, b) => b.v - a.v);
+                    out = WG.calcReward(Object.assign({}, data, { players: Object.fromEntries(Object.entries(pl).map(([id, p]) => [id, Object.assign({}, p, { ok: Math.round((p.score || 0) / 40) })])) }), rows);
+                    WG.reward(out.gold, out.exp); try{ localStorage.setItem(k, JSON.stringify(out)); }catch(e){} }
+                const el = document.getElementById('online-content');
+                if(el && !el.querySelector('.wgwd-rw')){ const d2 = document.createElement('div'); d2.className = 'wgwd-rw'; d2.innerHTML = `골드 <b>+${out.gold}</b> · 경험치 <b>+${out.exp}</b>`; const f = el.firstElementChild; (f || el).appendChild(d2); }
+            }
+        }catch(e){ console.warn(e); }
+        return r;
+    };
 })();
 </script>
 </body></html>
