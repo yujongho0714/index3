@@ -20032,34 +20032,6 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .rz.still *{animation-delay:0s!important;animation-duration:0s!important}#online-ov .rz.still .rz-rays{animation:rzRay 30s linear infinite!important}
 
 
-/* v238 결과 화면 꾸미기 */
-#online-ov .rz-banner{animation:rzFloat 3.2s ease-in-out infinite}
-@keyframes rzFloat{50%{transform:translateY(-5px) rotate(-.6deg)}}
-#online-ov .rz-stage{position:relative;padding-bottom:10px}
-#online-ov .rz-stage>.rz-pod{position:relative;z-index:2}
-#online-ov .rz-spot{position:absolute;top:-60px;width:46%;height:calc(100% + 60px);z-index:0;pointer-events:none;background:linear-gradient(rgba(255,250,200,.55),rgba(255,250,200,0) 85%);filter:blur(2px);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);mix-blend-mode:screen;transform-origin:50% 0}
-#online-ov .rz-spot.s1{left:6%;animation:rzSpotL 4s ease-in-out infinite}
-#online-ov .rz-spot.s2{right:6%;animation:rzSpotR 4s ease-in-out infinite}
-@keyframes rzSpotL{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-4deg)}}
-@keyframes rzSpotR{0%,100%{transform:rotate(14deg)}50%{transform:rotate(4deg)}}
-#online-ov .rz-floor{position:absolute;left:-4%;right:-4%;bottom:-6px;height:34px;z-index:1;border-radius:50%;background:radial-gradient(closest-side,#0d3f6a,#0a2f52 70%,rgba(10,47,82,0));box-shadow:0 -2px 0 rgba(143,220,255,.35)}
-#online-ov .rz-fig{position:relative}
-#online-ov .rz-fig .rz-av{position:relative;z-index:2}
-#online-ov .rz-halo{position:absolute;left:50%;top:52%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,120,.95),rgba(255,196,0,.55) 45%,rgba(255,196,0,0));animation:rzHalo 2s ease-in-out infinite}
-@keyframes rzHalo{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.75}}
-#online-ov .rz-crown{position:absolute;left:50%;top:-14%;width:44%;z-index:3;transform:translateX(-50%) rotate(-10deg);filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:rzCrown 1.2s ease-in-out .9s infinite}
-@keyframes rzCrown{0%,100%{transform:translateX(-50%) rotate(-10deg)}20%{transform:translateX(-50%) translateY(-16px) rotate(-6deg)}40%{transform:translateX(-50%) rotate(-10deg)}}
-#online-ov .rz-twk{position:absolute;z-index:3;width:34px;height:34px;background:url(assets/arcade/fx_sparkle_a.png) 0 0/800% 100% no-repeat;animation:rzTwk .9s steps(7) infinite;pointer-events:none}
-#online-ov .rz-twk.t1{left:-6%;top:12%}
-#online-ov .rz-twk.t2{right:-4%;top:30%;width:26px;height:26px;animation-delay:.35s}
-#online-ov .rz-twk.t3{left:8%;bottom:8%;width:22px;height:22px;animation-delay:.6s}
-@keyframes rzTwk{to{background-position:100% 0}}
-#online-ov .rz-pod.p1 .rz-step{position:relative;overflow:hidden}
-#online-ov .rz-pod.p1 .rz-step::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:rzShine 2.6s ease-in-out 1.2s infinite}
-@keyframes rzShine{to{left:130%}}
-#online-ov .rz-nomd{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-#online-ov .rz-row.me{animation:rzMe 1.6s ease-in-out 1.6s infinite}
-@keyframes rzMe{50%{box-shadow:inset 0 0 0 2px #fff,0 0 12px 2px rgba(255,230,90,.9)}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26034,14 +26006,14 @@ document.addEventListener('pointerdown', e => {
             const base = d.game + ':' + (d.startedAt || ''), sig = base + JSON.stringify(rows.map(r => [r.id, r.v]));
             const still = W._rzBase === base && had; W._rzLast = sig; W._rzBase = base;
             const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i], p = pl[r.id] || {};
-                return `<div class="rz-pod p${i + 1} ${r.id === me ? 'me' : ''}" style="animation-delay:${[.35, .15, .55][i]}s"><div class="rz-fig">${i === 0 ? `<i class="rz-halo"></i><i class="rz-twk t1"></i><i class="rz-twk t2"></i><i class="rz-twk t3"></i>` : ''}${W.avHTML(Object.assign({}, p, { ab: null }), 'rz-av')}${i === 0 ? `<img class="rz-crown" src="${A}md_crown.png" alt="">` : ''}</div><img class="rz-md" src="${A}${['md_gold', 'md_silver', 'md_bronze'][i]}.png" alt="${i + 1}등"><div class="rz-step"><b class="rz-nm">${esc(p.name || '')}</b><span class="rz-sc" data-v="${r.v}">0</span><small>${esc(G.unit)}</small></div></div>`; }).join('');
-            const list = rows.map((r, i) => { const p = pl[r.id] || {}; return `<div class="rz-row ${r.id === me ? 'me' : ''}" style="animation-delay:${.7 + i * .08}s">${i < 3 ? `<img class="rz-no rz-nomd" src="${A}${['md_gold', 'md_silver', 'md_bronze'][i]}.png" alt="${i + 1}">` : `<span class="rz-no">${i + 1}</span>`}${W.avHTML(Object.assign({}, p, { ab: null }), 'rz-face')}<span class="rz-n"><b class="wgrs-nm">${esc(p.name || '')}</b><small>${esc(r.sub || '')}</small></span><b class="rz-v">${r.v}${esc(G.unit)}</b></div>`; }).join('');
+                return `<div class="rz-pod p${i + 1} ${r.id === me ? 'me' : ''}" style="animation-delay:${[.35, .15, .55][i]}s"><div class="rz-fig">${W.avHTML(Object.assign({}, p, { ab: null }), 'rz-av')}</div><img class="rz-md" src="${A}${['md_gold', 'md_silver', 'md_bronze'][i]}.png" alt="${i + 1}등"><div class="rz-step"><b class="rz-nm">${esc(p.name || '')}</b><span class="rz-sc" data-v="${r.v}">0</span><small>${esc(G.unit)}</small></div></div>`; }).join('');
+            const list = rows.map((r, i) => { const p = pl[r.id] || {}; return `<div class="rz-row ${r.id === me ? 'me' : ''}" style="animation-delay:${.7 + i * .08}s"><span class="rz-no">${i + 1}</span>${W.avHTML(Object.assign({}, p, { ab: null }), 'rz-face')}<span class="rz-n"><b class="wgrs-nm">${esc(p.name || '')}</b><small>${esc(r.sub || '')}</small></span><b class="rz-v">${r.v}${esc(G.unit)}</b></div>`; }).join('');
             $('online-content').innerHTML = `<div class="wg-scr wg-a rz ${still ? 'still' : ''}">
                 <div class="rz-rays"></div>
                 <div class="rz-head"><img class="rz-gic" src="${esc((GAMES[d.game] || {}).ic || '')}" alt=""><span>${esc((GAMES[d.game] || {}).nm || '')} 결과</span></div>
                 <img class="rz-banner" src="${A}${win ? 'rb_victory' : 'rb_goodgame'}.png" alt="${win ? '우승' : '수고했어요'}">
                 ${myRank ? `<div class="rz-my">내 순위 <b>${myRank}등</b></div>` : ''}
-                <div class="rz-stage"><i class="rz-spot s1"></i><i class="rz-spot s2"></i><i class="rz-floor"></i>${pod}</div>
+                <div class="rz-stage">${pod}</div>
                 <div class="rz-list">${list}</div>
                 ${rw ? `<div class="rz-rw"><img src="${A}md_coins.png" alt=""><span>골드 <b class="rz-cnt" data-v="${rw.gold}">0</b></span><span>경험치 <b class="rz-cnt" data-v="${rw.exp}">0</b></span></div>` : ''}
                 <div class="rz-foot">${host ? `<button type="button" class="q-btn q-green" onclick="WG.gmAgain()">대기실로</button>` : `<span class="rz-wait">방장이 대기실로 돌아가면 다시 해요</span>`}<button type="button" class="q-btn q-blue2" onclick="Online.leave()">나가기</button></div>
