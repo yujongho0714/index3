@@ -19652,6 +19652,54 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #online-ov .wgt-burst,#online-ov .wgt-burst.me{margin:0;transform:translate(-50%,-50%) scale(.3);background:url(assets/arcade/fx_burst_a.webp) center/contain no-repeat;animation:wgtBurst2 .5s ease-out forwards}
 #online-ov .wgt-burst.g{filter:none;background-image:url(assets/arcade/fx_burst_b.webp)}
 @keyframes wgtBurst2{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}35%{transform:translate(-50%,-50%) scale(1) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15) rotate(14deg);opacity:0}}
+/* [v227] 가로세로 */
+#online-ov .wgcw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 12px 14px;min-height:100%;box-sizing:border-box;background:url(assets/arcade/bg_bell.webp) center/cover,#1c3326}
+#online-ov .wgcw-top{display:flex;gap:8px;align-items:center;width:100%;max-width:520px}
+#online-ov .wgcw-time{min-width:62px;padding:6px 10px;background:#111;color:#fff;font:900 20px 'Black Han Sans','Do Hyeon',sans-serif;text-align:center;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #444}
+#online-ov .wgcw-ps{display:flex;gap:4px;flex-wrap:wrap}
+#online-ov .wgcw-p{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;background:#203b78;color:#fff;font-size:12px;box-shadow:0 0 0 2px #000}
+#online-ov .wgcw-p.me{background:#7a5a10}
+#online-ov .wgcw-p b{color:#ffd23f;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:16px}
+#online-ov .wgcw-av{width:26px;height:26px;object-fit:cover;object-position:50% 20%}
+#online-ov .wgcw-board{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:3px;width:min(94vw,520px);aspect-ratio:1;padding:8px;box-sizing:border-box;
+  background:linear-gradient(#3d6b4f,#2c5039);border:6px solid #7a4e22;border-radius:6px;box-shadow:inset 0 0 0 2px #1e3a2a,0 6px 0 #4a2d10,0 10px 20px rgba(0,0,0,.5)}
+#online-ov .wgcw-board i.x{display:block;visibility:hidden}
+#online-ov .wgcw-board b{position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fffdf4,#efe6cc);border-radius:3px;
+  box-shadow:inset 0 -3px 0 #cdbd94,0 2px 0 rgba(0,0,0,.35);font:900 clamp(14px,4.6vw,26px) 'Black Han Sans','Do Hyeon',sans-serif;color:#2a2a2a;cursor:pointer}
+#online-ov .wgcw-board b sup{position:absolute;left:3px;top:1px;font:700 10px sans-serif;color:#9a7a3a}
+#online-ov .wgcw-board b.sel{background:linear-gradient(#fff3b0,#ffd84a);box-shadow:inset 0 -3px 0 #c9a020,0 0 0 2px #ff9d00}
+#online-ov .wgcw-board b.done{background:linear-gradient(#d7f0ff,#a9d6f5);box-shadow:inset 0 -3px 0 #6fa8d0}
+#online-ov .wgcw-board b.mine{background:linear-gradient(#d9ffd0,#9fe38a);box-shadow:inset 0 -3px 0 #5fae4a}
+#online-ov .wgcw-board b.pop{animation:wgcwPop .45s}
+@keyframes wgcwPop{40%{transform:scale(1.25)}}
+#online-ov .wgcw-clue{width:min(94vw,520px);box-sizing:border-box;min-height:52px;padding:8px 12px;background:#14261c;border:3px solid #7a4e22;color:#f4f0e0;font-size:16px;line-height:1.35;box-shadow:inset 0 0 0 2px #2c5039}
+#online-ov .wgcw-clue em{display:block;font-style:normal;font-size:12px;color:#ffd23f;margin-bottom:2px}
+#online-ov .wgcw-clue b{color:#8fe38a}
+#online-ov .wgcw-form{display:flex;gap:8px;width:min(94vw,520px)}
+#online-ov .wgcw-in{flex:1;min-width:0;padding:12px;border:3px solid #ffd23f!important;border-radius:6px;background:#140a20;color:#fff;font:900 20px 'Black Han Sans','Do Hyeon',sans-serif;outline:0}
+#online-ov .wgcw-in.bad{animation:wgtShake .25s;border-color:#ff5a5a!important}
+#online-ov .wgcw-go{padding:0 18px;border:0;border-radius:8px;background:linear-gradient(#ffd84a,#f29a00);color:#4a2a00;font:900 18px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 4px 0 #8a5300;cursor:pointer}
+#online-ov .wgcw-go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5300}
+/* [v227] 같은그림찾기 */
+#online-ov .wgm2{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 10px 14px;min-height:100%;box-sizing:border-box;background:url(assets/arcade/bg_cards2.webp) center/cover,#2a5a3a}
+#online-ov .wgm2-ps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#online-ov .wgm2-p{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 3px;background:rgba(20,30,60,.88);color:#fff;font-size:13px;border-radius:6px;box-shadow:0 0 0 2px #000}
+#online-ov .wgm2-p.turn{background:#b87a00;box-shadow:0 0 0 2px #000,0 0 14px #ffd23f}
+#online-ov .wgm2-p b{color:#ffd23f;font:900 18px 'Black Han Sans','Do Hyeon',sans-serif}
+#online-ov .wgm2-av{width:30px;height:30px;object-fit:cover;object-position:50% 20%}
+#online-ov .wgm2-msg{padding:6px 20px;border-radius:999px;background:rgba(10,20,40,.8);color:#fff;font-weight:800;font-size:16px;min-height:22px}
+#online-ov .wgm2-msg.me{background:linear-gradient(#ffd84a,#f29a00);color:#4a2a00;box-shadow:0 3px 0 #8a5300}
+#online-ov .wgm2-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(94vw,480px);perspective:800px}
+#online-ov .wgm2-cd{aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer}
+#online-ov .wgm2-cd .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
+#online-ov .wgm2-cd.open .in{transform:rotateY(180deg)}
+#online-ov .wgm2-cd .bk,#online-ov .wgm2-cd .fr{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#online-ov .wgm2-cd .bk{background:url(assets/arcade/mem_back.webp) center/cover,linear-gradient(#e0483a,#a51e1e);border:3px solid #fff}
+#online-ov .wgm2-cd .fr{transform:rotateY(180deg);background:#fff;border:3px solid #ffd23f;overflow:hidden}
+#online-ov .wgm2-cd .fr i{position:absolute;inset:6%;background:url(assets/arcade/mem_faces.webp) 0 0/400% 300% no-repeat}
+#online-ov .wgm2-cd.gone .fr{border-color:#8fe38a;filter:saturate(.8)}
+#online-ov .wgm2-cd.gone.mine .fr{border-color:#4fd0ff}
+#online-ov .wgm2-board.hit{animation:wgtShake .25s}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21280,9 +21328,9 @@ window.OX_Q = [
             <div class="wgp-body">
                 <button type="button" class="wgp-feat pxbox" onclick="WG.gameSet('word')"><img src="${GAMES.word.ic}" alt=""><span><b>끝말잇기 대전</b><small>${GAMES.word.sub}</small><i>여럿이 · 혼자 연습 모두 돼요</i></span></button>
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
-                <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz', 'cw'].filter(k => GAMES[k]).map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'hid'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -23655,6 +23703,155 @@ window.OX_Q = [
         const scr = document.querySelector('#online-content .wg-scr.wg-a');
         if(scr && !scr.querySelector('.wga-roombg')){ const bg = document.createElement('div'); bg.className = 'wga-roombg'; scr.prepend(bg); scr.classList.add('has-roombg'); }
     };
+})();
+
+/* ===== [v227] 가로세로 낱말퍼즐 (1~4명, 봇 가능) =====
+   초등 낱말(골든벨 문제의 정답과 뜻)로 가로세로 판을 만들고, 뜻을 보고 먼저 맞히면 글자 수만큼 점수 */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const SZ = 9, TIME_MS = 180000;
+    GAMES.cw = { nm: '가로세로', ic: A + 'arc_bell.png', cat: 'quiz', ready: true, sub: '뜻 보고 낱말 맞혀 판 채우기' };
+    const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+    /* 판 만들기: 긴 낱말부터 겹치는 글자로 이어 붙임 */
+    function makeGrid(){
+        const pool = shuffle((window.BELL_Q || []).filter(q => /^[가-힣]{2,5}$/.test(q[0]) && q[1] && q[1].length <= 30));
+        for(let tryN = 0; tryN < 12; tryN++){
+            const G = Array.from({ length: SZ }, () => Array(SZ).fill('')), W = [];
+            const can = (w, r, c, dr, dc) => {
+                let cross = 0;
+                if(r - dr >= 0 && c - dc >= 0 && r - dr < SZ && c - dc < SZ && G[r - dr][c - dc]) return -1;
+                const er = r + dr * w.length, ec = c + dc * w.length; if(er < SZ && ec < SZ && er >= 0 && ec >= 0 && G[er][ec]) return -1;
+                for(let k = 0; k < w.length; k++){
+                    const y = r + dr * k, x = c + dc * k; if(y >= SZ || x >= SZ) return -1;
+                    const g = G[y][x];
+                    if(g){ if(g !== w[k]) return -1; cross++; continue; }
+                    const ny1 = y + dc, nx1 = x + dr, ny2 = y - dc, nx2 = x - dr;   /* 옆칸이 차 있으면 안 됨 */
+                    if((ny1 < SZ && nx1 < SZ && G[ny1][nx1]) || (ny2 >= 0 && nx2 >= 0 && G[ny2][nx2])) return -1;
+                }
+                return cross;
+            };
+            const put = (q, r, c, dr, dc) => { const w = q[0]; for(let k = 0; k < w.length; k++) G[r + dr * k][c + dc * k] = w[k]; W.push({ w, h: q[1], r, c, d: dr ? 'v' : 'h' }); };
+            const cand = shuffle(pool).slice(0, 200).sort((a, b) => b[0].length - a[0].length);
+            const first = cand.find(q => q[0].length >= 3) || cand[0];
+            put(first, Math.floor(SZ / 2), Math.floor((SZ - first[0].length) / 2), 0, 1);
+            const used = new Set([first[0]]);
+            for(const q of cand){
+                if(W.length >= 10) break; if(used.has(q[0])) continue;
+                let best = null;
+                for(let r = 0; r < SZ; r++) for(let c = 0; c < SZ; c++) for(const [dr, dc] of [[0, 1], [1, 0]]){
+                    const x = can(q[0], r, c, dr, dc); if(x > 0 && (!best || x > best.x)) best = { r, c, dr, dc, x };
+                }
+                if(best){ put(q, best.r, best.c, best.dr, best.dc); used.add(q[0]); }
+            }
+            if(W.length >= 7) return W;
+        }
+        return null;
+    }
+
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'cw') C.max = Math.min(4, Math.max(1, C.max || 4));
+        _rqc();
+        if(C.game !== 'cw') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '칸을 누르면 그 낱말의 뜻이 나와요. 뜻을 보고 낱말을 쳐서 먼저 맞히면 글자 수만큼 점수! 판을 다 채우거나 3분이 지나면 끝나요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">시간</div><div class="wga-step"><b>3분</b></div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(1, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'cw'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">가로세로</span><span>1~4명</span><span>3분</span>'; } };
+
+    GM.cw = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            const W = makeGrid(); if(!W) return toast('판을 못 만들었어요. 다시 눌러 주세요');
+            const now = srvNow();
+            const upd = { status: 'playing', seats: ord, cw: { w: W, by: null, at: now + 2500, end: now + 2500 + TIME_MS, fx: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        answer: async function(text, asId){
+            const me = asId || Online.myId, v = String(text || '').replace(/\s/g, ''); let hit = -1;
+            if(!v) return -1;
+            try{
+                await Online.roomRef.transaction(room => {
+                    hit = -1;
+                    if(!room || !room.cw || room.status !== 'playing' || srvNow() < room.cw.at) return;
+                    const c = room.cw, by = c.by || {};
+                    const k = (c.w || []).findIndex((x, i) => x.w === v && by['k' + i] == null); if(k < 0) return;
+                    by['k' + k] = me; c.by = by; hit = k;
+                    const p = room.players[me]; if(p) p.score = (p.score || 0) + v.length;
+                    c.fx = { k, id: me, at: srvNow() };
+                    if(Object.keys(by).length >= c.w.length) end(room);
+                    return room;
+                });
+            }catch(e){}
+            return hit;
+        },
+        tick: function(d){
+            const c = d.cw; if(!c) return; const now = srvNow(), pl = d.players || {};
+            if(now >= c.end && WG._cwEnd !== c.end){ WG._cwEnd = c.end; Online.roomRef.transaction(room => { if(room && room.cw && room.status === 'playing'){ end(room); return room; } }); return; }
+            (d.seats || []).forEach(id => { const p = pl[id]; if(!p || !p.cpu || now < c.at) return;
+                const lv = p.lv || 'normal', gap = lv === 'hard' ? 9000 : lv === 'easy' ? 22000 : 14000;
+                WG._cwBot = WG._cwBot || {}; const nx = WG._cwBot[id] || (WG._cwBot[id] = now + gap * (0.6 + Math.random() * 0.8));
+                if(now < nx) return; WG._cwBot[id] = now + gap * (0.6 + Math.random() * 0.8);
+                const open = (c.w || []).map((x, i) => i).filter(i => (c.by || {})['k' + i] == null); if(!open.length) return;
+                GM.cw.answer(c.w[open[Math.floor(Math.random() * open.length)]].w, id); });
+        },
+        rank: function(d){
+            const pl = d.players || {};
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: ((pl[id] || {}).score || 0) + '점' })).sort((a, b) => b.v - a.v);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-cw';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgcw">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgcw-top"><div class="wgcw-time" id="wgcw-time"></div><div class="wgcw-ps" id="wgcw-ps"></div></div>
+                <div class="wgcw-board" id="wgcw-board"></div>
+                <div class="wgcw-clue" id="wgcw-clue">칸을 눌러 뜻을 보세요</div>
+                <form class="wgcw-form" id="wgcw-form" autocomplete="off"><input id="wgcw-in" class="wgcw-in" maxlength="8" placeholder="낱말을 쳐요" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="wgcw-go">확인</button></form>
+            </div>`;
+            WG._cwSel = -1;
+            $('wgcw-board').onclick = e => { const b = e.target.closest('[data-k]'); if(!b) return; const ks = b.dataset.k.split(',').map(Number);
+                WG._cwSel = ks.length > 1 && ks[0] === WG._cwSel ? ks[1] : ks[0]; GM.cw.update(Online.lastData); $('wgcw-in').focus(); };
+            $('wgcw-form').onsubmit = async e => { e.preventDefault(); const inp = $('wgcw-in'), v = inp.value; inp.value = '';
+                const k = await GM.cw.answer(v); if(k < 0){ inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); try{ WG.sfx('wrong'); }catch(_){} } };
+            clearInterval(WG._cwT); WG._cwT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'cw' || d2.status !== 'playing' || !$('wgcw-time')){ clearInterval(WG._cwT); return; }
+                const s = Math.max(0, Math.ceil((d2.cw.end - srvNow()) / 1000)); $('wgcw-time').textContent = srvNow() < d2.cw.at ? '준비' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 300);
+            WG.fit();
+        },
+        update: function(d){
+            const c = (d && d.cw) || {}, pl = d.players || {}, me = Online.myId, bd = $('wgcw-board'); if(!bd) return;
+            const W = c.w || [], by = c.by || {}, cell = {};
+            W.forEach((x, i) => { for(let t = 0; t < x.w.length; t++){ const r = x.r + (x.d === 'v' ? t : 0), q = x.c + (x.d === 'h' ? t : 0), key = r + '_' + q;
+                (cell[key] = cell[key] || { ch: x.w[t], ks: [], n: 0 }).ks.push(i); if(t === 0) cell[key].n = i + 1; } });
+            const sel = WG._cwSel, selW = W[sel];
+            let html = '';
+            for(let r = 0; r < SZ; r++) for(let q = 0; q < SZ; q++){
+                const e = cell[r + '_' + q];
+                if(!e){ html += '<i class="x"></i>'; continue; }
+                const done = e.ks.find(k => by['k' + k] != null), who = done != null ? by['k' + done] : null;
+                const inSel = e.ks.includes(sel);
+                html += `<b data-k="${e.ks.join(',')}" class="${who != null ? 'done' : ''} ${who === me ? 'mine' : ''} ${inSel ? 'sel' : ''}">${e.n ? `<sup>${e.n}</sup>` : ''}${who != null ? esc(e.ch) : ''}</b>`;
+            }
+            bd.innerHTML = html;
+            $('wgcw-clue').innerHTML = selW ? `<em>${sel + 1}번 ${selW.d === 'h' ? '가로' : '세로'} · ${selW.w.length}글자</em>${by['k' + sel] != null ? `<b>${esc(selW.w)}</b> 맞혔어요` : esc(selW.h)}` : '칸을 눌러 뜻을 보세요';
+            $('wgcw-ps').innerHTML = (d.seats || []).map(id => { const p = pl[id] || {}; return `<div class="wgcw-p ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgcw-av')}<span>${esc(p.name || '')}</span><b>${p.score || 0}</b></div>`; }).join('');
+            if(c.fx && WG._cwFx !== c.fx.at){ WG._cwFx = c.fx.at; try{ WG.sfx(c.fx.id === me ? 'correct' : 'pop'); }catch(e){}
+                bd.querySelectorAll('b').forEach(b => { if(b.dataset.k.split(',').map(Number).includes(c.fx.k)){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } }); }
+        }
+    };
+    function end(room){
+        const c = room.cw, seats = room.seats || []; let best = -1, win = null;
+        seats.forEach(id => { const s = (room.players[id] || {}).score || 0; if(s > best){ best = s; win = id; } });
+        c.win = win; room.status = 'ended'; room.endedAt = srvNow(); if(win && room.players[win]) room.players[win].ok = 3;
+    }
 })();
 
 /* ===== [2026-12-10] 첫 화면 = 끝말 오락실 · 예전 메뉴(RPG)는 숨겨 보관(?rpg=1 로만) · 혼자 연습 방 ===== */
