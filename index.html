@@ -19724,98 +19724,90 @@ html body #wgav-shop .wgqp-lock input.wg-in{width:100%;box-sizing:border-box;bor
 #wght-ov .wght-hd button{margin-left:auto}
 #wght-ov video{display:block;height:calc(94vh - 64px);width:auto;max-width:100%;object-fit:contain;background:#000;border-radius:6px}
 #wght-ov .wght-x{margin-left:auto;width:36px;height:36px;border:0;border-radius:8px;background:linear-gradient(#3a4f8f,#22325f);color:#ffd23f;font:900 18px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #ffd23f;cursor:pointer}
-/* ===== [v231] 새 로비 (한옥 야시장) ===== */
-#online-ov .wg-b.wgL2{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0b0d24;--l2gold:#e2b04a;--l2wood1:#6d4019;--l2wood2:#45260d;--l2ink:#24130a;--l2tx:#ffe9b0}
-#online-ov .wgL2>*:not(.l2-bg){position:relative;z-index:1}
-#online-ov .wgL2 .l2-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#online-ov .wgL2 .l2-img{position:absolute;left:50%;top:50%;width:max(100%,calc(100% * 0 + 100vh * 1555 / 2644));aspect-ratio:1555/2644;min-height:100%;transform:translate(-50%,-50%) scale(1.05);animation:l2drift 26s ease-in-out infinite alternate}
-#online-ov .wgL2 .l2-img img{display:block;width:100%;height:100%;object-fit:cover}
-@keyframes l2drift{from{transform:translate(-50%,-50%) scale(1.05)}to{transform:translate(-51.5%,-49%) scale(1.1)}}
-#online-ov .wgL2 .l2-glow{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,190,90,.85),rgba(255,140,40,.25) 45%,transparent 70%);mix-blend-mode:screen;animation:l2flick 3s ease-in-out infinite}
-@keyframes l2flick{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}70%{opacity:.7}}
-#online-ov .wgL2 .l2-shade{position:absolute;inset:0;background:linear-gradient(rgba(8,10,36,.55),rgba(8,10,36,.1) 24%,rgba(8,10,36,.15) 60%,rgba(10,6,16,.82))}
-#online-ov .wgL2 .l2-fx{position:absolute;inset:0;width:100%;height:100%}
-/* 버튼 공통 눌림 */
-#online-ov .wgL2 button,#online-ov .wgL2 .wgb-room{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .07s,box-shadow .07s,filter .2s}
-#online-ov .wgL2 .l2-rip{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:rgba(255,255,255,.5);pointer-events:none;animation:l2rip .55s ease-out forwards;z-index:5}
-@keyframes l2rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
-/* 머리 */
-#online-ov .wgL2 .wgb-head{margin:8px 12px 4px;padding:8px 10px 8px 14px;border-radius:14px;background:linear-gradient(var(--l2wood1),var(--l2wood2));box-shadow:inset 0 0 0 2px var(--l2gold),inset 0 0 0 5px #5a3415,0 5px 0 var(--l2ink),0 9px 18px rgba(0,0,0,.5);border:0}
-#online-ov .wgL2 .wgb-head h1{color:var(--l2tx);text-shadow:0 3px 0 var(--l2ink);font-family:'Black Han Sans','Do Hyeon',sans-serif;letter-spacing:1px}
-#online-ov .wgL2 .wgb-head .wgb-on{color:#ffd88a}
-#online-ov .wgL2 .wgb-head .wgb-ib{background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #c9922f,0 4px 0 #1d0f05}
-#online-ov .wgL2 .wgb-head .wgb-ib:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05}
-/* 분류 */
-#online-ov .wgL2 .wgb-tabs{padding:6px 12px 4px;gap:6px}
-#online-ov .wgL2 .wgb-tab{border:0;border-radius:12px;background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);box-shadow:inset 0 0 0 2px #8a5a20,0 4px 0 #1d0f05;font-family:'Black Han Sans','Do Hyeon',sans-serif}
-#online-ov .wgL2 .wgb-tab.sel{background:linear-gradient(#ffe48a,#d88a12);color:#4a2a00;box-shadow:0 4px 0 #8a5300,inset 0 2px 0 rgba(255,255,255,.6)}
-#online-ov .wgL2 .wgb-tab:active{transform:translateY(3px);box-shadow:0 1px 0 #1d0f05}
-/* 방 목록 */
-#online-ov .wgL2 .wgb-grid{grid-template-columns:1fr;gap:10px;padding:8px 12px 12px}
-#online-ov .wgL2 .wgb-room{min-height:0;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto;column-gap:10px;padding:8px;border:0;border-radius:14px;background:linear-gradient(var(--l2wood1),var(--l2wood2));color:var(--l2tx);box-shadow:inset 0 0 0 2px #d9a441,0 5px 0 var(--l2ink),0 10px 16px rgba(0,0,0,.45);animation:l2pop .5s backwards}
-#online-ov .wgL2 .wgb-room:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px #d9a441,0 1px 0 var(--l2ink)}
-@keyframes l2pop{from{opacity:0;transform:translateY(22px) scale(.92)}}
-#online-ov .wgL2 .l2-th{grid-row:1/4;grid-column:1;border-radius:10px;background-size:120%;background-position:50% 45%;box-shadow:inset 0 0 0 2px var(--l2ink);min-height:74px;animation:l2kb 8s ease-in-out infinite alternate}
-@keyframes l2kb{from{background-size:112%;background-position:40% 40%}to{background-size:134%;background-position:60% 55%}}
-#online-ov .wgL2 .wgb-room-top,#online-ov .wgL2 .wgb-room-mid,#online-ov .wgL2 .wgb-room-bot{grid-column:2;background:none;padding:0}
-#online-ov .wgL2 .wgb-room-top{order:0}
-#online-ov .wgL2 .wgb-no{color:#ffd88a}
-#online-ov .wgL2 .wgb-room-mid{display:none}
-#online-ov .wgL2 .wgb-title{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:17px;color:#fff3d0}
-#online-ov .wgL2 .wgb-meta{color:#f3d9a0}
-#online-ov .wgL2 .wgb-meta b{color:#ffe48a}
-#online-ov .wgL2 .l2-seats{grid-column:2;display:flex;gap:4px;margin-top:5px}
-#online-ov .wgL2 .l2-seats i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px #8a5a20}
-#online-ov .wgL2 .l2-seats i.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83f 50%,#c47f00);box-shadow:0 0 6px rgba(255,200,60,.8)}
-#online-ov .wgL2 .wgb-empty{grid-column:1/-1;margin:18px 10px;padding:22px 14px;border-radius:16px;background:rgba(20,12,40,.6);box-shadow:inset 0 0 0 2px rgba(226,176,74,.6);color:var(--l2tx);text-align:center}
-/* 아래: 버튼 + 내 캐릭터 */
-#online-ov .wgL2 .l2-foot{display:flex;align-items:flex-end;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom) + 10px)}
-#online-ov .wgL2 .wgb-act{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none}
-#online-ov .wgL2 .wgb-big{height:58px;border:0;border-radius:16px;font-size:18px;background:linear-gradient(#5a6fc0,#2f4590);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:0 6px 0 #1a2550,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)}
-#online-ov .wgL2 .wgb-big.o{grid-column:1/-1;order:-1;height:66px;font-size:24px;background:linear-gradient(#ffe48a,#f3b52a 55%,#d88a12);color:#4a2a00;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 0 #8a5300,0 12px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7);animation:l2pulse 2.2s ease-in-out infinite}
-#online-ov .wgL2 .wgb-big.o::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:250% 100%;animation:l2shine 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes l2pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
-@keyframes l2shine{0%,55%{background-position:150% 0}100%{background-position:-60% 0}}
-#online-ov .wgL2 .wgb-big.solo{background:linear-gradient(#5fc38a,#2a8a55);box-shadow:0 6px 0 #145233,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)}
-#online-ov .wgL2 .wgb-big:active{transform:translateY(5px);box-shadow:0 1px 0 #1a2550,inset 0 2px 0 rgba(255,255,255,.3)}
-#online-ov .wgL2 .wgb-big.o:active{box-shadow:0 2px 0 #8a5300}
-#online-ov .wgL2 .l2-dock{width:36%;max-width:170px;flex:none;display:flex;flex-direction:column;align-items:center;position:relative}
-#online-ov .wgL2 .l2-side{position:absolute;left:-2px;top:0;display:flex;flex-direction:column;gap:6px;z-index:2}
-#online-ov .wgL2 .l2-mini{width:46px;height:30px;padding:0;border:0;border-radius:9px;font:400 12px 'Black Han Sans','Do Hyeon',sans-serif;background:linear-gradient(#5a3415,#3a210c);color:var(--l2tx);box-shadow:inset 0 0 0 2px #c9922f,0 3px 0 #1d0f05}
-#online-ov .wgL2 .l2-mini:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05}
-#online-ov .wgL2 .l2-me{width:100%;aspect-ratio:242/272;max-height:150px;padding:0;border:0;background:none;display:flex;justify-content:flex-end;align-items:flex-end}
-#online-ov .wgL2 .l2-av{display:block;width:78%;height:100%;transform-origin:50% 100%;animation:l2breathe 3.4s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
-#online-ov .wgL2 .l2-av .wgav-mini{background:none!important;border-radius:0}
-#online-ov .wgL2 .l2-av img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-@keyframes l2breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035)}}
-#online-ov .wgL2 .l2-me::after{content:'';position:absolute;left:28%;right:4%;bottom:-4px;height:12px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
-#online-ov .wgL2 .l2-tag{margin-top:4px;display:flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;border:0;border-radius:12px;background:linear-gradient(var(--l2wood1),var(--l2wood2));color:var(--l2tx);box-shadow:inset 0 0 0 2px var(--l2gold),0 4px 0 var(--l2ink);max-width:100%}
-#online-ov .wgL2 .l2-tag img{width:30px;height:30px;image-rendering:pixelated;flex:none}
-#online-ov .wgL2 .l2-tag span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-#online-ov .wgL2 .l2-tag b{font:400 14px 'Black Han Sans','Do Hyeon',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
-#online-ov .wgL2 .l2-tag small{font-size:11px;color:#ffd88a;white-space:nowrap}
-#online-ov .wgL2 .l2-tag:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--l2gold),0 1px 0 var(--l2ink)}
-/* 새 로비: 옛 픽셀 테두리 지우기 */
-#online-ov .wgL2 :is(.wgb-room,.wgb-tab,.wgb-big,.wgb-ib,.wgb-head,.l2-mini){border-image:none!important;border:0!important;filter:none!important}
-#online-ov .wgL2 .wgb-room::before,#online-ov .wgL2 .wgb-room::after{display:none!important}
-#online-ov .wgL2 .wgb-room{background:linear-gradient(var(--l2wood1),var(--l2wood2))!important;box-shadow:inset 0 0 0 2px #d9a441,0 5px 0 var(--l2ink),0 10px 16px rgba(0,0,0,.45)!important;padding:8px!important;min-height:0!important;overflow:hidden!important}
-#online-ov .wgL2 .wgb-room:active{transform:translateY(4px)!important;box-shadow:inset 0 0 0 2px #d9a441,0 1px 0 var(--l2ink)!important}
-#online-ov .wgL2 .wgb-tab{background:linear-gradient(#5a3415,#3a210c)!important;color:var(--l2tx)!important;box-shadow:inset 0 0 0 2px #8a5a20,0 4px 0 #1d0f05!important;height:38px}
-#online-ov .wgL2 .wgb-tab.sel{background:linear-gradient(#ffe48a,#d88a12)!important;color:#4a2a00!important;box-shadow:0 4px 0 #8a5300,inset 0 2px 0 rgba(255,255,255,.6)!important}
-#online-ov .wgL2 .wgb-tab:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #1d0f05!important}
-#online-ov .wgL2 .wgb-big{background-clip:padding-box}
-#online-ov .wgL2 .wgb-big:active{transform:translateY(5px)!important}
-#online-ov .wgL2 .wgb-big{height:58px!important;font-size:18px!important;border-radius:16px!important;background:linear-gradient(#5a6fc0,#2f4590)!important;color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.4)!important;box-shadow:0 6px 0 #1a2550,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)!important;padding:0!important}
-#online-ov .wgL2 .wgb-big.o{height:66px!important;font-size:24px!important;background:linear-gradient(#ffe48a,#f3b52a 55%,#d88a12)!important;color:#4a2a00!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important;box-shadow:0 7px 0 #8a5300,0 12px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)!important}
-#online-ov .wgL2 .wgb-big.solo{background:linear-gradient(#5fc38a,#2a8a55)!important;box-shadow:0 6px 0 #145233,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45)!important}
-#online-ov .wgL2 .wgb-big.d{background:linear-gradient(#7b5aa8,#4a3275)!important;box-shadow:0 6px 0 #2a1a48,0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4)!important}
-#online-ov .wgL2 .wgb-big:active{transform:translateY(5px)!important;box-shadow:0 1px 0 rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)!important}
-#online-ov .wgL2 .wgb-act{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
-#online-ov .wgL2 .wgb-big.o{grid-column:1/-1!important}
-#online-ov .wgL2 .wgb-big:not(.o){height:52px!important;font-size:15px!important;border-radius:14px!important}
-#online-ov .wgL2 .wgb-head .wgb-ib{background:linear-gradient(#5a3415,#3a210c)!important;color:var(--l2tx)!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #c9922f,0 4px 0 #1d0f05!important;text-shadow:none!important}
-#online-ov .wgL2 .wgb-head .wgb-ib:active{transform:translateY(3px)!important;box-shadow:inset 0 0 0 2px #c9922f,0 1px 0 #1d0f05!important}
-#online-ov .wgL2 .wgb-head{border:0!important;padding:8px 10px 8px 14px!important;background:linear-gradient(var(--l2wood1),var(--l2wood2))!important}
+/* ===== [v232] 새 로비: 큐플레이 쿵쿵따 대기실처럼 ===== */
+#online-ov .wg-b.wgQ{--q0:#0598cf;--q1:#0b4a6e;--q2:#1d82b8;--q3:#3aa9dc;--qpanel:#2f6496;--qtx:#fff;position:relative;display:flex;flex-direction:column;gap:8px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:radial-gradient(120% 60% at 50% 0%,#18b4ea,var(--q0) 60%) !important;color:var(--qtx);overflow:hidden;font-family:'Do Hyeon','Black Han Sans',sans-serif}
+#online-ov .wgQ::before{content:'';position:absolute;inset:-50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px);animation:qbg 18s linear infinite;pointer-events:none}
+@keyframes qbg{to{transform:translate(51px,51px)}}
+#online-ov .wgQ>*{position:relative}
+#online-ov .wgQ button{position:relative;overflow:hidden;font-family:'Black Han Sans','Do Hyeon',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;transition:transform .08s,box-shadow .08s,filter .15s}
+#online-ov .wgQ .q-rip{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:rgba(255,255,255,.55);pointer-events:none;animation:qrip .5s ease-out forwards;z-index:5}
+@keyframes qrip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 글씨: 큐플레이처럼 흰 글씨 + 진한 테두리 */
+#online-ov .wgQ .q-logo,#online-ov .wgQ .q-btn,#online-ov .wgQ .q-tt{text-shadow:-2px 0 0 #0b3a5a,2px 0 0 #0b3a5a,0 -2px 0 #0b3a5a,0 2px 0 #0b3a5a,-1.5px -1.5px 0 #0b3a5a,1.5px 1.5px 0 #0b3a5a,-1.5px 1.5px 0 #0b3a5a,1.5px -1.5px 0 #0b3a5a}
+/* 위 */
+#online-ov .wgQ .q-top{display:flex;align-items:center;gap:6px;padding:2px 2px 0}
+#online-ov .wgQ .q-logo{margin:0;font:400 26px 'Black Han Sans';color:#fff;letter-spacing:.5px;animation:qlogo 3s ease-in-out infinite}
+@keyframes qlogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+#online-ov .wgQ .q-on{flex:1;font-size:12px;color:#d6f3ff;white-space:nowrap}
+#online-ov .wgQ .q-pill{height:32px;padding:0 12px;border-radius:9px;background:linear-gradient(#ffe25a,#ffc400);color:#3a2a00;font-size:14px;box-shadow:inset 0 0 0 2px #fff7c0,0 0 0 2px #b38600,0 3px 0 2px #8a6600}
+#online-ov .wgQ .q-pill:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #fff7c0,0 0 0 2px #b38600}
+/* 테두리 판 */
+#online-ov .wgQ .q-frame{background:var(--q2);border-radius:14px;box-shadow:inset 0 0 0 3px var(--q3),inset 0 0 0 6px var(--q1),0 0 0 3px var(--q1),0 4px 0 3px #07324c}
+#online-ov .wgQ .q-roomsF{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 10px 8px}
+#online-ov .wgQ .q-tabs{display:flex;gap:4px;padding:2px 2px 8px}
+#online-ov .wgQ .q-tab{flex:1;height:32px;border-radius:9px 9px 4px 4px;background:#bfe6f7;color:#1a6a99;font-size:14px;box-shadow:inset 0 -3px 0 #8fcbe6}
+#online-ov .wgQ .q-tab.sel{background:#1d6eb0;color:#fff;box-shadow:inset 0 -3px 0 #0e4a80,0 0 0 2px #fff}
+#online-ov .wgQ .q-rooms{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:2px 2px 6px;scrollbar-width:thin}
+/* 방 한 줄 */
+#online-ov .wgQ .q-room{flex:none;padding:6px 6px 7px;border-radius:10px;background:#51718f;box-shadow:inset 0 0 0 2px #6e8eab,0 3px 0 #2a4560;cursor:pointer;animation:qpop .45s cubic-bezier(.2,1.4,.4,1) backwards;transition:transform .08s,box-shadow .08s,filter .15s}
+#online-ov .wgQ .q-room:not(.q-blank):hover{filter:brightness(1.08)}
+#online-ov .wgQ .q-room:not(.q-blank):active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #6e8eab}
+#online-ov .wgQ .q-room.play{background:#6a6a8f}
+@keyframes qpop{from{opacity:0;transform:translateY(16px) scale(.94)}}
+#online-ov .wgQ .q-rh{display:flex;align-items:center;gap:5px}
+#online-ov .wgQ .q-no{flex:none;min-width:52px;height:24px;padding:0 6px;border-radius:5px;background:#3d5670;box-shadow:inset 0 0 0 1px #2a4058;color:#fff;font:400 14px 'Black Han Sans';display:flex;align-items:center;justify-content:center}
+#online-ov .wgQ .q-tt{flex:1;min-width:0;height:24px;padding:0 8px;border-radius:5px;background:#3d5670;box-shadow:inset 0 0 0 1px #2a4058;color:#fff;font:400 15px 'Black Han Sans';display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgQ .q-st{flex:none;height:24px;padding:0 8px;border-radius:5px;background:#5ed13a;color:#fff;font:400 13px 'Black Han Sans';display:flex;align-items:center;box-shadow:inset 0 -2px 0 #3a9a1f}
+#online-ov .wgQ .q-room.play .q-st{background:#ff7a3a;box-shadow:inset 0 -2px 0 #c0501a}
+#online-ov .wgQ .q-room.full:not(.play) .q-st{background:#8a8aa0;box-shadow:inset 0 -2px 0 #5a5a70}
+#online-ov .wgQ .q-lock{width:11px;height:13px;flex:none;background:linear-gradient(#ffd23f,#ffd23f) 0 5px/11px 8px no-repeat;border-radius:2px;position:relative}
+#online-ov .wgQ .q-lock::before{content:'';position:absolute;left:2px;top:0;width:7px;height:8px;border:2px solid #ffd23f;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
+#online-ov .wgQ .q-sub{display:flex;align-items:center;gap:5px;padding:4px 4px 0;font-size:12px;color:#e3f2ff}
+#online-ov .wgQ .q-sub img{width:16px;height:16px;object-fit:contain}
+#online-ov .wgQ .q-sub span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgQ .q-sub b{font:400 13px 'Black Han Sans';color:#fff}
+#online-ov .wgQ .q-seats{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding-top:5px}
+#online-ov .wgQ .q-seat{position:relative;aspect-ratio:1;border-radius:6px;background:#6f879e;box-shadow:inset 0 0 0 2px #8ea5bb,inset 0 -3px 0 #4f667c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#online-ov .wgQ .q-seat.on{background:linear-gradient(#d9f2ff,#9fd6f2);box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #2a6a99;animation:qseat .4s backwards}
+@keyframes qseat{from{transform:scale(.5)}}
+#online-ov .wgQ .q-empty{font:900 9px/1 Arial,sans-serif;font-style:normal;color:#5a7088;background:#c8d4df;border-radius:50%;padding:7px 4px;box-shadow:inset 0 0 0 1px #9fb0c0}
+#online-ov .wgQ .q-face{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+#online-ov .wgQ .q-seat em{position:absolute;left:0;right:0;bottom:0;font:400 9px 'Do Hyeon';font-style:normal;text-align:center;color:#fff;background:rgba(10,40,70,.7);white-space:nowrap;overflow:hidden}
+#online-ov .wgQ .q-who{width:46%;aspect-ratio:1;border-radius:50% 50% 40% 40%;background:#4a82b0;box-shadow:0 14px 0 -2px #4a82b0}
+#online-ov .wgQ .q-blank{cursor:default;opacity:.85}
+#online-ov .wgQ .q-mk{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);height:36px;padding:0 18px;font-size:16px!important}
+#online-ov .wgQ .q-mk:active{transform:translate(-50%,calc(-50% + 3px))}
+#online-ov .wgQ .q-msg{padding:10px;text-align:center;color:#fff;font-size:14px}
+/* 큐플레이 버튼 */
+#online-ov .wgQ .q-btn{height:44px;border-radius:9px;color:#fff;font-size:17px;letter-spacing:.5px}
+#online-ov .wgQ .q-blue{background:linear-gradient(#5fd2ff,#1aa7ec 55%,#0a86cf);box-shadow:inset 0 0 0 2px #b9ecff,0 0 0 2px #0b4a7a,0 4px 0 2px #08385e}
+#online-ov .wgQ .q-green{background:linear-gradient(#8ff05a,#4fcc1f 55%,#36a80e);box-shadow:inset 0 0 0 2px #d8ffbe,0 0 0 2px #1f6a08,0 4px 0 2px #164f05}
+#online-ov .wgQ .q-blue2{background:linear-gradient(#4a8fd0,#2a68b0);box-shadow:inset 0 0 0 2px #8ec0ef,0 0 0 2px #0b3a6a,0 4px 0 2px #08294c;font-size:15px}
+#online-ov .wgQ .q-btn::after{content:'';position:absolute;left:6%;right:6%;top:3px;height:40%;border-radius:6px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.05));pointer-events:none}
+#online-ov .wgQ .q-btn:active{transform:translateY(4px)}
+#online-ov .wgQ .q-blue:active{box-shadow:inset 0 0 0 2px #b9ecff,0 0 0 2px #0b4a7a}
+#online-ov .wgQ .q-green:active{box-shadow:inset 0 0 0 2px #d8ffbe,0 0 0 2px #1f6a08}
+#online-ov .wgQ .q-blue2:active{box-shadow:inset 0 0 0 2px #8ec0ef,0 0 0 2px #0b3a6a}
+#online-ov .wgQ .q-roombar{display:flex;gap:10px;padding:8px 14px 2px}
+#online-ov .wgQ .q-roombar .q-btn{flex:1}
+#online-ov .wgQ .q-roombar .q-blue{animation:qmk 2.4s ease-in-out infinite}
+@keyframes qmk{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+/* 아래: 왼쪽 버튼들 + 오른쪽 내 캐릭터 카드 */
+#online-ov .wgQ .q-low{display:flex;gap:10px;align-items:flex-end}
+#online-ov .wgQ .q-left{flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+#online-ov .wgQ .q-me{width:58%;display:flex;flex-direction:column;gap:9px}
+#online-ov .wgQ .q-card{display:flex;gap:8px;padding:9px;background:#1d4f86;box-shadow:inset 0 0 0 3px #3a7ec0,inset 0 0 0 6px #0e2f55,0 0 0 3px #0b3a5a,0 4px 0 3px #07324c}
+#online-ov .wgQ .q-av{flex:none;width:44%;aspect-ratio:242/272;padding:0;border-radius:8px;background:linear-gradient(#123a66,#0b2a4c);box-shadow:inset 0 0 0 2px #4a8ad0}
+#online-ov .wgQ .q-av .wgav-mini{background-color:transparent!important;border-radius:8px}
+#online-ov .wgQ .q-av img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:qbreathe 3.2s ease-in-out infinite}
+@keyframes qbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+#online-ov .wgQ .q-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#online-ov .wgQ .q-nm{display:flex;align-items:center;gap:4px;height:30px;padding:0 6px;border-radius:5px;background:#fff;color:#1a3a5a;font-size:15px;box-shadow:inset 0 -2px 0 #c0d8ea}
+#online-ov .wgQ .q-nm img{width:22px;height:22px;image-rendering:pixelated}
+#online-ov .wgQ .q-nm b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgQ .q-row{display:flex;justify-content:space-between;align-items:center;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px;color:#d6ecff}
+#online-ov .wgQ .q-row b{font:400 14px 'Black Han Sans';color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+#online-ov .wgQ .q-wide{width:100%}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25569,107 +25561,112 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
         return r; };
 })();
 
-/* ===== [v231] 새 로비: 한옥 야시장 배경(움직임) · 화면엔 방 목록만 · 오른쪽 아래 내 캐릭터와 계급 ===== */
+/* ===== [v232] 새 로비: 큐플레이 쿵쿵따 대기실처럼 =====
+   화면엔 방 목록(방마다 자리 칸에 들어온 사람 얼굴), 오른쪽 아래 내 캐릭터 카드(계급·승률), 분장실·아이템 쇼핑 */
 (function(){
     if(!window.WG || typeof OnlineUI === 'undefined') return;
-    const WG = window.WG, $ = id => document.getElementById(id), A = 'assets/l2/';
+    const WG = window.WG, $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const TH = { word: 1, olla: 1, ot: 1, bell: 1, ox: 1, tz: 1, cw: 1, omok: 1, blocks: 1, cards: 1, alkkagi: 1, mem: 1 };
-    const thumb = g => A + 'th_' + (TH[g] ? g : 'word') + '.webp';
-    /* 배경 등불 자리 (그림 1555x2644 기준) */
-    const LANT = [[322,959],[405,1009],[500,989],[689,949],[785,1069],[892,939],[960,1094],[1095,864],[1128,1074],[1305,1074],[1310,834],[136,1530],[358,1520],[1262,1540],[1472,1545]];
+    const sfx = n => { try{ WG.sfx(n); }catch(e){} };
 
-    /* ---------- 움직이는 배경 ---------- */
-    let raf = 0, parts = [], sky = new Image(); sky.src = A + 'fx_skylantern.png';
-    function bgHTML(){
-        return `<div class="l2-bg" aria-hidden="true"><div class="l2-img"><img src="${A}bg_A.webp" alt="">${LANT.map((p, i) => `<i class="l2-glow" style="left:${(p[0] / 1555 * 100).toFixed(2)}%;top:${(p[1] / 2644 * 100).toFixed(2)}%;animation-delay:-${((i * .37) % 3).toFixed(2)}s;animation-duration:${(2.4 + (i % 4) * .5).toFixed(1)}s"></i>`).join('')}</div><div class="l2-shade"></div><canvas class="l2-fx"></canvas></div>`;
-    }
-    function startFx(){
-        cancelAnimationFrame(raf); parts = [];
-        const cv = document.querySelector('.l2-fx'); if(!cv) return;
-        const cx = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1);
-        const rs = () => { cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; }; rs();
-        const loop = () => {
-            if(!cv.isConnected){ cancelAnimationFrame(raf); return; }
-            if(cv.width !== cv.clientWidth * d) rs();
-            const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
-            if(parts.length < 46){
-                if(Math.random() < .55) parts.push({ k: 0, x: Math.random() * W, y: H * (.35 + Math.random() * .6), vx: (Math.random() - .5) * .3 * d, vy: -(.1 + Math.random() * .3) * d, r: (1 + Math.random() * 1.6) * d, t: 0, life: 300 + Math.random() * 300 });
-                else if(Math.random() < .05) parts.push({ k: 1, x: Math.random() * W, y: H * (.5 + Math.random() * .25), vx: (Math.random() - .5) * .15 * d, vy: -(.22 + Math.random() * .22) * d, s: (.22 + Math.random() * .3) * d, t: 0, life: 1500 });
-            }
-            for(const p of parts){
-                p.t++; p.x += p.vx + Math.sin(p.t / 40) * .15; p.y += p.vy;
-                const f = Math.max(0, Math.min(1, p.t / 60, (p.life - p.t) / 60));
-                if(p.k === 1){ if(sky.complete && sky.naturalWidth){ cx.globalAlpha = f * .9; const w = sky.width * p.s, h = sky.height * p.s; cx.drawImage(sky, p.x - w / 2, p.y - h / 2, w, h); } }
-                else { const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); g.addColorStop(0, `rgba(255,210,120,${.9 * f * (.6 + .4 * Math.sin(p.t / 9))})`); g.addColorStop(1, 'rgba(255,210,120,0)'); cx.globalAlpha = 1; cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r * 4, 0, 7); cx.fill(); }
-            }
-            cx.globalAlpha = 1; parts = parts.filter(p => p.t < p.life && p.y > -60);
-            raf = requestAnimationFrame(loop);
-        };
-        raf = requestAnimationFrame(loop);
-    }
+    /* 방 요약에 자리별 사람(이름·아바타)도 담기 */
+    const _sum = WG.summaryFromRoom;
+    WG.summaryFromRoom = function(code, r){
+        const s = _sum.apply(this, arguments); if(!s || !r) return s;
+        try{ const pl = r.players || {}; s.ps = (r.order || []).slice(0, 8).map(id => { const p = pl[id] || {}; return { n: p.name || '', av: p.av || '', cpu: p.cpu ? 1 : 0, lv: p.lv || '' }; }); }catch(e){}
+        return s;
+    };
 
-    /* ---------- 누르는 느낌: 쑥 들어가고 빛이 퍼지고 소리·진동 ---------- */
-    function press(e){
-        const b = e.target.closest && e.target.closest('#online-ov .wgL2 button, #online-ov .wgL2 .wgb-room');
+    /* 누르는 느낌 */
+    document.addEventListener('pointerdown', e => {
+        const b = e.target.closest && e.target.closest('#online-ov .wgQ button, #online-ov .wgQ .q-room');
         if(!b) return;
         const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = document.createElement('i');
-        i.className = 'l2-rip'; i.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${s}px;height:${s}px`;
-        b.appendChild(i); setTimeout(() => i.remove(), 600);
-        try{ WG.sfx('tap'); }catch(_){} try{ navigator.vibrate && navigator.vibrate(10); }catch(_){}
-    }
-    document.addEventListener('pointerdown', press, true);
+        i.className = 'q-rip'; i.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${s}px;height:${s}px`;
+        b.appendChild(i); setTimeout(() => i.remove(), 600); sfx('tap'); try{ navigator.vibrate && navigator.vibrate(10); }catch(_){}
+    }, true);
 
-    /* ---------- 로비 ---------- */
-    const _lobby = WG.renderLobby;
-    WG.renderLobby = function(){
-        const res = _lobby.apply(this, arguments);
-        try{ build(); }catch(e){ console.warn('lobby2', e); }
-        return res;
-    };
-    function build(){
-        const scr = document.querySelector('#online-content > .wg-scr.wg-b'); if(!scr || !document.getElementById('wg-rooms')) return;
-        scr.classList.add('wgL2');
-        if(!scr.querySelector('.l2-bg')) scr.insertAdjacentHTML('afterbegin', bgHTML());
-        const head = scr.querySelector('.wgb-head'); if(head) head.classList.add('l2-head');
-        /* 내 카드 → 오른쪽 아래 캐릭터 자리 */
-        const me = scr.querySelector('.wgb-me');
-        if(me && !scr.querySelector('.l2-dock')){
+    const TABS = [['all', '전체'], ['word', '끝말'], ['quiz', '퀴즈'], ['board', '보드·액션']];
+    WG.renderLobby = (function(_old){
+        return function(){
             const name = WG.myName();
+            if(!name){ OnlineUI.W.role = 'lobby'; return OnlineUI.wName(); }
+            OnlineUI._view = 'home'; OnlineUI.stopTicker && OnlineUI.stopTicker();
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgq', 'wgraid'); try{ WG.applyTheme(); }catch(e){}
             let rk = { level: 1, badge: '' }; try{ rk = myRankInfo(name); }catch(e){}
-            const dock = document.createElement('div'); dock.className = 'l2-dock';
-            dock.innerHTML = `<div class="l2-side"></div>
-                <button type="button" class="l2-me" aria-label="내 캐릭터 꾸미기"><span class="l2-av">${WG.meAvHTML ? WG.meAvHTML() : ''}</span></button>
-                <button type="button" class="l2-tag" aria-label="이름 바꾸기">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<span><b>${esc(name)}</b><small>${rk.level}계급<span id="wg-my-wl2"></span></small></span></button>`;
-            dock.querySelector('.l2-me').onclick = () => WG.shopOpen ? WG.shopOpen('bag') : null;
-            dock.querySelector('.l2-tag').onclick = () => { OnlineUI.W.role = 'lobby'; OnlineUI.wName(); };
-            const side = dock.querySelector('.l2-side');
-            me.querySelectorAll('.wgb-rank').forEach(b => { b.classList.add('l2-mini'); side.appendChild(b); });
-            me.style.display = 'none';
-            const act = scr.querySelector('.wgb-act');
-            const foot = document.createElement('div'); foot.className = 'l2-foot';
-            if(act){ act.parentNode.insertBefore(foot, act); foot.appendChild(act); }
-            else scr.appendChild(foot);
-            foot.appendChild(dock);
-            setTimeout(() => { const a = $('wg-my-wl'), b = $('wg-my-wl2'); if(a && b) b.textContent = a.textContent; }, 1500);
-        }
-        dress(); startFx();
-    }
-    /* 방 카드: 게임 그림 · 자리 표시 */
-    function dress(){
-        const box = document.querySelector('#online-ov .wgL2 #wg-rooms'); if(!box) return;
-        box.querySelectorAll('.wgb-room').forEach((el, i) => {
-            if(el.querySelector('.l2-th')) return;
-            const m = /tryJoin\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''), r = m && (WG.rooms || []).find(x => x.code === m[1]);
-            const g = (r && r.g) || 'word';
-            el.style.animationDelay = (i * .06) + 's';
-            el.insertAdjacentHTML('afterbegin', `<i class="l2-th" style="background-image:url(${thumb(g)})"></i>`);
-            if(r){ const n = Math.min(8, r.x || 0); el.insertAdjacentHTML('beforeend', `<span class="l2-seats">${Array.from({ length: n }, (_, k) => `<i class="${k < r.c ? 'on' : ''}"></i>`).join('')}</span>`); }
-        });
-        const em = box.querySelector('.wgb-empty'); if(em && !em.querySelector('.l2-empty')){ em.classList.add('l2-emptybox'); }
-    }
+            WG.loadMyRecord && WG.loadMyRecord(name);
+            WG.filter = WG.filter || 'all';
+            $('online-content').innerHTML = `<div class="wg-scr wg-b wgQ">
+                <header class="q-top">
+                    <h1 class="q-logo">끝말 오락실</h1><span class="q-on" id="wg-online">불러오는 중</span>
+                    <button type="button" class="q-pill" onclick="WG.lkOpen && WG.lkOpen()">사전</button>
+                    <button type="button" class="q-pill" onclick="OnlineUI.renderRanking()">랭킹</button>
+                    <button type="button" class="q-pill q-ic" onclick="WG.themePop && WG.themePop()" aria-label="배경 색">색</button>
+                </header>
+                <section class="q-frame q-roomsF">
+                    <div class="q-tabs">${TABS.map(t => `<button type="button" class="q-tab ${WG.filter === t[0] ? 'sel' : ''}" data-k="${t[0]}" onclick="WG.setFilter('${t[0]}')">${t[1]}</button>`).join('')}</div>
+                    <div class="q-rooms" id="wg-rooms"></div>
+                    <div class="q-roombar">
+                        <button type="button" class="q-btn q-blue" onclick="WG.pickGame()">방만들기</button>
+                        <button type="button" class="q-btn q-green" onclick="WG.quickJoin()">방 바로가기</button>
+                    </div>
+                </section>
+                <section class="q-low">
+                    <div class="q-left">
+                        <button type="button" class="q-btn q-blue2" onclick="WG.codePop()">번호로 입장</button>
+                        <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
+                        <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
+                    </div>
+                    <div class="q-me">
+                        <div class="q-frame q-card">
+                            <button type="button" class="q-av" aria-label="캐릭터 분장실" onclick="WG.shopOpen && WG.shopOpen('bag')">${WG.meAvHTML ? WG.meAvHTML() : ''}</button>
+                            <div class="q-info">
+                                <button type="button" class="q-nm" onclick="OnlineUI.W.role='lobby'; OnlineUI.wName()">${rk.badge ? `<img src="${esc(rk.badge)}" alt="">` : ''}<b>${esc(name)}</b></button>
+                                <div class="q-row"><span>계급</span><b>${rk.level}</b></div>
+                                <div class="q-row"><span>전적</span><b id="wg-my-wl" class="q-wl">-</b></div>
+                            </div>
+                        </div>
+                        <button type="button" class="q-btn q-blue q-wide" onclick="WG.shopOpen && WG.shopOpen('bag')">캐릭터 분장실</button>
+                        <button type="button" class="q-btn q-green q-wide" onclick="WG.shopOpen && WG.shopOpen()">아이템 쇼핑</button>
+                    </div>
+                </section>
+            </div>`;
+            WG.solo = false;
+            WG.fit(); WG.startLobbyWatch();
+            WG.drawRooms();
+        };
+    })(WG.renderLobby);
+    const _setF = WG.setFilter;
+    WG.setFilter = function(k){ if(!document.querySelector('#online-ov .wgQ')) return _setF.apply(this, arguments); WG.filter = k; document.querySelectorAll('#online-ov .q-tab').forEach(b => b.classList.toggle('sel', b.dataset.k === k)); WG.drawRooms(); };
+
+    /* 방 목록: 쿵쿵따처럼 방마다 번호·제목 줄 + 자리 칸 */
     const _draw = WG.drawRooms;
-    WG.drawRooms = function(){ const r = _draw.apply(this, arguments); try{ dress(); }catch(e){} return r; };
+    WG.drawRooms = function(msg){
+        const box = $('wg-rooms'); if(!box || !box.closest('.wgQ')) return _draw.apply(this, arguments);
+        const rooms = WG.rooms || [];
+        const list = rooms.filter(r => { if(WG.filter === 'all') return true; const cat = ((window.WG_GAMES || {})[r.g || 'word'] || { cat: 'word' }).cat; return cat === WG.filter; })
+            .sort((a, b) => (a.s === 'waiting' ? 0 : 1) - (b.s === 'waiting' ? 0 : 1) || (b.at || 0) - (a.at || 0));
+        const cnt = $('wg-online'); if(cnt){ const ppl = rooms.reduce((a, r) => a + (r.c || 0) + (r.sp || 0), 0); cnt.textContent = `방 ${rooms.length} · ${ppl}명`; }
+        const seats = (r) => { const n = Math.max(2, Math.min(6, r.x || 4)), ps = r.ps || [];
+            return Array.from({ length: n }, (_, k) => { const p = ps[k];
+                if(p) return `<span class="q-seat on">${(p.av || p.cpu) && WG.avHTML ? WG.avHTML(p, 'q-face') : '<i class="q-who"></i>'}<em>${esc(p.n)}</em></span>`;
+                if(k < (r.c || 0)) return `<span class="q-seat on"><i class="q-who"></i></span>`;
+                return `<span class="q-seat"><i class="q-empty">EMPTY</i></span>`; }).join(''); };
+        const empty = (i) => `<div class="q-room q-blank" style="animation-delay:${i * .07}s"><div class="q-rh"><span class="q-no">${String(i + 1).padStart(3, '0')}</span><span class="q-tt">빈 방</span></div><div class="q-seats">${Array.from({ length: 6 }, () => '<span class="q-seat"><i class="q-empty">EMPTY</i></span>').join('')}<button type="button" class="q-btn q-blue q-mk" onclick="event.stopPropagation(); WG.pickGame()">방만들기</button></div></div>`;
+        if(msg){ box.innerHTML = `<div class="q-msg">${esc(msg)}</div>` + [0, 1].map(empty).join(''); return; }
+        let html = list.map((r, i) => {
+            const GM = (window.WG_GAMES || {})[r.g || 'word'];
+            const playing = r.s === 'playing', full = (r.c || 0) >= (r.x || 4);
+            const nm = (r.g && r.g !== 'word' && GM) ? GM.nm : (typeof ONLINE_MODE_LABEL !== 'undefined' && ONLINE_MODE_LABEL[r.m] || '끝말잇기').replace(' · 모든 단어', '');
+            return `<div class="q-room ${playing ? 'play' : ''} ${full ? 'full' : ''}" style="animation-delay:${i * .07}s" onclick="WG.tryJoin('${esc(r.code)}')">
+                <div class="q-rh"><span class="q-no">${esc(r.code)}</span><span class="q-tt">${r.l ? '<i class="q-lock"></i>' : ''}${esc(r.t)}</span><span class="q-st">${playing ? '게임 중' : full ? '꽉 참' : '대기'}</span></div>
+                <div class="q-sub">${GM && GM.ic ? `<img src="${esc(GM.ic)}" alt="">` : ''}<span>${esc(nm)}${r.qn ? ' · ' + r.qn + '문제' : ''}</span><b>${r.c || 0}/${r.x || 4}</b></div>
+                <div class="q-seats">${seats(r)}</div></div>`;
+        }).join('');
+        for(let i = list.length; i < 3; i++) html += empty(i);
+        box.innerHTML = html;
+        if(WG.avSrcRefresh) try{ WG.avSrcRefresh(); }catch(e){}
+    };
 })();
 </script>
 </body></html>
