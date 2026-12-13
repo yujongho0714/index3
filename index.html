@@ -20196,6 +20196,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #wgmk .mk-ask p{margin:0 0 14px;font-size:17px;line-height:1.4}
 /* v251 VFX flipbook */
 .wg-vfx{position:fixed;z-index:2147483000;pointer-events:none;background-size:400% 400%;background-repeat:no-repeat;background-position:0 0;mix-blend-mode:screen}
+.wg-vfx.solid{mix-blend-mode:normal}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22768,6 +22769,7 @@ window.OX_Q = [
         const comboH = c >= 2 ? (L('combo') && L('nums') ? `<span class="lgrow combo ${tier}">${num(c)}<img class="lg c" src="${LOGO.combo.src}" alt="콤보"></span>` : L('combo') ? `<span class="lgrow combo ${tier}"><i class="cn">${c}</i><img class="lg c" src="${LOGO.combo.src}" alt="콤보"></span>` : `<i class="combo ${tier}">${c} 콤보</i>`) : '';
         e.innerHTML = `${b2bH}${mainH}${comboH}${atk ? `<small>공격 ${atk}줄</small>` : ''}`;
         w.appendChild(e); setTimeout(() => e.remove(), 1100);
+        try{ if(WG.vfxBlocks) WG.vfxBlocks(w, n, c, f); }catch(_){}
     }
     /* 공격 줄이 상대 판으로 날아감 */
     function flyTo(t, n){
@@ -26706,7 +26708,9 @@ document.addEventListener('pointerdown', e => {
 (function(){
     const W = window.WG = window.WG || {};
     const BASE = 'assets/arcade/vfx/';
-    const SHEETS = { ok: 'fx_ok.webp', combo: 'fx_combo.webp', bad: 'fx_bad.webp' };
+    const SHEETS = { ok: 'fx_ok.webp', combo: 'fx_combo.webp', bad: 'fx_bad.webp', spd: 'fx_spd.webp', lvup: 'fx_lvup.webp', coin: 'fx_coin.webp',
+        portal: 'fx_portal.webp', legend: 'fx_legend.webp', confetti: 'fx_confetti.webp', board: 'fx_board.webp', kick: 'fx_kick.webp', hit: 'fx_hit.webp' };
+    const SOLID = { coin: 1, confetti: 1, board: 1 };
     const pre = {};
     W.vfxPreload = function(){ for(const k in SHEETS){ if(!pre[k]){ const i = new Image(); i.src = BASE + SHEETS[k]; pre[k] = i; } } };
     setTimeout(W.vfxPreload, 1500);
@@ -26721,7 +26725,7 @@ document.addEventListener('pointerdown', e => {
         if(x == null){ x = innerWidth / 2; y = innerHeight / 2; }
         const sz = o.size || Math.min(innerWidth, innerHeight) * 0.7;
         const d = document.createElement('div');
-        d.className = 'wg-vfx';
+        d.className = 'wg-vfx' + (SOLID[name] ? ' solid' : '');
         d.style.cssText = `left:${x - sz / 2}px;top:${y - sz / 2}px;width:${sz}px;height:${sz}px;background-image:url(${BASE + src})`;
         document.body.appendChild(d);
         const fps = o.fps || 28; let f = 0;
@@ -26756,6 +26760,72 @@ document.addEventListener('pointerdown', e => {
         return true;
     };
     if(!hook()){ const t = setInterval(() => { if(hook()) clearInterval(t); }, 300); }
+
+    /* 스피드업 배너 */
+    const hookSpd = () => {
+        if(typeof Game === 'undefined' || !Game.speedBanner || !Game._spdWrap) return false;
+        if(Game._vfxSpd) return true; Game._vfxSpd = 1;
+        const sp = Game.speedBanner.bind(Game);
+        Game.speedBanner = function(lim, s){ const r = sp(lim, s); try{ W.vfx('spd', { el: document.getElementById('wc-tm'), size: Math.min(innerWidth, 520) }); }catch(e){} return r; };
+        return true;
+    };
+    { const t = setInterval(() => { if(hookSpd()) clearInterval(t); }, 500); setTimeout(() => clearInterval(t), 60000); }
+
+    /* 계급(레벨) 오름 */
+    const hookLv = () => {
+        if(typeof window.JD_RANK_ADD !== 'function' || typeof window.JD_RANK_LV !== 'function') return false;
+        if(window.JD_RANK_ADD._vfx) return true;
+        const add = window.JD_RANK_ADD;
+        const w = function(name, n){
+            let b = 0; try{ b = JD_RANK_LV(name) || 0; }catch(e){}
+            const r = add.apply(this, arguments);
+            try{ const a = JD_RANK_LV(name) || 0; if(a > b && b > 0 && name === (W.myName && W.myName())){ W.vfx('lvup', { fps: 22 }); setTimeout(() => W.vfx('ok'), 500); } }catch(e){}
+            return r;
+        };
+        w._vfx = 1; window.JD_RANK_ADD = w; return true;
+    };
+    { const t = setInterval(() => { if(hookLv()) clearInterval(t); }, 500); }
+
+    /* 뽑기: 소용돌이 → 무지개 폭발 */
+    const hookGot = () => {
+        if(typeof W.avGot !== 'function') return false; if(W.avGot._vfx) return true;
+        const g = W.avGot;
+        const w = function(it, title){
+            if(title === '한정 뽑기' || /3,000골드/.test(title || '')){ W.vfx('portal', { fps: 22 }); setTimeout(() => W.vfx('legend'), 520); return new Promise(res => setTimeout(() => res(g.apply(this, [it, title])), 900)); }
+            return g.apply(this, arguments);
+        };
+        w._vfx = 1; W.avGot = w; return true;
+    };
+    { const t = setInterval(() => { if(hookGot()) clearInterval(t); }, 500); }
+
+    /* 결과 화면: 보상 → 동전, 1등 → 꽃가루 */
+    const seen = new WeakSet();
+    new MutationObserver(() => {
+        const rw = document.querySelector('.rz-rw');
+        if(rw && !seen.has(rw)){ seen.add(rw); setTimeout(() => W.vfx('coin', { el: rw, size: Math.min(innerWidth, innerHeight) * 0.55 }), 1150); }
+        const my = document.querySelector('.rz-my');
+        if(my && !seen.has(my)){ seen.add(my); if(/\b1등/.test(my.textContent) || /내 순위 1등/.test(my.textContent)){ setTimeout(() => W.vfx('confetti', { y: innerHeight * 0.35, size: Math.min(innerWidth, innerHeight) * 0.95, fps: 20 }), 300); setTimeout(() => W.vfx('confetti', { y: innerHeight * 0.5, size: Math.min(innerWidth, innerHeight) * 0.95, fps: 20 }), 1000); } }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    /* 맞히기·콤보 (가로세로, 짝맞추기 등) */
+    const hookBurst = () => {
+        if(typeof W.fxBurst !== 'function' || typeof W.fxCombo !== 'function') return false; if(W.fxBurst._vfx) return true;
+        const fb = W.fxBurst, fc = W.fxCombo;
+        W.fxBurst = function(el, mine){ fb.apply(this, arguments); try{ if(mine && el){ const r = el.getBoundingClientRect(); W.vfx('hit', { el, size: Math.max(90, Math.max(r.width, r.height) * 2.4) }); } }catch(e){} };
+        W.fxBurst._vfx = 1;
+        W.fxCombo = function(host, n, mine){ fc.apply(this, arguments); try{ if(mine && n >= 2) W.vfx('combo', { size: Math.min(innerWidth, innerHeight) * (n >= 4 ? 0.75 : 0.55) }); }catch(e){} };
+        return true;
+    };
+    { const t = setInterval(() => { if(hookBurst()) clearInterval(t); }, 500); }
+
+    /* 블럭: 한 줄 → 타격, 두세 줄 → 발차기 충격파, 네 줄·T스핀·퍼펙트 → 격파 */
+    W.vfxBlocks = function(well, n, c, f){
+        f = f || {}; const r = well.getBoundingClientRect(), sz = r.width * 1.1;
+        if(f.pc || f.tspin || n >= 4){ W.vfx('board', { el: well, size: sz, fps: 22 }); W.vfx('kick', { el: well, size: sz * 0.9 }); }
+        else if(n >= 2) W.vfx('kick', { el: well, size: sz * 0.8 });
+        else W.vfx('hit', { el: well, size: sz * 0.5 });
+        if(c >= 3) setTimeout(() => W.vfx('combo', { el: well, size: sz * 0.9 }), 100);
+    };
 })();
 </script>
 </body></html>
