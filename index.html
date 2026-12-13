@@ -25918,10 +25918,20 @@ window.OX_Q = [
         L.push(faceP);
         if(!look.nocloth) L.push(P(g + '_cloth' + ci));
         if(hx) L.push(P(hx + suf));
-        if(eq.deco) L.push(P(eq.deco));
+        /* [v264] 소품 위치 보정(위로 올림) + 볼터치는 얼굴 안에만 */
+        const UP = { acc_bunny: 13, hat_crown: 11, acc_mask: 9 };
+        const sh = (id) => P(id).then(im => { if(!im || !UP[id]) return im; const t = document.createElement('canvas'); t.width = AW; t.height = AH; t.getContext('2d').drawImage(im, 0, -UP[id]); return t; });
+        if(eq.deco === 'acc_blush') L.push((async () => { const [b, f, h] = await Promise.all([P('acc_blush'), P(g + '_' + ((BY[eq.face] || {}).f || 'face0')), hx ? P(hx + suf) : null]); if(!b) return null;
+            const t = document.createElement('canvas'); t.width = AW; t.height = AH; const tx = t.getContext('2d'); tx.drawImage(b, 0, 0);
+            if(f){ /* 얼굴 가장자리 3칸 안쪽까지만 */ const e = document.createElement('canvas'); e.width = AW; e.height = AH; const ex = e.getContext('2d');
+                for(const [dx, dy] of [[0,0],[3,0],[-3,0],[0,3],[0,-3]]){ ex.globalCompositeOperation = dx || dy ? 'destination-in' : 'source-over'; ex.drawImage(f, dx, dy); }
+                tx.globalCompositeOperation = 'destination-in'; tx.drawImage(e, 0, 0); }
+            if(h){ tx.globalCompositeOperation = 'destination-out'; tx.drawImage(h, 0, 0); }
+            return t; })());
+        else if(eq.deco) L.push(sh(eq.deco));
         if(eq.nose) L.push(P(eq.nose));
         if(eq.glasses) L.push(P(eq.glasses));
-        if(hat) L.push(P(hat));
+        if(hat) L.push(sh(hat));
         for(const im of await Promise.all(L)) if(im) x.drawImage(im, 0, 0);
         return look.smooth ? c : dotify(c);
     };
