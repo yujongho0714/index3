@@ -25233,7 +25233,7 @@ window.OX_Q = [
 })();
 
 /* ===== [v254] 라이어 게임 (3~8명) =====
-   모두 같은 제시어를 받는데 라이어 한 명만 주제만 알아요(바보 모드면 다른 단어를 받아요).
+   모두 같은 제시어를 받는데 라이어 한 명만 주제만 알아요(비밀 라이어 모드면 다른 단어를 받아요).
    차례대로 한 줄씩 설명하고, 투표로 라이어를 찾아요. 라이어가 걸려도 제시어를 맞히면 라이어 승리. */
 (function(){
     if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
@@ -25250,9 +25250,9 @@ window.OX_Q = [
         opts: C => `<div class="wg-lbl">주제</div><div class="wga-seg wgx-wrap">${['rand'].concat(WG.TOPIC_KEYS).map(k => `<button type="button" class="${C.tp === k ? 'sel' : ''}" onclick="WG.qcSet('tp','${k}')">${k === 'rand' ? '판마다 바뀜' : WG.topicNm(k)}</button>`).join('')}</div>
             <div class="wga-row2 wgx-r"><div><div class="wg-lbl">판 수</div><div class="wga-seg">${[3, 5, 7].map(n => `<button type="button" class="${C.rn === n ? 'sel' : ''}" onclick="WG.qcSet('rn',${n})">${n}판</button>`).join('')}</div></div>
             <div><div class="wg-lbl">설명 횟수</div><div class="wga-seg">${[1, 2].map(n => `<button type="button" class="${C.lp === n ? 'sel' : ''}" onclick="WG.qcSet('lp',${n})">${n}바퀴</button>`).join('')}</div></div></div>
-            <div class="wg-lbl">방식</div><div class="wga-grid2"><button type="button" class="wga-opt ${C.md !== 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','b')">기본 (라이어는 주제만)</button><button type="button" class="wga-opt ${C.md === 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','f')">바보 (라이어도 단어 받음)</button></div>`,
+            <div class="wg-lbl">방식</div><div class="wga-grid2"><button type="button" class="wga-opt ${C.md !== 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','b')">기본 (라이어는 주제만)</button><button type="button" class="wga-opt ${C.md === 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','f')">비밀 라이어 (라이어도 모름)</button></div>`,
         bm: C => [C.tp, C.rn, C.md, C.lp].join(':'),
-        chips: d => { const b = parse(d.bm); return [b.t === 'rand' ? '주제 판마다' : WG.topicNm(b.t), b.n + '판', b.fool ? '바보 모드' : '기본 모드', '3~8명']; }
+        chips: d => { const b = parse(d.bm); return [b.t === 'rand' ? '주제 판마다' : WG.topicNm(b.t), b.n + '판', b.fool ? '비밀 라이어' : '기본 모드', '3~8명']; }
     });
     const BOT_SAY = ['음… 자주 볼 수 있어요', '저는 좋아해요', '어릴 때부터 알았어요', '크기가 아주 크진 않아요', '색깔이 떠올라요', '친구들도 다 알아요', '생각보다 흔해요', '이름이 귀여워요', '한 번쯤은 봤을 거예요', '사람마다 좋고 싫음이 갈려요', '겨울보다 여름이 떠올라요', '가족이랑 같이 했던 기억이 나요'];
     function newRound(room, B, r){
