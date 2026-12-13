@@ -20194,6 +20194,8 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #wgmk .mk-ask{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,20,.55)}
 #wgmk .mk-ask>div{width:min(86vw,340px);padding:18px;border-radius:14px;background:linear-gradient(#2f6fd6,#1c47a8);box-shadow:0 0 0 3px #f5c536,0 10px 24px rgba(0,0,0,.5);color:#fff;text-align:center}
 #wgmk .mk-ask p{margin:0 0 14px;font-size:17px;line-height:1.4}
+/* v251 VFX flipbook */
+.wg-vfx{position:fixed;z-index:2147483000;pointer-events:none;background-size:400% 400%;background-repeat:no-repeat;background-position:0 0;mix-blend-mode:screen}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26698,6 +26700,62 @@ document.addEventListener('pointerdown', e => {
         }catch(e){ console.warn(e); }
         return r;
     };
+})();
+
+/* VFX 플립북 (제미나이 4x4 시트) */
+(function(){
+    const W = window.WG = window.WG || {};
+    const BASE = 'assets/arcade/vfx/';
+    const SHEETS = { ok: 'fx_ok.webp', combo: 'fx_combo.webp', bad: 'fx_bad.webp' };
+    const pre = {};
+    W.vfxPreload = function(){ for(const k in SHEETS){ if(!pre[k]){ const i = new Image(); i.src = BASE + SHEETS[k]; pre[k] = i; } } };
+    setTimeout(W.vfxPreload, 1500);
+
+    /* W.vfx('ok', {el, x, y, size, fps}) — el이 있으면 그 가운데, 없으면 x,y(화면 좌표), 둘 다 없으면 화면 가운데 */
+    W.vfx = function(name, o){
+        o = o || {};
+        const src = SHEETS[name]; if(!src) return;
+        W.vfxPreload();
+        let x = o.x, y = o.y;
+        if(o.el){ const r = o.el.getBoundingClientRect(); if(r.width || r.height){ x = r.left + r.width / 2; y = r.top + r.height / 2; } }
+        if(x == null){ x = innerWidth / 2; y = innerHeight / 2; }
+        const sz = o.size || Math.min(innerWidth, innerHeight) * 0.7;
+        const d = document.createElement('div');
+        d.className = 'wg-vfx';
+        d.style.cssText = `left:${x - sz / 2}px;top:${y - sz / 2}px;width:${sz}px;height:${sz}px;background-image:url(${BASE + src})`;
+        document.body.appendChild(d);
+        const fps = o.fps || 28; let f = 0;
+        const step = () => {
+            if(f >= 16){ d.remove(); return; }
+            d.style.backgroundPosition = `${(f % 4) * 100 / 3}% ${Math.floor(f / 4) * 100 / 3}%`;
+            f++; setTimeout(step, 1000 / fps);
+        };
+        step();
+    };
+
+    /* 끝말잇기: 정답 / 콤보 / 탈락 */
+    const hook = () => {
+        if(typeof OnlineUI === 'undefined') return false;
+        if(OnlineUI._vfxHooked) return true;
+        OnlineUI._vfxHooked = true;
+        const _j = OnlineUI.showJudge.bind(OnlineUI);
+        OnlineUI.showJudge = function(j, data){
+            _j(j, data);
+            try{
+                const el = document.getElementById('on-anim') || document.getElementById('on-judge');
+                const big = j && (j.judgeTxt === 'PERFECT' || (j.rules && j.rules.length) || j.bonus);
+                W.vfx('ok', { el });
+                if(big) setTimeout(() => W.vfx('combo', { el, fps: 24 }), 120);
+            }catch(e){}
+        };
+        const _f = OnlineUI.showFail.bind(OnlineUI);
+        OnlineUI.showFail = function(f, data){
+            _f(f, data);
+            try{ W.vfx('bad', { el: document.getElementById('on-fail-word') }); }catch(e){}
+        };
+        return true;
+    };
+    if(!hook()){ const t = setInterval(() => { if(hook()) clearInterval(t); }, 300); }
 })();
 </script>
 </body></html>
