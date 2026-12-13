@@ -26105,10 +26105,6 @@ window.OX_Q = [
             for(let m = 1; m <= 18; m++){ const it = { id: `q${G}_m${m}`, slot: 'qface', nm: '얼굴 ' + m, g: 'n', only, q: G, free: 1, raid: 0, price: 0, sell: 0 }; I.push(it); BY[it.id] = it; }
             for(const k of QS) for(const id of (cat[G] && cat[G][k]) || []){ const g = QGR[k]; const it = { id: `q${G}_${id}`, slot: 'q' + k, nm: 'No.' + id, g, only, q: G, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[it.id] = it; } }
         if($('wgav-shop')) WG.shopDraw();
-        /* [v260] 도장 코드를 넣은 기기는 종이인형이 기본 아바타 ('원래 아바타'를 누른 기기는 그대로) */
-        let off = false; try{ off = localStorage.getItem('wg_qoff') === '1'; }catch(e){}
-        if(!S.eq.qface && !off){ S.eq.qface = 'q' + (S.g === 'f' ? 'F' : 'M') + '_m1'; S.at = Date.now(); save(); }
-        if(!off && SH.slot === 'hair' && !SH._qpDef){ SH._qpDef = 1; SH.slot = 'qface'; }
         if(S.eq.qface) WG.avRefresh();
         WG.avSrcRefresh && WG.avSrcRefresh();
     };
