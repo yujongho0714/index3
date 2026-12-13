@@ -25089,7 +25089,7 @@ window.OX_Q = [
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
     const FILL_MS = 60000, CALL_MS = 15000;
-    GAMES.bg = { nm: '주제 빙고', ic: A + 'arc_wordchain.png', cat: 'party', ready: true, sub: '주제 단어로 판 채우고 빙고 · 2~6명' };
+    GAMES.bg = { nm: '주제 빙고', ic: A + 'arc_bg.webp', cat: 'party', ready: true, sub: '주제 단어로 판 채우고 빙고 · 2~6명' };
     const parse = bm => { const [t, n, g] = String(bm || 'fruit:5:3').split(':'); const N = +n === 4 ? 4 : 5; return { t: WG.TOPICS[t] ? t : 'fruit', n: N, g: Math.max(1, Math.min(N, +g || (N === 5 ? 3 : 2))) }; };
     WG.extGame('bg', {
         min: 2, defMax: 4,
@@ -25241,7 +25241,7 @@ window.OX_Q = [
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
     const CARD_MS = 6000, TALK_MS = 25000, VOTE_MS = 30000, GUESS_MS = 20000, RES_MS = 7000;
-    GAMES.ly = { nm: '라이어 게임', ic: A + 'arc_olla.png', cat: 'party', ready: true, sub: '한 줄 설명 듣고 라이어 찾기 · 3~8명' };
+    GAMES.ly = { nm: '라이어 게임', ic: A + 'arc_ly.webp', cat: 'party', ready: true, sub: '한 줄 설명 듣고 라이어 찾기 · 3~8명' };
     const parse = bm => { const [t, n, md, lp] = String(bm || 'rand:3:b:1').split(':'); return { t, n: [3, 5, 7].includes(+n) ? +n : 3, fool: md === 'f', laps: +lp === 2 ? 2 : 1 }; };
     WG.extGame('ly', {
         min: 3, defMax: 6,
@@ -25403,7 +25403,7 @@ window.OX_Q = [
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
     const ROLE_MS = 9000, VOTE_MS = 30000, NIGHT_MS = 30000, MORN_MS = 6000;
-    GAMES.mf = { nm: '마피아', ic: A + 'arc_raid.png', cat: 'party', ready: true, sub: '토론하고 투표로 마피아 찾기 · 4~8명' };
+    GAMES.mf = { nm: '마피아', ic: A + 'arc_mf.webp', cat: 'party', ready: true, sub: '토론하고 투표로 마피아 찾기 · 4~8명' };
     const RN = { M: '마피아', P: '경찰', D: '의사', C: '시민' };
     const RD = { M: '밤마다 한 명을 골라 내보내요. 다른 마피아와 몰래 이야기할 수 있어요', P: '밤마다 한 명이 마피아인지 알아봐요', D: '밤마다 한 명을 골라 마피아에게서 지켜요 (나도 돼요)', C: '낮 토론과 투표로 마피아를 찾아요' };
     const parse = bm => { const t = +String(bm || '90').split(':')[0]; return { day: [60, 90, 120].includes(t) ? t : 90 }; };
@@ -25837,6 +25837,8 @@ window.OX_Q = [
     [['꽈배기 니트+체크 목도리', 'r'], ['남색 블레이저 교복', 'n'], null, ['라일락 크롭 후드', 'r'], ['빨강 벨벳 크리스마스', 'e'], ['고스로리 블라우스', 'e'], ['초록 앞치마 원피스', 'r'], ['황금 공주 갑옷', 'l']].forEach((v, i) => v && add('cl' + (64 + i), 'cloth', v[0], v[1]));
     [['검정 삐죽 머리', 'n'], ['적갈색 웨이브', 'r'], ['금발 옆넘김', 'r'], ['다크그레이 다운펌', 'n'], ['검정 꽁지머리', 'e'], ['민트 뭉게머리', 'e'], ['다크브라운 크루컷', 'n'], ['은발 가르마 장발', 'l']].forEach(([nm, g], i) => add('hm' + (24 + i), 'hair', nm, g));
     [['밝은갈색 하이포니테일', 'n'], ['검정 히메컷', 'r'], ['주황 웨이브 단발', 'r'], ['라벤더 옆 땋은 롱', 'e'], ['다크브라운 커튼뱅 롱', 'n'], ['하늘색 양쪽 똥머리', 'e'], ['검정 숏컷', 'r'], ['딸기금발 컬 롱', 'l']].forEach(([nm, g], i) => add('hf' + (24 + i), 'hair', nm, g, { back: 1 }));
+    /* [v257] 제미나이 5차 (기준 그림으로 뽑은 머리) */
+    [['금발 스파이크', 'r'], ['검정 가르마 투블럭', 'n']].forEach(([nm, g], i) => add('hm' + (32 + i), 'hair', nm, g));
     /* [v213] 남녀 나누기: 헤어는 전부, 옷은 남녀 티 나는 것만 (후드·패딩·갑옷 같은 건 같이) */
     const CL_M = { cl0: 1, cl10: 1, cl11: 1, cl27: 1, cl31: 1 }, CL_F = { cl1: 1, cl28: 1 };
     I.forEach(it => { if(it.slot === 'hair') it.only = /^(hm|hh)\d/.test(it.id) ? 'm' : 'f';
