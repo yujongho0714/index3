@@ -22044,7 +22044,7 @@ window.OX_Q = [
                     <div class="wgo-ch">${q.c.map((c, k) => `<button type="button" data-k="${k}" class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}" onclick="WG.olAns(${k})"><i>${k + 1}</i>${esc(c)}</button>`).join('')}</div>
                     <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
                 if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 300); }
+                if(reveal){ const mine = pl[me]; if(WG.vfxRound) WG.vfxRound(mine, 'o' + d.startedAt + sig, 'ok'); if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 300); }
                     }
             }
             /* [v178] 칠판 보기를 바로 누르기 — 내가 고른 것 · 정답 표시 */
@@ -22176,7 +22176,7 @@ window.OX_Q = [
                     : (q.ns ? `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 넌센스${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="nsq">${esc(q.hint || '')}</div><div class="big">${esc(q.cho || '')}</div>` : `<small>문제 ${(o.i || 0) + 1} / ${o.n} · 초성 맞히기${String(o.mode || '').endsWith('gold') ? ' · 틀리면 탈락' : ''}</small><div class="big">${esc(q.cho || '')}</div><small>힌트: ${esc(q.hint || '')}</small>`);
                 bt.classList.remove('in'); void bt.offsetWidth; bt.classList.add('in');
                 if(!reveal){ const i = $('wgg-in'); if(i){ i.value = ''; i.disabled = !!(pl[me] || {}).out; } }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(10, 400); } }
+                if(reveal){ const mine = pl[me]; if(WG.vfxRound) WG.vfxRound(mine, 'b' + d.startedAt + sig, 'bell'); if(mine && mine.lr === 1 && WG._rwSig !== 'b' + d.startedAt + sig){ WG._rwSig = 'b' + d.startedAt + sig; WG.sfx('correct'); WG.reward(10, 400); } }
             }
             const seats = d.seats || [];
             const cnt = $('wgg-cnt'); if(cnt) cnt.innerHTML = reveal ? `맞힌 사람 <b>${seats.filter(id => (pl[id] || {}).lr === 1).length}</b>명` : `제출 <b>${alive(d).filter(id => ba[id] != null).length}</b> / ${alive(d).length}`;
@@ -22458,7 +22458,7 @@ window.OX_Q = [
                     <p class="wgx-t">${esc(q.t || '')}</p>
                     ${reveal ? `<div class="wgx-ans ${q.a}">정답은 <b>${q.a === 'o' ? 'O' : 'X'}</b>${o.save ? ' · 모두 틀려서 아무도 탈락하지 않아요' : ''}</div>` : '<div class="wgo-tm"><i id="wgo-tm"></i></div>'}`;
                 if(!reveal){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-                if(reveal){ const mine = pl[me]; if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(8, 300); } }
+                if(reveal){ const mine = pl[me]; if(WG.vfxRound) WG.vfxRound(mine, 'x' + d.startedAt + sig, 'ok'); if(mine && mine.lr === 1 && WG._rwSig !== 'x' + d.startedAt + sig){ WG._rwSig = 'x' + d.startedAt + sig; WG.reward(8, 300); } }
             }
             const st = $('wgx-stage'); if(!st) return;
             st.classList.toggle('rev-o', reveal && q.a === 'o'); st.classList.toggle('rev-x', reveal && q.a === 'x');
@@ -26709,8 +26709,9 @@ document.addEventListener('pointerdown', e => {
     const W = window.WG = window.WG || {};
     const BASE = 'assets/arcade/vfx/';
     const SHEETS = { ok: 'fx_ok.webp', combo: 'fx_combo.webp', bad: 'fx_bad.webp', spd: 'fx_spd.webp', lvup: 'fx_lvup.webp', coin: 'fx_coin.webp',
-        portal: 'fx_portal.webp', legend: 'fx_legend.webp', confetti: 'fx_confetti.webp', board: 'fx_board.webp', kick: 'fx_kick.webp', hit: 'fx_hit.webp' };
-    const SOLID = { coin: 1, confetti: 1, board: 1 };
+        portal: 'fx_portal.webp', legend: 'fx_legend.webp', confetti: 'fx_confetti.webp', board: 'fx_board.webp', kick: 'fx_kick.webp', hit: 'fx_hit.webp',
+        warn: 'fx_warn.webp', bell: 'fx_bell.webp', bomb: 'fx_bomb.webp', smoke: 'fx_smoke.webp' };
+    const SOLID = { coin: 1, confetti: 1, board: 1, bomb: 1, smoke: 1 };
     const pre = {};
     W.vfxPreload = function(){ for(const k in SHEETS){ if(!pre[k]){ const i = new Image(); i.src = BASE + SHEETS[k]; pre[k] = i; } } };
     setTimeout(W.vfxPreload, 1500);
@@ -26755,11 +26756,20 @@ document.addEventListener('pointerdown', e => {
         const _f = OnlineUI.showFail.bind(OnlineUI);
         OnlineUI.showFail = function(f, data){
             _f(f, data);
-            try{ W.vfx('bad', { el: document.getElementById('on-fail-word') }); }catch(e){}
+            try{ const el = document.getElementById('on-fail-word'); if(f && f.oneShot){ W.vfx('bomb', { el, fps: 22 }); } else W.vfx('bad', { el }); }catch(e){}
         };
         return true;
     };
     if(!hook()){ const t = setInterval(() => { if(hook()) clearInterval(t); }, 300); }
+
+    /* 라운드 판정(올라올라·OX·골든벨): 내가 맞히면 정답 효과, 틀리면 연기 */
+    const done = {};
+    W.vfxRound = function(mine, key, okName){
+        if(!mine || done[key]) return; if(mine.lr == null) return; done[key] = 1;
+        if(mine.lr !== 1 && mine.out){ const g = 'out' + key.slice(0, 14); if(done[g]) return; done[g] = 1; }
+        if(mine.lr === 1) W.vfx(okName || 'ok', { size: Math.min(innerWidth, innerHeight) * 0.6 });
+        else W.vfx('smoke', { size: Math.min(innerWidth, innerHeight) * 0.5, fps: 22 });
+    };
 
     /* 스피드업 배너 */
     const hookSpd = () => {
