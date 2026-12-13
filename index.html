@@ -20360,6 +20360,8 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .wgcm-ps{padding-top:9px;margin-top:-4px}
 #online-ov .wgcm-tools{margin-top:8px}
 #online-ov .wgcm-p .wgrk{transform:scale(.8);transform-origin:left center;margin-right:-6px}
+/* v260 종이인형 도트가 번지지 않게 */
+img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edges}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26103,6 +26105,10 @@ window.OX_Q = [
             for(let m = 1; m <= 18; m++){ const it = { id: `q${G}_m${m}`, slot: 'qface', nm: '얼굴 ' + m, g: 'n', only, q: G, free: 1, raid: 0, price: 0, sell: 0 }; I.push(it); BY[it.id] = it; }
             for(const k of QS) for(const id of (cat[G] && cat[G][k]) || []){ const g = QGR[k]; const it = { id: `q${G}_${id}`, slot: 'q' + k, nm: 'No.' + id, g, only, q: G, raid: 0, price: GR[g][1] }; it.sell = Math.round(it.price * 0.3); I.push(it); BY[it.id] = it; } }
         if($('wgav-shop')) WG.shopDraw();
+        /* [v260] 도장 코드를 넣은 기기는 종이인형이 기본 아바타 ('원래 아바타'를 누른 기기는 그대로) */
+        let off = false; try{ off = localStorage.getItem('wg_qoff') === '1'; }catch(e){}
+        if(!S.eq.qface && !off){ S.eq.qface = 'q' + (S.g === 'f' ? 'F' : 'M') + '_m1'; S.at = Date.now(); save(); }
+        if(!off && SH.slot === 'hair' && !SH._qpDef){ SH._qpDef = 1; SH.slot = 'qface'; }
         if(S.eq.qface) WG.avRefresh();
         WG.avSrcRefresh && WG.avSrcRefresh();
     };
@@ -26117,7 +26123,7 @@ window.OX_Q = [
         if(!ok){ if(msg) msg.textContent = '코드가 달라요'; return; }
         toast('종이인형이 열렸어요'); WG.shopDraw();
     };
-    WG.qpOff = function(){ Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); SH.try = null; S.at = Date.now(); save(); WG.shopDraw(); };
+    WG.qpOff = function(){ try{ localStorage.setItem('wg_qoff', '1'); }catch(e){} Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); SH.try = null; S.at = Date.now(); save(); WG.shopDraw(); };
     WG.shopTab = k => { SH.tab = k; SH.sel = null; WG.shopDraw(); };
     WG.shopSlot = k => { SH.slot = k; SH.sel = null; SH.page = 0; if(SH.tab === 'gacha') SH.tab = 'shop'; WG.shopDraw(); };
     WG.shopGender = g => { S.g = g; Object.keys(S.eq).forEach(k => { if(/^q/.test(k) ? !String(S.eq[k]).startsWith('q' + (g === 'f' ? 'F' : 'M') + '_') : !WG.avFits(S.eq[k], g)) delete S.eq[k]; }); fixG(g, S.eq); SH.try = null; save(); WG.shopDraw(); };
@@ -26137,7 +26143,7 @@ window.OX_Q = [
         if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요');
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
-        if(it.q){ if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
+        if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(!S.eq.desk) S.eq.desk = 'desk_blue'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
@@ -26147,7 +26153,7 @@ window.OX_Q = [
         if(it.g === 'x') return toast('한정 아이템은 뽑기권으로만 나와요');
         if(!(window.LOOT && LOOT.spendGold && LOOT.spendGold(it.price))) return toast('골드가 모자라요');
         S.own[id] = (S.own[id] || 0) + 1; if(!(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id))) S.eq[it.slot] = id;
-        if(it.q){ if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset') delete S.eq.qhair; if(it.slot === 'qhair') delete S.eq.qset; } S.at = Date.now(); SH.try = null; save();
+        if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset') delete S.eq.qhair; if(it.slot === 'qhair') delete S.eq.qset; } S.at = Date.now(); SH.try = null; save();
         try{ WG.sfx && WG.sfx('coin'); }catch(e){}
         toast(it.nm + ' 샀어요'); WG.shopDraw();
     };
