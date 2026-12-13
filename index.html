@@ -20161,6 +20161,39 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .wgr-att button{margin-left:4px;padding:1px 6px;border:0;border-radius:4px;background:#7a1f2a;color:#fff;font-size:10px}
 .wgat-in .wg-in{flex:1 1 auto!important;width:auto!important;min-width:120px!important;height:48px;box-sizing:border-box}
 .wgat-in .wga-go{flex:0 0 84px!important;width:84px!important;min-width:0!important;height:48px;margin:0!important}
+/* v250 거래소 */
+#wgav-shop .wgav-mk{margin-left:4px;padding:3px 10px;border:2px solid #0a3a2a;border-radius:20px;background:linear-gradient(#5fe0a0,#1f9a62);color:#fff;font:400 13px 'Black Han Sans','Do Hyeon',sans-serif;box-shadow:0 2px 0 #0a3a2a;cursor:pointer}
+#wgmk{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:center;justify-content:center;background:rgba(5,8,30,.72);font-family:'Do Hyeon',sans-serif}
+#wgmk .mk-box{width:min(96vw,460px);height:min(92vh,820px);display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(#1d4fa8,#123476);box-shadow:inset 0 0 0 3px #0a2460,0 0 0 4px #f5c536,0 0 0 7px #7a4d00,0 14px 30px rgba(0,0,0,.6);overflow:hidden}
+#wgmk header{display:flex;align-items:center;gap:8px;padding:10px 12px}
+#wgmk h2{margin:0;flex:1;font:400 24px 'Black Han Sans',sans-serif;color:#ffe25a;text-shadow:0 2px 0 #0a2460}
+#wgmk .mk-gold{display:flex;align-items:center;gap:4px;background:#0f2f6e;border:2px solid #0a2a62;border-radius:20px;padding:2px 10px 2px 4px;color:#fff}
+#wgmk .mk-gold img{width:20px;height:20px}
+#wgmk .mk-x{width:34px;height:34px;border:0;border-radius:8px;background:linear-gradient(#3a5fc0,#24418f);color:#fff;font:400 18px 'Black Han Sans';box-shadow:0 3px 0 #0a2460}
+#wgmk .mk-tabs{display:flex;gap:6px;padding:0 12px 8px}
+#wgmk .mk-tabs button{flex:1;padding:8px 0;border:0;border-radius:10px;background:#0f2f6e;color:#bcd2ff;font:400 16px 'Black Han Sans',sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+#wgmk .mk-tabs button.on{background:linear-gradient(#ffd84a,#f0a81a);color:#4a2a00;box-shadow:inset 0 -3px 0 #b56f00}
+#wgmk .mk-list{flex:1;overflow:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:6px;background:rgba(0,10,40,.25)}
+#wgmk .mk-c{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:linear-gradient(#f9fbff,#dfe8f7);box-shadow:inset 4px 0 0 var(--gc),0 2px 0 #0a2460}
+#wgmk .mk-ic{width:52px;height:52px;flex:none;border-radius:8px;background:#e9eef8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#wgmk .mk-ic img{max-width:100%;max-height:100%}
+#wgmk .mk-t{flex:1;min-width:0;display:flex;flex-direction:column;color:#13254f}
+#wgmk .mk-t b{font:400 16px 'Black Han Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wgmk .mk-t small{font-size:11.5px;color:#5a6a8f}
+#wgmk .mk-t em{font-style:normal;font-size:13px;color:#b5480f}
+#wgmk .mk-b{flex:none;padding:8px 14px;border:0;border-radius:9px;background:linear-gradient(#ffd84a,#f0a81a);color:#4a2a00;font:400 15px 'Black Han Sans',sans-serif;box-shadow:0 3px 0 #b56f00;cursor:pointer}
+#wgmk .mk-b:active{transform:translateY(2px);box-shadow:0 1px 0 #b56f00}
+#wgmk .mk-b[disabled]{filter:grayscale(1);opacity:.6}
+#wgmk .mk-b.ghost{background:linear-gradient(#5a76c8,#3a55a8);color:#fff;box-shadow:0 3px 0 #1a2a68}
+#wgmk .mk-msg{padding:24px 10px;text-align:center;color:#cfe0ff;font-size:15px}
+#wgmk .mk-sell{display:flex;flex-direction:column;gap:10px}
+#wgmk .mk-pr{display:flex;flex-direction:column;gap:4px;color:#fff;font-size:14px}
+#wgmk .mk-pr .wg-in{font-size:22px;text-align:center;height:48px}
+#wgmk .mk-pr small{color:#bcd2ff;font-size:12px}
+#wgmk .mk-row{display:flex;gap:8px}#wgmk .mk-row .mk-b{flex:1}
+#wgmk .mk-ask{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,20,.55)}
+#wgmk .mk-ask>div{width:min(86vw,340px);padding:18px;border-radius:14px;background:linear-gradient(#2f6fd6,#1c47a8);box-shadow:0 0 0 3px #f5c536,0 10px 24px rgba(0,0,0,.5);color:#fff;text-align:center}
+#wgmk .mk-ask p{margin:0 0 14px;font-size:17px;line-height:1.4}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25094,7 +25127,7 @@ window.OX_Q = [
         else if(has(sel.id)) foot = `<button type="button" class="wgc-btn b" onclick="WG.shopWear('${sel.id}')">${S.eq[sel.slot] === sel.id ? (BASE[sel.slot] ? '착용 중' : '벗기') : '입기'}</button>` + (!sel.free && (S.own[sel.id] || 0) > 0 ? `<button type="button" class="wgc-btn o" onclick="WG.shopSell('${sel.id}')">팔기 +${sel.sell.toLocaleString()}</button>` : `<button type="button" class="wgc-btn o" disabled>기본 아이템</button>`);
         else foot = `<button type="button" class="wgc-btn b" onclick="WG.shopTry()">${SH.try && SH.try[sel.slot] === sel.id ? '벗어보기' : '입어보기'}</button>${sel.g === 'x' ? `<button type="button" class="wgc-btn o" onclick="WG.tkPull()">뽑기권으로 뽑기</button>` : `<button type="button" class="wgc-btn o" onclick="WG.shopBuy('${sel.id}')">사기 ${sel.price.toLocaleString()}</button>`}`;
         o.innerHTML = `<div class="wgav-box wgc">
-            <header class="wgav-top"><h2>${SH.tab === 'bag' ? '꾸미기 · 내 가방' : '끝말 상점'}</h2><span class="wgav-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold().toLocaleString()}</b></span><button type="button" class="wgav-tk" onclick="WG.tkPull()">뽑기권 <b>${S.tk || 0}</b></button><button type="button" class="wgav-x" onclick="WG.shopClose()" aria-label="닫기">X</button></header>
+            <header class="wgav-top"><h2>${SH.tab === 'bag' ? '꾸미기 · 내 가방' : '끝말 상점'}</h2><span class="wgav-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold().toLocaleString()}</b></span><button type="button" class="wgav-tk" onclick="WG.tkPull()">뽑기권 <b>${S.tk || 0}</b></button><button type="button" class="wgav-mk" onclick="WG.mktOpen()">거래소</button><button type="button" class="wgav-x" onclick="WG.shopClose()" aria-label="닫기">X</button></header>
             <div class="wgc-mid">
                 <div class="wgc-pv"><span class="wgav-bn">골드·경험치 +${WG.avBonus(Object.assign({}, S.eq, SH.try || {}))}%${WG.attBonus() ? ` · 출석 경험치 +${WG.attBonus()}%` : ''}</span><div class="wgav-stage" id="wgav-stage"></div>
                     <div class="wgav-gender"><button type="button" class="${S.g === 'm' ? 'sel' : ''}" onclick="WG.shopGender('m')">남</button><button type="button" class="${S.g === 'f' ? 'sel' : ''}" onclick="WG.shopGender('f')">여</button></div></div>
@@ -25248,6 +25281,106 @@ window.OX_Q = [
         if(Math.random() < 0.3){ got += 1; if(!why) why = '게임 보상'; }
         S.at = Date.now(); save(); if(got) setTimeout(() => WG.tkAdd(got, why), 1800);
     };
+
+    /* ===== [v250] 거래소: 성형 빼고 패션템을 서로 사고팔기 (수수료 5%) ===== */
+    const MK = { tab: 'buy', list: [], pick: null, busy: 0 };
+    const tradable = it => it && !it.free && !it.raid && it.slot !== 'face' && !/^q/.test(it.slot);
+    const mkMin = it => it.g === 'x' ? 1000 : Math.max(100, it.sell || 100), mkMax = it => it.g === 'x' ? 60000 : Math.max(1000, (it.price || 1000) * 5);
+    const myKey = () => WG.rkKey(WG.myName() || '');
+    WG.mktOpen = function(tab){ MK.tab = tab || MK.tab || 'buy'; MK.pick = null; WG.mktClaim(); WG.mktLoad(); };
+    WG.mktClose = function(){ const o = $('wgmk'); if(o) o.remove(); };
+    WG.mktLoad = async function(){
+        WG.mktDraw('불러오는 중');
+        try{ const db = await fbReady(); if(!db) throw 0; const o = (await db.ref('market').orderByChild('st').equalTo('on').limitToLast(200).get()).val() || {};
+            MK.list = Object.entries(o).map(([k, v]) => Object.assign({ k }, v)).filter(x => BY[x.id] && x.st === 'on').sort((a, b) => (b.at || 0) - (a.at || 0)); }
+        catch(e){ MK.list = []; }
+        WG.mktDraw();
+    };
+    WG.mktTab = function(t){ MK.tab = t; MK.pick = null; if(t === 'mine') WG.mktMine(); else WG.mktDraw(); };
+    WG.mktMine = async function(){ WG.mktDraw('불러오는 중');
+        try{ const db = await fbReady(); const o = (await db.ref('market').orderByChild('sk').equalTo(myKey()).limitToLast(60).get()).val() || {};
+            MK.mine = Object.entries(o).map(([k, v]) => Object.assign({ k }, v)).filter(x => x.sk === myKey()).sort((a, b) => (b.at || 0) - (a.at || 0)); }catch(e){ MK.mine = []; }
+        WG.mktDraw(); };
+    const icoFill = async root => { for(const im of root.querySelectorAll('img[data-mk]')){ try{ const it = BY[im.dataset.mk]; im.src = await icon(it.id, it.only || S.g); }catch(e){} } };
+    WG.mktDraw = function(loading){
+        let o = $('wgmk'); if(!o){ o = document.createElement('div'); o.id = 'wgmk'; document.body.appendChild(o); }
+        const gold = (() => { try{ return LOOT.gold || 0; }catch(e){ return 0; } })();
+        const card = (it, sub, act, cls) => `<div class="mk-c ${cls || ''}" style="--gc:${(GR[it.g] || [])[2] || '#fff'}"><span class="mk-ic"><img data-mk="${it.id}" alt=""></span><span class="mk-t"><b>${esc(it.nm)}</b><small>${(GR[it.g] || [''])[0]}${it.only ? ' · ' + (it.only === 'm' ? '남' : '여') + '자용' : ''}${WG.AVPCT[it.g] ? ' · +' + WG.AVPCT[it.g] + '%' : ''}</small>${sub || ''}</span>${act || ''}</div>`;
+        let body = '';
+        if(loading) body = `<div class="mk-msg">${loading}</div>`;
+        else if(MK.tab === 'buy'){
+            const L = MK.list.filter(x => x.sk !== myKey());
+            body = L.length ? L.map(x => { const it = BY[x.id]; const own = has(x.id);
+                return card(it, `<em>${esc(x.s || '')} · ${(x.p || 0).toLocaleString()}골드</em>`, `<button type="button" class="mk-b" ${own ? 'disabled' : ''} onclick="WG.mktBuy('${x.k}')">${own ? '있음' : '사기'}</button>`); }).join('') : '<div class="mk-msg">지금 올라온 물건이 없어요</div>';
+        } else if(MK.tab === 'sell'){
+            const mine = Object.keys(S.own).filter(id => (S.own[id] || 0) > 0 && tradable(BY[id]));
+            if(MK.pick){ const it = BY[MK.pick];
+                body = `<div class="mk-sell">${card(it, `<em>가진 개수 ${S.own[it.id]}</em>`)}<div class="mk-pr"><span>판매 가격 (${mkMin(it).toLocaleString()} ~ ${mkMax(it).toLocaleString()})</span>
+                    <input id="mk-p" class="wg-in" inputmode="numeric" value="${Math.max(mkMin(it), it.price || mkMin(it))}"><small>팔리면 5%를 뺀 골드가 들어와요. 올리는 동안은 내 가방에서 빠져요.</small></div>
+                    <div class="mk-row"><button type="button" class="mk-b ghost" onclick="WG.mktPick(null)">다른 물건</button><button type="button" class="mk-b" onclick="WG.mktList()">거래소에 올리기</button></div></div>`; }
+            else body = mine.length ? mine.map(id => card(BY[id], `<em>${S.own[id]}개${S.eq[BY[id].slot] === id ? ' · 입는 중' : ''}</em>`, `<button type="button" class="mk-b" onclick="WG.mktPick('${id}')">팔기</button>`)).join('') : '<div class="mk-msg">거래할 수 있는 물건이 없어요. 기본 옷과 성형은 거래가 안 돼요</div>';
+        } else {
+            const L = MK.mine || [];
+            body = L.length ? L.map(x => { const it = BY[x.id]; if(!it) return '';
+                const st = x.st === 'on' ? '판매 중' : x.st === 'sold' ? `${esc(x.b || '')} 님이 샀어요${x.paid ? ' · 골드 받음' : ''}` : '내림';
+                return card(it, `<em>${(x.p || 0).toLocaleString()}골드 · ${st}</em>`, x.st === 'on' ? `<button type="button" class="mk-b ghost" onclick="WG.mktOff('${x.k}')">내리기</button>` : ''); }).join('') : '<div class="mk-msg">올린 물건이 없어요</div>';
+        }
+        o.innerHTML = `<div class="mk-box"><header><h2>거래소</h2><span class="mk-gold"><img src="assets/arcade/shop_gold_coin.png" alt=""><b>${gold.toLocaleString()}</b></span><button type="button" class="mk-x" onclick="WG.mktClose()">X</button></header>
+            <nav class="mk-tabs">${[['buy', '사기'], ['sell', '팔기'], ['mine', '내가 올린 것']].map(([k, n]) => `<button type="button" class="${MK.tab === k ? 'on' : ''}" onclick="WG.mktTab('${k}')">${n}</button>`).join('')}</nav>
+            <div class="mk-list">${body}</div></div>`;
+        icoFill(o);
+    };
+    const mkAsk = (msg, ok, fn) => { const o = $('wgmk'); if(!o) return; const d = document.createElement('div'); d.className = 'mk-ask';
+        d.innerHTML = `<div><p>${esc(msg)}</p><div class="mk-row"><button type="button" class="mk-b ghost">그만두기</button><button type="button" class="mk-b">${esc(ok)}</button></div></div>`;
+        const bs = d.querySelectorAll('button'); bs[0].onclick = () => d.remove(); bs[1].onclick = () => { d.remove(); fn(); }; o.appendChild(d); };
+    WG.mktPick = function(id){ MK.pick = id; WG.mktDraw(); };
+    WG.mktList = async function(){
+        const it = BY[MK.pick]; if(!tradable(it) || !(S.own[it.id] > 0) || MK.busy) return;
+        const p = Math.round(+String(($('mk-p') || {}).value || '').replace(/\D/g, ''));
+        if(!(p >= mkMin(it) && p <= mkMax(it))) return toast(`가격은 ${mkMin(it).toLocaleString()} ~ ${mkMax(it).toLocaleString()} 사이로 정해 주세요`);
+        MK.busy = 1;
+        try{ const db = await fbReady(); if(!db) throw 0;
+            S.own[it.id]--; if(!S.own[it.id]){ delete S.own[it.id]; if(S.eq[it.slot] === it.id){ if(BASE[it.slot]) S.eq[it.slot] = BASE[it.slot]; else delete S.eq[it.slot]; } }
+            S.at = Date.now(); save();
+            await db.ref('market').push({ id: it.id, p, s: WG.myName(), sk: myKey(), at: Date.now(), st: 'on' });
+            toast(`${it.nm}을(를) ${p.toLocaleString()}골드에 올렸어요`); MK.pick = null; WG.avRefresh && WG.avRefresh(); WG.mktTab('mine');
+        }catch(e){ toast('올리지 못했어요'); }
+        MK.busy = 0;
+    };
+    WG.mktBuy = async function(k){
+        if(MK.busy) return; const x = MK.list.find(y => y.k === k); if(!x) return; const it = BY[x.id];
+        if(has(x.id)) return toast('이미 가진 물건이에요');
+        if(!(window.LOOT && (LOOT.gold || 0) >= x.p)) return toast('골드가 모자라요');
+        mkAsk(`${it.nm}을(를) ${x.p.toLocaleString()}골드에 살까요?`, '사기', async () => {
+            MK.busy = 1;
+            try{ const db = await fbReady(); if(!db) throw 0; const me = WG.myName(), mk = myKey();
+                const r = await db.ref('market/' + k).transaction(c => { if(!c || c.st !== 'on' || c.sk === mk) return; c.st = 'sold'; c.b = me; c.bk = mk; c.bt = Date.now(); return c; });
+                if(!r.committed){ toast('방금 다른 사람이 샀거나 내려간 물건이에요'); }
+                else if(!LOOT.spendGold(x.p)){ await db.ref('market/' + k).update({ st: 'on', b: null, bk: null, bt: null }); toast('골드가 모자라요'); }
+                else { S.own[x.id] = (S.own[x.id] || 0) + 1; S.at = Date.now(); save(); try{ WG.sfx('coin'); }catch(e){} WG.avGot(it, '거래소에서 샀어요'); }
+            }catch(e){ toast('사지 못했어요'); }
+            MK.busy = 0; WG.mktLoad();
+        }, '그만두기');
+    };
+    WG.mktOff = async function(k){
+        if(MK.busy) return; MK.busy = 1;
+        try{ const db = await fbReady(); const mk = myKey(); let item = null;
+            const r = await db.ref('market/' + k).transaction(c => { if(!c || c.st !== 'on' || c.sk !== mk) return; item = c.id; c.st = 'off'; return c; });
+            if(r.committed && item){ S.own[item] = (S.own[item] || 0) + 1; S.at = Date.now(); save(); toast('내렸어요 · 가방으로 돌아왔어요'); } else toast('이미 팔렸거나 내려간 물건이에요');
+        }catch(e){ toast('내리지 못했어요'); }
+        MK.busy = 0; WG.mktMine();
+    };
+    /* 팔린 물건 골드 받기 (들어올 때 · 거래소 열 때) */
+    WG.mktClaim = async function(){
+        try{ const nm = WG.myName(); if(!nm || !window.LOOT || !LOOT.goldOk) return; const db = await fbReady(); if(!db) return; const mk = myKey();
+            const o = (await db.ref('market').orderByChild('sk').equalTo(mk).get()).val() || {}; let sum = 0, n = 0;
+            for(const [k, v] of Object.entries(o)){ if(!v || v.sk !== mk || v.st !== 'sold' || v.paid) continue;
+                const r = await db.ref('market/' + k + '/paid').transaction(c => c ? undefined : Date.now());
+                if(r.committed){ const g = Math.floor((v.p || 0) * 0.95); sum += g; n++; } }
+            if(sum > 0){ LOOT.addGold(sum); toast(`거래소에서 ${n}개가 팔렸어요 · +${sum.toLocaleString()}골드 (수수료 5% 뺌)`); }
+        }catch(e){}
+    };
+    setTimeout(() => WG.mktClaim(), 7000);
     /* ---------- 로비: 내 카드에 아바타 + 꾸미기 버튼 ---------- */
     const _lobby = WG.renderLobby;
     WG.renderLobby = function(){
