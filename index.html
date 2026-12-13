@@ -25925,11 +25925,29 @@ window.OX_Q = [
         for(const im of await Promise.all(L)) if(im) x.drawImage(im, 0, 0);
         return look.smooth ? c : dotify(c);
     };
-    /* [v262] 살짝 도트: 2/3 크기로 줄였다가 도트 그대로 키우고, 테두리를 딱 떨어지게 + 바깥 1칸 외곽선.
+    /* [v263] 살짝 도트: 0.7 크기 + 256색으로 줄였다가 도트 그대로 키우고, 테두리를 딱 떨어지게 + 바깥 1칸 외곽선.
        색 줄이기(팔레트)는 얼굴이 뭉개져서 안 씀 */
+    /* 256색(8비트) 미디언컷: 색 범위가 가장 넓은 상자를 반으로 계속 나눔 */
+    function quant(p, op, K){
+        const ids = []; for(let i = 0; i < op.length; i++) if(op[i]) ids.push(i);
+        if(ids.length < K) return;
+        const boxes = [ids];
+        const rng = b => { let mn = [255,255,255], mx = [0,0,0]; for(const i of b) for(let k = 0; k < 3; k++){ const v = p[i*4+k]; if(v < mn[k]) mn[k] = v; if(v > mx[k]) mx[k] = v; }
+            let ch = 0, r = -1; for(let k = 0; k < 3; k++) if(mx[k] - mn[k] > r){ r = mx[k] - mn[k]; ch = k; } return [r * b.length, ch]; };
+        const info = [rng(ids)];
+        while(boxes.length < K){
+            let bi = -1, best = 0; for(let j = 0; j < boxes.length; j++) if(boxes[j].length > 1 && info[j][0] > best){ best = info[j][0]; bi = j; }
+            if(bi < 0) break;
+            const b = boxes[bi], ch = info[bi][1]; b.sort((x, y) => p[x*4+ch] - p[y*4+ch]);
+            const m = b.length >> 1, l = b.slice(0, m), r = b.slice(m);
+            boxes[bi] = l; info[bi] = rng(l); boxes.push(r); info.push(rng(r));
+        }
+        for(const b of boxes){ let r = 0, g = 0, bl = 0; for(const i of b){ r += p[i*4]; g += p[i*4+1]; bl += p[i*4+2]; } r = Math.round(r / b.length); g = Math.round(g / b.length); bl = Math.round(bl / b.length);
+            for(const i of b){ p[i*4] = r; p[i*4+1] = g; p[i*4+2] = bl; } }
+    }
     function dotify(c){
         try{
-            const w = Math.round(AW * 0.6), h = Math.round(AH * 0.6);
+            const w = Math.round(AW * 0.7), h = Math.round(AH * 0.7);
             const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d');
             tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, w, h);
             const d = tx.getImageData(0, 0, w, h), p = d.data, op = new Uint8Array(w * h);
@@ -25939,6 +25957,7 @@ window.OX_Q = [
                 for(let k = 0; k < 3; k++){ let m = 0, c = 0; for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const j = ((y + dy) * w + x + dx) * 4; if(src[j + 3] >= 110){ m += src[j + k]; c++; } }
                     m /= c; p[i + k] = src[i + k] + 0.7 * (src[i + k] - m); } }
             for(let i = 0; i < w * h; i++){ op[i] = p[i * 4 + 3] > 110 ? 1 : 0; if(op[i]) p[i * 4 + 3] = 255; else p[i * 4 + 3] = 0; }
+            quant(p, op, 256);
             for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = y * w + x; if(op[i]) continue;
                 let n = 0; for(let dy = -1; dy <= 1 && !n; dy++) for(let dx = -1; dx <= 1; dx++){ const xx = x + dx, yy = y + dy; if(xx >= 0 && yy >= 0 && xx < w && yy < h && op[yy * w + xx]){ n = 1; break; } }
                 if(n){ p[i * 4] = 30; p[i * 4 + 1] = 24; p[i * 4 + 2] = 44; p[i * 4 + 3] = 255; } }
