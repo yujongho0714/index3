@@ -20197,6 +20197,169 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 /* v251 VFX flipbook */
 .wg-vfx{position:fixed;z-index:2147483000;pointer-events:none;background-size:400% 400%;background-repeat:no-repeat;background-position:0 0;mix-blend-mode:screen}
 .wg-vfx.solid{mix-blend-mode:normal}
+/* ===== v254 파티 게임 (캐치마인드 · 주제 빙고 · 라이어 · 마피아) ===== */
+#online-ov .wga-seats.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+#online-ov .wga-seats.many .wga-seat{height:128px!important}
+#online-ov .wgx-opts{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+#online-ov .wga-seg.wgx-wrap{flex-wrap:wrap}
+#online-ov .wga-seg.wgx-wrap button{flex:1 0 22%;min-width:0}
+#online-ov .wgx-r{margin:0}
+#online-ov .wgx-note{font-size:12px;opacity:.8;line-height:1.4;padding:2px 2px 0}
+#online-ov :is(.wgcm,.wgbg,.wgly,.wgmf){gap:6px;padding:8px 8px 8px;box-sizing:border-box;background:url(assets/arcade/bg_room.jpg) center/cover,#1d2a55;color:#fff}
+#online-ov .wgmf.night{background:linear-gradient(rgba(5,8,30,.72),rgba(5,8,30,.82)),url(assets/arcade/bg_room.jpg) center/cover,#0a0f2a}
+#online-ov .wgcm-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#online-ov .wgcm-top .wgb-ib{position:static;flex:0 0 auto}
+#online-ov .wgcm-word{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:rgba(8,14,40,.82);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);text-align:center}
+#online-ov .wgcm-word small{font-size:12px;opacity:.75}
+#online-ov .wgcm-word b{font:900 21px 'Black Han Sans','Do Hyeon',sans-serif;color:#ffe9a8;letter-spacing:1px}
+#online-ov .wgcm-word b.blank{letter-spacing:6px;color:#bfe3ff}
+#online-ov .wgcm-word b.ans{color:#7dffa6}
+#online-ov .wgcm-word em{font-style:normal;font-size:12px;color:#ffd166}
+#online-ov .wgcm-tm{flex:0 0 52px;text-align:center;font:900 20px 'Black Han Sans',sans-serif;color:#ffd166;background:rgba(8,14,40,.82);border-radius:10px;padding:6px 0}
+#online-ov .wgcm-ps{display:flex;gap:5px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px;scrollbar-width:none}
+#online-ov .wgcm-p{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:8px;background:rgba(15,25,60,.88);box-shadow:0 0 0 2px #000;font-size:12px;white-space:nowrap}
+#online-ov .wgcm-p span{max-width:58px;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgcm-p b{color:#ffd23f;font:900 14px 'Black Han Sans',sans-serif}
+#online-ov .wgcm-p.dr{background:#7a4cc2;box-shadow:0 0 0 2px #000,0 0 10px #c79bff}
+#online-ov .wgcm-p.ok{background:#1f7a44;box-shadow:0 0 0 2px #000,0 0 10px #7dffa6}
+#online-ov .wgcm-p.me{outline:2px solid #ffd166;outline-offset:1px}
+#online-ov .wgcm-p i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:10px;padding:0 4px;border-radius:4px;background:#ffd166;color:#3a2600;font-weight:800}
+#online-ov .wgcm-av{width:28px;height:28px;object-fit:cover;object-position:50% 20%;border-radius:6px}
+#online-ov .wgcm-pad{position:relative;flex:0 0 auto;width:min(100%,calc(100dvh - 330px));align-self:center;aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #2b1a0a,0 0 0 7px #b07a3c,0 6px 0 7px #6a4320;background:#fff;touch-action:none}
+#online-ov .wgcm-pad.mine{box-shadow:0 0 0 3px #2b1a0a,0 0 0 7px #ffcf4a,0 6px 0 7px #a07000,0 0 24px 6px rgba(255,210,80,.6)}
+#online-ov .wgcm-pad canvas{width:100%;height:100%;display:block;touch-action:none}
+#online-ov .wgcm-ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,15,40,.45)}
+#online-ov .wgcm-ov.on{display:flex}
+#online-ov .wgcm-pick{display:flex;flex-direction:column;gap:8px;padding:16px;min-width:62%;background:#1b2550;border-radius:12px;text-align:center}
+#online-ov .wgcm-pick b{font-size:17px;color:#ffe9a8}
+#online-ov .wgcm-pick button{display:flex;flex-direction:column;align-items:center;padding:8px;border:0;border-radius:10px;background:linear-gradient(#ffe27a,#f2a300);box-shadow:0 4px 0 #8a5300;color:#3a2600;font:900 21px 'Black Han Sans','Do Hyeon',sans-serif;cursor:pointer}
+#online-ov .wgcm-pick button small{font:700 11px 'Do Hyeon',sans-serif;opacity:.75}
+#online-ov .wgcm-wait,#online-ov .wgcm-ans{padding:14px 22px;border-radius:12px;background:rgba(15,22,55,.92);font-size:18px;text-align:center;display:flex;flex-direction:column;gap:2px}
+#online-ov .wgcm-ans b{font:900 34px 'Black Han Sans',sans-serif;color:#7dffa6}
+#online-ov .wgcm-tools{display:none;flex:0 0 auto;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+#online-ov .wgcm-tools.on{display:flex}
+#online-ov .wgcm-tools button{border:0;cursor:pointer}
+#online-ov .wgcm-tools .cl{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px #000}
+#online-ov .wgcm-tools .cl.sel{transform:scale(1.2);box-shadow:0 0 0 3px #ffd166,0 0 0 5px #000}
+#online-ov .wgcm-tools .gap{width:4px}
+#online-ov .wgcm-tools .sz{width:30px;height:30px;border-radius:8px;background:#243066;display:flex;align-items:center;justify-content:center}
+#online-ov .wgcm-tools .sz i{display:block;border-radius:50%;background:#fff}
+#online-ov .wgcm-tools .sz.sel,#online-ov .wgcm-tools .er.sel{background:#ffb300;box-shadow:0 0 0 2px #000}
+#online-ov .wgcm-tools .er,#online-ov .wgcm-tools .clr{height:30px;padding:0 9px;border-radius:8px;background:#243066;color:#fff;font:700 13px 'Do Hyeon',sans-serif}
+#online-ov .wgcm-tools .clr{background:#8a2430}
+#online-ov .wgx-chat{flex:1 1 60px;min-height:60px;display:flex;flex-direction:column;gap:4px}
+#online-ov .wgx-chat-log{flex:1;min-height:30px;overflow-y:auto;padding:5px 8px;border-radius:10px;background:rgba(6,10,30,.78);font-size:13px;line-height:1.45}
+#online-ov .wgx-chat-log .sys{color:#ffd166}
+#online-ov .wgx-chat-log b{margin-right:3px}
+#online-ov .wgx-chat-row{display:flex;gap:5px}
+#online-ov .wgx-chat-row.off{opacity:.4;pointer-events:none}
+#online-ov .wgx-chat-row input{flex:1;min-width:0;height:38px}
+#online-ov .wgx-chat-row button{flex:0 0 auto;padding:0 14px;border:0;border-radius:10px;background:linear-gradient(#ffe27a,#f2a300);box-shadow:0 3px 0 #8a5300;color:#3a2600;font:800 15px 'Do Hyeon',sans-serif;cursor:pointer}
+/* 빙고 */
+#online-ov .wgbg-msg{flex:0 0 auto;text-align:center;padding:6px 12px;border-radius:999px;background:rgba(8,14,40,.82);font-size:15px}
+#online-ov .wgbg-msg.me{background:linear-gradient(#ffd84a,#f29a00);color:#4a2a00}
+#online-ov .wgbg-msg small{opacity:.7;margin-left:4px}
+#online-ov .wgbg-msg .last{margin-left:8px;font-size:13px;opacity:.9}
+#online-ov .wgbg-board{flex:0 0 auto;align-self:center;display:grid;gap:5px;width:min(100%,calc(100dvh - 380px),460px);aspect-ratio:1;padding:7px;border-radius:14px;background:linear-gradient(#3a2a6a,#241a4a);box-shadow:0 0 0 3px #000,0 6px 0 3px #120c2a}
+#online-ov .wgbg-c{position:relative;border:0;padding:2px;border-radius:9px;background:linear-gradient(#fffdf4,#efe4c8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 2px 0 #00000055;color:#3a2a10;font:800 clamp(10px,3.2vw,16px)/1.1 'Do Hyeon',sans-serif;cursor:pointer;overflow:hidden;word-break:keep-all;transition:transform .15s}
+#online-ov .wgbg-c.empty{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+#online-ov .wgbg-c.on{background:linear-gradient(#ffb36b,#ff7b3a);color:#fff;text-shadow:0 1px 0 #7a2a00}
+#online-ov .wgbg-c.ln{background:linear-gradient(#ffe066,#f7a600);color:#4a2a00;text-shadow:none;box-shadow:0 0 12px #ffd23f,inset 0 -3px 0 rgba(0,0,0,.18)}
+#online-ov .wgbg-c.new{animation:wgbgNew .6s}
+@keyframes wgbgNew{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#online-ov .wgbg-low{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#online-ov .wgbg-pool{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+#online-ov .wgbg-pool button{border:0;padding:6px 10px;border-radius:8px;background:#fff6d8;color:#3a2a10;font:700 14px 'Do Hyeon',sans-serif;box-shadow:0 2px 0 #a08850;cursor:pointer}
+#online-ov .wgbg-pool button.used{background:#5a4a2a;color:#c9b890;box-shadow:none;text-decoration:line-through}
+#online-ov .wgbg-btns{display:flex;gap:6px;justify-content:center;position:sticky;bottom:0}
+#online-ov .wgbg-btns button{flex:1;max-width:160px;height:40px;border:0;border-radius:10px;font:800 15px 'Do Hyeon',sans-serif;cursor:pointer}
+#online-ov .wgbg-btns .sub{background:#2c3a78;color:#fff;box-shadow:0 3px 0 #141c40}
+#online-ov .wgbg-btns .go{background:linear-gradient(#7dffa6,#1fae58);color:#063a1a;box-shadow:0 3px 0 #0a5a2a}
+#online-ov .wgbg-called{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border-radius:10px;background:rgba(6,10,30,.7)}
+#online-ov .wgbg-called small{width:100%;opacity:.7;font-size:12px}
+#online-ov .wgbg-called span{padding:2px 7px;border-radius:6px;background:#2c3a78;font-size:13px}
+#online-ov .wgbg-called span.mine{background:#ff7b3a}
+/* 라이어 */
+#online-ov .wgly-card{flex:0 0 auto}
+#online-ov .wgly-mine{display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(#fff9e8,#f1dfb0);color:#3a2a10;box-shadow:0 0 0 3px #000,0 5px 0 3px #6a4a20}
+#online-ov .wgly-mine small{font-size:12px;opacity:.7}
+#online-ov .wgly-mine b{font:900 30px 'Black Han Sans','Do Hyeon',sans-serif;color:#b8320a}
+#online-ov .wgly-mine em{font-style:normal;font-size:13px}
+#online-ov .wgly-mine.liar{background:linear-gradient(#3a1030,#1a0618);color:#ffd0f0}
+#online-ov .wgly-mine.liar b{color:#ff5fa8}
+#online-ov .wgly-res{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:14px;text-align:center;box-shadow:0 0 0 3px #000}
+#online-ov .wgly-res.lw{background:linear-gradient(#5a1040,#2a0620)}
+#online-ov .wgly-res.cw{background:linear-gradient(#10603a,#06301c)}
+#online-ov .wgly-res b{font:900 28px 'Black Han Sans',sans-serif;color:#ffe9a8}
+#online-ov .wgly-res em{font-style:normal;color:#ffd166;font-weight:800}
+#online-ov .wgly-res small{font-size:13px;opacity:.85}
+#online-ov .wgly-ds{flex:1 1 auto;min-height:80px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+#online-ov .wgly-row{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:10px;background:rgba(10,16,44,.82)}
+#online-ov .wgly-row.cur{background:#5a3a9a;box-shadow:0 0 0 2px #c79bff}
+#online-ov .wgly-row.me{outline:2px solid #ffd166}
+#online-ov .wgly-row.liar{background:#6a1440}
+#online-ov .wgly-row .t{flex:1;min-width:0}
+#online-ov .wgly-row .t b{font-size:13px}
+#online-ov .wgly-row .t b i{font-style:normal;color:#ff7b7b;margin-left:3px}
+#online-ov .wgly-row .said{display:flex;flex-wrap:wrap;gap:3px}
+#online-ov .wgly-row .said span{padding:1px 7px;border-radius:7px;background:#fff6d8;color:#3a2a10;font-size:14px}
+#online-ov .wgly-row .said .wait{background:none;color:#c9c0ff}
+#online-ov .wgly-row em{font-style:normal;color:#ffd23f;font-weight:800;font-size:13px}
+#online-ov .wgly-av{width:32px;height:32px;object-fit:cover;object-position:50% 20%;border-radius:8px}
+#online-ov .wgly-act{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+#online-ov .wgly-tip{text-align:center;padding:6px 10px;border-radius:10px;background:rgba(8,14,40,.82);font-size:14px}
+#online-ov .wgly-tip small{opacity:.75}
+#online-ov .wgly-say{display:flex;gap:5px}
+#online-ov .wgly-say input{flex:1;min-width:0;height:42px;box-shadow:0 0 0 3px #ffd166}
+#online-ov .wgly-say button{padding:0 16px;border:0;border-radius:10px;background:linear-gradient(#ffe27a,#f2a300);box-shadow:0 3px 0 #8a5300;color:#3a2600;font:900 16px 'Do Hyeon',sans-serif}
+#online-ov .wgly-vote{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#online-ov .wgly-vote button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border:0;border-radius:10px;background:#243066;color:#fff;font:700 12px 'Do Hyeon',sans-serif;cursor:pointer;box-shadow:0 3px 0 #10173a}
+#online-ov .wgly-vote button.sel{background:#c0303a;box-shadow:0 0 0 2px #ffd166,0 3px 0 #5a0a10}
+#online-ov .wgly-vote span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#online-ov .wgly-vav{width:40px;height:40px;object-fit:cover;object-position:50% 20%;border-radius:8px}
+#online-ov .wgly-guess{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:150px;overflow-y:auto}
+#online-ov .wgly-guess button{border:0;padding:5px 9px;border-radius:8px;background:#fff6d8;color:#3a2a10;font:700 14px 'Do Hyeon',sans-serif;cursor:pointer}
+#online-ov .wgly-guess button.sel{background:#ff5fa8;color:#fff}
+/* 마피아 */
+#online-ov .wgmf-role{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(8,14,40,.86);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+#online-ov .wgmf-role .r{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:74px;padding:4px 8px;border-radius:10px;background:#2c3a78}
+#online-ov .wgmf-role .r small{font-size:11px;opacity:.75}
+#online-ov .wgmf-role .r b{font:900 20px 'Black Han Sans',sans-serif}
+#online-ov .wgmf-role .rM{background:linear-gradient(#8a1020,#4a0610)}
+#online-ov .wgmf-role .rP{background:linear-gradient(#1a5ab8,#0a2a6a)}
+#online-ov .wgmf-role .rD{background:linear-gradient(#1a9a5a,#0a4a2a)}
+#online-ov .wgmf-role .rC{background:linear-gradient(#8a7a4a,#4a3a1a)}
+#online-ov .wgmf-role .dd{font-style:normal;font-size:11px;color:#ff9a9a}
+#online-ov .wgmf-role .t{flex:1;min-width:0;font-size:13px;line-height:1.4}
+#online-ov .wgmf-role .mate{color:#ff9a9a}
+#online-ov .wgmf-role .pcs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+#online-ov .wgmf-role .pcs span{padding:0 6px;border-radius:6px;background:#1a3a7a;font-size:12px}
+#online-ov .wgmf-role .pcs span.m{background:#a01020}
+#online-ov .wgmf-ps{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#online-ov .wgmf-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;border:0;border-radius:10px;background:rgba(20,30,70,.9);color:#fff;font:700 12px 'Do Hyeon',sans-serif;box-shadow:0 3px 0 #0a1030;cursor:default}
+#online-ov .wgmf-p span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#online-ov .wgmf-p.can{cursor:pointer;box-shadow:0 0 0 2px #ffd166,0 3px 0 #0a1030}
+#online-ov .wgmf-p.sel{background:#b0202e;box-shadow:0 0 0 3px #ffd166,0 3px 0 #4a0610}
+#online-ov .wgmf-p.me{outline:2px dashed #7dffa6;outline-offset:1px}
+#online-ov .wgmf-p.dead{opacity:.45;filter:grayscale(1)}
+#online-ov .wgmf-p i{font-style:normal;font-size:10px;padding:0 5px;border-radius:5px;background:#555}
+#online-ov .wgmf-p i.rM{background:#a01020}#online-ov .wgmf-p i.rP{background:#1a5ab8}#online-ov .wgmf-p i.rD{background:#1a9a5a}#online-ov .wgmf-p i.rC{background:#7a6a3a}
+#online-ov .wgmf-p i.tg{position:absolute;top:2px;left:2px;background:#ff3040}
+#online-ov .wgmf-p .vc,#online-ov .wgmf-p .rd{position:absolute;top:-6px;right:-4px;min-width:20px;padding:0 4px;border-radius:9px;background:#ffd166;color:#3a2600;font-size:12px;box-shadow:0 0 0 2px #000}
+#online-ov .wgmf-av{width:44px;height:44px;object-fit:cover;object-position:50% 20%;border-radius:8px}
+#online-ov .wgmf-act{flex:0 0 auto}
+#online-ov .wgmf-rd{margin-left:6px;padding:3px 10px;border:0;border-radius:8px;background:linear-gradient(#ffe27a,#f2a300);color:#3a2600;font:800 13px 'Do Hyeon',sans-serif;box-shadow:0 2px 0 #8a5300;cursor:pointer}
+#online-ov .wgmf-rd.on{background:#4a5a90;color:#fff;box-shadow:none}
+#online-ov .wgmf-mc{display:none;flex-direction:column;gap:4px;padding:6px;border-radius:10px;background:rgba(80,8,20,.85);box-shadow:inset 0 0 0 2px #a01020}
+#online-ov .wgmf-mc.on{display:flex}
+#online-ov .wgmf-mc .log{max-height:84px;overflow-y:auto;font-size:13px}
+#online-ov .wgmf-mc .log .sys{opacity:.75}
+#online-ov .wgmf-mc .row{display:flex;gap:5px}
+#online-ov .wgmf-mc .row input{flex:1;min-width:0;height:34px}
+#online-ov .wgmf-mc .row button{padding:0 12px;border:0;border-radius:8px;background:#a01020;color:#fff;font:800 14px 'Do Hyeon',sans-serif}
+#online-ov .wgcm-ps{padding-top:9px;margin-top:-4px}
+#online-ov .wgcm-tools{margin-top:8px}
+#online-ov .wgcm-p .wgrk{transform:scale(.8);transform-origin:left center;margin-right:-6px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20331,7 +20494,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
     WG.summaryFromRoom = function(code, r){
         if(!r || r.kind === 'rpg') return null;
         const ord = r.order || [], pl = r.players || {}, host = pl[r.hostId] || {};
-        return { code, t: r.title || ((host.name || '') + '의 방'), m: r.mode || 'shiri', r: r.rounds || 5, c: ord.length, x: Math.min(4, r.max || 4),
+        return { code, t: r.title || ((host.name || '') + '의 방'), m: r.mode || 'shiri', r: r.rounds || 5, c: ord.length, x: Math.min(WG.capOf ? WG.capOf(r.game) : 4, r.max || 4),
             l: !!r.pw, s: r.status || 'waiting', h: host.name || '', hb: host.rankBadge || '', hl: host.rankLevel || 1, at: r.lobbyAt || r.createdAt || 0,
             sp: Object.keys(r.spec || {}).length, g: r.game || 'word', qn: r.qn || 0 };
     };
@@ -20522,7 +20685,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
         const room = { status: 'waiting', kind: o.raid ? 'raid' : 'user', bossLv: o.raid || null, game: o.game || 'word', qn: o.qn || null, bm: o.bm || null, mode: ONLINE_MODE_LABEL[o.mode] ? o.mode : 'shiri', noOnepan: !!o.noOnepan,
             eoDia: !!EO_OPTS.dia, eoVerb: !!EO_OPTS.verb, rounds: Math.min(6, Math.max(3, o.rounds || 5)), hostId: this.myId,
             players: { [this.myId]: me }, order: [this.myId], createdAt: now, lobbyAt: now,
-            title: o.title, pw: o.pw || '', max: Math.min(4, Math.max(2, o.max || 4)),   /* [v179] 모든 게임 최대 4명 */ bonus: o.bonus !== false };
+            title: o.title, pw: o.pw || '', max: Math.min(WG.capOf ? WG.capOf(o.game) : 4, Math.max(2, o.max || 4)),   /* [v179] 모든 게임 최대 4명 */ bonus: o.bonus !== false };
         for(let k = 0; k < 8; k++){
             const code = String(1000 + Math.floor(Math.random() * 9000));
             let ok = false;
@@ -20566,7 +20729,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
                 if(r.order.includes(myId)){ r.players[myId] = Object.assign({}, r.players[myId] || {}, { name, av: me.av, rankBadge: me.rankBadge, rankLevel: me.rankLevel }); return r; }
                 const dup = r.order.some(id => r.players[id] && r.players[id].name === name) || Object.keys(r.spec).some(id => id !== myId && r.spec[id] && r.spec[id].name === name);
                 if(dup){ why = '방에 같은 이름이 이미 있어요'; return; }
-                const max = Math.min(4, r.max || 4);
+                const max = Math.min(WG.capOf ? WG.capOf(r.game) : 4, r.max || 4);
                 if(r.status !== 'waiting' || r.order.length >= max){
                     asSpec = true; r.spec[myId] = { name, rankLevel: me.rankLevel, rankBadge: me.rankBadge, at: srvNow() }; return r;
                 }
@@ -20669,7 +20832,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
                 why = '';
                 if(!r || r.status !== 'waiting') return;
                 const ord = r.order || [];
-                if(ord.length >= Math.min(4, r.max || 4)){ why = '자리가 꽉 찼어요'; return; }
+                if(ord.length >= Math.min(WG.capOf ? WG.capOf(r.game) : 4, r.max || 4)){ why = '자리가 꽉 찼어요'; return; }
                 if(r.spec) delete r.spec[myId];
                 r.players = r.players || {}; r.players[myId] = Object.assign(me, { ready: false });
                 if(!ord.includes(myId)) ord.push(myId); r.order = ord; return r;
@@ -20700,7 +20863,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
             await Online.roomRef.transaction(r => {
                 full = false;
                 if(!r || r.status !== 'waiting') return;
-                const ord = r.order || []; if(ord.length >= Math.min(4, r.max || 4)){ full = true; return; }
+                const ord = r.order || []; if(ord.length >= Math.min(WG.capOf ? WG.capOf(r.game) : 4, r.max || 4)){ full = true; return; }
                 const n = Object.values(r.players || {}).filter(p => p && p.cpu).length + 1;
                 const id = 'cpu_' + Math.random().toString(36).slice(2, 8);
                 const lvl = { easy: 3, normal: 25, hard: 120 }[lv] || 1;
@@ -24636,6 +24799,779 @@ window.OX_Q = [
     }
 })();
 
+/* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
+(function(){
+    if(!window.WG) return;
+    const WG = window.WG;
+    /* 주제별 단어 (빙고·라이어·캐치마인드가 같이 씀). d: 그림으로 그리기 쉬운 단어(캐치마인드용) */
+    const T = WG.TOPICS = {
+        fruit:  { nm: '과일', w: '사과 배 포도 딸기 수박 참외 바나나 귤 오렌지 복숭아 자두 체리 키위 망고 파인애플 레몬 라임 감 곶감 석류 블루베리 멜론 무화과 대추 앵두 살구 유자 코코넛 두리안 아보카도 매실 오디 한라봉 자몽 리치 용과 샤인머스캣 모과'.split(' ') },
+        animal: { nm: '동물', w: '강아지 고양이 토끼 호랑이 사자 코끼리 기린 원숭이 곰 판다 여우 늑대 사슴 말 소 돼지 양 염소 닭 오리 거북이 뱀 악어 하마 코뿔소 얼룩말 캥거루 펭귄 부엉이 독수리 다람쥐 햄스터 고슴도치 너구리 수달 낙타 고릴라 치타'.split(' ') },
+        food:   { nm: '음식', w: '김밥 떡볶이 라면 짜장면 짬뽕 피자 치킨 햄버거 김치찌개 된장찌개 불고기 비빔밥 냉면 만두 순대 어묵 붕어빵 호떡 핫도그 샌드위치 스파게티 돈가스 카레 초밥 우동 떡국 삼겹살 갈비 계란말이 김치 볶음밥 잡채 아이스크림 케이크 도넛 쿠키 팝콘 와플'.split(' ') },
+        job:    { nm: '직업', w: '선생님 의사 간호사 경찰 소방관 요리사 가수 배우 화가 작가 기자 군인 판사 변호사 과학자 우주비행사 조종사 운전기사 농부 어부 미용사 제빵사 사진작가 수의사 약사 택배기사 프로게이머 유튜버 축구선수 야구선수 태권도사범 건축가 디자이너 마술사 은행원 우체부 목수 승무원'.split(' ') },
+        sport:  { nm: '운동', w: '축구 야구 농구 배구 탁구 테니스 배드민턴 수영 태권도 유도 검도 씨름 복싱 레슬링 골프 볼링 스키 스케이트 스노보드 체조 육상 마라톤 줄넘기 피구 발야구 핸드볼 하키 럭비 양궁 사격 펜싱 승마 요가 등산 클라이밍 사이클 서핑 다이빙'.split(' ') },
+        ride:   { nm: '탈것', w: '자동차 버스 택시 트럭 기차 지하철 비행기 헬리콥터 배 요트 잠수함 자전거 오토바이 킥보드 스쿠터 소방차 구급차 경찰차 포클레인 레미콘 열기구 로켓 우주선 케이블카 썰매 마차 유모차 휠체어 전동휠 트랙터 견인차 캠핑카 기구 보트 카누 뗏목 비행선 모노레일'.split(' ') },
+        school: { nm: '학교 물건', w: '연필 지우개 볼펜 색연필 크레파스 사인펜 자 가위 풀 테이프 공책 스케치북 필통 가방 실내화 칠판 분필 책상 의자 사물함 시계 달력 지구본 현미경 돋보기 리코더 실로폰 탬버린 줄넘기 훌라후프 공 물감 붓 팔레트 클립 스테이플러 계산기 교과서'.split(' ') },
+        place:  { nm: '장소', w: '학교 병원 약국 우체국 은행 경찰서 소방서 도서관 박물관 미술관 동물원 수족관 놀이공원 공원 놀이터 수영장 체육관 태권도장 영화관 마트 시장 편의점 빵집 식당 카페 공항 기차역 버스터미널 바다 산 강 호수 캠핑장 찜질방 목욕탕 미용실 백화점 운동장'.split(' ') },
+        thing:  { nm: '집 물건', w: '냉장고 세탁기 텔레비전 전자레인지 에어컨 선풍기 청소기 침대 소파 식탁 옷장 거울 시계 전화기 컴퓨터 노트북 프린터 우산 신발 양말 모자 장갑 목도리 안경 칫솔 치약 수건 비누 샴푸 베개 이불 컵 숟가락 젓가락 냄비 프라이팬 주전자 열쇠'.split(' ') },
+        nature: { nm: '자연·날씨', w: '해 달 별 구름 비 눈 바람 무지개 번개 천둥 태풍 안개 서리 우박 이슬 노을 바다 파도 모래 조개 산 언덕 폭포 동굴 화산 사막 정글 빙하 섬 꽃 나무 풀 나뭇잎 단풍 도토리 솔방울 버섯 선인장'.split(' ') }
+    };
+    WG.TOPIC_KEYS = Object.keys(T);
+    WG.topicNm = k => (T[k] || {}).nm || '랜덤';
+    WG.topicPick = k => T[k] ? k : WG.TOPIC_KEYS[Math.floor(Math.random() * WG.TOPIC_KEYS.length)];
+    WG.shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    /* 초성 */
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    WG.cho = s => [...String(s)].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
+
+    /* 게임마다 최대 인원 (기본 4명, 파티 게임은 8명) */
+    WG.CAP = { mf: 8, ly: 8, cm: 8, bg: 6 };
+    WG.capOf = g => WG.CAP[g] || 4;
+
+    /* 방 만들기 · 대기실 칩을 게임마다 붙이는 도우미
+       o = { hero, min, max, opts(C) -> html, bm(C) -> 문자열, chips(d) -> [..], init(C) } */
+    WG.EXT = WG.EXT || {};
+    WG.extGame = function(k, o){ WG.EXT[k] = o; };
+    const ready = () => window.WG_GAMES && WG.renderQuizCreate && WG.qcGo && typeof OnlineUI !== 'undefined' && OnlineUI.renderWaiting;
+    const wire = () => {
+        if(WG._extWired) return true; if(!ready()) return false; WG._extWired = true;
+        const esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+        const _rqc = WG.renderQuizCreate;
+        WG.renderQuizCreate = function(){
+            const C = WG.qc, E = WG.EXT[C.game];
+            if(!E) return _rqc();
+            if(!C._init){ C._init = 1; C.max = E.defMax || Math.min(WG.capOf(C.game), 6); if(E.init) E.init(C); }
+            C.max = Math.max(E.min || 2, Math.min(WG.capOf(C.game), C.max || 4));
+            _rqc();
+            const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = E.hero;
+            const row = document.querySelector('.wga-row2');
+            if(row){
+                row.innerHTML = `<div><div class="wg-lbl">최대 인원 <small style="opacity:.7">${E.min || 2}~${WG.capOf(C.game)}명</small></div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(E.min || 2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(WG.capOf(C.game), C.max + 1)})">+</button></div></div>`;
+                const ex = document.createElement('div'); ex.className = 'wgx-opts'; ex.innerHTML = E.opts(C); row.parentNode.insertBefore(ex, row);
+            }
+        };
+        const _qcGo = WG.qcGo;
+        WG.qcGo = async function(){
+            const C = WG.qc, E = WG.EXT[C.game]; if(!E) return _qcGo();
+            const t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
+            if(C.pwOn && !String(C.pw || '').trim()) return OnlineUI.err('비밀번호를 넣어 주세요');
+            try{ Sound.unlock(); }catch(e){}
+            await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || window.WG_GAMES[C.game].nm, pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: C.game, qn: C.qn || null, bm: E.bm(C) });
+        };
+        const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+        OnlineUI.renderWaiting = function(data){
+            _wait(data);
+            const E = data && WG.EXT[data.game]; if(!E) return;
+            const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = [window.WG_GAMES[data.game].nm].concat(E.chips(data)).map((c, i) => `<span class="${i === 0 ? 'k' : ''}">${esc(c)}</span>`).join('');
+            const st = document.querySelector('.wga-seats'); if(st) st.classList.toggle('many', (data.max || 4) > 4);
+        };
+        /* 게임 고르기 화면에 '파티 게임' 칸 */
+        const _pick = WG.pickGame;
+        WG.pickGame = function(){
+            _pick.apply(this, arguments);
+            const body = document.querySelector('.wgp-body'); if(!body) return;
+            const G = window.WG_GAMES, ks = ['cm', 'bg', 'ly', 'mf'].filter(k => G[k]); if(!ks.length) return;
+            const tile = k => { const g = G[k]; return `<button type="button" class="wgp-tile pxbox" onclick="WG.gameSet('${k}')"><img src="${g.ic}" alt=""><span><b>${g.nm}</b><small>${g.sub}</small></span></button>`; };
+            body.insertAdjacentHTML('beforeend', `<div class="wgp-sec"><b>파티 게임</b><small>여럿이 · 최대 8명</small></div><div class="wgp-grid">${ks.map(tile).join('')}</div>`);
+        };
+        return true;
+    };
+    if(!wire()){ const t = setInterval(() => { if(wire()) clearInterval(t); }, 200); }
+
+    /* 게임 화면 안 채팅 (대기실 채팅과 같은 줄을 씀) */
+    WG.gChatHTML = (ph) => `<div class="wgx-chat"><div class="wgx-chat-log" id="wg-chat-log"></div><div class="wgx-chat-row"><label for="wg-chat-in" class="wg-sr">채팅 입력</label><input id="wg-chat-in" class="wg-in" maxlength="60" placeholder="${ph || '채팅'}" autocomplete="off" onkeypress="if(event.key==='Enter') WG.sendChat()"><button type="button" onclick="WG.sendChat()">보내기</button></div></div>`;
+    /* 남은 시간 (초) */
+    WG.left = dl => Math.max(0, Math.ceil(((dl || 0) - srvNow()) / 1000));
+    WG.sysChat = t => { try{ Online.roomRef && Online.roomRef.child('chat').push({ n: '', t, at: srvNow(), sys: 1 }); }catch(e){} };
+})();
+
+/* ===== [v254] 캐치마인드 (2~8명) =====
+   차례인 사람이 주제 단어 셋 중 하나를 골라 그리고, 나머지는 채팅으로 맞혀요.
+   먼저 맞힐수록 점수가 크고, 그린 사람은 맞힌 사람 수만큼 점수를 받아요. 봇은 그리지 않고 맞히기만 해요. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const PICK_MS = 9000, DRAW_MS = 80000, SHOW_MS = 4500;
+    const COLORS = ['#1b1b1f', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#8d6e63'];
+    const SIZES = [4, 9, 18];
+    GAMES.cm = { nm: '캐치마인드', ic: A + 'arc_bell.png', cat: 'party', ready: true, sub: '그림 보고 단어 맞히기 · 2~8명' };
+    const parse = bm => { const [t, l] = String(bm || 'rand:1').split(':'); return { t, laps: [1, 2, 3].includes(+l) ? +l : 1 }; };
+    WG.extGame('cm', {
+        min: 2, defMax: 6,
+        hero: '차례가 되면 단어 세 개 중 하나를 골라 그림으로 그려요. 다른 사람들은 채팅에 정답을 써요. 먼저 맞힐수록 점수가 커요. 글자를 쓰면 안 돼요!',
+        init: C => { C.tp = C.tp || 'rand'; C.lp = C.lp || 1; },
+        opts: C => `<div class="wg-lbl">주제</div><div class="wga-seg wgx-wrap">${['rand'].concat(WG.TOPIC_KEYS).map(k => `<button type="button" class="${C.tp === k ? 'sel' : ''}" onclick="WG.qcSet('tp','${k}')">${k === 'rand' ? '섞어서' : WG.topicNm(k)}</button>`).join('')}</div>
+            <div class="wg-lbl">한 사람이 그리는 횟수</div><div class="wga-seg">${[1, 2, 3].map(n => `<button type="button" class="${C.lp === n ? 'sel' : ''}" onclick="WG.qcSet('lp',${n})">${n}번</button>`).join('')}</div>`,
+        bm: C => (C.tp || 'rand') + ':' + (C.lp || 1),
+        chips: d => { const b = parse(d.bm); return [b.t === 'rand' ? '주제 섞어서' : WG.topicNm(b.t), '한 사람 ' + b.laps + '번', '2~8명']; }
+    });
+    const pick3 = (t, used) => { const tk = t === 'rand' ? null : t; const out = [];
+        for(let n = 0; out.length < 3 && n < 80; n++){ const k = tk || WG.topicPick(); const ws = WG.TOPICS[k].w, w = ws[Math.floor(Math.random() * ws.length)];
+            if(!out.some(x => x.w === w) && !(used || []).includes(w)) out.push({ w, k }); }
+        return out; };
+    const cmChat = (t) => { try{ Online.roomRef.child('chat').push({ n: '', t, at: srvNow(), sys: 1 }); }catch(e){} };
+
+    GM.cm = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 8), pl = d.players || {};
+            const drawers = ord.filter(id => !(pl[id] || {}).cpu);
+            if(ord.length < 2) return toast('캐치마인드는 2명부터 해요 (봇도 돼요)');
+            if(!drawers.length) return toast('그릴 사람이 없어요');
+            const B = parse(d.bm), list = []; for(let i = 0; i < B.laps; i++) list.push(...drawers);
+            const now = srvNow();
+            const upd = { status: 'playing', seats: ord, cm: { i: 0, list, ph: 'pick', ch: pick3(B.t, []), w: null, wk: null, used: [], at: now, dl: now + PICK_MS, ok: null, s: null, cl: 0 }, chat: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        choose: async function(j){
+            try{ await Online.roomRef.child('cm').transaction(m => {
+                if(!m || m.ph !== 'pick' || m.list[m.i] !== Online.myId) return; const c = (m.ch || [])[j]; if(!c) return;
+                m.w = c.w; m.wk = c.k; m.ph = 'draw'; m.at = srvNow(); m.dl = srvNow() + DRAW_MS; m.ok = null; m.s = null; m.cl = (m.cl || 0) + 1; m.used = (m.used || []).concat(c.w).slice(-60); return m; }); }catch(e){}
+        },
+        /* 맞혔을 때: 먼저 맞힐수록 점수 큼 (100, 85, 70 … 최소 40), 그린 사람은 한 명당 30점 */
+        hit: async function(id){
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.cm || room.cm.ph !== 'draw') return; const m = room.cm, ok = m.ok || {};
+                if(ok[id] || m.list[m.i] === id) return;
+                const rank = Object.keys(ok).length; ok[id] = srvNow(); m.ok = ok;
+                const p = room.players[id], dr = room.players[m.list[m.i]];
+                if(p){ p.score = (p.score || 0) + Math.max(40, 100 - rank * 15); p.ok = (p.ok || 0) + 1; }
+                if(dr) dr.score = (dr.score || 0) + 30;
+                if(!room.chat) room.chat = {}; room.chat['h' + srvNow() + id.slice(-3)] = { n: '', t: (p ? p.name : '') + ' 님이 맞혔어요!', at: srvNow(), sys: 1 };
+                const need = (room.seats || []).filter(x => x !== m.list[m.i] && room.players[x]).length;
+                if(Object.keys(ok).length >= need){ m.ph = 'show'; m.dl = srvNow() + SHOW_MS; }
+                return room; }); }catch(e){}
+        },
+        guess: function(){
+            const i = $('wg-chat-in'), d = Online.lastData, m = d && d.cm; if(!i || !m) return;
+            const t = i.value.trim().replace(/\s+/g, ''); if(!t) return;
+            if(m.ph === 'draw' && m.list[m.i] !== Online.myId && !(m.ok || {})[Online.myId] && t === m.w){ i.value = ''; GM.cm.hit(Online.myId); try{ WG.sfx('correct'); }catch(e){} return; }
+            if(m.ph === 'draw' && t.includes(m.w) && m.list[m.i] !== Online.myId){ i.value = ''; return toast('정답은 그대로만 써요'); }
+            if(m.ph === 'draw' && m.list[m.i] === Online.myId && t.includes(m.w)){ i.value = ''; return toast('그리는 사람은 정답을 쓰면 안 돼요'); }
+            WG.sendChat();
+        },
+        next: async function(i0){
+            const d = Online.lastData, B = parse(d && d.bm);
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.cm || room.cm.i !== i0 || room.status !== 'playing') return; const m = room.cm;
+                if(m.i + 1 >= m.list.length){ room.status = 'ended'; room.endedAt = srvNow(); m.ph = 'end'; return room; }
+                m.i++; m.ph = 'pick'; m.ch = pick3(B.t, m.used); m.w = null; m.ok = null; m.s = null; m.cl = (m.cl || 0) + 1; m.at = srvNow(); m.dl = srvNow() + PICK_MS;
+                return room; }); }catch(e){}
+        },
+        tick: function(d){
+            const m = d.cm; if(!m) return; const now = srvNow(), pl = d.players || {};
+            if(m.ph === 'pick' && now >= m.dl){ if(WG._cmPk === m.i) return; WG._cmPk = m.i;
+                /* 고르지 않으면 첫 번째 단어로 */
+                Online.roomRef.child('cm').transaction(x => { if(!x || x.ph !== 'pick' || x.i !== m.i) return; const c = x.ch[0]; x.w = c.w; x.wk = c.k; x.ph = 'draw'; x.at = srvNow(); x.dl = srvNow() + DRAW_MS; x.used = (x.used || []).concat(c.w).slice(-60); return x; }).catch(() => {}); return; }
+            if(m.ph === 'draw'){
+                if(now >= m.dl){ if(WG._cmTo === m.i) return; WG._cmTo = m.i;
+                    Online.roomRef.child('cm').transaction(x => { if(!x || x.ph !== 'draw' || x.i !== m.i) return; x.ph = 'show'; x.dl = srvNow() + SHOW_MS; return x; }).catch(() => {}); return; }
+                /* 봇: 시간이 지날수록 맞힐 확률이 커짐 */
+                const frac = (now - m.at) / DRAW_MS, strokes = Object.keys(m.s || {}).length;
+                (d.seats || []).forEach(id => { const p = pl[id]; if(!p || !p.cpu || (m.ok || {})[id] || frac < 0.15 || strokes < 3) return;
+                    const k = p.lv === 'hard' ? 0.05 : p.lv === 'easy' ? 0.012 : 0.025;
+                    if(Math.random() < k * (0.5 + frac * 1.5)) GM.cm.hit(id); });
+                return;
+            }
+            if(m.ph === 'show' && now >= m.dl){ if(WG._cmNx === m.i) return; WG._cmNx = m.i; GM.cm.next(m.i); }
+        },
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: '맞힘 ' + ((pl[id] || {}).ok || 0) + '번' })).sort((a, b) => b.v - a.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-cm';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgcm">
+                <div class="wgcm-top"><button type="button" class="wgb-ib pxbox" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button><div class="wgcm-word" id="wgcm-word"></div><div class="wgcm-tm" id="wgcm-tm"></div></div>
+                <div class="wgcm-ps" id="wgcm-ps"></div>
+                <div class="wgcm-pad"><canvas id="wgcm-cv" width="600" height="600"></canvas><div class="wgcm-ov" id="wgcm-ov"></div></div>
+                <div class="wgcm-tools" id="wgcm-tools"></div>
+                ${WG.gChatHTML('정답 · 채팅')}
+            </div>`;
+            const ci = $('wg-chat-in'); if(ci){ ci.setAttribute('onkeypress', "if(event.key==='Enter') WG.GM.cm.guess()"); ci.nextElementSibling.setAttribute('onclick', 'WG.GM.cm.guess()'); }
+            WG._cmDraw = { keys: new Set(), cl: -1, col: COLORS[0], sz: SIZES[1], er: false, pts: [], last: null };
+            setupPad();
+            clearInterval(WG._cmT); WG._cmT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'cm' || d2.status !== 'playing' || !$('wgcm-cv')){ clearInterval(WG._cmT); return; } const t = $('wgcm-tm'); const m = d2.cm || {}; if(t) t.textContent = m.ph === 'draw' || m.ph === 'pick' ? WG.left(m.dl) + '초' : ''; hintTick(d2); }, 500);
+            WG.fit();
+        },
+        update: function(d){
+            const m = d.cm || {}, pl = d.players || {}, me = Online.myId, dr = (m.list || [])[m.i], amDr = dr === me;
+            const S = WG._cmDraw; if(!S) return;
+            /* 단어 줄 */
+            const wd = $('wgcm-word');
+            if(wd){ const sig = [m.i, m.ph, amDr, (m.ok || {})[me] ? 1 : 0].join(':');
+                if(wd.dataset.sig !== sig){ wd.dataset.sig = sig; wd.dataset.hint = '';
+                    const tp = m.wk ? WG.topicNm(m.wk) : '';
+                    wd.innerHTML = m.ph === 'pick' ? `<small>${m.i + 1} / ${(m.list || []).length}</small><b>${esc((pl[dr] || {}).name || '')}</b> 님이 단어를 고르는 중`
+                        : m.ph === 'show' || m.ph === 'end' ? `<small>정답</small><b class="ans">${esc(m.w || '')}</b>`
+                        : amDr || (m.ok || {})[me] ? `<small>${esc(tp)}</small><b class="ans">${esc(m.w || '')}</b>${amDr ? '<em>그려요!</em>' : '<em>맞혔어요</em>'}`
+                        : `<small>${esc(tp)}</small><b class="blank" id="wgcm-blank">${'○'.repeat([...(m.w || '')].length)}</b><em>${[...(m.w || '')].length}글자</em>`; } }
+            /* 사람들 */
+            const ps = $('wgcm-ps');
+            if(ps){ const html = (d.seats || []).map(id => { const p = pl[id] || {}, ok = (m.ok || {})[id]; return `<div class="wgcm-p ${id === dr ? 'dr' : ''} ${ok ? 'ok' : ''} ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgcm-av')}<span>${esc(p.name || '')}</span><b>${p.score || 0}</b>${id === dr ? '<i class="pen">그림</i>' : ok ? '<i class="ck">정답</i>' : ''}</div>`; }).join('');
+                if(ps.dataset.h !== html){ ps.dataset.h = html; ps.innerHTML = html; } }
+            /* 단어 고르기 */
+            const ov = $('wgcm-ov');
+            if(ov){ const sig = m.ph + m.i + amDr;
+                if(ov.dataset.sig !== sig){ ov.dataset.sig = sig;
+                    ov.innerHTML = m.ph === 'pick' && amDr ? `<div class="wgcm-pick pxbox"><b>그릴 단어를 골라요</b>${(m.ch || []).map((c, j) => `<button type="button" onclick="WG.GM.cm.choose(${j})"><small>${esc(WG.topicNm(c.k))}</small>${esc(c.w)}</button>`).join('')}</div>`
+                        : m.ph === 'pick' ? `<div class="wgcm-wait">${esc((pl[dr] || {}).name || '')} 님 차례</div>`
+                        : m.ph === 'show' ? `<div class="wgcm-ans pxbox"><small>정답은</small><b>${esc(m.w || '')}</b><span>${Object.keys(m.ok || {}).length}명 맞힘</span></div>` : '';
+                    ov.classList.toggle('on', !!ov.innerHTML);
+                    if(m.ph === 'show') try{ WG.sfx('point'); }catch(e){} } }
+            /* 도구 (그리는 사람만) */
+            const tl = $('wgcm-tools');
+            if(tl){ const sig = amDr && m.ph === 'draw' ? 'on' + S.col + S.sz + S.er : 'off';
+                if(tl.dataset.sig !== sig){ tl.dataset.sig = sig;
+                    tl.innerHTML = amDr && m.ph === 'draw' ? COLORS.map(c => `<button type="button" class="cl ${!S.er && S.col === c ? 'sel' : ''}" style="--c:${c}" onclick="WG.cmTool('c','${c}')" aria-label="색"></button>`).join('')
+                        + '<span class="gap"></span>' + SIZES.map(s => `<button type="button" class="sz ${S.sz === s ? 'sel' : ''}" onclick="WG.cmTool('s',${s})" aria-label="굵기 ${s}"><i style="width:${s + 2}px;height:${s + 2}px"></i></button>`).join('')
+                        + `<button type="button" class="er ${S.er ? 'sel' : ''}" onclick="WG.cmTool('e')">지우개</button><button type="button" class="clr" onclick="WG.cmTool('x')">모두 지우기</button>` : '';
+                    tl.classList.toggle('on', amDr && m.ph === 'draw'); } }
+            const pad = document.querySelector('.wgcm-pad'); if(pad) pad.classList.toggle('mine', amDr && m.ph === 'draw');
+            redraw(m);
+            WG.drawChat(d);
+        }
+    };
+    /* 반쯤 지나면 초성, 3/4 지나면 첫 글자 */
+    function hintTick(d){
+        const m = d.cm || {}, b = $('wgcm-blank'); if(!b || m.ph !== 'draw') return;
+        const f = (srvNow() - m.at) / DRAW_MS, w = [...(m.w || '')]; let lv = f >= 0.75 ? 2 : f >= 0.5 ? 1 : 0;
+        if(b.dataset.lv === String(lv)) return; b.dataset.lv = lv;
+        b.textContent = lv === 0 ? '○'.repeat(w.length) : lv === 1 ? WG.cho(m.w) : w[0] + WG.cho(w.slice(1).join(''));
+    }
+    WG.cmTool = function(k, v){
+        const S = WG._cmDraw; if(!S) return;
+        if(k === 'c'){ S.col = v; S.er = false; } else if(k === 's') S.sz = v; else if(k === 'e') S.er = !S.er;
+        else if(k === 'x'){ Online.roomRef.child('cm').transaction(m => { if(!m || m.list[m.i] !== Online.myId || m.ph !== 'draw') return; m.s = null; m.cl = (m.cl || 0) + 1; return m; }).catch(() => {}); }
+        const d = Online.lastData; if(d) GM.cm.update(d);
+    };
+    /* 그리기: 점을 0~1000 좌표로 모아 0.1초마다 한 줄씩 보냄 */
+    function setupPad(){
+        const cv = $('wgcm-cv'), S = WG._cmDraw; if(!cv) return;
+        const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 600, 600); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 1000)]; };
+        const can = () => { const d = Online.lastData, m = d && d.cm; return m && m.ph === 'draw' && m.list[m.i] === Online.myId; };
+        let down = false;
+        const flush = (end) => {
+            if(S.pts.length < (end ? 1 : 2)) return;
+            const pts = S.pts.slice(); S.pts = end ? [] : [pts[pts.length - 1]];
+            const seg = { c: S.er ? '#ffffff' : S.col, w: S.er ? Math.max(24, S.sz * 2.4) : S.sz, p: pts.map(p => p.join(',')).join(' ') };
+            const ref = Online.roomRef.child('cm/s').push(); S.keys.add(ref.key); ref.set(seg).catch(() => {});
+        };
+        cv.onpointerdown = e => { if(!can()) return; e.preventDefault(); down = true; try{ cv.setPointerCapture(e.pointerId); }catch(_){} const p = pos(e); S.pts = [p, p]; drawSeg(ctx, { c: S.er ? '#ffffff' : S.col, w: S.er ? Math.max(24, S.sz * 2.4) : S.sz, p: p.join(',') + ' ' + p.join(',') }); S.last = p; clearInterval(S.ft); S.ft = setInterval(() => flush(false), 110); };
+        cv.onpointermove = e => { if(!down) return; e.preventDefault(); const p = pos(e); if(S.last && Math.abs(p[0] - S.last[0]) + Math.abs(p[1] - S.last[1]) < 4) return;
+            drawSeg(ctx, { c: S.er ? '#ffffff' : S.col, w: S.er ? Math.max(24, S.sz * 2.4) : S.sz, p: S.last.join(',') + ' ' + p.join(',') }); S.last = p; S.pts.push(p); };
+        const up = () => { if(!down) return; down = false; clearInterval(S.ft); flush(true); };
+        cv.onpointerup = up; cv.onpointercancel = up; cv.onpointerleave = up;
+    }
+    function drawSeg(ctx, s){
+        const pts = String(s.p || '').split(' ').map(t => t.split(',').map(n => +n * 0.6)); if(!pts.length) return;
+        ctx.strokeStyle = s.c; ctx.lineWidth = s.w * 1.0; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        if(pts.length === 1) ctx.lineTo(pts[0][0] + 0.1, pts[0][1]); ctx.stroke();
+    }
+    function redraw(m){
+        const cv = $('wgcm-cv'), S = WG._cmDraw; if(!cv || !S) return; const ctx = cv.getContext('2d');
+        const segs = m.s || {}, ks = Object.keys(segs);
+        if(S.cl !== (m.cl || 0)){ S.cl = m.cl || 0; S.keys = new Set(); S.drawn = new Set(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 600, 600); }
+        S.drawn = S.drawn || new Set();
+        ks.sort().forEach(k => { if(S.drawn.has(k)) return; S.drawn.add(k); if(S.keys.has(k)) return; drawSeg(ctx, segs[k]); });
+    }
+})();
+
+/* ===== [v254] 주제 빙고 (2~6명) =====
+   방장이 고른 주제(과일이면 과일 단어만)로 각자 판을 채우고, 차례대로 단어를 하나씩 불러요.
+   불린 단어는 모두의 판에서 지워지고, 정한 줄 수를 먼저 채우면 빙고! */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const FILL_MS = 60000, CALL_MS = 15000;
+    GAMES.bg = { nm: '주제 빙고', ic: A + 'arc_wordchain.png', cat: 'party', ready: true, sub: '주제 단어로 판 채우고 빙고 · 2~6명' };
+    const parse = bm => { const [t, n, g] = String(bm || 'fruit:5:3').split(':'); const N = +n === 4 ? 4 : 5; return { t: WG.TOPICS[t] ? t : 'fruit', n: N, g: Math.max(1, Math.min(N, +g || (N === 5 ? 3 : 2))) }; };
+    WG.extGame('bg', {
+        min: 2, defMax: 4,
+        hero: '주제를 정하면 그 주제 단어로만 내 판을 채워요. 차례대로 단어를 하나씩 부르면 모두의 판에서 그 칸이 칠해져요. 정한 줄 수를 먼저 채우면 빙고!',
+        init: C => { C.tp = WG.TOPICS[C.tp] ? C.tp : 'fruit'; C.sz = C.sz || 5; C.gl = C.gl || 3; },
+        opts: C => `<div class="wg-lbl">주제</div><div class="wga-seg wgx-wrap">${WG.TOPIC_KEYS.map(k => `<button type="button" class="${C.tp === k ? 'sel' : ''}" onclick="WG.qcSet('tp','${k}')">${WG.topicNm(k)}</button>`).join('')}</div>
+            <div class="wga-row2 wgx-r"><div><div class="wg-lbl">판 크기</div><div class="wga-seg">${[4, 5].map(n => `<button type="button" class="${C.sz === n ? 'sel' : ''}" onclick="WG.qc.gl=Math.min(WG.qc.gl,${n});WG.qcSet('sz',${n})">${n}x${n}</button>`).join('')}</div></div>
+            <div><div class="wg-lbl">빙고 줄 수</div><div class="wga-seg">${[1, 2, 3, 4, 5].filter(g => g <= C.sz).map(g => `<button type="button" class="${C.gl === g ? 'sel' : ''}" onclick="WG.qcSet('gl',${g})">${g}줄</button>`).join('')}</div></div></div>`,
+        bm: C => [C.tp, C.sz, Math.min(C.gl, C.sz)].join(':'),
+        chips: d => { const b = parse(d.bm); return ['주제 ' + WG.topicNm(b.t), b.n + 'x' + b.n, b.g + '줄 빙고']; }
+    });
+    const randBoard = (t, n) => WG.shuf(WG.TOPICS[t].w).slice(0, n * n);
+    /* 줄 세기: 가로·세로·대각선 */
+    function lines(cells, called, n){
+        const on = cells.map(w => called.includes(w)), L = [];
+        for(let r = 0; r < n; r++) L.push([...Array(n).keys()].map(c => r * n + c));
+        for(let c = 0; c < n; c++) L.push([...Array(n).keys()].map(r => r * n + c));
+        L.push([...Array(n).keys()].map(i => i * n + i)); L.push([...Array(n).keys()].map(i => i * n + (n - 1 - i)));
+        const done = L.filter(l => l.every(i => on[i]));
+        return { n: done.length, cells: new Set(done.flat()), on, L };
+    }
+    WG.bgLines = lines;
+
+    GM.bg = {
+        unit: '줄',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 6), pl = d.players || {};
+            if(ord.length < 2) return toast('빙고는 2명부터 해요 (봇도 돼요)');
+            const B = parse(d.bm), now = srvNow(), b = {};
+            ord.forEach(id => { if((pl[id] || {}).cpu) b[id] = randBoard(B.t, B.n).join('|'); });
+            const upd = { status: 'playing', seats: ord, bg: { t: B.t, n: B.n, g: B.g, ph: 'fill', dl: now + FILL_MS, b, c: null, ti: 0, win: null, at: now }, chat: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        /* 판 다 채움 */
+        submit: async function(){
+            const d = Online.lastData, g = d && d.bg, M = WG._bgMine; if(!g || g.ph !== 'fill' || !M) return;
+            const n = g.n * g.n; if(M.filter(Boolean).length < n) return toast('칸을 다 채워 주세요 (자동 채우기도 돼요)');
+            try{ await Online.roomRef.child('bg/b/' + Online.myId).set(M.join('|')); WG.sfx && WG.sfx('point'); }catch(e){}
+        },
+        call: async function(w, asId){
+            const who = asId || Online.myId;
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.bg || room.status !== 'playing') return; const g = room.bg, seats = room.seats || [];
+                if(g.ph !== 'call' || seats[g.ti % seats.length] !== who) return;
+                const called = g.c || []; if(called.includes(w)) return;
+                const mine = String((g.b || {})[who] || '').split('|'); if(!mine.includes(w)) return;
+                called.push(w); g.c = called; g.last = { w, id: who, at: srvNow() };
+                const win = [];
+                seats.forEach(id => { const cells = String((g.b || {})[id] || '').split('|'); const r = lines(cells, called, g.n); const p = room.players[id]; if(p){ p.score = r.n; } if(r.n >= g.g) win.push(id); });
+                if(win.length){ g.win = win; g.ph = 'end'; room.status = 'ended'; room.endedAt = srvNow(); win.forEach(id => { if(room.players[id]) room.players[id].ok = 3; }); return room; }
+                g.ti = (g.ti || 0) + 1; g.dl = srvNow() + CALL_MS;
+                return room; }); }catch(e){}
+        },
+        tick: function(d){
+            const g = d.bg; if(!g) return; const now = srvNow(), pl = d.players || {}, seats = d.seats || [];
+            if(g.ph === 'fill'){
+                const all = seats.every(id => (g.b || {})[id]);
+                if(all || now >= g.dl){ if(WG._bgGo === d.startedAt) return; WG._bgGo = d.startedAt;
+                    Online.roomRef.child('bg').transaction(x => { if(!x || x.ph !== 'fill') return; x.b = x.b || {};
+                        seats.forEach(id => { if(!x.b[id]) x.b[id] = randBoard(x.t, x.n).join('|'); });
+                        x.ph = 'call'; x.ti = Math.floor(Math.random() * seats.length); x.dl = srvNow() + CALL_MS + 1500; return x; }).catch(() => {}); }
+                return;
+            }
+            if(g.ph !== 'call') return;
+            const cur = seats[(g.ti || 0) % seats.length], cp = pl[cur] || {}, key = (g.c || []).length;
+            const auto = () => { const called = g.c || [], mine = String((g.b || {})[cur] || '').split('|').filter(w => !called.includes(w));
+                if(!mine.length) return; GM.bg.call(botChoice(mine, String(g.b[cur]).split('|'), called, g.n), cur); };
+            if(cp.cpu && WG._bgBot !== key){ WG._bgBot = key; setTimeout(() => { const d2 = Online.lastData; if(d2 && d2.bg && (d2.bg.c || []).length === key) auto(); }, 1300 + Math.random() * 1500); return; }
+            if(now >= g.dl && WG._bgTo !== key){ WG._bgTo = key; auto(); }
+        },
+        rank: function(d){ const pl = d.players || {}, win = (d.bg || {}).win || []; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: win.includes(id) ? '빙고!' : ((pl[id] || {}).score || 0) + '줄' })).sort((a, b) => (win.includes(b.id) ? 1 : 0) - (win.includes(a.id) ? 1 : 0) || b.v - a.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-bg'; if(WG._bgAt !== d.startedAt){ WG._bgAt = d.startedAt; WG._bgMine = null; WG._bgSel = null; WG._bgLn = 0; }
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgbg">
+                <div class="wgcm-top"><button type="button" class="wgb-ib pxbox" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button><div class="wgcm-word" id="wgbg-h"></div><div class="wgcm-tm" id="wgbg-tm"></div></div>
+                <div class="wgcm-ps" id="wgbg-ps"></div>
+                <div class="wgbg-msg" id="wgbg-msg"></div>
+                <div class="wgbg-board" id="wgbg-board"></div>
+                <div class="wgbg-low" id="wgbg-low"></div>
+            </div>`;
+            $('wgbg-board').onclick = e => { const b = e.target.closest('button[data-i]'); if(!b) return; WG.bgTap(+b.dataset.i); };
+            $('wgbg-low').onclick = e => { const b = e.target.closest('button[data-w]'); if(!b) return; WG.bgPool(b.dataset.w); };
+            clearInterval(WG._bgT); WG._bgT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'bg' || d2.status !== 'playing' || !$('wgbg-board')){ clearInterval(WG._bgT); return; } const t = $('wgbg-tm'), g = d2.bg || {}; if(t) t.textContent = WG.left(g.dl) + '초'; }, 500);
+            WG.fit();
+        },
+        update: function(d){
+            const g = d.bg || {}, pl = d.players || {}, me = Online.myId, seats = d.seats || [], n = g.n || 5;
+            const mineSent = (g.b || {})[me];
+            if(g.ph === 'fill' && !WG._bgMine) WG._bgMine = Array(n * n).fill('');
+            const cells = mineSent ? String(mineSent).split('|') : (WG._bgMine || Array(n * n).fill(''));
+            const called = g.c || [], L = lines(cells, called, n);
+            $('wgbg-h').innerHTML = `<small>주제</small><b>${esc(WG.topicNm(g.t))}</b><em>${g.g}줄 빙고</em>`;
+            const cur = seats[(g.ti || 0) % seats.length];
+            $('wgbg-ps').innerHTML = seats.map(id => { const p = pl[id] || {}, ready = !!(g.b || {})[id]; return `<div class="wgcm-p ${g.ph === 'call' && id === cur ? 'dr' : ''} ${id === me ? 'me' : ''} ${(g.win || []).includes(id) ? 'ok' : ''}">${WG.avHTML(p, 'wgcm-av')}<span>${esc(p.name || '')}</span><b>${g.ph === 'fill' ? (ready ? '완료' : '채우는 중') : (p.score || 0) + '줄'}</b></div>`; }).join('');
+            const msg = $('wgbg-msg');
+            msg.innerHTML = g.ph === 'fill' ? (mineSent ? '다 채웠어요. 다른 사람을 기다려요' : `아래 단어를 눌러 칸을 채워요 <small>${cells.filter(Boolean).length} / ${n * n}</small>`)
+                : g.ph === 'call' ? (cur === me ? '<b>내 차례!</b> 내 판에서 부를 단어를 눌러요' : `<b>${esc((pl[cur] || {}).name || '')}</b> 님이 부르는 중`) + (g.last ? `<span class="last">방금 <b>${esc(g.last.w)}</b></span>` : '')
+                : g.win ? `<b>빙고!</b> ${g.win.map(id => esc((pl[id] || {}).name || '')).join(', ')}` : '';
+            msg.classList.toggle('me', g.ph === 'call' && cur === me);
+            const bd = $('wgbg-board');
+            bd.style.gridTemplateColumns = `repeat(${n},1fr)`; bd.dataset.n = n;
+            const html = cells.map((w, i) => `<button type="button" class="wgbg-c ${L.on[i] ? 'on' : ''} ${L.cells.has(i) ? 'ln' : ''} ${g.last && g.last.w === w ? 'new' : ''} ${w ? '' : 'empty'}" data-i="${i}"><span>${esc(w || '')}</span></button>`).join('');
+            if(bd.dataset.h !== html){ bd.dataset.h = html; bd.innerHTML = html; }
+            const low = $('wgbg-low');
+            let lh = '';
+            if(g.ph === 'fill' && !mineSent){ const used = new Set(cells.filter(Boolean));
+                lh = `<div class="wgbg-pool">${WG.TOPICS[g.t].w.map(w => `<button type="button" class="${used.has(w) ? 'used' : ''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+                    <div class="wgbg-btns"><button type="button" class="sub" onclick="WG.bgAuto()">자동 채우기</button><button type="button" class="sub" onclick="WG.bgClear()">비우기</button><button type="button" class="go" onclick="WG.GM.bg.submit()">다 채웠어요</button></div>`; }
+            else if(g.ph !== 'fill'){ lh = `<div class="wgbg-called"><small>불린 단어 ${called.length}개</small>${called.slice().reverse().map(w => `<span class="${cells.includes(w) ? 'mine' : ''}">${esc(w)}</span>`).join('')}</div>`; }
+            if(low.dataset.h !== lh){ low.dataset.h = lh; low.innerHTML = lh; }
+            /* 효과: 새로 칠한 줄 */
+            const sig = d.startedAt + ':' + called.length;
+            if(g.last && WG._bgFx !== sig){ WG._bgFx = sig; try{ WG.sfx(cells.includes(g.last.w) ? 'stone' : 'tap'); }catch(e){}
+                if(L.n > (WG._bgLn || 0)){ try{ WG.sfx('point'); WG.vfx && WG.vfx('ok', { el: bd, size: bd.getBoundingClientRect().width * 0.9 }); }catch(e){} }
+                WG._bgLn = L.n; }
+            if(g.ph === 'fill') WG._bgLn = 0;
+        }
+    };
+    /* 판 채우기 */
+    WG.bgPool = function(w){
+        const d = Online.lastData, g = d && d.bg; if(!g || g.ph !== 'fill' || (g.b || {})[Online.myId]) return; const M = WG._bgMine; if(!M) return;
+        const j = M.indexOf(w); if(j >= 0){ M[j] = ''; } else { const k = WG._bgSel != null && !M[WG._bgSel] ? WG._bgSel : M.indexOf(''); if(k < 0) return toast('칸이 다 찼어요'); M[k] = w; WG._bgSel = null; }
+        try{ WG.sfx('tap'); }catch(e){} GM.bg.update(d);
+    };
+    WG.bgTap = function(i){
+        const d = Online.lastData, g = d && d.bg; if(!g) return;
+        if(g.ph === 'fill'){ if((g.b || {})[Online.myId]) return; const M = WG._bgMine; if(!M) return; if(M[i]){ M[i] = ''; } else WG._bgSel = i; GM.bg.update(d); return; }
+        if(g.ph === 'call'){ const seats = d.seats || []; if(seats[(g.ti || 0) % seats.length] !== Online.myId) return toast('내 차례가 아니에요');
+            const w = String((g.b || {})[Online.myId] || '').split('|')[i]; if(!w) return; if((g.c || []).includes(w)) return toast('이미 불린 단어예요'); GM.bg.call(w); }
+    };
+    WG.bgAuto = function(){ const d = Online.lastData, g = d && d.bg, M = WG._bgMine; if(!g || !M) return; const used = new Set(M.filter(Boolean)); const rest = WG.shuf(WG.TOPICS[g.t].w.filter(w => !used.has(w))); for(let i = 0; i < M.length; i++) if(!M[i]) M[i] = rest.pop(); GM.bg.update(d); };
+    WG.bgClear = function(){ const d = Online.lastData, M = WG._bgMine; if(!M) return; M.fill(''); GM.bg.update(d); };
+    /* 봇: 자기 줄에 가장 가까운 칸을 부름 */
+    function botChoice(free, cells, called, n){
+        const r = lines(cells, called, n); let best = free[0], bs = -1;
+        free.forEach(w => { const i = cells.indexOf(w); let s = 0; r.L.forEach(l => { if(l.includes(i)){ const c = l.filter(j => r.on[j]).length; s = Math.max(s, c); } }); s += Math.random() * 0.8; if(s > bs){ bs = s; best = w; } });
+        return best;
+    }
+})();
+
+/* ===== [v254] 라이어 게임 (3~8명) =====
+   모두 같은 제시어를 받는데 라이어 한 명만 주제만 알아요(바보 모드면 다른 단어를 받아요).
+   차례대로 한 줄씩 설명하고, 투표로 라이어를 찾아요. 라이어가 걸려도 제시어를 맞히면 라이어 승리. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const CARD_MS = 6000, TALK_MS = 25000, VOTE_MS = 30000, GUESS_MS = 20000, RES_MS = 7000;
+    GAMES.ly = { nm: '라이어 게임', ic: A + 'arc_olla.png', cat: 'party', ready: true, sub: '한 줄 설명 듣고 라이어 찾기 · 3~8명' };
+    const parse = bm => { const [t, n, md, lp] = String(bm || 'rand:3:b:1').split(':'); return { t, n: [3, 5, 7].includes(+n) ? +n : 3, fool: md === 'f', laps: +lp === 2 ? 2 : 1 }; };
+    WG.extGame('ly', {
+        min: 3, defMax: 6,
+        hero: '모두 같은 제시어를 받는데, 라이어 한 명만 주제만 알아요. 차례대로 제시어를 한 줄씩 설명하고 투표로 라이어를 찾아요. 라이어는 걸려도 제시어를 맞히면 이겨요!',
+        init: C => { C.tp = C.tp || 'rand'; C.rn = C.rn || 3; C.md = C.md || 'b'; C.lp = C.lp || 1; },
+        opts: C => `<div class="wg-lbl">주제</div><div class="wga-seg wgx-wrap">${['rand'].concat(WG.TOPIC_KEYS).map(k => `<button type="button" class="${C.tp === k ? 'sel' : ''}" onclick="WG.qcSet('tp','${k}')">${k === 'rand' ? '판마다 바뀜' : WG.topicNm(k)}</button>`).join('')}</div>
+            <div class="wga-row2 wgx-r"><div><div class="wg-lbl">판 수</div><div class="wga-seg">${[3, 5, 7].map(n => `<button type="button" class="${C.rn === n ? 'sel' : ''}" onclick="WG.qcSet('rn',${n})">${n}판</button>`).join('')}</div></div>
+            <div><div class="wg-lbl">설명 횟수</div><div class="wga-seg">${[1, 2].map(n => `<button type="button" class="${C.lp === n ? 'sel' : ''}" onclick="WG.qcSet('lp',${n})">${n}바퀴</button>`).join('')}</div></div></div>
+            <div class="wg-lbl">방식</div><div class="wga-grid2"><button type="button" class="wga-opt ${C.md !== 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','b')">기본 (라이어는 주제만)</button><button type="button" class="wga-opt ${C.md === 'f' ? 'sel' : ''}" onclick="WG.qcSet('md','f')">바보 (라이어도 단어 받음)</button></div>`,
+        bm: C => [C.tp, C.rn, C.md, C.lp].join(':'),
+        chips: d => { const b = parse(d.bm); return [b.t === 'rand' ? '주제 판마다' : WG.topicNm(b.t), b.n + '판', b.fool ? '바보 모드' : '기본 모드', '3~8명']; }
+    });
+    const BOT_SAY = ['음… 자주 볼 수 있어요', '저는 좋아해요', '어릴 때부터 알았어요', '크기가 아주 크진 않아요', '색깔이 떠올라요', '친구들도 다 알아요', '생각보다 흔해요', '이름이 귀여워요', '한 번쯤은 봤을 거예요', '사람마다 좋고 싫음이 갈려요', '겨울보다 여름이 떠올라요', '가족이랑 같이 했던 기억이 나요'];
+    function newRound(room, B, r){
+        const seats = room.seats || [], t = B.t === 'rand' ? WG.topicPick() : (WG.TOPICS[B.t] ? B.t : WG.topicPick());
+        const ws = WG.shuf(WG.TOPICS[t].w), w = ws[0], fw = ws[1];
+        const liar = seats[Math.floor(Math.random() * seats.length)], ord = WG.shuf(seats);
+        const L = { r, n: B.n, t, w, fw: B.fool ? fw : null, liar, ord, si: 0, laps: B.laps, ds: null, v: null, ph: 'card', dl: srvNow() + CARD_MS, res: null, g: null };
+        return L;
+    }
+    GM.ly = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 8);
+            if(ord.length < 3) return toast('라이어 게임은 3명부터 해요 (봇도 돼요)');
+            const B = parse(d.bm), now = srvNow();
+            const room = { seats: ord }; const L = newRound(room, B, 0);
+            const upd = { status: 'playing', seats: ord, ly: L, chat: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        say: async function(text, asId){
+            const who = asId || Online.myId, t = String(text || '').trim().slice(0, 40); if(!t) return;
+            try{ await Online.roomRef.child('ly').transaction(L => {
+                if(!L || L.ph !== 'talk') return; const total = L.ord.length * L.laps; if(L.si >= total) return;
+                if(L.ord[L.si % L.ord.length] !== who) return;
+                const ds = L.ds || {}; ds['d' + String(L.si).padStart(2, '0')] = { id: who, t }; L.ds = ds;
+                L.si++; if(L.si >= total){ L.ph = 'vote'; L.dl = srvNow() + VOTE_MS; } else L.dl = srvNow() + TALK_MS;
+                return L; }); }catch(e){}
+        },
+        vote: async function(tid, asId){
+            const who = asId || Online.myId; if(tid === who) return toast('나에게는 투표할 수 없어요');
+            try{ await Online.roomRef.child('ly').transaction(L => { if(!L || L.ph !== 'vote') return; const v = L.v || {}; v[who] = tid; L.v = v; return L; }); WG.sfx && WG.sfx('tap'); }catch(e){}
+        },
+        guess: async function(w, asId){
+            const who = asId || Online.myId;
+            try{ await Online.roomRef.child('ly').transaction(L => { if(!L || L.ph !== 'guess' || L.liar !== who) return; L.g = w; return L; }); }catch(e){}
+        },
+        /* 판 결과 점수: 라이어 승리 3점, 시민 승리면 시민 모두 1점 (라이어 맞힌 표를 던진 사람 +1) */
+        settle: async function(r0){
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.ly || room.ly.r !== r0 || room.status !== 'playing') return; const L = room.ly;
+                if(L.ph !== 'vote' && L.ph !== 'guess') return;
+                const seats = room.seats || [], v = L.v || {};
+                if(L.ph === 'vote'){
+                    const cnt = {}; Object.keys(v).forEach(k => { if(seats.includes(k)) cnt[v[k]] = (cnt[v[k]] || 0) + 1; });
+                    const top = Math.max(0, ...Object.values(cnt)), tops = Object.keys(cnt).filter(k => cnt[k] === top);
+                    const pick = tops.length === 1 && top > 0 ? tops[0] : null;
+                    L.res = { pick, cnt, caught: pick === L.liar };
+                    if(pick === L.liar){ L.ph = 'guess'; L.dl = srvNow() + GUESS_MS; return room; }
+                } else {
+                    L.res.guessed = L.g === L.w;
+                }
+                const liarWin = !L.res.caught || L.res.guessed;
+                L.res.liarWin = liarWin;
+                seats.forEach(id => { const p = room.players[id]; if(!p) return;
+                    if(liarWin){ if(id === L.liar){ p.score = (p.score || 0) + 3; p.ok = (p.ok || 0) + 1; } }
+                    else if(id !== L.liar){ p.score = (p.score || 0) + 1 + (v[id] === L.liar ? 1 : 0); p.ok = (p.ok || 0) + 1; } });
+                L.ph = 'res'; L.dl = srvNow() + RES_MS;
+                return room; }); }catch(e){}
+        },
+        next: async function(r0){
+            const B = parse((Online.lastData || {}).bm);
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.ly || room.ly.r !== r0 || room.ly.ph !== 'res') return;
+                if(r0 + 1 >= room.ly.n){ room.status = 'ended'; room.endedAt = srvNow(); room.ly.ph = 'end'; return room; }
+                room.ly = newRound(room, B, r0 + 1); return room; }); }catch(e){}
+        },
+        tick: function(d){
+            const L = d.ly; if(!L) return; const now = srvNow(), pl = d.players || {}, seats = d.seats || [], key = L.r + L.ph;
+            if(L.ph === 'card' && now >= L.dl){ if(WG._lyC === key) return; WG._lyC = key;
+                Online.roomRef.child('ly').transaction(x => { if(!x || x.ph !== 'card' || x.r !== L.r) return; x.ph = 'talk'; x.dl = srvNow() + TALK_MS; return x; }).catch(() => {}); return; }
+            if(L.ph === 'talk'){
+                const cur = L.ord[L.si % L.ord.length], sk = L.r + ':' + L.si;
+                if(pl[cur] && pl[cur].cpu && WG._lyBot !== sk){ WG._lyBot = sk; setTimeout(() => GM.ly.say(BOT_SAY[Math.floor(Math.random() * BOT_SAY.length)], cur), 2500 + Math.random() * 3000); }
+                if(now >= L.dl && WG._lyTo !== sk){ WG._lyTo = sk; GM.ly.say('(시간이 지나 넘어갔어요)', cur); }
+                return;
+            }
+            if(L.ph === 'vote'){
+                seats.forEach(id => { const p = pl[id]; if(!p || !p.cpu || (L.v || {})[id] || WG['_lyV' + id] === key) return; WG['_lyV' + id] = key;
+                    setTimeout(() => { const others = seats.filter(x => x !== id); let t = others[Math.floor(Math.random() * others.length)];
+                        if(p.lv === 'hard' && id !== L.liar && Math.random() < 0.45) t = L.liar; GM.ly.vote(t, id); }, 3000 + Math.random() * 8000); });
+                const all = seats.every(id => (L.v || {})[id]);
+                if((all || now >= L.dl) && WG._lyS !== key){ WG._lyS = key; setTimeout(() => GM.ly.settle(L.r), all ? 1200 : 0); }
+                return;
+            }
+            if(L.ph === 'guess'){
+                const lp = pl[L.liar];
+                if(lp && lp.cpu && WG._lyG !== key){ WG._lyG = key; setTimeout(() => { const ws = WG.TOPICS[L.t].w; GM.ly.guess(Math.random() < (lp.lv === 'hard' ? 0.5 : 0.2) ? L.w : ws[Math.floor(Math.random() * ws.length)], L.liar); }, 4000); }
+                if((L.g || now >= L.dl) && WG._lyS !== key){ WG._lyS = key; setTimeout(() => GM.ly.settle(L.r), L.g ? 800 : 0); }
+                return;
+            }
+            if(L.ph === 'res' && now >= L.dl && WG._lyN !== key){ WG._lyN = key; GM.ly.next(L.r); }
+        },
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: '이긴 판 ' + ((pl[id] || {}).ok || 0) })).sort((a, b) => b.v - a.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-ly';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgly">
+                <div class="wgcm-top"><button type="button" class="wgb-ib pxbox" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button><div class="wgcm-word" id="wgly-h"></div><div class="wgcm-tm" id="wgly-tm"></div></div>
+                <div class="wgly-card" id="wgly-card"></div>
+                <div class="wgly-ds" id="wgly-ds"></div>
+                <div class="wgly-act" id="wgly-act"></div>
+                ${WG.gChatHTML('채팅 (토론)')}
+            </div>`;
+            $('wgly-act').onclick = e => { const b = e.target.closest('button[data-v],button[data-g]'); if(!b) return; if(b.dataset.v) GM.ly.vote(b.dataset.v); else GM.ly.guess(b.dataset.g); };
+            clearInterval(WG._lyT); WG._lyT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'ly' || d2.status !== 'playing' || !$('wgly-card')){ clearInterval(WG._lyT); return; } const t = $('wgly-tm'); if(t) t.textContent = WG.left((d2.ly || {}).dl) + '초'; }, 500);
+            WG.fit();
+        },
+        update: function(d){
+            const L = d.ly || {}, pl = d.players || {}, me = Online.myId, seats = d.seats || [], amLiar = L.liar === me, nm = id => esc((pl[id] || {}).name || '');
+            const PH = { card: '제시어 확인', talk: '한 줄 설명', vote: '라이어 투표', guess: '라이어의 마지막 기회', res: '결과', end: '결과' };
+            $('wgly-h').innerHTML = `<small>${(L.r || 0) + 1} / ${L.n}판 · 주제 ${esc(WG.topicNm(L.t))}</small><b>${PH[L.ph] || ''}</b>`;
+            /* 내 카드 */
+            const card = $('wgly-card'), myWord = amLiar ? (L.fw || null) : L.w;
+            const ch = L.ph === 'res' || L.ph === 'end' ? `<div class="wgly-res ${L.res && L.res.liarWin ? 'lw' : 'cw'}"><b>${L.res && L.res.liarWin ? '라이어 승리!' : '시민 승리!'}</b><span>라이어는 <em>${nm(L.liar)}</em> · 제시어 <em>${esc(L.w)}</em>${L.fw ? ` (라이어 단어 ${esc(L.fw)})` : ''}</span><small>${!L.res ? '' : !L.res.pick ? '표가 갈려서 아무도 지목하지 못했어요' : L.res.caught ? (L.res.guessed ? '라이어가 걸렸지만 제시어를 맞혔어요' : `라이어가 걸렸고, 「${esc(L.g || '시간 초과')}」라고 답해서 틀렸어요`) : nm(L.res.pick) + ' 님을 지목했지만 라이어가 아니었어요'}</small></div>`
+                : `<div class="wgly-mine ${amLiar && !L.fw ? 'liar' : ''}"><small>${seats.includes(me) ? '내 카드' : '관전 중'}</small>${!seats.includes(me) ? `<b>${esc(L.w)}</b><em>라이어: ${nm(L.liar)}</em>` : amLiar && !L.fw ? '<b>당신은 라이어</b><em>주제만 알아요. 들키지 않게 설명해요</em>' : `<b>${esc(myWord)}</b><em>이 단어를 설명해요. 라이어에게 들키지 않게!</em>`}</div>`;
+            if(card.dataset.h !== ch){ card.dataset.h = ch; card.innerHTML = ch; if(L.ph === 'res') try{ WG.sfx(L.res && ((L.res.liarWin && amLiar) || (!L.res.liarWin && !amLiar)) ? 'win' : 'die'); }catch(e){} }
+            /* 설명 목록 */
+            const ds = L.ds || {}, ks = Object.keys(ds).sort();
+            const cur = L.ph === 'talk' ? L.ord[L.si % L.ord.length] : null;
+            const dh = (L.ord || []).map(id => { const said = ks.filter(k => ds[k].id === id).map(k => `<span>${esc(ds[k].t)}</span>`).join('');
+                const vc = L.res && L.res.cnt ? (L.res.cnt[id] || 0) : 0;
+                return `<div class="wgly-row ${id === cur ? 'cur' : ''} ${id === me ? 'me' : ''} ${(L.ph === 'res' || L.ph === 'end') && id === L.liar ? 'liar' : ''}">${WG.avHTML(pl[id] || {}, 'wgly-av')}<div class="t"><b>${nm(id)}${vc ? ` <i>${vc}표</i>` : ''}</b><div class="said">${said || (id === cur ? '<span class="wait">설명하는 중…</span>' : '')}</div></div><em>${(pl[id] || {}).score || 0}점</em></div>`; }).join('');
+            const dsb = $('wgly-ds'); if(dsb.dataset.h !== dh){ dsb.dataset.h = dh; dsb.innerHTML = dh; const r = dsb.querySelector('.cur'); if(r) r.scrollIntoView({ block: 'nearest' }); }
+            /* 할 일 */
+            const act = $('wgly-act'); let ah = '';
+            if(L.ph === 'card') ah = '<div class="wgly-tip">카드를 확인하세요. 곧 설명이 시작돼요</div>';
+            else if(L.ph === 'talk') ah = cur === me ? `<div class="wgly-say"><input id="wgly-in" class="wg-in" maxlength="40" placeholder="제시어를 한 줄로 설명해요" autocomplete="off" onkeypress="if(event.key==='Enter') WG.lySay()"><button type="button" onclick="WG.lySay()">말하기</button></div>` : `<div class="wgly-tip"><b>${nm(cur)}</b> 님이 설명하는 중</div>`;
+            else if(L.ph === 'vote'){ const mv = (L.v || {})[me];
+                ah = seats.includes(me) ? `<div class="wgly-tip">라이어라고 생각하는 사람을 눌러요 <small>${Object.keys(L.v || {}).length} / ${seats.length}명 투표</small></div><div class="wgly-vote">${seats.filter(id => id !== me).map(id => `<button type="button" class="${mv === id ? 'sel' : ''}" data-v="${esc(id)}">${WG.avHTML(pl[id] || {}, 'wgly-vav')}<span>${nm(id)}</span></button>`).join('')}</div>` : '<div class="wgly-tip">투표 중이에요</div>'; }
+            else if(L.ph === 'guess') ah = amLiar ? `<div class="wgly-tip"><b>들켰어요!</b> 제시어를 맞히면 이겨요</div><div class="wgly-guess">${WG.TOPICS[L.t].w.map(w => `<button type="button" class="${L.g === w ? 'sel' : ''}" data-g="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : `<div class="wgly-tip">라이어 <b>${nm(L.liar)}</b> 님이 제시어를 맞히는 중…</div>`;
+            if(act.dataset.h !== ah){ const keep = $('wgly-in') ? $('wgly-in').value : ''; act.dataset.h = ah; act.innerHTML = ah; const i = $('wgly-in'); if(i){ i.value = keep; if(WG._lyFoc !== L.r + ':' + L.si){ WG._lyFoc = L.r + ':' + L.si; try{ WG.sfx('turn'); }catch(e){} } } }
+            WG.drawChat(d);
+        }
+    };
+    WG.lySay = function(){ const i = $('wgly-in'); if(!i) return; const t = i.value.trim(); if(!t) return;
+        const L = (Online.lastData || {}).ly; if(L && t.replace(/\s+/g, '').includes(L.w) && L.liar !== Online.myId) return toast('제시어를 그대로 말하면 안 돼요');
+        try{ if(window.Profanity && Profanity.has(t.replace(/\s+/g, ''))) return toast('쓸 수 없는 말이 들어 있어요'); }catch(e){}
+        i.value = ''; GM.ly.say(t); };
+})();
+
+/* ===== [v254] 마피아 게임 (4~8명) =====
+   마피아·경찰·의사·시민. 낮에는 채팅으로 토론하고 투표로 한 명을 내보내요.
+   밤에는 마피아가 한 명을 노리고, 의사는 한 명을 지키고, 경찰은 한 명이 마피아인지 알아봐요. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const ROLE_MS = 9000, VOTE_MS = 30000, NIGHT_MS = 30000, MORN_MS = 6000;
+    GAMES.mf = { nm: '마피아', ic: A + 'arc_raid.png', cat: 'party', ready: true, sub: '토론하고 투표로 마피아 찾기 · 4~8명' };
+    const RN = { M: '마피아', P: '경찰', D: '의사', C: '시민' };
+    const RD = { M: '밤마다 한 명을 골라 내보내요. 다른 마피아와 몰래 이야기할 수 있어요', P: '밤마다 한 명이 마피아인지 알아봐요', D: '밤마다 한 명을 골라 마피아에게서 지켜요 (나도 돼요)', C: '낮 토론과 투표로 마피아를 찾아요' };
+    const parse = bm => { const t = +String(bm || '90').split(':')[0]; return { day: [60, 90, 120].includes(t) ? t : 90 }; };
+    WG.extGame('mf', {
+        min: 4, defMax: 8,
+        hero: '마피아·경찰·의사·시민 중 하나를 몰래 받아요. 낮에는 토론하고 투표로 한 명을 내보내요. 밤에는 마피아가 한 명을 노리고, 의사는 지키고, 경찰은 조사해요. 마피아를 다 찾으면 시민 승리!',
+        init: C => { C.dt = C.dt || 90; },
+        opts: C => `<div class="wg-lbl">낮 토론 시간</div><div class="wga-seg">${[60, 90, 120].map(n => `<button type="button" class="${C.dt === n ? 'sel' : ''}" onclick="WG.qcSet('dt',${n})">${n}초</button>`).join('')}</div>
+            <div class="wgx-note">4~5명: 마피아 1 · 경찰 1 · 의사 1 · 시민 / 6명부터 마피아 2명. 사람이 모자라면 봇을 넣어요.</div>`,
+        bm: C => String(C.dt || 90),
+        chips: d => ['낮 ' + parse(d.bm).day + '초', '4~8명', '봇 가능']
+    });
+    const roleSet = n => { const r = ['M', 'P', 'D']; if(n >= 6) r.push('M'); while(r.length < n) r.push('C'); return WG.shuf(r); };
+    const aliveIds = (m, seats) => seats.filter(id => !(m.dead || {})[id]);
+    const winOf = (m, seats) => { const al = aliveIds(m, seats), mc = al.filter(id => m.role[id] === 'M').length; if(!mc) return 'C'; if(mc >= al.length - mc) return 'M'; return null; };
+    const sys = (room, t) => { if(!room.chat) room.chat = {}; room.chat['s' + srvNow() + Math.floor(Math.random() * 1000)] = { n: '', t, at: srvNow(), sys: 1 }; };
+
+    GM.mf = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 8);
+            if(ord.length < 4) return toast('마피아는 4명부터 해요 (봇을 넣어 주세요)');
+            const now = srvNow(), rs = roleSet(ord.length), role = {}; ord.forEach((id, i) => role[id] = rs[i]);
+            const upd = { status: 'playing', seats: ord, mf: { day: 1, ph: 'role', dl: now + ROLE_MS, role, dead: null, v: null, rd: null, nt: null, pc: null, mc: null, win: null, dt: parse(d.bm).day }, chat: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/out'] = null; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        set: async function(path, val, asId){
+            const who = asId || Online.myId;
+            try{ await Online.roomRef.child('mf').transaction(m => { if(!m || (m.dead || {})[who]) return;
+                if(path === 'v' && m.ph !== 'vote') return; if(path === 'rd' && m.ph !== 'day') return;
+                if(path === 'nt'){ if(m.ph !== 'night') return; const r = m.role[who]; if(r === 'C') return; const nt = m.nt || {}; nt[r] = val; if(r === 'M') nt.by = who; m.nt = nt; return m; }
+                const o = m[path] || {}; o[who] = val; m[path] = o; return m; }); }catch(e){}
+        },
+        /* 단계 넘기기 (방장 폰) */
+        step: async function(ph0, day0){
+            try{ await Online.roomRef.transaction(room => {
+                if(!room || !room.mf || room.status !== 'playing') return; const m = room.mf, seats = room.seats || [];
+                if(m.ph !== ph0 || m.day !== day0) return;
+                const al = aliveIds(m, seats), now = srvNow();
+                if(m.ph === 'role'){ m.ph = 'day'; m.dl = now + m.dt * 1000; m.rd = null; sys(room, m.day + '일째 낮이 밝았어요. 토론을 시작해요'); return room; }
+                if(m.ph === 'day'){ m.ph = 'vote'; m.dl = now + VOTE_MS; m.v = null; sys(room, '투표 시간! 내보낼 사람을 골라요'); return room; }
+                if(m.ph === 'vote'){
+                    const v = m.v || {}, cnt = {}; al.forEach(id => { const t = v[id]; if(t && t !== 'skip' && al.includes(t)) cnt[t] = (cnt[t] || 0) + 1; });
+                    const skip = al.filter(id => v[id] === 'skip').length, top = Math.max(0, ...Object.values(cnt)), tops = Object.keys(cnt).filter(k => cnt[k] === top);
+                    if(top > 0 && tops.length === 1 && top > skip){ const t = tops[0]; m.dead = m.dead || {}; m.dead[t] = m.day; if(room.players[t]) room.players[t].out = true;
+                        sys(room, `${(room.players[t] || {}).name || ''} 님이 투표로 나갔어요 (${top}표). ${m.role[t] === 'M' ? '마피아였어요!' : '마피아가 아니었어요'}`); m.last = { t, k: 'vote', at: now }; }
+                    else sys(room, '표가 모이지 않아 아무도 나가지 않았어요');
+                    const w = winOf(m, seats); if(w) return finish(room, w);
+                    m.ph = 'night'; m.dl = now + NIGHT_MS; m.nt = null; sys(room, '밤이 됐어요. 마피아·경찰·의사는 사람을 골라요'); return room;
+                }
+                if(m.ph === 'night'){
+                    const nt = m.nt || {}, t = nt.M, sv = nt.D;
+                    if(t && al.includes(t) && t !== sv){ m.dead = m.dead || {}; m.dead[t] = m.day; if(room.players[t]) room.players[t].out = true; sys(room, `밤사이 ${(room.players[t] || {}).name || ''} 님이 마피아에게 당했어요`); m.last = { t, k: 'night', at: now }; }
+                    else if(t && t === sv) { sys(room, '의사가 마피아의 공격을 막아냈어요!'); m.last = { t, k: 'save', at: now }; }
+                    else { sys(room, '조용한 밤이었어요'); m.last = null; }
+                    if(nt.P){ const pid = al.find(id => m.role[id] === 'P'); if(pid){ const pc = m.pc || {}; const arr = pc[pid] || []; arr.push({ t: nt.P, m: m.role[nt.P] === 'M' ? 1 : 0, d: m.day }); pc[pid] = arr; m.pc = pc; } }
+                    const w = winOf(m, seats); if(w) return finish(room, w);
+                    m.day++; m.ph = 'morn'; m.dl = now + MORN_MS; return room;
+                }
+                if(m.ph === 'morn'){ m.ph = 'day'; m.dl = now + m.dt * 1000; m.rd = null; sys(room, m.day + '일째 낮이 밝았어요'); return room; }
+                return; }); }catch(e){}
+        },
+        tick: function(d){
+            const m = d.mf; if(!m) return; const now = srvNow(), pl = d.players || {}, seats = d.seats || [], al = aliveIds(m, seats), key = m.day + m.ph;
+            /* 봇 */
+            al.forEach(id => { const p = pl[id]; if(!p || !p.cpu) return; const r = m.role[id], bk = '_mfB' + id + key; if(WG[bk]) return;
+                const others = al.filter(x => x !== id), pickOf = arr => arr[Math.floor(Math.random() * arr.length)];
+                if(m.ph === 'day'){ WG[bk] = 1; setTimeout(() => GM.mf.set('rd', 1, id), 8000 + Math.random() * 20000); }
+                if(m.ph === 'vote'){ WG[bk] = 1; const pool = r === 'M' ? others.filter(x => m.role[x] !== 'M') : others; setTimeout(() => GM.mf.set('v', Math.random() < 0.15 ? 'skip' : pickOf(pool.length ? pool : others), id), 3000 + Math.random() * 12000); }
+                if(m.ph === 'night' && r !== 'C'){ WG[bk] = 1; const pool = r === 'M' ? others.filter(x => m.role[x] !== 'M') : r === 'D' ? al : others; setTimeout(() => { const d2 = Online.lastData; if(r === 'M' && d2 && d2.mf && (d2.mf.nt || {}).M) return; GM.mf.set('nt', pickOf(pool), id); }, 3000 + Math.random() * 8000); }
+            });
+            /* 일찍 넘기기: 낮에 과반이 '투표하러 가기', 투표·밤에 모두 고르면 */
+            let early = false;
+            if(m.ph === 'day') early = Object.keys(m.rd || {}).filter(id => al.includes(id)).length > al.length / 2;
+            if(m.ph === 'vote') early = al.every(id => (m.v || {})[id]);
+            if(m.ph === 'night'){ const need = ['M', 'D', 'P'].filter(r => al.some(id => m.role[id] === r)); early = need.every(r => (m.nt || {})[r]); }
+            if((now >= m.dl || early) && WG._mfSt !== key){ WG._mfSt = key; setTimeout(() => GM.mf.step(m.ph, m.day), early && m.ph !== 'role' ? 1200 : 0); }
+        },
+        rank: function(d){ const m = d.mf || {}, pl = d.players || {}; return (d.seats || []).map(id => { const r = (m.role || {})[id], won = m.win && ((m.win === 'M') === (r === 'M'));
+            return { id, v: (pl[id] || {}).score || 0, sub: RN[r] + (won ? ' · 승리' : ' · 패배') + ((m.dead || {})[id] ? '' : ' · 생존') }; }).sort((a, b) => b.v - a.v); },
+        build: function(d){
+            OnlineUI._view = 'gm-mf';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgmf">
+                <div class="wgcm-top"><button type="button" class="wgb-ib pxbox" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button><div class="wgcm-word" id="wgmf-h"></div><div class="wgcm-tm" id="wgmf-tm"></div></div>
+                <div class="wgmf-role" id="wgmf-role"></div>
+                <div class="wgmf-ps" id="wgmf-ps"></div>
+                <div class="wgmf-act" id="wgmf-act"></div>
+                <div class="wgmf-mc" id="wgmf-mc"></div>
+                ${WG.gChatHTML('채팅 (토론)')}
+            </div>`;
+            $('wgmf-ps').onclick = e => { const b = e.target.closest('button[data-id]'); if(!b) return; WG.mfPick(b.dataset.id); };
+            clearInterval(WG._mfT); WG._mfT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'mf' || d2.status !== 'playing' || !$('wgmf-ps')){ clearInterval(WG._mfT); return; } const t = $('wgmf-tm'); if(t) t.textContent = WG.left((d2.mf || {}).dl) + '초'; }, 500);
+            WG.fit();
+        },
+        update: function(d){
+            const m = d.mf || {}, pl = d.players || {}, me = Online.myId, seats = d.seats || [], al = aliveIds(m, seats), my = (m.role || {})[me], dead = !!(m.dead || {})[me], spec = !seats.includes(me);
+            const nm = id => esc((pl[id] || {}).name || ''), showAll = spec || dead || m.ph === 'end' || d.status === 'ended';
+            const PH = { role: '역할 확인', day: '낮 · 토론', vote: '낮 · 투표', night: '밤', morn: '아침', end: '게임 끝' };
+            const scr = document.querySelector('.wgmf'); if(scr){ scr.classList.toggle('night', m.ph === 'night'); }
+            $('wgmf-h').innerHTML = `<small>${m.day || 1}일째 · 살아있는 사람 ${al.length}명</small><b>${PH[m.ph] || ''}</b>`;
+            /* 내 역할 */
+            const rc = $('wgmf-role');
+            const pcs = ((m.pc || {})[me] || []).map(c => `<span class="${c.m ? 'm' : ''}">${nm(c.t)}: ${c.m ? '마피아!' : '마피아 아님'}</span>`).join('');
+            const mates = my === 'M' ? seats.filter(id => id !== me && m.role[id] === 'M').map(nm).join(', ') : '';
+            const rh = spec ? '<div class="r"><b>관전 중</b><small>모든 역할이 보여요</small></div>' : `<div class="r r${my}"><small>나는</small><b>${RN[my] || ''}</b>${dead ? '<em class="dd">탈락</em>' : ''}</div><div class="t">${RD[my] || ''}${mates ? `<div class="mate">같은 편 마피아: <b>${mates}</b></div>` : ''}${pcs ? `<div class="pcs">조사 결과 ${pcs}</div>` : ''}</div>`;
+            if(rc.dataset.h !== rh){ rc.dataset.h = rh; rc.innerHTML = rh; }
+            /* 사람들 */
+            const nt = m.nt || {}, v = m.v || {};
+            const can = !dead && !spec && ((m.ph === 'vote') || (m.ph === 'night' && my && my !== 'C'));
+            const myPick = m.ph === 'vote' ? v[me] : m.ph === 'night' ? nt[my] : null;
+            const vc = {}; if(m.ph === 'vote') Object.keys(v).forEach(k => { if(v[k] !== 'skip') vc[v[k]] = (vc[v[k]] || 0) + 1; });
+            const ph = seats.map(id => { const p = pl[id] || {}, isD = !!(m.dead || {})[id], r = m.role[id];
+                const tag = isD ? `<i class="dd">${showAll || r === 'M' && my === 'M' ? RN[r] : '탈락'}</i>` : (showAll || (my === 'M' && r === 'M')) ? `<i class="rl r${r}">${RN[r]}</i>` : '';
+                const mk = m.ph === 'night' && my === 'M' && nt.M === id ? '<i class="tg">노림</i>' : '';
+                return `<button type="button" class="wgmf-p ${isD ? 'dead' : ''} ${id === me ? 'me' : ''} ${myPick === id ? 'sel' : ''} ${can && !isD && !(m.ph === 'vote' && id === me) && !(m.ph === 'night' && my === 'P' && id === me) ? 'can' : ''}" data-id="${esc(id)}" ${can ? '' : 'tabindex="-1"'}>${WG.avHTML(p, 'wgmf-av')}<span>${nm(id)}</span>${tag}${mk}${vc[id] ? `<b class="vc">${vc[id]}</b>` : ''}${m.ph === 'day' && (m.rd || {})[id] ? '<b class="rd">투표!</b>' : ''}</button>`; }).join('');
+            const psb = $('wgmf-ps'); if(psb.dataset.h !== ph){ psb.dataset.h = ph; psb.innerHTML = ph; }
+            /* 할 일 */
+            const act = $('wgmf-act'); let ah = '';
+            if(spec || dead) ah = `<div class="wgly-tip">${dead ? '탈락했어요. 끝까지 지켜봐요 (말은 못 해요)' : '관전 중이에요'}</div>`;
+            else if(m.ph === 'role') ah = '<div class="wgly-tip">내 역할을 확인하세요. 다른 사람에게 말하면 안 돼요!</div>';
+            else if(m.ph === 'day') ah = `<div class="wgly-tip">채팅으로 누가 마피아 같은지 이야기해요 <button type="button" class="wgmf-rd ${(m.rd || {})[me] ? 'on' : ''}" onclick="WG.GM.mf.set('rd',1)">${(m.rd || {})[me] ? '투표 기다리는 중' : '투표하러 가기'}</button></div>`;
+            else if(m.ph === 'vote') ah = `<div class="wgly-tip">내보낼 사람을 눌러요 <small>${Object.keys(v).filter(id => al.includes(id)).length} / ${al.length}명</small> <button type="button" class="wgmf-rd ${v[me] === 'skip' ? 'on' : ''}" onclick="WG.GM.mf.set('v','skip')">기권</button></div>`;
+            else if(m.ph === 'night') ah = `<div class="wgly-tip">${my === 'M' ? '이번 밤에 내보낼 사람을 골라요' : my === 'D' ? '지켜 줄 사람을 골라요' : my === 'P' ? '마피아인지 알아볼 사람을 골라요' : '밤이에요. 아침까지 기다려요'}${myPick ? ` <small>고름: ${nm(myPick)}</small>` : ''}</div>`;
+            else if(m.ph === 'morn') ah = '<div class="wgly-tip">아침이 밝아요…</div>';
+            if(act.dataset.h !== ah){ act.dataset.h = ah; act.innerHTML = ah; }
+            /* 마피아끼리 밤 대화 */
+            const mc = $('wgmf-mc');
+            const showMc = my === 'M' && !dead && m.ph === 'night';
+            if(showMc){ const msgs = m.mc ? Object.keys(m.mc).sort().map(k => m.mc[k]).slice(-6) : [];
+                const mh = `<div class="log">${msgs.map(x => `<div><b>${esc(x.n)}</b> ${esc(x.t)}</div>`).join('') || '<div class="sys">마피아끼리만 보이는 대화예요</div>'}</div><div class="row"><input id="wgmf-mcin" class="wg-in" maxlength="40" placeholder="마피아끼리 대화" autocomplete="off" onkeypress="if(event.key==='Enter') WG.mfMc()"><button type="button" onclick="WG.mfMc()">보내기</button></div>`;
+                if(mc.dataset.h !== mh){ const keep = $('wgmf-mcin') ? $('wgmf-mcin').value : ''; mc.dataset.h = mh; mc.innerHTML = mh; const i = $('wgmf-mcin'); if(i) i.value = keep; } }
+            else if(mc.dataset.h){ mc.dataset.h = ''; mc.innerHTML = ''; }
+            mc.classList.toggle('on', showMc);
+            /* 채팅: 밤이거나 탈락했으면 못 씀 */
+            const row = document.querySelector('.wgmf .wgx-chat-row'); if(row) row.classList.toggle('off', dead || spec || m.ph === 'night' || m.ph === 'role');
+            WG.drawChat(d);
+            /* 효과 */
+            if(m.last && WG._mfLast !== m.last.at){ WG._mfLast = m.last.at; const el = psb.querySelector(`[data-id="${CSS.escape(m.last.t)}"]`);
+                try{ if(m.last.k === 'save'){ WG.sfx('item'); WG.vfx && WG.vfx('bell', { el, size: 160 }); } else { WG.sfx(m.last.k === 'vote' ? 'die' : 'boom'); WG.vfx && WG.vfx(m.last.k === 'vote' ? 'smoke' : 'bad', { el, size: 170 }); } }catch(e){} }
+            const ps2 = m.ph + m.day; if(WG._mfPh !== ps2){ WG._mfPh = ps2; try{ WG.sfx(m.ph === 'night' ? 'warn' : m.ph === 'vote' ? 'go' : 'turn'); }catch(e){} }
+        }
+    };
+    function finish(room, w){
+        const m = room.mf, seats = room.seats || [];
+        m.win = w; m.ph = 'end'; room.status = 'ended'; room.endedAt = srvNow();
+        seats.forEach(id => { const p = room.players[id]; if(!p) return; const won = (w === 'M') === (m.role[id] === 'M');
+            p.score = won ? 3 + ((m.dead || {})[id] ? 0 : 1) : 0; p.ok = won ? 3 : 0; });
+        sys(room, w === 'M' ? '마피아 승리! 마피아: ' + seats.filter(id => m.role[id] === 'M').map(id => (room.players[id] || {}).name).join(', ') : '시민 승리! 마피아를 모두 찾았어요');
+        return room;
+    }
+    WG.mfPick = function(id){
+        const d = Online.lastData, m = d && d.mf; if(!m) return; const me = Online.myId, my = m.role[me];
+        if((m.dead || {})[me] || !(d.seats || []).includes(me)) return;
+        if((m.dead || {})[id]) return toast('이미 나간 사람이에요');
+        if(m.ph === 'vote'){ if(id === me) return toast('나에게는 투표할 수 없어요'); return GM.mf.set('v', id); }
+        if(m.ph === 'night'){ if(my === 'C') return; if(my === 'P' && id === me) return toast('나는 조사할 수 없어요'); if(my === 'M' && m.role[id] === 'M') return toast('같은 편이에요'); return GM.mf.set('nt', id); }
+    };
+    WG.mfMc = function(){ const i = $('wgmf-mcin'); if(!i) return; const t = i.value.trim().slice(0, 40); if(!t) return; i.value = '';
+        Online.roomRef.child('mf/mc').push({ n: Online.myName || WG.myName(), t, at: srvNow() }).catch(() => {}); };
+    /* 탈락했거나 밤이면 채팅을 막음 */
+    const _send = WG.sendChat;
+    WG.sendChat = function(){ const d = Online.lastData, m = d && d.mf;
+        if(d && d.game === 'mf' && d.status === 'playing' && m && ((m.dead || {})[Online.myId] || m.ph === 'night' || m.ph === 'role' || !(d.seats || []).includes(Online.myId))) return toast(m.ph === 'night' ? '밤에는 말할 수 없어요' : '지금은 말할 수 없어요');
+        return _send.apply(this, arguments); };
+})();
+
 /* ===== [2026-12-10] 첫 화면 = 끝말 오락실 · 예전 메뉴(RPG)는 숨겨 보관(?rpg=1 로만) · 혼자 연습 방 ===== */
 (function(){
     if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG){ document.documentElement.classList.add('wg-booted'); return; }
@@ -26652,7 +27588,7 @@ document.addEventListener('pointerdown', e => {
 (function(){
     if(!window.WG || typeof Online === 'undefined') return;
     const $ = id => document.getElementById(id);
-    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf';
+    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf,.wgly-res,.wgly-mine,.wgmf-role,.wgbg-msg,.wgcm-word,.wgcm-ans,.wgcm-wait';
     function badge(p){
         let src = p.rankBadge || ''; if(!src){ try{ src = getRankImageSrc(p.rankLevel || 1) || ''; }catch(e){} }
         const i = document.createElement('i'); i.className = 'wgrk'; i.title = (p.rankLevel || 1) + '계급';
@@ -26711,6 +27647,8 @@ document.addEventListener('pointerdown', e => {
     const SHEETS = { ok: 'fx_ok.webp', combo: 'fx_combo.webp', bad: 'fx_bad.webp', spd: 'fx_spd.webp', lvup: 'fx_lvup.webp', coin: 'fx_coin.webp',
         portal: 'fx_portal.webp', legend: 'fx_legend.webp', confetti: 'fx_confetti.webp', board: 'fx_board.webp', kick: 'fx_kick.webp', hit: 'fx_hit.webp',
         warn: 'fx_warn.webp', bell: 'fx_bell.webp', bomb: 'fx_bomb.webp', smoke: 'fx_smoke.webp' };
+    /* 게임에 원래 소리가 없던 순간만 소리를 붙임 */
+    const SND = { lvup: 'tier', coin: 'coin', portal: 'send', legend: 'pc', confetti: 'win', warn: 'warn', bell: 'go', bomb: 'boom', smoke: 'pop', spd: 'send' };
     const SOLID = { coin: 1, confetti: 1, board: 1, bomb: 1, smoke: 1 };
     const pre = {};
     W.vfxPreload = function(){ for(const k in SHEETS){ if(!pre[k]){ const i = new Image(); i.src = BASE + SHEETS[k]; pre[k] = i; } } };
@@ -26721,6 +27659,7 @@ document.addEventListener('pointerdown', e => {
         o = o || {};
         const src = SHEETS[name]; if(!src) return;
         W.vfxPreload();
+        if(o.snd !== false && SND[name]) try{ W.sfx && W.sfx(SND[name]); }catch(e){}
         let x = o.x, y = o.y;
         if(o.el){ const r = o.el.getBoundingClientRect(); if(r.width || r.height){ x = r.left + r.width / 2; y = r.top + r.height / 2; } }
         if(x == null){ x = innerWidth / 2; y = innerHeight / 2; }
