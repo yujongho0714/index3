@@ -25923,8 +25923,31 @@ window.OX_Q = [
         if(eq.glasses) L.push(P(eq.glasses));
         if(hat) L.push(P(hat));
         for(const im of await Promise.all(L)) if(im) x.drawImage(im, 0, 0);
-        return c;
+        return look.smooth ? c : dotify(c);
     };
+    /* [v262] 살짝 도트: 2/3 크기로 줄였다가 도트 그대로 키우고, 테두리를 딱 떨어지게 + 바깥 1칸 외곽선.
+       색 줄이기(팔레트)는 얼굴이 뭉개져서 안 씀 */
+    function dotify(c){
+        try{
+            const w = Math.round(AW * 0.6), h = Math.round(AH * 0.6);
+            const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d');
+            tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, w, h);
+            const d = tx.getImageData(0, 0, w, h), p = d.data, op = new Uint8Array(w * h);
+            /* 또렷하게: 원본 + 0.7 × (원본 - 주변 평균) */
+            const src = new Uint8ClampedArray(p);
+            for(let y = 1; y < h - 1; y++) for(let x = 1; x < w - 1; x++){ const i = (y * w + x) * 4; if(src[i + 3] < 110) continue;
+                for(let k = 0; k < 3; k++){ let m = 0, c = 0; for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const j = ((y + dy) * w + x + dx) * 4; if(src[j + 3] >= 110){ m += src[j + k]; c++; } }
+                    m /= c; p[i + k] = src[i + k] + 0.7 * (src[i + k] - m); } }
+            for(let i = 0; i < w * h; i++){ op[i] = p[i * 4 + 3] > 110 ? 1 : 0; if(op[i]) p[i * 4 + 3] = 255; else p[i * 4 + 3] = 0; }
+            for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = y * w + x; if(op[i]) continue;
+                let n = 0; for(let dy = -1; dy <= 1 && !n; dy++) for(let dx = -1; dx <= 1; dx++){ const xx = x + dx, yy = y + dy; if(xx >= 0 && yy >= 0 && xx < w && yy < h && op[yy * w + xx]){ n = 1; break; } }
+                if(n){ p[i * 4] = 30; p[i * 4 + 1] = 24; p[i * 4 + 2] = 44; p[i * 4 + 3] = 255; } }
+            tx.putImageData(d, 0, 0);
+            const o = document.createElement('canvas'); o.width = AW; o.height = AH; const ox = o.getContext('2d');
+            ox.imageSmoothingEnabled = false; ox.drawImage(t, 0, 0, AW, AH);
+            return o;
+        }catch(e){ return c; }
+    }
     /* 자리용 상반신: 예전 크기(146x167)에 맞춰 도트 그대로 키움 */
     WG.avBust = async function(look, w){
         const c = await WG.avCompose(look); w = AW; const h = Math.round(w * 335 / 292);   /* 1:1 그대로 (늘리면 뭉개짐) */
