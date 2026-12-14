@@ -20362,6 +20362,7 @@ html.wgQP #online-ov .wgq-hero img.l2h{width:96px!important;height:72px!importan
 #online-ov .wgcm-p .wgrk{transform:scale(.8);transform-origin:left center;margin-right:-6px}
 /* v260 종이인형 도트가 번지지 않게 */
 img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edges}
+.wgav-lk{display:block;font-size:10px;color:#e0b04a;margin-top:1px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25855,8 +25856,10 @@ window.OX_Q = [
     /* [v268] 여자 옷 17 (cl117~133) */
     [['빨강 더플코트+목도리', 'r'], ['꽃자수 크림 니트', 'n'], ['고양이귀 흰 후드', 'n'], ['보라 응원봉 재킷', 'r'], ['마린 줄무늬+빨강 리본', 'n'], ['남색 승마 재킷', 'r'], ['흰 테니스 집업', 'n'], ['스카우트 제복', 'n'], ['판다 잠옷 후드', 'n'],
      ['라벤더 당의 한복', 'e'], ['얼음 여왕 드레스', 'e'], ['빨강 체크 멜빵원피스', 'n'], ['민트 간호복', 'n'], ['빨강 야구점퍼', 'n'], ['분홍 발레 가디건', 'n'], ['흰 퍼 롱패딩', 'r'], ['검정 시범단 도복(여)', 'r']].forEach(([nm, g], i) => add('cl' + (117 + i), 'cloth', nm, g));
+    /* [v269] 모자 쓴 후드: 그림에 머리까지 같이 그려져 있어서, 입으면 머리는 그림 속 머리로 고정 */
+    add('cl134', 'cloth', '상어 후드 (모자 씀)', 'r', { lock: 1 }); add('cl135', 'cloth', '고양이귀 후드 (모자 씀)', 'r', { lock: 1 });
     /* [v213] 남녀 나누기: 헤어는 전부, 옷은 남녀 티 나는 것만 (후드·패딩·갑옷 같은 건 같이) */
-    const CL_M = { cl0: 1, cl10: 1, cl11: 1, cl27: 1, cl31: 1, cl72: 1, cl73: 1, cl74: 1, cl75: 1, cl76: 1, cl77: 1, cl78: 1, cl79: 1, cl88: 1, cl90: 1, cl92: 1, cl93: 1, cl94: 1, cl95: 1, cl96: 1, cl97: 1, cl98: 1, cl99: 1, cl100: 1, cl101: 1, cl102: 1, cl103: 1, cl104: 1, cl105: 1, cl106: 1, cl107: 1, cl108: 1, cl109: 1, cl110: 1, cl111: 1, cl112: 1, cl113: 1, cl114: 1, cl115: 1, cl116: 1 }, CL_F = { cl1: 1, cl28: 1 };
+    const CL_M = { cl0: 1, cl10: 1, cl11: 1, cl27: 1, cl31: 1, cl72: 1, cl73: 1, cl74: 1, cl75: 1, cl76: 1, cl77: 1, cl78: 1, cl79: 1, cl88: 1, cl90: 1, cl92: 1, cl93: 1, cl94: 1, cl95: 1, cl96: 1, cl97: 1, cl98: 1, cl99: 1, cl100: 1, cl101: 1, cl102: 1, cl103: 1, cl104: 1, cl105: 1, cl106: 1, cl107: 1, cl108: 1, cl109: 1, cl110: 1, cl111: 1, cl112: 1, cl113: 1, cl114: 1, cl115: 1, cl116: 1, cl134: 1 }, CL_F = { cl1: 1, cl28: 1 };
     I.forEach(it => { if(it.slot === 'hair') it.only = /^(hm|hh)\d/.test(it.id) ? 'm' : 'f';
         if(it.slot === 'cloth'){ const n = +it.id.slice(2); if(CL_M[it.id]) it.only = 'm'; else if((n >= 40 && n < 48) || (n >= 56 && n < 64)) it.only = 'm'; else if(CL_F[it.id] || n >= 32) it.only = 'f'; } });
     const DEFH = { m: 'hm1', f: 'hf0' }, DEFC = { m: 'cl0', f: 'cl32' };
@@ -25921,7 +25924,8 @@ window.OX_Q = [
         const g = look.g || 'm', eq = fixG(g, Object.assign({}, BASE, look.eq || {}));
         if(!BY[eq.hair]) eq.hair = BASE.hair; if(!BY[eq.cloth]) eq.cloth = BASE.cloth;
         let hat = eq.hat && BY[eq.hat] ? eq.hat : ''; if(hat && WG.avNoHat(eq.hair, hat)) hat = '';
-        const hx = (!look.nohair && eq.hair) ? eq.hair : '', suf = hat && CUTHAT[hat] ? '__' + hat : '';
+        const LOCK = !look.nocloth && BY[eq.cloth] && BY[eq.cloth].lock; if(LOCK) hat = '';
+        const hx = (!look.nohair && !LOCK && eq.hair) ? eq.hair : '', suf = hat && CUTHAT[hat] ? '__' + hat : '';
         const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d');
         const L = [];
         if(hx && BY[hx].back) L.push(P(hx + '_b' + suf));
@@ -26111,7 +26115,7 @@ window.OX_Q = [
         return `<button type="button" class="wgav-it g-${it.g} ${on ? 'on' : ''} ${tr ? 'try' : ''}" onclick="WG.shopPick('${it.id}')">
             <span class="ic"><img data-ic="${it.id}" alt=""></span>
             <span class="gd" style="color:${GR[it.g][2]}">${GR[it.g][0]}${it.raid ? ' · 레이드' : ''}</span>
-            <b>${esc(it.nm)}</b>
+            <b>${esc(it.nm)}</b>${it.lock ? '<small class="wgav-lk">입으면 머리 고정</small>' : ''}
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
