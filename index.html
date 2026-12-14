@@ -25955,6 +25955,29 @@ window.OX_Q = [
         ['p_h11', 'p_hair', '', 'h11', { nm: '짧은 스포츠 머리', g: 'r' }],
         ['p_h12', 'p_hair', '', 'h12', { nm: '초록 바가지', g: 'r' }],
         ['p_h13', 'p_hair', '', 'h13', { nm: '분홍 양갈래', g: 'r' }],
+        ['p_h14', 'p_hair', '', 'h14', { nm: '갈색 포니테일', g: 'r' }],
+        ['p_h15', 'p_hair', '', 'h15', { nm: '검정 단발', g: 'r' }],
+        ['p_h16', 'p_hair', '', 'h16', { nm: '라벤더 웨이브', g: 'r' }],
+        ['p_h17', 'p_hair', '', 'h17', { nm: '금발 반묶음', g: 'r' }],
+        ['p_h18', 'p_hair', '', 'h18', { nm: '주황 옆 포니테일', g: 'r' }],
+        ['p_h19', 'p_hair', '', 'h19', { nm: '검정 히메컷', g: 'r' }],
+        ['p_h20', 'p_hair', '', 'h20', { nm: '민트 똥머리', g: 'r' }],
+        ['p_c4', 'p_cloth', '', 'c4', { nm: '교복 블레이저', g: 'r' }],
+        ['p_c5', 'p_cloth', '', 'c5', { nm: '세일러 교복', g: 'r' }],
+        ['p_c6', 'p_cloth', '', 'c6', { nm: '민트 후드티', g: 'n' }],
+        ['p_c7', 'p_cloth', '', 'c7', { nm: '멜빵바지', g: 'n' }],
+        ['p_c8', 'p_cloth', '', 'c8', { nm: '빨강 체육복', g: 'n' }],
+        ['p_c9', 'p_cloth', '', 'c9', { nm: '남자 한복', g: 'e' }],
+        ['p_c10', 'p_cloth', '', 'c10', { nm: '여자 한복', g: 'e' }],
+        ['p_c11', 'p_cloth', '', 'c11', { nm: '기사 갑옷', g: 'l' }],
+        ['p_c12', 'p_cloth', '', 'c12', { nm: '공주 드레스', g: 'l' }],
+        ['p_c13', 'p_cloth', '', 'c13', { nm: '별무늬 잠옷', g: 'r' }],
+        ['p_c14', 'p_cloth', '', 'c14', { nm: '축구복', g: 'r' }],
+        ['p_c15', 'p_cloth', '', 'c15', { nm: '검정 패딩', g: 'r' }],
+        ['p_c16', 'p_cloth', '', 'c16', { nm: '노랑 우비', g: 'r' }],
+        ['p_c17', 'p_cloth', '', 'c17', { nm: '닌자복', g: 'e' }],
+        ['p_c18', 'p_cloth', '', 'c18', { nm: '가디건 치마', g: 'r' }],
+        ['p_c19', 'p_cloth', '', 'c19', { nm: '요리사복', g: 'r' }],
         ['p_c1', 'p_cloth', '', 'c1', { nm: '흰 도복', g: 'n', free: 1 }],
         ['p_c2', 'p_cloth', '', 'c2', { nm: '보라 마법사 코트', g: 'e' }],
         ['p_c3', 'p_cloth', '', 'c3', { nm: '남색 선장 재킷', g: 'e' }]);
@@ -26024,10 +26047,10 @@ window.OX_Q = [
         const hood = /^hood/.test(w), cap = w && !hood, v = hood ? '_hood' : cap ? '_cap' : '';
         const L = [];   /* [이름, 지우기?] — _x는 머리카락이 없는 곳의 대머리 윗부분을 지우는 마스크 */
         if(hair) L.push([g + '_' + hair + v + '_b']);
-        L.push([g + '_body']);
+        if(!look.noface) L.push([g + '_body']);
         if(hood) L.push([g + '_' + w + '_l']); else if(cl) L.push([g + '_cl_' + cl]);
-        L.push([g + '_' + face]);
-        if(hair){ L.push([g + '_' + hair + v + '_x', 1]); L.push([g + '_' + hair + v + '_f']); }
+        if(!look.noface) L.push([g + '_' + face]);
+        if(hair){ if(!look.noface) L.push([g + '_' + hair + v + '_x', 1]); L.push([g + '_' + hair + v + '_f']); }
         if(hood) L.push([g + '_' + w + '_u']); else if(cap) L.push([g + '_hat_' + w]);
         const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d');
         const ims = await Promise.all(L.map(l => P4(l[0])));
@@ -26244,21 +26267,21 @@ window.OX_Q = [
         }
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
-            const key = 'pic_' + g + '_' + id; if(IMG[key]) return IMG[key];
+            const key = 'pic3_' + g + '_' + id; if(IMG[key]) return IMG[key];
             const eq = { v5: 1 }; eq[it.slot] = id;
-            const c = await WG.avCompose5({ g, eq, full: 1, nobody: it.slot !== 'p_face', nocloth: it.slot !== 'p_cloth', noface: it.slot === 'p_cloth', nohair: it.slot !== 'p_hair' });
+            const c = await WG.avCompose5({ g, eq, full: 1, nobody: it.slot !== 'p_face', nocloth: it.slot !== 'p_cloth', noface: it.slot !== 'p_face', nohair: it.slot !== 'p_hair' });   /* 머리는 머리카락만 */
             const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
             for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-            if(it.slot === 'p_face') y1 = Math.min(y1, y0 + Math.round((x1 - x0) * 1.0));
+            if(it.slot === 'p_face'){ x0 = 39 * 2 - 7; x1 = 89 * 2 - 7; y0 = 32 * 2 + AH - 256; y1 = 70 * 2 + AH - 256; }   /* 얼굴은 눈썹~턱만 크게 (목·정수리 빼고) */
             const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = false;
             const k = Math.min(88 / bw, 88 / bh); ox.drawImage(c, x0, y0, bw, bh, Math.round((96 - bw * k) / 2), Math.round((96 - bh * k) / 2), Math.round(bw * k), Math.round(bh * k));
             return (IMG[key] = o.toDataURL('image/png'));
         }
         if(/^n_/.test(it.slot)){   /* [v278] 새 아바타 아이콘 */
-            const key = 'nic_' + g + '_' + id; if(IMG[key]) return IMG[key]; const gg = it.only || g;
+            const key = 'nic2_' + g + '_' + id; if(IMG[key]) return IMG[key]; const gg = it.only || g;
             const eq = { v4: 1 }; eq[it.slot] = id; let c;
             if(it.slot === 'n_cloth'){ c = document.createElement('canvas'); c.width = AW; c.height = AH; const im = await P4(gg + '_cl_' + it.k); if(im) c.getContext('2d').drawImage(im, 0, 0); }
-            else c = await WG.avCompose4({ g: gg, eq, nocloth: it.slot !== 'n_hat', nohair: it.slot === 'n_face' });
+            else c = await WG.avCompose4({ g: gg, eq, nocloth: it.slot !== 'n_hat', nohair: it.slot === 'n_face', noface: it.slot === 'n_hair' });   /* 머리는 머리카락만 */
             const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
             for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
             if(it.slot !== 'n_cloth') y1 = Math.min(y1, y0 + Math.round((x1 - x0) * 1.1));
@@ -26266,14 +26289,18 @@ window.OX_Q = [
             const k = Math.min(88 / bw, 88 / bh); ox.drawImage(c, x0, y0, bw, bh, (96 - bw * k) / 2, (96 - bh * k) / 2, bw * k, bh * k);
             return (IMG[key] = o.toDataURL('image/png'));
         }
-        const key = 'ic6_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
+        const key = 'ic8_' + g + '_' + id; if(IMG[key] && typeof IMG[key] === 'string') return IMG[key];
         let c;
         if(it.slot === 'face'){ c = await WG.avCompose({ g: it.only || g, eq: { face: id }, nohair: 1, nocloth: 1 }); }
         else if(it.slot === 'hair'){ c = await WG.avCompose({ g, eq: { hair: id, face: g + 'face0' }, nocloth: 1 }); }
         else { c = document.createElement('canvas'); c.width = AW; c.height = AH; const im = await P(it.slot === 'cloth' ? g + '_cloth' + id.replace('cl', '') : id); if(im) c.getContext('2d').drawImage(im, 0, 0); }
         const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
         for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-        if(it.slot === 'face' || it.slot === 'hair'){ y1 = Math.min(y1, y0 + Math.round((x1 - x0) * 1.05)); }
+        if(it.slot === 'face' || it.slot === 'hair'){   /* 머리 폭만 재서 목·어깨 빼고 */
+            let hx0 = AW, hx1 = 0; const ye = y0 + Math.round((y1 - y0) * 0.35);
+            for(let y = y0; y < ye; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < hx0) hx0 = x; if(x > hx1) hx1 = x; }
+            if(hx1 > hx0){ x0 = Math.max(0, hx0 - 6); x1 = Math.min(AW - 1, hx1 + 6); y1 = Math.min(y1, y0 + Math.round((hx1 - hx0) * 1.12)); }
+        }
         const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
         const k = Math.min(88 / bw, 88 / bh); ox.drawImage(c, x0, y0, bw, bh, (96 - bw * k) / 2, (96 - bh * k) / 2, bw * k, bh * k);
         return (IMG[key] = o.toDataURL('image/png'));
