@@ -26267,7 +26267,7 @@ window.OX_Q = [
         }
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
-            const key = 'pic5_' + g + '_' + id; if(IMG[key]) return IMG[key];
+            const key = 'pic6_' + g + '_' + id; if(IMG[key]) return IMG[key];
             const eq = { v5: 1 }; eq[it.slot] = id;
             const c = await WG.avCompose5({ g, eq, full: 1, nobody: it.slot !== 'p_face', nocloth: it.slot !== 'p_cloth', noface: it.slot !== 'p_face', nohair: it.slot !== 'p_hair' });   /* 머리는 머리카락만 */
             const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
