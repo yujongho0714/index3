@@ -25917,7 +25917,26 @@ window.OX_Q = [
     const QS = ['hair', 'cloth', 'eye', 'chin', 'ear', 'set', 'bg'];
     const qLook = look => { const e = look.eq || {}; if(!e.qface) return null; const G = (look.g || 'm') === 'f' ? 'F' : 'M', m = +String(e.qface).split('_m')[1] || 1, eq = {};
         QS.forEach(k => { const v = e['q' + k]; if(v && v.startsWith('q' + G + '_')) eq[k] = v.slice(3); }); return { G, m, eq }; };
+    /* [v277] 레이어 아바타(av4): 뒷머리 → 몸(목만) → 옷 → 얼굴(턱선까지) → 앞머리 → 모자·후드
+       머리는 버전 3개(기본·모자형·후드형)를 제미나이가 따로 그린 것이라 아무것도 자르거나 지우지 않음 */
+    const A4 = 'assets/arcade/av4/', P4 = n => img(A4 + n + '.png');
+    WG.avCompose4 = async function(look){
+        const g = look.g === 'f' ? 'f' : 'm', e = look.eq || {};
+        const face = e.f4 || 'face0', hair = look.nohair ? '' : (e.h4 || 'h1'), cl = look.nocloth ? '' : (e.c4 || 'dobok'), w = look.nocloth ? '' : (e.w4 || '');
+        const hood = /^hood/.test(w), cap = w && !hood, v = hood ? '_hood' : cap ? '_cap' : '';
+        const L = [];
+        if(hair) L.push(P4(g + '_' + hair + v + '_b'));
+        L.push(P4(g + '_body'));
+        if(hood) L.push(P4(g + '_' + w + '_l')); else if(cl) L.push(P4(g + '_cl_' + cl));
+        L.push(P4(g + '_' + face));
+        if(hair) L.push(P4(g + '_' + hair + v + '_f'));
+        if(hood) L.push(P4(g + '_' + w + '_u')); else if(cap) L.push(P4(g + '_hat_' + w));
+        const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d');
+        for(const im of await Promise.all(L)) if(im) x.drawImage(im, 0, 0);
+        return look.smooth ? c : dotify(c);
+    };
     WG.avCompose = async function(look){
+        if(look && look.eq && look.eq.v4) return WG.avCompose4(look);
         const ql = qLook(look);
         if(ql && WG.QP && WG.QP.ok){
             const card = await WG.QP.render(ql.G, ql.m, ql.eq, look.t);
