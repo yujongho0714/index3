@@ -27133,7 +27133,7 @@ window.OX_Q = [
                 const chars = [...j.word], gap = Math.min(150, 600 / chars.length);
                 anim.innerHTML = ''; const box = document.createElement('div'); box.className = 'mw-word'; anim.appendChild(box); box.dataset.j = String(j.judgeTxt || '').toUpperCase();   /* [v196] 마이워드처럼 판정마다 글자 테두리 색 */
                 chars.forEach((c, i) => { const sp = document.createElement('span'); sp.className = 'mw-ch'; sp.textContent = c; sp.dataset.c = c; box.appendChild(sp);
-                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx(i === chars.length - 1 ? 'enter' : 'key'); }catch(e){} }, i * gap); });   /* [v296] 글자 톡톡 = 타자 소리, 마지막 글자는 엔터
+                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx(i === chars.length - 1 ? 'enter' : 'key'); }catch(e){} }, i * gap); });   /* [v296] 글자 톡톡 = 타자 소리, 마지막 글자는 엔터 */
                 this._animUntil = Date.now() + chars.length * gap + 1500;
                 setTimeout(() => { if(tk !== this._animToken) return; box.classList.add('out'); try{ WG.sfx('swoosh'); }catch(e){} }, chars.length * gap + 900);
             }
