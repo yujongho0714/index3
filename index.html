@@ -2461,7 +2461,7 @@ window.__PKLOAD=function(f,h,attrs){var x=new XMLHttpRequest(),t=null;
     #online-ov.kb-open .on-items-row .it, .kb-open .on-items-row .it { width: 46px !important; height: 48px !important; }
     .kb-open .on-items-row .it-ico { font-size: 1.15rem; }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Do+Hyeon&family=Gugi&family=Yeon+Sung&display=swap" rel="stylesheet">
 <style id="jd-theme">
 /* ===== 정도 끝말잇기: 도장 매트 테마 (손맛 있는 두꺼운 버튼 · 또렷한 선택) ===== */
 :root{
@@ -20510,6 +20510,31 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-jb-c span{font-size:12px;line-height:1.4}
 .wg-jb-c small{font-size:11px;line-height:1.35;opacity:.75}
 .wg-jb-c.r-long b{color:#7fe06a}.wg-jb-c.r-fast b{color:#5fd8ff}.wg-jb-c.r-combo b{color:#ffa45a}.wg-jb-c.r-batchim b{color:#ff7fbf}
+/* [v307] 단어 보드 스킨 (도장·네온·바다·픽셀) + 글씨체 */
+@font-face{font-family:'Galmuri11';src:url(assets/fonts/Galmuri11-Bold.woff2) format('woff2');font-display:swap}
+#online-ov.wc8 #on-word{height:66px!important;margin:4px 0!important;box-sizing:border-box;border-style:solid;border-width:13px 16px;border-image:var(--bd-board) 34 40 fill / 13px 16px stretch;display:flex!important;align-items:center;justify-content:center;position:relative;overflow:visible}
+#online-ov.wc8 #on-anim{position:absolute!important;inset:0;display:flex!important;align-items:center;justify-content:center}
+#online-ov.wc8 .mw-word{gap:3px}
+#online-ov.wc8 .mw-ch{width:40px;height:40px;display:grid!important;place-items:center;background:var(--bd-tn) center/100% 100% no-repeat;color:#2b2233!important;font-family:var(--bd-font)!important;font-size:25px!important;line-height:1!important;opacity:0;transform:translateY(-26px) scale(2.2) rotate(-8deg);transition:none!important}
+#online-ov.wc8 .mw-ch::before{display:none!important}
+#online-ov.wc8 .mw-word[data-j="PERFECT"] .mw-ch{background-image:var(--bd-tp);color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#online-ov.wc8 .mw-word[data-j="GOOD"] .mw-ch{background-image:var(--bd-tg);color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#online-ov.wc8 .mw-word .mw-ch:last-child{background-image:var(--bd-tl)!important;color:#5a3000!important;text-shadow:0 1px 0 #fff6!important}
+#online-ov.wc8 .mw-ch.on{opacity:1;animation:bdStamp .28s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes bdStamp{0%{opacity:0;transform:translateY(-26px) scale(2.2) rotate(-8deg)}60%{opacity:1;transform:translateY(2px) scale(.9)}100%{opacity:1;transform:none}}
+#online-ov.wc8 #on-target{width:44px!important;height:44px!important;box-sizing:border-box;padding:0!important;display:grid!important;place-items:center;background:var(--bd-tl) center/100% 100% no-repeat!important;color:#5a3000!important;opacity:1!important;font-family:var(--bd-font)!important;font-size:27px!important;-webkit-text-fill-color:#5a3000!important;text-shadow:none!important}
+#online-ov.wc8 #on-target *{color:inherit!important;-webkit-text-fill-color:inherit!important;font:inherit!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;width:auto!important;height:auto!important}
+#online-ov.wc8 #on-word:has(#on-anim[style*="flex"]) #on-target{visibility:hidden}
+#online-ov.wc8 .mw-ch,#online-ov.wc8 #on-target{font-size:var(--bd-fs,25px)!important}
+#online-ov[data-bd="pixel"] .mw-ch,#online-ov[data-bd="pixel"] #on-target,#online-ov[data-bd="pixel"] #on-word{image-rendering:pixelated}
+.wg-bd-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wg-bd-pick button,.wg-bdf-pick button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px;border-radius:8px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font-weight:900}
+.wg-bd-pick button.sel,.wg-bdf-pick button.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+.wg-bd-pick i{position:relative;display:block;width:100%;aspect-ratio:3/1;background:center/100% 100% no-repeat}
+.wg-bd-pick i em{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);background:center/100% 100% no-repeat}
+.wg-bdf-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wg-bdf-pick b{font-size:18px;font-weight:400;line-height:1.1;white-space:nowrap}
+.wg-bdf-pick span{font-size:11px;opacity:.8}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20549,10 +20574,27 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 
     /* ---------- 배경 색 ---------- */
     WG.theme = function(){ try{ return localStorage.getItem('wg_theme') || 'auto'; }catch(e){ return 'auto'; } };
-    WG.applyTheme = function(){ const ov = $('online-ov'); if(ov) ov.setAttribute('data-wgt', WG.theme()); };
+    WG.applyTheme = function(){ const ov = $('online-ov'); if(ov){ ov.setAttribute('data-wgt', WG.theme()); try{ WG.applyBd(); }catch(e){} } };
+    /* [v307] 단어 보드 스킨 · 글씨체 (이 기기에만 저장) */
+    const BD_SKINS = [['dojang', '도장', 'bhs'], ['neon', '네온', 'dohyeon'], ['sea', '바다', 'jua'], ['pixel', '픽셀', 'gal']];
+    const BD_FONTS = [['auto', '스킨에 맞춤', ''], ['bhs', '블랙한산스', "'Black Han Sans'"], ['jua', '주아', "'Jua'"], ['dohyeon', '도현', "'Do Hyeon'"], ['gugi', '구기', "'Gugi'"], ['yeon', '연성', "'Yeon Sung'"], ['gal', '픽셀', "'Galmuri11'"]];
+    const lsg = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
+    WG.bdSkin = () => { const v = lsg('wg_bd', 'dojang'); return BD_SKINS.some(x => x[0] === v) ? v : 'dojang'; };
+    WG.bdFont = () => { const v = lsg('wg_bdf', 'auto'); return BD_FONTS.some(x => x[0] === v) ? v : 'auto'; };
+    WG.applyBd = function(){
+        const ov = $('online-ov'); if(!ov) return; const sk = WG.bdSkin(), sd = BD_SKINS.find(x => x[0] === sk);
+        let fk = WG.bdFont(); if(fk === 'auto') fk = sd[2]; const ff = (BD_FONTS.find(x => x[0] === fk) || BD_FONTS[1])[2];
+        const u = k => `url(assets/arcade/bd/${sk}_${k}.webp)`;
+        ov.style.setProperty('--bd-board', u('board')); ov.style.setProperty('--bd-tn', u('t_n')); ov.style.setProperty('--bd-tl', u('t_last')); ov.style.setProperty('--bd-tp', u('t_p')); ov.style.setProperty('--bd-tg', u('t_g'));
+        ov.style.setProperty('--bd-font', ff + ",'Black Han Sans',sans-serif"); ov.style.setProperty('--bd-fs', fk === 'gal' ? '22px' : '25px');
+        ov.setAttribute('data-bd', sk);
+    };
+    WG.setBd = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} WG.applyBd(); try{ WG.themePop(); }catch(e){} };
     WG.setTheme = function(k){ try{ localStorage.setItem('wg_theme', k); }catch(e){} WG.applyTheme(); WG.closePop(); };
     WG.themePop = function(){
         WG.pop(`<h3>배경 색</h3><div class="wg-theme-grid">${THEMES.map(t => `<button type="button" class="wg-sw wg-sw-${t.k} ${WG.theme() === t.k ? 'sel' : ''}" onclick="WG.setTheme('${t.k}')"><i></i><span>${t.nm}</span></button>`).join('')}</div>
+            <h3 class="wg-np-h">단어 보드</h3><div class="wg-bd-pick">${BD_SKINS.map(([k, n]) => `<button type="button" class="${WG.bdSkin() === k ? 'sel' : ''}" onclick="WG.setBd('wg_bd','${k}')"><i style="background-image:url(assets/arcade/bd/${k}_board.webp)"><em style="background-image:url(assets/arcade/bd/${k}_t_last.webp)"></em></i><span>${n}</span></button>`).join('')}</div>
+            <h3 class="wg-np-h">보드 글씨체</h3><div class="wg-bdf-pick">${BD_FONTS.map(([k, n, f]) => `<button type="button" class="${WG.bdFont() === k ? 'sel' : ''}" onclick="WG.setBd('wg_bdf','${k}')"><b style="${f ? `font-family:${f.replace(/"/g, '')}` : ''}">${k === 'auto' ? '자동' : '가나다'}</b><span>${n}</span></button>`).join('')}</div>
             <h3 class="wg-np-h">대기실 명패</h3><div class="wg-np-pick">${[['A', '남색 명패'], ['B', '흰 카드']].map(([k, n]) => `<button type="button" class="${WG.npStyle() === k ? 'sel' : ''}" onclick="WG.setNp('${k}')"><i class="np-pv np-pv${k}"></i><span>${n}</span></button>`).join('')}</div>
             <div class="wg-pop-sub">이 기기에만 저장돼요</div>`, `<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`);
     };
@@ -27171,7 +27213,7 @@ window.OX_Q = [
     const $ = id => document.getElementById(id);
     WG.wcLayout = function(){
         const ov = $('online-ov'), mid = document.querySelector('#online-content .mid-col'); if(!ov || !mid || !ov.classList.contains('wg3')) return;
-        ov.classList.add('wc8');
+        ov.classList.add('wc8'); try{ WG.applyBd(); }catch(e){}
         let top = $('wc-top'); if(!top){ top = document.createElement('div'); top.id = 'wc-top'; mid.insertBefore(top, mid.firstChild); }
         const ms = $('on-missions'), hi = $('on-hist');
         let lc = $('wc-lc'); if(!lc){ lc = document.createElement('div'); lc.id = 'wc-lc'; top.insertBefore(lc, top.firstChild); }
