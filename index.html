@@ -20535,6 +20535,48 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-bdf-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .wg-bdf-pick b{font-size:18px;font-weight:400;line-height:1.1;white-space:nowrap}
 .wg-bdf-pick span{font-size:11px;opacity:.8}
+/* [v308] 위쪽 줄 작게: 최근 단어 칸은 미션 높이에 맞추고, 제시어 줄은 한 줄로 */
+#online-ov.wc8 #wc-lc{gap:4px!important}
+#online-ov.wc8 #wc-seed{max-width:none!important;gap:2px!important}
+#online-ov.wc8 #wc-seed .sh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#online-ov.wc8 #wc-seed .sh small{width:auto!important;font-size:10px!important}
+#online-ov.wc8 #wc-seed .wc-jb{padding:2px 6px!important;font-size:10px!important;border-width:1.5px!important}
+#online-ov.wc8 #wc-seed span{min-width:20px!important;height:21px!important;font-size:13px!important;border-width:1.5px!important;border-radius:4px!important}
+#online-ov.wc8 #wc-top #on-hist{border-width:8px 10px!important;border-image-width:8px 10px!important;gap:2px!important;max-height:var(--wcl-h,96px)!important;overflow:hidden!important;align-self:flex-start}
+#online-ov.wc8 #wc-top #on-hist .wh-chip{height:18px!important;border-width:1.5px!important;border-radius:6px!important;flex:none}
+#online-ov.wc8 #wc-top #on-hist .wh-word{font-size:12px!important}
+/* [v308] 데스크 이름표를 데스크 폭에 맞춰 키움 — 이름·계급이 잘리지 않게 */
+#online-ov.wc8 #on-deck .wgd-tag{left:-3%!important;width:106%!important;height:auto!important;min-height:20px!important;padding:2px 5px!important;gap:3px!important;transform:translateY(-28%);box-sizing:border-box;justify-content:center!important}
+#online-ov.wc8 #on-deck .wgd-tag b{flex:0 1 auto!important;min-width:0;overflow:visible!important}
+#online-ov.wc8 #on-deck .wgd-tag .wgd-rk{flex:none!important;display:flex!important;align-items:center}
+/* [v308] 카드형 점수판 (제미나이 카드 틀) */
+#online-ov.wc8 #on-deck .wg-fig.wgc{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#online-ov.wc8 #on-deck .wgc-card{position:absolute;inset:0;container-type:inline-size}
+#online-ov.wc8 #on-deck .wgc-in{position:absolute;left:8.7%;top:7.2%;width:82.5%;height:66%;overflow:hidden;background:#0f1838 center/cover no-repeat;border-radius:2px}
+#online-ov.wc8 #on-deck .wgc .wgc-in .wgd-av{position:absolute!important;left:0!important;right:0!important;top:4%!important;bottom:0!important;display:flex!important;justify-content:center;align-items:flex-end}
+#online-ov.wc8 #on-deck .wgc .wgc-in .wgd-av img{height:100%!important;width:auto!important;max-width:100%!important;object-fit:contain;object-position:bottom}
+#online-ov.wc8 #on-deck .wgc .wgc-in .wgd-av .wg-botimg{width:82%!important}
+#online-ov.wc8 #on-deck .wgc-fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#online-ov.wc8 #on-deck .wgc-tag{position:absolute;left:10.3%;top:74.5%;width:40.5%;height:16.4%;z-index:3;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 3px;box-sizing:border-box}
+#online-ov.wc8 #on-deck .wgc-tag b{min-width:0;flex:0 1 auto;font-weight:400}
+#online-ov.wc8 #on-deck .wgc-tag b span{display:inline-block;font-family:'Black Han Sans','Do Hyeon',sans-serif;color:#1a2547;white-space:nowrap;line-height:1}
+#online-ov.wc8 #on-deck .wgc.me .wgc-tag b span{color:#8a4b00}
+#online-ov.wc8 #on-deck .wgc-rk{flex:none;display:flex;align-items:center}
+#online-ov.wc8 #on-deck .wgc-rk img{image-rendering:pixelated;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+#online-ov.wc8 #on-deck .wgc-sc{position:absolute!important;left:54%!important;top:74.8%!important;width:35.2%!important;height:16.4%!important;z-index:3;display:flex!important;align-items:center;justify-content:center;container-type:size}
+#online-ov.wc8 #on-deck .wgc-num{font-family:'Black Han Sans',sans-serif;font-weight:400;color:#ffd23f;font-size:min(78cqh,38cqw);line-height:1;text-shadow:0 0 6px rgba(255,210,63,.75)}
+#online-ov.wc8 #on-deck .wgc-x{position:absolute;right:6%;top:3%;z-index:4;font-style:normal;font-family:'Black Han Sans',sans-serif;color:#ffd23f;font-size:16px;text-shadow:0 2px 0 #000}
+#online-ov.wc8 #on-deck .wg-fig.wgc.act .wgc-card{filter:drop-shadow(0 0 8px rgba(255,210,63,.9))}
+#online-ov.wc8 #on-deck .wg-fig.wgc.act .wgc-in{box-shadow:inset 0 0 0 3px #ffd23f}
+#online-ov.wc8 #on-deck .wgc-lv{position:absolute;left:7.6%;top:5.6%;width:14.6%;aspect-ratio:1;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;font-family:'Black Han Sans',sans-serif;color:#ffd23f;font-size:max(7px,4.2cqw);line-height:.9;text-shadow:0 1px 0 #000}
+#online-ov.wc8 #on-deck .wgc-lv b{font-weight:400;font-size:max(10px,6.6cqw);color:#fff}
+#online-ov.wc8 #on-deck .wgc-tag{gap:3px!important;justify-content:flex-start!important;padding:0 5px!important}
+#online-ov.wc8 #on-deck .wgc-lv img{width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#online-ov.wc8 #on-deck .wgc-tag{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 4px!important}
+#online-ov.wc8 #on-deck .wgc-lvt{font-style:normal;font-family:'Black Han Sans',sans-serif;font-size:max(8px,3.6cqw);line-height:1;color:#fff;background:#1a2547;border-radius:3px;padding:1px 4px}
+#online-ov.wc8 #on-deck .wgc-num{font-size:min(88cqh,34cqw)!important}
+#online-ov.wc8 #on-deck .wgc-sc{container-type:normal!important}
+#online-ov.wc8 #on-deck .wgc-num{font-size:17cqw!important;letter-spacing:-.5px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26498,6 +26540,21 @@ window.OX_Q = [
         if(PREV[pid] !== sc){ const f0 = WG.deskNow(pid); PREV[pid] = sc; ROLL[pid] = { a: f0, b: sc, t0: performance.now() }; setTimeout(() => WG.deskRoll(pid), 30); }
         const from = WG.deskNow(pid, sc);
         const desk = p.cpu ? 'desk_blue' : (p.ad || 'desk_blue');
+        /* [v308] 카드형 점수판: 제미나이 카드 틀 · 왼쪽 아래 계급+이름 · 오른쪽 아래 큰 점수 */
+        if(WG.cardMode !== false){
+            const avs = p.cpu ? _avHTML(p) : (p.av ? `<img src="${esc(WG.avSrc ? WG.avSrc(p.av) : p.av)}" data-av="${esc(p.av)}" alt="">` : _avHTML(p));
+            return `<div class="wg-fig wgd wgc ${act ? 'act' : ''} ${pid === Online.myId ? 'me' : ''}" data-pid="${esc(pid)}">
+                ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
+                <div class="wgc-card">
+                    <div class="wgc-in" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}><div class="wgd-av">${avs}</div></div>
+                    <img class="wgc-fr" src="assets/arcade/card/card_basic.webp" alt="">
+                    <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span>
+                    <div class="wgc-tag"><i class="wgc-lvt">LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
+                    <div class="wgd-sc wgc-sc" data-pid="${esc(pid)}"><b class="wgc-num" style="font-size:${String(from).length >= 5 ? 11.5 : String(from).length === 4 ? 14 : 17}cqw!important">${from}</b></div>
+                    ${(p.mult || 1) > 2 ? `<em class="wgc-x">x${p.mult}</em>` : ''}
+                </div>
+            </div>`;
+        }
         return `<div class="wg-fig wgd ${act ? 'act' : ''} ${pid === Online.myId ? 'me' : ''}" data-pid="${esc(pid)}">
             ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
             <div class="wgd-bg" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}></div>
@@ -26517,6 +26574,7 @@ window.OX_Q = [
         try{ WG.sfx('coin'); }catch(e){}
         const step = () => {
             const box = document.querySelector(`.wgd-sc[data-pid="${CSS.escape(pid)}"]`), live = !!ROLL[pid], v = WG.deskNow(pid);
+            if(box){ const nb = box.querySelector('.wgc-num'); if(nb){ const t = String(Math.max(0, v)); nb.textContent = t; nb.style.setProperty('font-size', (t.length >= 5 ? 11.5 : t.length === 4 ? 14 : 17) + 'cqw', 'important'); } }
             if(box){ const s = String(Math.max(0, v)).padStart(5, '0').slice(-5); box.querySelectorAll('.wgd-dg > i').forEach((e, i) => { e.style.transform = `translateY(${-s[i] * 10}%)`; }); }
             if(live) requestAnimationFrame(step);
         };
@@ -27219,9 +27277,6 @@ window.OX_Q = [
         let lc = $('wc-lc'); if(!lc){ lc = document.createElement('div'); lc.id = 'wc-lc'; top.insertBefore(lc, top.firstChild); }
         if(ms && ms.parentNode !== lc) lc.insertBefore(ms, lc.firstChild);
         if(!$('wc-seed')){ const sd = document.createElement('div'); sd.id = 'wc-seed'; lc.appendChild(sd); }
-        /* [v306] 족보 설명 단추 (족보 보너스 켠 방만) */
-        if(!$('wc-jb')){ const jb = document.createElement('button'); jb.type = 'button'; jb.id = 'wc-jb'; jb.className = 'wc-jb'; jb.textContent = '족보 설명'; jb.onclick = () => WG.jbHelp(); lc.appendChild(jb); }
-        try{ $('wc-jb').style.display = (Online.lastData && Online.lastData.bonus === false) ? 'none' : ''; }catch(e){}
         if(hi && hi.parentNode !== top) top.appendChild(hi);
         const card = mid.querySelector('.stage-card');
         if(card && !$('wc-tm')){ const t = document.createElement('div'); t.id = 'wc-tm'; t.className = 'wc-tm'; t.innerHTML = '<i></i><b>-</b>'; card.insertBefore(t, card.firstChild); }
@@ -27243,14 +27298,30 @@ window.OX_Q = [
         if(W <= 0 || H <= 0) return;
         /* [v188] 빈칸 없이: 줄 수를 골라 캐릭터가 가장 크게 나오게, 박스 바로 아래 붙여서 */
         const gap = 8; let best = null;
-        for(let cols = 1; cols <= Math.max(1, Math.min(4, n)); cols++){ const rows = Math.ceil(n / cols), cw = (W - gap * (cols - 1)) / cols, hh = (H - gap * (rows - 1)) / rows, ww = Math.min(cw, hh / 1.8); if(!best || ww > best.w + 0.5) best = { w: ww, h: ww * 1.8, cw }; }
+        const RT = figs.some(f => f.classList.contains('wgc')) ? 831 / 744 : 1.8;   /* [v308] 카드형은 카드 그림 비율 */
+        for(let cols = 1; cols <= Math.max(1, Math.min(4, n)); cols++){ const rows = Math.ceil(n / cols), cw = (W - gap * (cols - 1)) / cols, hh = (H - gap * (rows - 1)) / rows, ww = Math.min(cw, hh / RT); if(!best || ww > best.w + 0.5) best = { w: ww, h: ww * RT, cw }; }
         ['display:flex', 'flex-wrap:wrap', 'justify-content:center', 'align-content:flex-start', 'align-items:flex-start', 'gap:' + gap + 'px'].forEach(t => { const [k, v] = t.split(':'); dk.style.setProperty(k, v, 'important'); });
         const h = Math.max(60, best.h), w = best.w;
         const deskH = w * 692 / 907;   /* 데스크 그림 비율 */
         const mx = Math.max(0, Math.floor((best.cw - w) / 2) - 1) + 'px'; dk.style.setProperty('--nf', Math.max(14, Math.min(22, w * 0.15)) + 'px'); figs.forEach(f => { f.style.width = Math.floor(w) + 'px'; f.style.height = Math.floor(h) + 'px'; f.style.setProperty('margin-left', mx, 'important'); f.style.setProperty('margin-right', mx, 'important');
+            if(f.classList.contains('wgc')){ f.style.setProperty('--cw', Math.floor(w) + 'px'); return; }
             const av = f.querySelector('.wgd-av'), bg = f.querySelector('.wgd-bg'); const b = Math.max(0, deskH * 0.72) / h * 100;   /* 가슴 높이에서 데스크가 가리게 */
             if(av) av.style.setProperty('bottom', b + '%', 'important'); if(bg) bg.style.setProperty('bottom', (deskH * 0.5 / h * 100) + '%', 'important'); });
+        try{ WG.fitTags(); }catch(e){}
     };
+    /* [v308] 데스크 이름표: 이름이 잘리면 글씨를 줄여서 다 보이게 · 계급 그림은 이름표 안에 들어가게 */
+    WG.fitTags = function(){
+        document.querySelectorAll('#on-deck .wgd-tag, #on-deck .wgc-tag').forEach(t => {
+            const sp = t.querySelector('b span'), rk = t.querySelector('.wgd-rk, .wgc-rk'), im = rk && rk.querySelector('img'); if(!sp) return;
+            const th = t.clientHeight; if(!th) return;
+            if(im){ const z = Math.max(12, Math.min(18, Math.round(th * 0.8))); im.style.setProperty('width', z + 'px', 'important'); im.style.setProperty('height', z + 'px', 'important'); rk.style.setProperty('height', 'auto', 'important'); rk.style.setProperty('width', 'auto', 'important'); }
+            t.style.setProperty('overflow', 'hidden', 'important'); sp.style.setProperty('display', 'inline-block', 'important'); sp.style.setProperty('max-width', 'none', 'important');
+            let fs = t.classList.contains('wgc-tag') ? Math.min(16, Math.max(10, Math.round(th * 0.42))) : 14; sp.style.setProperty('font-size', fs + 'px', 'important');
+            const avail = t.clientWidth - 8 - (rk && !t.classList.contains('wgc-tag') ? rk.offsetWidth + 3 : 0);
+            for(let k = 0; k < 14 && sp.scrollWidth > avail && fs > 9; k++){ fs -= 1; sp.style.setProperty('font-size', fs + 'px', 'important'); }
+        });
+    };
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ WG.fitTags(); }catch(e){} });
     window.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 80));
     if(window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 120));
     WG.wcTick = function(){
@@ -27259,9 +27330,10 @@ window.OX_Q = [
         if(d.rEnd){ const now0 = srvNow(), rl = Math.max(0, Math.min(60000, d.rEnd - now0));
             const em = el.querySelector('em'); if(em) em.remove();   /* [v302] ROUND 글자 없앰 */
             const rate = rl >= 30000 ? 1 : 1 + 0.5 * (1 - rl / 30000); try{ if(Sound.b && Math.abs(Sound.b.playbackRate - rate) > 0.01){ Sound.b.preservesPitch = false; Sound.b.playbackRate = rate; } }catch(e){} }
+        try{ const lc = $('wc-lc'), tp = $('wc-top'); if(lc && tp){ const hh = Math.max(60, lc.offsetHeight) + 'px'; if(tp._h !== hh){ tp._h = hh; tp.style.setProperty('--wcl-h', hh); } } }catch(e){}
         /* [v302] 라운드 제시어 (미션 아래): 지금 라운드 글자 강조 */
         const sd = $('wc-seed'); if(sd){ const st = d.starts || [], rd = d.round || 1, k = st.join('') + '|' + rd;
-            if(sd._k !== k){ sd._k = k; sd.style.display = st.length ? '' : 'none'; sd.innerHTML = st.length ? '<small>제시어</small>' + st.map((c, i) => `<span class="${i + 1 === rd ? 'on' : (i + 1 < rd ? 'done' : '')}">${OnlineUI.esc(c)}</span>`).join('') : ''; } }
+            if(sd._k !== k){ sd._k = k; sd.style.display = st.length ? '' : 'none'; sd.innerHTML = st.length ? '<div class="sh"><small>제시어</small>' + (d.bonus === false ? '' : '<button type="button" class="wc-jb" onclick="WG.jbHelp()">족보 설명</button>') + '</div>' + st.map((c, i) => `<span class="${i + 1 === rd ? 'on' : (i + 1 < rd ? 'done' : '')}">${OnlineUI.esc(c)}</span>`).join('') : ''; } }
         let s, tot = 1; try{ const now = srvNow(); tot = onlineTurnMs(d) / 1000; s = now < (d.pauseUntil || 0) ? tot : Math.max(0, ((d.turnDeadline || 0) - now) / 1000); }catch(e){ s = 0; }
         const sec = Math.ceil(s); el.querySelector('b').textContent = sec; el.classList.toggle('low', s <= Math.min(5, tot * 0.25)); el.querySelector('i').style.width = (Math.max(0, Math.min(1, s / tot)) * 83.3) + '%';
         if(el._last !== sec && sec <= 3 && sec > 0 && d.order && d.order[d.turnIndex] === Online.myId){ try{ WG.sfx('count'); }catch(e){} } el._last = sec;
@@ -28322,7 +28394,7 @@ document.addEventListener('pointerdown', e => {
 (function(){
     if(!window.WG || typeof Online === 'undefined') return;
     const $ = id => document.getElementById(id);
-    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf,.wgly-res,.wgly-mine,.wgmf-role,.wgbg-msg,.wgcm-word,.wgcm-ans,.wgcm-wait';
+    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wgc-card,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf,.wgly-res,.wgly-mine,.wgmf-role,.wgbg-msg,.wgcm-word,.wgcm-ans,.wgcm-wait';
     function badge(p){
         let src = p.rankBadge || ''; if(!src){ try{ src = getRankImageSrc(p.rankLevel || 1) || ''; }catch(e){} }
         const i = document.createElement('i'); i.className = 'wgrk'; i.title = (p.rankLevel || 1) + '계급';
