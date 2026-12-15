@@ -10920,7 +10920,13 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     function onlineTurnLimit(roundTurn){ return Math.max(10, 30 - Math.floor(((roundTurn || 1) - 1) / 5) * 5); }
     // 속도: 라운드 6턴째부터 턴마다 8%씩 빨라져 최대 2배 (싱글과 동일)
     function onlineSpeed(roundTurn){ const over = (roundTurn || 1) - 5; return over > 0 ? Math.min(2, 1 + over * 0.08) : 1; }
-    function onlineTurnMs(room){ return (room.turnLimit || 30) / (room.spd || 1) * 1000; }
+    // [v292] 한 라운드 60초 · 한 사람 시간은 10초에서 3초까지 줄어듦 · 60초가 지나면 한 차례 1초씩 계속 (실패한 사람이 라운드 패배)
+    const ONLINE_ROUND_MS = 60000, ONLINE_TURN_MAX = 10000, ONLINE_TURN_MIN = 3000, ONLINE_OT_MS = 1000;
+    function onlineRoundLeft(room, t){ return room.rEnd ? Math.min(ONLINE_ROUND_MS, room.rEnd - (t != null ? t : (room.pauseUntil || 0))) : ONLINE_ROUND_MS; }
+    function onlineTurnDur(room){ const rl = onlineRoundLeft(room); if(rl <= 0) return ONLINE_OT_MS;
+        const t = ONLINE_TURN_MAX - (ONLINE_TURN_MAX - ONLINE_TURN_MIN) * (1 - rl / ONLINE_ROUND_MS); return Math.round(Math.min(t, rl + ONLINE_OT_MS)); }
+    function onlineTurnMs(room){ return room.turnMs || (room.turnLimit || 30) / (room.spd || 1) * 1000; }
+
 
     // "사전 데이터" 같은 자리 표시용 문구는 뜻으로 치지 않는다
     function realMeaning(w){
@@ -11180,13 +11186,13 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const upd = {
                 status: 'playing',
                 seats: (d.order || []).slice(),
-                round: 1, roundTurn: 1, turnLimit: lim, spd: 1,
+                round: 1, roundTurn: 1, turnLimit: lim, spd: 1, rEnd: now + ONLINE_INTRO_MS + ONLINE_ROUND_MS, turnMs: onlineTurnDur({}),
                 lastChar: onlinePickStart(d.mode),
                 turnIndex: 0,
                 missions: rollOnlineMissions(),
                 recent: null, used: null, log: null,
                 pauseUntil: now + ONLINE_INTRO_MS,
-                turnDeadline: now + ONLINE_INTRO_MS + lim * 1000,
+                turnDeadline: now + ONLINE_INTRO_MS + onlineTurnDur({}),
                 _intro: { round: 1, at: now },
                 _lastJudge: null, _lastFail: null,
                 startedAt: now, endedAt: null
@@ -11241,20 +11247,20 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         validate(v, d, itemCode){
             const mode = d.mode || 'shiri';
             const tar = d.lastChar || '';
-            if(!v) return '⛔ 단어를 입력하세요';
-            if(String(mode).startsWith('kung') && v.length !== 3) return '⛔ 3글자만';
-            if(onlineChoMode(mode)){ if(Cho.get(v).charAt(0) !== tar) return `⛔ 초성 '${tar}' 시작`; }
-            else if(!Dueum.check(tar, v.charAt(0))) return `⛔ '${tar}' 시작`;
-            if((d.recent || []).includes(v)) return '⛔ 최근 5단어 안에 있어요';
-            if((d.used || []).includes(v)) return '⛔ 이번 대전에서 이미 나온 단어예요';
-            if(Profanity.has(v)) return '⛔ 사용할 수 없는 단어예요';
+            if(!v) return '단어를 입력하세요';
+            if(String(mode).startsWith('kung') && v.length !== 3) return '3글자만';
+            if(onlineChoMode(mode)){ if(Cho.get(v).charAt(0) !== tar) return `초성 '${tar}' 시작`; }
+            else if(!Dueum.check(tar, v.charAt(0))) return `'${tar}' 시작`;
+            if((d.recent || []).includes(v)) return '최근 5단어 안에 있어요';
+            if((d.used || []).includes(v)) return '이번 대전에서 이미 나온 단어예요';
+            if(Profanity.has(v)) return '사용할 수 없는 단어예요';
             const m = Data.d[v];
             if(m === undefined) return '사전에 없는 단어입니다🥲';
             /* "모든 단어 사용" 방이면 방언·동사·만화 등 전부 인정 (체크가 하나로 합쳐짐) */
             if(!isEoMode(mode)){
                 if(NO_REAL_MEANING_TAGS.has(m)) return '아직 뜻이 안 채워진 단어예요 (🙌 모든 단어 사용을 켜면 쓸 수 있어요)🥲';
                 if(EoinjeongOnlyWords.has(v)) return '어인정 전용 단어예요 (🙌 모든 단어 사용을 켜면 쓸 수 있어요)🥲';
-                if(d.noOnepan && !onlineChoMode(mode) && itemCode !== 'mid' && itemCode !== 'rnd' && !onlineHasFollowUp(v.charAt(v.length - 1))) return '⛔ 한방단어는 금지되어 있어요';
+                if(d.noOnepan && !onlineChoMode(mode) && itemCode !== 'mid' && itemCode !== 'rnd' && !onlineHasFollowUp(v.charAt(v.length - 1))) return '한방단어는 금지되어 있어요';
             }
             return '';
         },
@@ -11314,8 +11320,8 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const d = this.lastData; v = (v || '').trim().replace(/\s+/g, '');
             if(!d || d.status !== 'playing' || !this.roomRef || !v) return false;
             const cur = (d.order || [])[d.turnIndex]; if(cur === this.myId) return false;
-            if((d.recent || []).includes(v) || (d.used || []).includes(v)){ OnlineUI.err('⛔ 이미 나온 단어예요'); return false; }
-            const bad = this.validate(v, d, ''); if(bad){ OnlineUI.err('💡 힌트로 못 보내요 · ' + bad); return false; }
+            if((d.recent || []).includes(v) || (d.used || []).includes(v)){ OnlineUI.err('이미 나온 단어예요'); return false; }
+            const bad = this.validate(v, d, ''); if(bad){ OnlineUI.err('힌트로 못 보내요 · ' + bad); return false; }
             const myId = this.myId, tk = onlineTurnKey(d);
             try{
                 const r = await this.roomRef.transaction(room => {
@@ -11326,7 +11332,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 if(!r || !r.committed){ OnlineUI.err('차례가 넘어가서 힌트를 못 보냈어요'); return false; }
             }catch(e){ OnlineUI.err('힌트 보내기 실패: ' + (e && e.message)); return false; }
             const cp = (d.players || {})[cur];
-            OnlineUI.toast(`💡 ${cp ? cp.name : '상대'}님에게 힌트를 보냈어요 (쓰면 내가 +20점)`);
+            OnlineUI.toast(`${cp ? cp.name : '상대'}님에게 힌트를 보냈어요 (쓰면 내가 +20점)`);
             return true;
         },
         // [패스] 내 차례가 오기 전에 켜 두기 (한 번 더 누르면 끄기) · 내 차례가 오면 자동으로 다음 사람에게
@@ -11415,8 +11421,8 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                     if(ord[room.turnIndex] !== myId){ reason = '차례가 넘어갔어요.'; return; }
                     const now = srvNow();
                     if(now < (room.pauseUntil || 0)){ reason = '잠시 후에 시작해요!'; return; }
-                    if(now >= (room.turnDeadline || 0)){ reason = '⏰ 시간이 다 됐어요!'; return; }
-                    if((room.recent || []).includes(v) || (room.used || []).includes(v)){ reason = '⛔ 이미 나온 단어예요'; return; }
+                    if(now >= (room.turnDeadline || 0)){ reason = '시간이 다 됐어요!'; return; }
+                    if((room.recent || []).includes(v) || (room.used || []).includes(v)){ reason = '이미 나온 단어예요'; return; }
 
                     // [판정] 남은 시간 비율로 PERFECT / GREAT / GOOD (싱글과 동일)
                     const ratio = Math.max(0, (room.turnDeadline - now) / onlineTurnMs(room));
@@ -11482,11 +11488,11 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                     if(usedItem) room._judgeItem = now;   // 이번 단어엔 아이템을 이미 썼음
                     onlineGrantItem(room);   // 다음 차례 사람에게 아이템 하나
                     room.roundTurn = (room.roundTurn || 1) + 1;
-                    room.turnLimit = onlineTurnLimit(room.roundTurn);
-                    room.spd = onlineSpeed(room.roundTurn);
+                    room.spd = onlineRoundLeft(room, now) <= 30000 ? 1.5 : 1;   // 라운드 시계는 연출 중에도 계속 흐름   // 남은 30초부터 빨라짐 (음악은 화면에서 점점)
                     // 다음 사람은 정답 연출(글자가 하나씩 튀어나오는 시간)이 끝난 뒤부터 시간이 흐름
                     const animMs = v.length * 300 + 900 + (onlineItemMode(room) ? 1000 : 0);   // [아이템전] 연출 중 아이템을 고를 시간 1초 더 (싱글과 같음)
                     room.pauseUntil = now + animMs;
+                    room.turnMs = onlineTurnDur(room);
                     room.turnDeadline = room.pauseUntil + onlineTurnMs(room);
                     room._lastJudge = { by: myId, word: v, gained, bonus, mult: (pl && pl.mult) || 1, judgeTxt, judgeCol, at: now, hint: hintBy, rules: _rules.length ? _rules : null, extra: _extra || null };
                     // [한방단어] 다음 사람이 이을 단어가 없으면 바로 탈락 (싱글과 같음 · 1.2초 뒤 시간 초과 처리)
@@ -11553,6 +11559,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 room.lastChar = nextStart;
                 room.missions = nextMissions;
                 room.pauseUntil = n + ONLINE_FAIL_MS + ONLINE_INTRO_MS;
+                room.rEnd = room.pauseUntil + ONLINE_ROUND_MS; room.turnMs = onlineTurnDur(room);
                 room.turnDeadline = room.pauseUntil + onlineTurnMs(room);
                 room._intro = { round: room.round, at: n + ONLINE_FAIL_MS };
                 room.hints = null; room.passArm = null;   // 새 라운드: 힌트·패스 비움 (패스는 자동으로 풀림)
@@ -11624,7 +11631,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                         room.turnIndex = ((room.turnIndex % nord.length) + nord.length) % nord.length;
                         if(wasCur){
                             const n = srvNow();
-                            room.pauseUntil = n + 800;
+                            room.pauseUntil = n + 800; room.turnMs = onlineTurnDur(room);
                             room.turnDeadline = room.pauseUntil + onlineTurnMs(room);
                         }
                         if(nord.length < 2){ room.status = 'ended'; room.endedAt = srvNow(); }
@@ -11757,7 +11764,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         renderHome(){
             this.W.role = null;
             this.wzShow('🌐 실시간 대전', `<h3>어떻게 할까요?</h3>
-                <button type="button" class="wz-big" onclick="OnlineUI.wStart('host')"><span class="ic">🆕</span><span>방 만들기<small>내가 방장이 되어 친구를 불러요</small></span></button>
+                <button type="button" class="wz-big" onclick="OnlineUI.wStart('host')"><span class="ic"></span><span>방 만들기<small>내가 방장이 되어 친구를 불러요</small></span></button>
                 <button type="button" class="wz-big b2" onclick="OnlineUI.wStart('join')"><span class="ic">🔑</span><span>참가하기<small>친구가 만든 방 번호로 들어가요</small></span></button>
                 <button type="button" class="wz-big" style="background:linear-gradient(160deg,#b0842a,#6e4a14);" onclick="OnlineUI.renderRanking()"><span class="ic">🏆</span><span>랭킹<small>계급순 · 승/패 기록 보기</small></span></button>`);
         },
@@ -11768,7 +11775,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         // [방 만들기 ①] 모드 3칸
         wMode(){
             const tiles = this.ONM.map((m, k) => `<button type="button" class="wz-tile ${this.W.mode === m.v ? 'sel' : ''}" onclick="OnlineUI.wDesc(${k})"><span>${m.ico}</span><b>${m.nm}</b></button>`).join('');
-            this.wzShow('🆕 방 만들기', `<h3>무슨 모드로 할까요?</h3><div class="wz-grid">${tiles}</div><div id="on-wz-desc"></div>`,
+            this.wzShow('방 만들기', `<h3>무슨 모드로 할까요?</h3><div class="wz-grid">${tiles}</div><div id="on-wz-desc"></div>`,
                 `<button type="button" class="wz-back" onclick="OnlineUI.renderHome()">↩ 뒤로</button>`);
         },
         wDesc(k){
@@ -11781,7 +11788,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         wName(){
             const host = this.W.role === 'host';
             const val = this.esc(this.W.name || this.lastName());
-            this.wzShow(host ? '🆕 방 만들기' : '🔑 참가하기', `<h3>플레이어 이름</h3>
+            this.wzShow(host ? '방 만들기' : '🔑 참가하기', `<h3>플레이어 이름</h3>
                 <input type="text" id="on-name" class="wz-inp" placeholder="이름 입력" value="${val}" maxlength="12" autocomplete="off" oninput="OnlineUI.onNameType(this.value)" onkeypress="if(event.key==='Enter') OnlineUI.wNameOk()">
                 <div class="wz-rk-row"><span>내 계급</span><span id="on-rk" class="wz-rk-chip">${Wizard.rankChip(this.W.name || this.lastName())}</span></div>
                 ${this.rosterNames().length ? `<div class="on-picks">${this.rosterNames().map(n => `<button type="button" class="on-pick ${n === (this.W.name || this.lastName()) ? 'sel' : ''}" data-n="${this.esc(n)}" onclick="OnlineUI.pickName(this.dataset.n)">${this.esc(n)}</button>`).join('')}</div>` : ''}
@@ -11808,13 +11815,13 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         // [방 만들기 ③] 라운드
         wRounds(){
             const rd = [3,4,5,6].map(r => `<button type="button" class="${this.W.rounds === r ? 'sel' : ''}" onclick="OnlineUI.wPickRounds(${r})">${r}<small>라운드</small></button>`).join('');
-            this.wzShow('🆕 방 만들기', `<h3>몇 라운드로 할까요?</h3><div class="wz-rd">${rd}</div>`,
+            this.wzShow('방 만들기', `<h3>몇 라운드로 할까요?</h3><div class="wz-rd">${rd}</div>`,
                 `<button type="button" class="wz-back" onclick="OnlineUI.wName()">↩ 뒤로</button>`);
         },
         wPickRounds(r){ this.W.rounds = r; this.wEo(); },
         // [방 만들기 ④] 어인정
         wEo(){
-            this.wzShow('🆕 방 만들기', `<h3>어인정 할까요?</h3>
+            this.wzShow('방 만들기', `<h3>어인정 할까요?</h3>
                 <button type="button" class="wz-big" onclick="OnlineUI.wPickEo(false)"><span class="ic">📘</span><span>일반 단어<small>사전에 실려 있는 일반 단어로 대전해요</small></span></button>
                 <button type="button" class="wz-big b2" onclick="OnlineUI.wPickEo(true)"><span class="ic">🙌</span><span>어인정 (모든 단어 사용)<small>사용할 수 있는 단어가 많아집니다! 만화·TV·영화·가요·방언·북한말·동사·형용사 단어까지 인정돼요</small></span></button>
                 <label style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px; font-size:0.85rem; color:#b8c4ee;"><input type="checkbox" id="on-noonepan" ${this.W.noOne ? 'checked' : ''}> 한방단어 금지</label>`,
@@ -11827,10 +11834,10 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         // [방 만들기 ⑤ / 참가하기 ②] 방번호 숫자 4개
         wCode(){
             const host = this.W.role === 'host';
-            this.wzShow(host ? '🆕 방 만들기' : '🔑 참가하기', `<h3>${host ? '방번호 숫자 4개를 입력하세요' : '방 번호 숫자 4개를 입력하세요'}</h3>
+            this.wzShow(host ? '방 만들기' : '🔑 참가하기', `<h3>${host ? '방번호 숫자 4개를 입력하세요' : '방 번호 숫자 4개를 입력하세요'}</h3>
                 <input type="tel" id="on-code" class="wz-inp code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" oninput="OnlineUI.wCodeInput(this)" onkeypress="if(event.key==='Enter' && OnlineUI.W.role==='host') OnlineUI.wDoCreate()">
                 <div class="wz-sub">${host ? '친구에게 이 번호를 알려주세요' : '4자리를 다 입력하면 바로 들어가요'}</div>`,
-                `<button type="button" class="wz-back" onclick="${host ? 'OnlineUI.wEo()' : 'OnlineUI.wName()'}">↩ 뒤로</button>${host ? `<button type="button" class="wz-next" onclick="OnlineUI.wDoCreate()">🆕 방 만들기</button>` : ''}`);
+                `<button type="button" class="wz-back" onclick="${host ? 'OnlineUI.wEo()' : 'OnlineUI.wName()'}">↩ 뒤로</button>${host ? `<button type="button" class="wz-next" onclick="OnlineUI.wDoCreate()">방 만들기</button>` : ''}`);
             setTimeout(() => { const e = document.getElementById('on-code'); if(e) e.focus(); }, 80);
         },
         wCodeInput(inp){
@@ -12036,7 +12043,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                         <div id="on-anim" class="anim-chars-box" style="display:none;"></div>
                     </div>
                     <div id="on-fail" class="fail-stage-box" style="display:none;">
-                        <div class="fail-label">⏰ 시간 초과!</div>
+                        <div class="fail-label">시간 초과!</div>
                         <div id="on-fail-word" class="fail-word"></div>
                         <div id="on-fail-meaning" class="fail-meaning"></div>
                         <div id="on-fail-score" class="fail-score"></div>
@@ -12086,14 +12093,13 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const spd = document.getElementById('on-spd');
             if(spd){
                 const parts = [];
-                if((data.turnLimit || 30) < 30) parts.push('⏱ ' + data.turnLimit + '초');
-                if((data.spd || 1) > 1) parts.push('⚡ x' + (data.spd).toFixed(2));
+                if((data.spd || 1) > 1) parts.push('스피드 업');
                 spd.style.display = parts.length ? 'block' : 'none';
                 spd.textContent = parts.join('  ');
             }
             if(prev && prev.status === 'playing' && (data.round === prev.round) &&
-               (((data.spd || 1) > (prev.spd || 1)) || ((data.turnLimit || 30) < (prev.turnLimit || 30)))){
-                try{ Game.speedBanner(data.turnLimit || 30, data.spd || 1); }catch(e){}
+               ((data.spd || 1) > (prev.spd || 1))){
+                try{ Game.speedBanner(Math.round(onlineTurnMs(data) / 1000), data.spd || 1); }catch(e){}
             }
 
             this.renderMissions(data.missions || []);
@@ -12106,11 +12112,11 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 const IT = data._lastItem, PIT = prev._lastItem;
                 if(IT && (!PIT || PIT.at !== IT.at)) this.showItem(IT, data);
                 const HJ = data._lastJudge, PHJ = prev._lastJudge;
-                if(HJ && HJ.hint && (!PHJ || PHJ.at !== HJ.at)){ const g = (data.players || {})[HJ.hint], u = (data.players || {})[HJ.by]; this.toast(`💡 ${u ? u.name : ''}님이 ${g ? g.name : ''}님 힌트를 썼어요! ${g ? g.name : ''} +20점`); }
+                if(HJ && HJ.hint && (!PHJ || PHJ.at !== HJ.at)){ const g = (data.players || {})[HJ.hint], u = (data.players || {})[HJ.by]; this.toast(`${u ? u.name : ''}님이 ${g ? g.name : ''}님 힌트를 썼어요! ${g ? g.name : ''} +20점`); }
                 const J = data._lastJudge, PJ = prev._lastJudge;
                 if(J && (!PJ || PJ.at !== J.at)) this.showJudge(J, data);
                 const F = data._lastFail, PF = prev._lastFail;
-                if(F && (!PF || PF.at !== F.at)) { this.showFail(F, data); const lb = document.querySelector('#on-fail .fail-label'); if(lb) lb.textContent = F.oneShot ? '💥 한방단어! 탈락' : '⏰ 시간 초과!'; }
+                if(F && (!PF || PF.at !== F.at)) { this.showFail(F, data); const lb = document.querySelector('#on-fail .fail-label'); if(lb) lb.textContent = F.oneShot ? '💥 한방단어! 탈락' : '시간 초과!'; }
                 const I = data._intro, PI = prev._intro;
                 if(I && (!PI || PI.at !== I.at || PI.round !== I.round)) this.showIntro(I);
                 // 계급이 오른 사람 알림
@@ -12438,10 +12444,10 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const mine = (data.order || [])[data.turnIndex] === Online.myId;
             if(mine){
                 const list = Object.keys(H).filter(k => H[k] && H[k].tk === tk && k !== Online.myId);
-                box.innerHTML = list.map(k => `<button type="button" class="on-hint-chip" onpointerdown="event.preventDefault(); OnlineUI.useHint('${k}')" onmousedown="event.preventDefault()">💡 <b>${this.esc(H[k].w)}</b><small>${this.esc((P[k] || {}).name || '')}님 힌트 · 누르면 제출</small></button>`).join('');
+                box.innerHTML = list.map(k => `<button type="button" class="on-hint-chip" onpointerdown="event.preventDefault(); OnlineUI.useHint('${k}')" onmousedown="event.preventDefault()"><b>${this.esc(H[k].w)}</b><small>${this.esc((P[k] || {}).name || '')}님 힌트 · 누르면 제출</small></button>`).join('');
             } else {
                 const h = H[Online.myId];
-                box.innerHTML = (h && h.tk === tk) ? `<div class="on-hint-sent">💡 보낸 힌트: <b>${this.esc(h.w)}</b> · 쓰면 내가 +20점</div>` : `<div class="on-hint-tip">💡 내 차례가 아닐 때 맞는 단어를 치면 힌트로 보내져요</div>`;
+                box.innerHTML = (h && h.tk === tk) ? `<div class="on-hint-sent">보낸 힌트: <b>${this.esc(h.w)}</b> · 쓰면 내가 +20점</div>` : `<div class="on-hint-tip">내 차례가 아닐 때 맞는 단어를 치면 힌트로 보내져요</div>`;
             }
         },
         async useHint(from){
@@ -20369,6 +20375,10 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #wgav-shop .wgc-tile.nv .ic{min-height:44px;flex:0 0 52px}
 #wgav-shop .wgc-tile.nv b{display:flex;align-items:center;justify-content:center;flex:1;font-size:16px;padding:0 6px;background:linear-gradient(#2c7be8,#1c5cc4)}
 #wgav-shop .wgc-tile.nv.sel b{background:#ffb020;color:#3a1d00}
+
+/* [v292] 라운드 60초 표시 */
+#online-ov.wc8 .wc-tm em{position:absolute;right:13%;top:50%;transform:translateY(-50%);font:400 11px/1 'Black Han Sans','Do Hyeon',sans-serif;color:#ffe680;text-shadow:0 0 2px #000,0 1px 0 #000;letter-spacing:.5px;pointer-events:none}
+#online-ov.wc8 .wc-tm em.low{color:#ff8a96;animation:wcBeat .5s ease-in-out infinite}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27013,7 +27023,12 @@ window.OX_Q = [
     window.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 80));
     if(window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 120));
     WG.wcTick = function(){
-        const d = Online.lastData, el = $('wc-tm'); if(!el || !d || d.status !== 'playing'){ if(!el) clearInterval(WG._wcT); return; }
+        const d = Online.lastData, el = $('wc-tm'); if(!el || !d || d.status !== 'playing'){ try{ if(Sound.b && Sound.b.playbackRate !== 1) Sound.b.playbackRate = 1; }catch(e){} if(!el) clearInterval(WG._wcT); return; }
+        /* [v292] 라운드 60초: 남은 시간 표시 · 남은 30초부터 음악이 점점 빨라져 끝엔 1.5배 */
+        if(d.rEnd){ const now0 = srvNow(), rl = Math.max(0, Math.min(60000, d.rEnd - now0));
+            let em = el.querySelector('em'); if(!em){ em = document.createElement('em'); el.appendChild(em); }
+            const rs = Math.ceil(rl / 1000); em.textContent = rl > 0 ? 'ROUND ' + rs : 'OVERTIME'; em.classList.toggle('low', rl <= 10000);
+            const rate = rl >= 30000 ? 1 : 1 + 0.5 * (1 - rl / 30000); try{ if(Sound.b && Math.abs(Sound.b.playbackRate - rate) > 0.01){ Sound.b.preservesPitch = false; Sound.b.playbackRate = rate; } }catch(e){} }
         let s, tot = 1; try{ const now = srvNow(); tot = onlineTurnMs(d) / 1000; s = now < (d.pauseUntil || 0) ? tot : Math.max(0, ((d.turnDeadline || 0) - now) / 1000); }catch(e){ s = 0; }
         const sec = Math.ceil(s); el.querySelector('b').textContent = sec; el.classList.toggle('low', s <= Math.min(5, tot * 0.25)); el.querySelector('i').style.width = (Math.max(0, Math.min(1, s / tot)) * 83.3) + '%';
         if(el._last !== sec && sec <= 3 && sec > 0 && d.order && d.order[d.turnIndex] === Online.myId){ try{ WG.sfx('count'); }catch(e){} } el._last = sec;
