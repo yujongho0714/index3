@@ -20438,6 +20438,13 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #wgg-seats .seat{position:relative}
 .wgo-car{position:relative}
 .wg-gc-b{white-space:nowrap;padding-left:8px!important;padding-right:8px!important}
+/* [v299] 벌칙 스프라이트 */
+.wg-pen{position:fixed;z-index:2147483000;pointer-events:none;background-repeat:no-repeat;background-size:700% 100%;image-rendering:pixelated}
+.wg-pen.add{mix-blend-mode:screen}
+
+.pen-ash :is(.wgd-av img,.cl2-av img,img.wg-av,.wgg-av){opacity:0!important}
+.pen-soot :is(.wgd-av img,.cl2-av img,img.wg-av,.wgg-av){filter:brightness(.3) saturate(.3)!important}
+.pen-wet :is(.wgd-av img,.cl2-av img,img.wg-av,.wgg-av){filter:brightness(.45) sepia(1) hue-rotate(170deg) saturate(2.2)!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27306,6 +27313,77 @@ window.OX_Q = [
     let at = 0;
     document.addEventListener('input', e => { const t = e.target; if(!t || t.tagName !== 'INPUT' || !t.closest || !t.closest('#online-ov')) return;
         const n = performance.now(); if(n - at < 45) return; at = n; try{ WG.sfx('key'); }catch(er){} }, true);
+})();
+/* ===== [v299] 벌칙 연출: 차례에 못 치거나 오답을 여러 번 내면 — 번개 맞고 재 / 폭탄 맞고 숯검댕이 / 물벼락 (제미나이 도트 스프라이트, 눈 깜빡깜빡) ===== */
+(function(){
+    const P = 'assets/arcade/pen/', N = 7;
+    ['pen_lightning', 'pen_ash', 'pen_bomb', 'pen_soot', 'pen_water', 'pen_drip'].forEach(k => setTimeout(() => { const i = new Image(); i.src = P + k + '.webp'; }, 2500));
+    const ST = WG._penSt = {};   /* pid → 'ash' | 'soot' | 'wet' : 화면을 다시 그려도 상태 유지 */
+    const figOf = pid => document.querySelector(`#online-ov [data-pid="${CSS.escape(pid)}"]`);
+    const avOf = fig => fig && (fig.querySelector('.wgd-av img, .cl2-av img, img.wg-av, .wgg-av, img') || fig);
+    const mark = pid => { const f = figOf(pid); if(!f) return; ['ash', 'soot', 'wet'].forEach(k => f.classList.toggle('pen-' + k, ST[pid] === k)); };
+    WG.penMarkAll = () => Object.keys(ST).forEach(mark);
+    /* 위치는 매 칸마다 그 사람 캐릭터 자리로 다시 계산 (화면이 밀려도 따라감) */
+    function strip(file, pid, place, o){
+        return new Promise(done => {
+            const d = document.createElement('div'); d.className = 'wg-pen' + (o.add ? ' add' : ''); d.style.backgroundImage = `url(${P + file}.webp)`;
+            document.body.appendChild(d);
+            let f = 0; const t0 = performance.now();
+            const step = () => {
+                const fig = figOf(pid), av = avOf(fig), r = av && av.getBoundingClientRect();
+                if(!r || !r.width){ d.remove(); return done(); }
+                const loop = o.loopMs && performance.now() - t0 < o.loopMs;
+                if(f >= N){ if(loop) f = 0; else { d.remove(); return done(); } }
+                const b = place(r); d.style.cssText += `;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background-position:${f * 100 / (N - 1)}% 0`;
+                if(o.onFrame) try{ o.onFrame(f); }catch(e){}
+                mark(pid); f++; setTimeout(step, 1000 / (o.fps || 12));
+            };
+            step();
+        });
+    }
+    const box = (r, k, yFn) => { const w = r.width * k, h = w * 2; return { x: r.left + r.width / 2 - w / 2, y: yFn(r, h), w, h }; };
+    const eyeY = r => r.top + r.height * 0.42;
+    WG.penFx = async function(pid, kind){
+        if(!pid || !figOf(pid) || ST[pid]) return;
+        kind = kind || ['zap', 'bomb', 'water'][Math.floor(Math.random() * 3)];
+        try{ WG.sfx(kind === 'water' ? 'swoosh' : kind === 'bomb' ? 'boom' : 'hit'); }catch(e){}
+        let after = null;
+        if(kind === 'zap'){
+            await strip('pen_lightning', pid, r => box(r, 1.15, (r, h) => r.bottom - h), { add: 1, fps: 10, onFrame: f => { if(f === 3 && !after){ ST[pid] = 'ash';
+                after = strip('pen_ash', pid, r => box(r, 1.05, (r, h) => r.bottom - h + r.width * 0.06), { fps: 8, loopMs: 2600 }); } } });
+        } else if(kind === 'bomb'){
+            await strip('pen_bomb', pid, r => box(r, 1.3, (r, h) => eyeY(r) - h * 0.55), { add: 1, fps: 11, onFrame: f => { if(f === 4 && !after){ ST[pid] = 'soot';
+                after = strip('pen_soot', pid, r => box(r, 0.8, (r, h) => eyeY(r) - h * 0.5), { fps: 8, loopMs: 2600 }); } } });
+        } else {
+            await strip('pen_water', pid, r => box(r, 1.15, (r, h) => r.bottom - h), { fps: 11, onFrame: f => { if(f === 3 && !after){ ST[pid] = 'wet';
+                after = strip('pen_drip', pid, r => box(r, 0.72, (r, h) => eyeY(r) - h * 0.55), { fps: 8, loopMs: 2600 }); } } });
+        }
+        if(after) await after;
+        delete ST[pid]; mark(pid);
+        const av = avOf(figOf(pid)); if(av && av.animate) av.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 320 });
+    };
+    /* 오답 3번마다 -30점 + 벌칙 (내 차례일 때만) */
+    let wrongN = 0, wrongTurn = '';
+    const _ds = OnlineUI.doSubmit.bind(OnlineUI);
+    OnlineUI.doSubmit = async function(){
+        const d = Online.lastData, mine = d && d.status === 'playing' && (d.order || [])[d.turnIndex] === Online.myId, inp = document.getElementById('on-word-inp'), had = inp && inp.value.trim();
+        const tk = d ? (d.round || 0) + ':' + (d.roundTurn || 0) : ''; if(tk !== wrongTurn){ wrongTurn = tk; wrongN = 0; }
+        const r = await _ds.apply(this, arguments);
+        const i2 = document.getElementById('on-word-inp');
+        if(mine && had && i2 && i2.value.trim()){   /* 입력칸이 안 비었으면 = 틀림 */
+            wrongN++;
+            if(wrongN % 3 === 0 && Online.roomRef){ try{ Online.roomRef.child('players/' + Online.myId + '/score').transaction(s => (s || 0) - 30); Online.roomRef.child('pen').set({ by: Online.myId, at: srvNow(), k: 'x' }); OnlineUI.err('오답 3번! -30점'); }catch(e){} }
+        }
+        return r;
+    };
+    /* 방 데이터를 보고 벌칙 연출 (모든 화면에서 같이) */
+    let seenFail = 0, seenPen = 0;
+    setInterval(() => { const d = Online.lastData; if(!d || d.game && d.game !== 'word'){ return; }
+        const f = d._lastFail, p = d.pen;
+        if(f && f.at && f.at !== seenFail){ const first = !seenFail; seenFail = f.at; if(!first && srvNow() - f.at < 5000) WG.penFx(f.by, ['zap', 'bomb', 'water'][f.at % 3]); }
+        if(p && p.at && p.at !== seenPen){ const first = !seenPen; seenPen = p.at; if(!first && srvNow() - p.at < 5000) WG.penFx(p.by, ['zap', 'bomb', 'water'][p.at % 3]); }
+        if(!seenFail) seenFail = -1; if(!seenPen) seenPen = -1;
+    }, 300);
 })();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
