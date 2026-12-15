@@ -20379,6 +20379,30 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 /* [v292] 라운드 60초 표시 */
 #online-ov.wc8 .wc-tm em{position:absolute;right:13%;top:50%;transform:translateY(-50%);font:400 11px/1 'Black Han Sans','Do Hyeon',sans-serif;color:#ffe680;text-shadow:0 0 2px #000,0 1px 0 #000;letter-spacing:.5px;pointer-events:none}
 #online-ov.wc8 .wc-tm em.low{color:#ff8a96;animation:wcBeat .5s ease-in-out infinite}
+/* [v293] 게임 중 채팅 */
+.wg-gc-b{position:relative}
+.wg-gc-b.new::after{content:attr(data-n);position:absolute;right:-5px;top:-6px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#ff4d6a;border:2px solid #152454;color:#fff;font:400 10px/12px 'Black Han Sans','Do Hyeon',sans-serif;text-align:center}
+.wg-gc{position:fixed;left:8px;right:8px;bottom:8px;z-index:9000;display:none;flex-direction:column;max-width:520px;margin:0 auto;background:linear-gradient(#1d3170,#152454);border:3px solid #ffd23f;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.12);overflow:hidden}
+.wg-gc.on{display:flex;animation:wgGcIn .18s ease-out}
+@keyframes wgGcIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.wg-gc-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,0,0,.25)}
+.wg-gc-hd b{font:400 16px 'Black Han Sans','Do Hyeon',sans-serif;color:#ffd23f;text-shadow:0 2px 0 #000}
+.wg-gc-x{border:2px solid #0b1430;border-radius:8px;background:#3a4f8f;color:#fff;font:400 13px 'Do Hyeon',sans-serif;padding:2px 10px}
+.wg-gc-log{height:132px;overflow-y:auto;padding:6px 10px;font:14px/1.45 'Do Hyeon',sans-serif;color:#eef2ff}
+.wg-gc-log .sys{color:#9fb0dd}
+.wg-gc-log b{margin-right:4px}
+.wg-gc-log b.c0{color:#7fffb0}.wg-gc-log b.c1{color:#7fd4ff}.wg-gc-log b.c2{color:#ffb36b}.wg-gc-log b.c3{color:#ff9ad5}.wg-gc-log b.c4{color:#d6b4ff}.wg-gc-log b.c5{color:#fff07a}
+.wg-gc-row{display:flex;gap:6px;padding:6px 8px 8px}
+.wg-gc-row input{flex:1;min-width:0;border:2px solid #0b1430;border-radius:10px;background:#0d1838;color:#fff;font:15px 'Do Hyeon',sans-serif;padding:8px 10px;outline:none}
+.wg-gc-row input:focus{border-color:#ffd23f}
+.wg-gc-row button{border:2px solid #0b1430;border-radius:10px;background:linear-gradient(#ffe36b,#f5b81c);color:#3a2400;font:400 15px 'Black Han Sans','Do Hyeon',sans-serif;padding:0 14px;box-shadow:0 3px 0 #9a6a00}
+.wg-gcb{position:fixed;z-index:9100;max-width:200px;padding:6px 10px;background:#fff;color:#152454;border:3px solid #152454;border-radius:12px;font:15px/1.3 'Do Hyeon',sans-serif;word-break:keep-all;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:wgGcPop .22s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.wg-gcb::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top-color:#152454}
+.wg-gcb.top{left:50%;top:70px;transform:translateX(-50%)}
+.wg-gcb.top::after{display:none}
+.wg-gcb.out{opacity:0;transition:opacity .35s}
+@keyframes wgGcPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.wg-gcb.top{animation:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27165,6 +27189,62 @@ window.OX_Q = [
     };
     /* 큰 미션 연출(MISSION CLEAR · SCORE ×2)은 끝말잇기 대전에서는 끔 — 판정 줄에 '미션 ×2'로 들어감 */
     const t = setInterval(() => { if(typeof Game === 'undefined' || !Game.missionMultFx || Game._mmWrap) return; Game._mmWrap = 1; const f = Game.missionMultFx.bind(Game); Game.missionMultFx = function(){ const ov = document.getElementById('online-ov'); if(ov && ov.classList.contains('wc8') && getComputedStyle(ov).display !== 'none') return; return f.apply(this, arguments); }; clearInterval(t); }, 500);
+})();
+/* ===== [v293] 게임 중 채팅: 머리줄 '채팅' 단추 → 아래 채팅 창 · 새 말은 그 사람 캐릭터 위 말풍선으로 3초 ===== */
+(function(){
+    const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let seen = 0, sig = '', unread = 0;
+    const msgs = d => { const ch = (d && d.chat) || {}; return Object.keys(ch).map(k => ch[k]).filter(m => m && !m.sys).sort((a, b) => (a.at || 0) - (b.at || 0)); };
+    const playing = () => { const d = Online.lastData; return !!(d && d.status === 'playing' && Online.roomRef); };
+    function drawLog(){
+        const box = $('wg-gc-log'); if(!box) return; const d = Online.lastData || {}, ord = d.order || [];
+        const arr = msgs(d).slice(-30);
+        box.innerHTML = arr.map(m => `<div><b class="c${Math.max(0, ord.indexOf(m.id)) % 6}">${esc(m.n)}</b> ${esc(m.t)}</div>`).join('') || '<div class="sys">응원 한마디 보내 보세요</div>';
+        box.scrollTop = box.scrollHeight;
+    }
+    function badge(){ document.querySelectorAll('.wg-gc-b').forEach(b => { b.classList.toggle('new', unread > 0); b.dataset.n = unread > 9 ? '9+' : unread || ''; }); }
+    WG.gcOpen = function(){
+        if(!playing()) return; let p = $('wg-gc');
+        if(!p){ p = document.createElement('div'); p.id = 'wg-gc'; p.className = 'wg-gc';
+            p.innerHTML = `<div class="wg-gc-hd"><b>채팅</b><button type="button" class="wg-gc-x" onclick="WG.gcClose()" aria-label="채팅 닫기">닫기</button></div><div class="wg-gc-log" id="wg-gc-log"></div>
+                <form class="wg-gc-row" onsubmit="event.preventDefault();WG.gcSend()"><label for="wg-gc-in" class="wg-sr">채팅 입력</label><input id="wg-gc-in" maxlength="40" placeholder="채팅 (단어 칸이 아니에요)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button type="submit">보내기</button></form>`;
+            ($('online-ov') || document.body).appendChild(p); }
+        p.classList.add('on'); unread = 0; badge(); drawLog(); setTimeout(() => { const i = $('wg-gc-in'); if(i) i.focus(); }, 60);
+    };
+    WG.gcClose = function(){ const p = $('wg-gc'); if(p) p.classList.remove('on'); };
+    WG.gcSend = async function(){
+        const i = $('wg-gc-in'); if(!i || !Online.roomRef) return; const t = i.value.trim().slice(0, 40); if(!t) return;
+        if(Date.now() - (WG._gcAt || 0) < 900) return; WG._gcAt = Date.now();
+        try{ if(Profanity.has(t.replace(/\s+/g, ''))) return OnlineUI.err('쓸 수 없는 말이 들어 있어요'); }catch(e){}
+        i.value = '';
+        try{ await Online.roomRef.child('chat').push({ n: Online.myName || WG.myName(), id: Online.myId, t, at: srvNow() }); }catch(e){ OnlineUI.err('채팅을 보내지 못했어요'); }
+    };
+    function bubble(m){
+        const fig = m.id && document.querySelector(`#online-ov .wg-fig[data-pid="${CSS.escape(m.id)}"]`);
+        const b = document.createElement('div'); b.className = 'wg-gcb' + (fig ? '' : ' top');
+        b.innerHTML = fig ? esc(m.t) : `<b>${esc(m.n)}</b> ${esc(m.t)}`;
+        document.body.appendChild(b);
+        if(fig){ const r = fig.getBoundingClientRect(); b.style.left = Math.max(6, Math.min(innerWidth - b.offsetWidth - 6, r.left + r.width / 2 - b.offsetWidth / 2)) + 'px'; b.style.top = Math.max(6, r.top + r.height * 0.12 - b.offsetHeight) + 'px'; }
+        setTimeout(() => b.classList.add('out'), 3200); setTimeout(() => b.remove(), 3600);
+    }
+    function tick(){
+        if(!playing()){ WG.gcClose(); seen = 0; sig = ''; unread = 0; return; }
+        const arr = msgs(Online.lastData), s = arr.length + ':' + (arr.length ? arr[arr.length - 1].at : 0);
+        if(s === sig) return; sig = s;
+        if(!seen){ seen = arr.length ? arr[arr.length - 1].at : srvNow(); drawLog(); return; }
+        const fresh = arr.filter(m => (m.at || 0) > seen); if(arr.length) seen = Math.max(seen, arr[arr.length - 1].at || 0);
+        const open = $('wg-gc') && $('wg-gc').classList.contains('on');
+        fresh.slice(-3).forEach(bubble);
+        if(open) drawLog(); else { unread += fresh.filter(m => m.id !== Online.myId).length; badge(); }
+    }
+    setInterval(() => { try{ tick(); }catch(e){} }, 400);
+    /* 단추 달기: 끝말잇기 머리줄(#wc-bar) · 다른 게임은 X 옆 */
+    const add = () => {
+        if(!playing()) return;
+        const bar = $('wc-bar'); if(bar && !bar.querySelector('.wg-gc-b')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wg-gc-b'; b.textContent = '채팅'; b.onclick = () => WG.gcOpen(); bar.insertBefore(b, bar.firstChild); badge(); }
+        const x = document.querySelector('#online-ov .wg-scr > .wgo-x'); if(x && !x.parentNode.querySelector(':scope > .wg-gc-b')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wg-gc-b wg-gc-g'; b.textContent = '채팅'; b.onclick = () => WG.gcOpen(); x.parentNode.appendChild(b); badge(); }
+    };
+    new MutationObserver(() => { if(add._t) return; add._t = setTimeout(() => { add._t = 0; try{ add(); }catch(e){} }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
