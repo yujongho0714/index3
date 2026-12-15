@@ -20719,6 +20719,11 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .gdet-b .gup{font-size:15px;line-height:1.15;padding-top:6px;padding-bottom:6px;height:auto;min-height:48px}
 .rz-rw + .wgrd-loot{margin:4px 10px;padding:6px;background:#10142acc;border:1px solid #ffd77055;border-radius:8px}
 .gup-note{margin:-4px 0 8px;text-align:center;font-size:11.5px;color:#c9d0e6}
+.gtabs{display:flex;gap:3px;margin:2px 0 5px;overflow-x:auto}.gtabs button{flex:1 0 auto;padding:6px 7px 5px;border:2px solid #2f3552;border-bottom-width:3px;border-radius:5px 5px 2px 2px;background:#1a1e33;color:#aeb6d0;font:700 12.5px/1 inherit;cursor:pointer}
+.gtabs button em{display:block;font-style:normal;font-size:10px;margin-top:2px;opacity:.7}.gtabs button.on{background:linear-gradient(#ffd46a,#e7a21c);border-color:#7a4b06;color:#3a2200}
+.ggr{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}.ggr button{padding:4px 8px;border:1px solid color-mix(in srgb,var(--gc) 55%,#000);border-radius:3px;background:#141622;color:var(--gc);font-size:11.5px;font-weight:700;cursor:pointer}
+.ggr button.on{background:color-mix(in srgb,var(--gc) 30%,#141622);box-shadow:inset 0 0 0 1px var(--gc);color:#fff}
+.gtabs{overflow:visible}.gtabs button{flex:1 1 0;min-width:0;padding:6px 1px 5px;font-size:11.5px;white-space:nowrap;letter-spacing:-.5px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -29221,9 +29226,13 @@ document.addEventListener('pointerdown', e => {
         WG.pop(`<h3>보스 장비</h3><div class="gslots">${eqd}</div>
             <div class="gsum"><span>공격력 +${st.atk}%</span><span>치명타 +${st.crit}%</span><span>막기 +${st.blk}%</span><span>체력 +${st.hp}</span><span>속성${st.el ? ' ' + EL[st.el] : ''} 발동 +${st.ec}% · 피해 +${st.ed}%</span><span class="sc">강화 주문서 ${WG.scrolls()}장</span></div>
             ${pick ? WG.gearInfo(pick, true) : '<p class="ghelp">장비를 누르면 자세히 보고 입거나 강화할 수 있어요. 보스 장비는 보스 레이드에서만 나와요.</p>'}
-            <div class="ginv">${g.inv.length ? g.inv.map(it => WG.gearCell(it, (g.eq[it.s] === it.id ? 'on ' : '') + (sel === it.id ? 'sel' : ''), `WG.gearOpen('${it.id}')`)).join('') : '<p class="ghelp">아직 장비가 없어요</p>'}</div>`,
+            ${(() => { const F = WG._gf || (WG._gf = { s: 'all', g: -1 }); const cnt = f => g.inv.filter(f).length;
+                return `<div class="gtabs">${[['all', '전체'], ...SLOTS].map(([k, n]) => `<button type="button" class="${F.s === k ? 'on' : ''}" onclick="WG.gearF('s','${k}','${sel || ''}')">${n}<em>${cnt(it => k === 'all' || it.s === k)}</em></button>`).join('')}</div>
+                <div class="ggr">${[[-1, '모든 등급', '#dfe4f5'], ...GRADE.map((x, i) => [i, x[0], x[1]])].map(([i, n, c]) => `<button type="button" class="${F.g === i ? 'on' : ''}" style="--gc:${c}" onclick="WG.gearF('g',${i},'${sel || ''}')">${n}</button>`).join('')}</div>`; })()}
+            <div class="ginv">${(() => { const F = WG._gf, L = g.inv.filter(it => (F.s === 'all' || it.s === F.s) && (F.g < 0 || it.g === F.g)).sort((x, y) => y.g - x.g || (y.st || 1) - (x.st || 1) || (y.up || 0) - (x.up || 0)); return L.length ? L : null; })() ? g.inv.filter(it => (WG._gf.s === 'all' || it.s === WG._gf.s) && (WG._gf.g < 0 || it.g === WG._gf.g)).sort((x, y) => y.g - x.g || (y.st || 1) - (x.st || 1) || (y.up || 0) - (x.up || 0)).map(it => WG.gearCell(it, (g.eq[it.s] === it.id ? 'on ' : '') + (sel === it.id ? 'sel' : ''), `WG.gearOpen('${it.id}')`)).join('') : `<p class="ghelp">${g.inv.length ? '이 칸에 맞는 장비가 없어요' : '아직 장비가 없어요'}</p>`}</div>`,
             `<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`);
     };
+    WG.gearF = function(k, v, sel){ WG._gf = WG._gf || { s: 'all', g: -1 }; WG._gf[k] = v; WG.gearOpen(sel || ''); };
     /* 다른 사람 장비 보기 (프로필) */
     WG.gearPeek = function(name, i){ const L = (WG._peek && WG._peek[name]) || []; const it = L[i]; if(!it) return;
         WG.pop(`<h3>${esc(name)} 님의 장비</h3>${WG.gearInfo(it, false)}`, `<button type="button" class="wg-btn wg-dark" onclick="WG.profile('${esc(name).replace(/'/g, '')}')">돌아가기</button>`); };
