@@ -20577,6 +20577,12 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #online-ov.wc8 #on-deck .wgc-num{font-size:min(88cqh,34cqw)!important}
 #online-ov.wc8 #on-deck .wgc-sc{container-type:normal!important}
 #online-ov.wc8 #on-deck .wgc-num{font-size:17cqw!important;letter-spacing:-.5px}
+/* [v309] 계급이 잘 보이게: 메달 자리에 밝은 바탕 + 크게, 이름판 LV 옆에도 */
+#online-ov.wc8 #on-deck .wgc-lv{background:radial-gradient(circle,#fff8dc 0 52%,#e8c25a 53% 60%,transparent 62%)}
+#online-ov.wc8 #on-deck .wgc-lv img{width:86%!important;height:86%!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+#online-ov.wc8 #on-deck .wgc-lvt{display:inline-flex;align-items:center;gap:2px}
+#online-ov.wc8 #on-deck .wgc-lvt img{width:1.5em;height:1.5em;image-rendering:pixelated;margin:-3px 0}
+#online-ov.wc8 #on-deck .wgc-num{display:inline-block;white-space:nowrap}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26549,7 +26555,7 @@ window.OX_Q = [
                     <div class="wgc-in" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}><div class="wgd-av">${avs}</div></div>
                     <img class="wgc-fr" src="assets/arcade/card/card_basic.webp" alt="">
                     <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span>
-                    <div class="wgc-tag"><i class="wgc-lvt">LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
+                    <div class="wgc-tag"><i class="wgc-lvt">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
                     <div class="wgd-sc wgc-sc" data-pid="${esc(pid)}"><b class="wgc-num" style="font-size:${String(from).length >= 5 ? 11.5 : String(from).length === 4 ? 14 : 17}cqw!important">${from}</b></div>
                     ${(p.mult || 1) > 2 ? `<em class="wgc-x">x${p.mult}</em>` : ''}
                 </div>
@@ -26574,7 +26580,7 @@ window.OX_Q = [
         try{ WG.sfx('coin'); }catch(e){}
         const step = () => {
             const box = document.querySelector(`.wgd-sc[data-pid="${CSS.escape(pid)}"]`), live = !!ROLL[pid], v = WG.deskNow(pid);
-            if(box){ const nb = box.querySelector('.wgc-num'); if(nb){ const t = String(Math.max(0, v)); nb.textContent = t; nb.style.setProperty('font-size', (t.length >= 5 ? 11.5 : t.length === 4 ? 14 : 17) + 'cqw', 'important'); } }
+            if(box){ const nb = box.querySelector('.wgc-num'); if(nb){ const t = String(Math.max(0, v)); nb.textContent = t; nb.style.setProperty('font-size', (t.length >= 5 ? 11.5 : t.length === 4 ? 14 : 17) + 'cqw', 'important'); try{ WG.fitNum && WG.fitNum(nb); }catch(e){} } }
             if(box){ const s = String(Math.max(0, v)).padStart(5, '0').slice(-5); box.querySelectorAll('.wgd-dg > i').forEach((e, i) => { e.style.transform = `translateY(${-s[i] * 10}%)`; }); }
             if(live) requestAnimationFrame(step);
         };
@@ -27311,6 +27317,7 @@ window.OX_Q = [
     };
     /* [v308] 데스크 이름표: 이름이 잘리면 글씨를 줄여서 다 보이게 · 계급 그림은 이름표 안에 들어가게 */
     WG.fitTags = function(){
+        document.querySelectorAll('#on-deck .wgc-num').forEach(nb => { try{ WG.fitNum(nb); }catch(e){} });
         document.querySelectorAll('#on-deck .wgd-tag, #on-deck .wgc-tag').forEach(t => {
             const sp = t.querySelector('b span'), rk = t.querySelector('.wgd-rk, .wgc-rk'), im = rk && rk.querySelector('img'); if(!sp) return;
             const th = t.clientHeight; if(!th) return;
@@ -27320,6 +27327,12 @@ window.OX_Q = [
             const avail = t.clientWidth - 8 - (rk && !t.classList.contains('wgc-tag') ? rk.offsetWidth + 3 : 0);
             for(let k = 0; k < 14 && sp.scrollWidth > avail && fs > 9; k++){ fs -= 1; sp.style.setProperty('font-size', fs + 'px', 'important'); }
         });
+    };
+    /* [v309] 카드 점수: 칸을 넘으면 글씨를 줄임 (폰 글꼴이 넓어도 칸 안에) */
+    WG.fitNum = function(nb){
+        const box = nb && nb.parentElement; if(!box || !box.clientWidth) return;
+        let fs = parseFloat(getComputedStyle(nb).fontSize) || 20; const max = box.clientWidth * 0.9, mh = box.clientHeight * 0.9;
+        for(let k = 0; k < 30 && (nb.scrollWidth > max || nb.offsetHeight > mh) && fs > 8; k++){ fs -= 1; nb.style.setProperty('font-size', fs + 'px', 'important'); }
     };
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ WG.fitTags(); }catch(e){} });
     window.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 80));
