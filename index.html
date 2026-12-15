@@ -20743,6 +20743,25 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #online-ov .wgrd-mean.pop{animation:rdMean .35s ease-out}@keyframes rdMean{from{transform:translateY(6px);opacity:.3}to{transform:none;opacity:1}}
 #online-ov .wgrd-at{align-self:center;font-size:12px;font-weight:900;padding:3px 10px;border-radius:4px;background:#0009;color:#ffd770;border:1px solid #ffd77055}
 #online-ov .wgrd-at.low{color:#fff;background:#b3121bcc;border-color:#ff8a8a;animation:rdAt .5s ease-in-out infinite alternate}@keyframes rdAt{to{transform:scale(1.06)}}
+/* [v317] 효과가 보스를 따라가게 · 내 캐릭터가 달려가 때림 · 카드에 장비 */
+#online-ov .wgrd-boss{position:relative}
+#online-ov .wgrd-boss .wgkfx{z-index:3}
+#online-ov .wgrd-heroes{position:absolute;left:1%;bottom:1%;height:46%;max-height:120px;display:flex;align-items:flex-end;gap:0;z-index:2;pointer-events:none}
+#online-ov .wgrd-heroes .h{height:72%;aspect-ratio:.78;display:flex;align-items:flex-end;justify-content:center;margin-right:-10%;filter:drop-shadow(0 6px 5px #000a)}
+#online-ov .wgrd-heroes .h.me{height:100%;z-index:2;margin-right:0}
+#online-ov .wgrd-heroes .h img,#online-ov .wgrd-heroes .h .wg-av,#online-ov .wgrd-heroes .h .wg-botimg{max-width:100%;max-height:100%;width:auto!important;height:auto!important}
+#online-ov .wgrd-heroes .h::after{content:'';position:absolute;bottom:-3px;left:15%;right:15%;height:8px;border-radius:50%;background:#0007;z-index:-1}
+#online-ov .wgrd-heroes .h{position:relative}
+#online-ov .wgrd-heroes .h.me::before{content:'나';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:900 10px/1 sans-serif;color:#3a2200;background:#ffd23f;padding:2px 5px;border-radius:3px}
+#online-ov .wgrd-heroes .h.dash{animation:rdDash .5s cubic-bezier(.4,0,.3,1)}
+#online-ov .wgrd-heroes .h.dash2{animation:rdDash2 .65s cubic-bezier(.4,0,.3,1)}
+@keyframes rdDash{0%{transform:none}30%{transform:translate(var(--dx),var(--dy)) scale(1.08)}45%{transform:translate(calc(var(--dx) - 10px),var(--dy)) rotate(-8deg)}100%{transform:none}}
+@keyframes rdDash2{0%{transform:none}25%{transform:translate(var(--dx),calc(var(--dy) - 40px)) rotate(-12deg) scale(1.15)}40%{transform:translate(var(--dx),var(--dy)) rotate(10deg) scale(1.15)}55%{transform:translate(calc(var(--dx) - 14px),var(--dy))}100%{transform:none}}
+#online-ov .wgrd-p .ge{display:flex;gap:1px;margin-top:2px;cursor:pointer;pointer-events:auto}
+#online-ov .wgrd-p .ge>span{position:relative;width:15px;height:15px;display:grid;place-items:center;border:1px solid var(--gc);border-radius:2px;background:#0b0d16}
+#online-ov .wgrd-p .ge>span.g4{box-shadow:0 0 4px #ffb020}
+#online-ov .wgrd-p .ge em{position:absolute;right:-3px;top:-5px;font:700 7px/1 sans-serif;color:#fff;font-style:normal;text-shadow:1px 1px 0 #000}
+#online-ov .wgrd-p .ge.none{font-size:9px;color:#7c86ad;cursor:default}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -28800,8 +28819,12 @@ document.addEventListener('pointerdown', e => {
     /* ---------- [v316] 포켓 나이츠 효과: 제미나이로 뽑은 12장 스프라이트(kfx/*.webp) · 나이츠 데미지 스킨 숫자 ---------- */
     const KF = 'assets/arcade/raid/kfx/';
     const KDM = {"ice":{"n":"얼음 결정","h":80,"c":[[0,54],[58,49],[111,52],[167,52],[223,55],[282,52],[338,53],[395,46],[445,53],[502,52],[558,59],[621,50]]},"shade":{"n":"그림자 칼날","h":80,"c":[[0,57],[61,54],[119,56],[179,56],[239,54],[297,57],[358,56],[418,52],[474,54],[532,55],[591,63],[658,57]]},"star":{"n":"별자리","h":81,"c":[[0,53],[57,40],[101,51],[156,51],[211,54],[269,50],[323,51],[378,49],[431,49],[484,51],[539,66],[609,62]]},"blood":{"n":"핏빛 달","h":81,"c":[[0,60],[64,56],[124,60],[188,57],[249,55],[308,59],[371,56],[431,56],[491,56],[551,58],[613,70],[687,64]]},"gold":{"n":"황금 보석","h":86,"c":[[0,57],[61,36],[101,55],[160,55],[219,59],[282,55],[341,55],[400,55],[459,54],[517,55],[576,75],[655,71]]},"shard":{"n":"얼음 파편","h":83,"c":[[0,67],[71,33],[108,63],[175,52],[231,58],[293,55],[352,55],[411,54],[469,53],[526,51],[581,75],[660,67]]},"moon":{"n":"달빛 칼날","h":82,"c":[[0,70],[74,71],[149,72],[225,75],[304,72],[380,72],[456,72],[532,71],[607,72],[683,72],[759,67],[830,71]]},"sun":{"n":"햇빛 칼날","h":83,"c":[[0,70],[74,70],[148,70],[222,75],[301,70],[375,73],[452,77],[533,71],[608,69],[681,77],[762,72],[838,58]]},"inkth":{"n":"붓 번개","h":80,"c":[[0,37],[41,35],[80,37],[121,36],[161,34],[199,36],[239,34],[277,34],[315,32],[351,35],[390,45],[439,37]]},"spring":{"n":"봄 벚꽃","h":91,"c":[[0,68],[72,66],[142,64],[210,57],[271,57],[332,58],[394,61],[459,52],[515,53],[572,59],[635,71],[710,64]]},"summer":{"n":"여름 바다","h":82,"c":[[0,72],[76,49],[129,53],[186,55],[245,58],[307,60],[371,72],[447,49],[500,57],[561,61],[626,66],[696,59]]},"autumn":{"n":"가을 단풍","h":80,"c":[[0,64],[68,58],[130,58],[192,55],[251,53],[308,56],[368,55],[427,50],[481,54],[539,56],[599,59],[662,54]]},"winter":{"n":"겨울 눈","h":81,"c":[[0,49],[53,25],[82,55],[141,51],[196,50],[250,53],[307,50],[361,47],[412,49],[465,52],[521,67],[592,53]]},"thunder":{"n":"번개","h":80,"c":[[0,40],[44,36],[84,36],[124,36],[164,38],[206,36],[246,36],[286,31],[321,37],[362,38],[404,43],[451,40]]},"poison":{"n":"독","h":85,"c":[[0,48],[52,40],[96,41],[141,41],[186,45],[235,41],[280,41],[325,41],[370,42],[416,45],[465,56],[525,50]]},"galaxy":{"n":"별빛","h":83,"c":[[0,69],[73,57],[134,60],[198,63],[265,115],[384,32],[420,60],[484,60],[548,73],[625,47],[676,73],[753,67]]}};;
-    WG.kfx = function(n, at, size, o){ o = o || {}; const host = $('wgrd-fx') || document.body; if(!at) at = $('wgrd-boss'); if(!host || !at) return;
-        const hb = host.getBoundingClientRect(), ab = at.getBoundingClientRect(), sz = Math.round(size || 220);
+    WG.kfx = function(n, at, size, o){ o = o || {}; if(!at) at = $('wgrd-boss'); if(!at) return;
+        /* 보스에게 맞는 효과는 보스 안에 붙여서 보스가 움직여도 같이 따라가요 · 크기는 보스 그림 크기에 맞춰요 (키보드가 올라와 화면이 작아져도) */
+        const onBoss = at.id === 'wgrd-boss', spr = onBoss ? (at.querySelector('.wgrd-cv, img') || at) : at;
+        const host = onBoss ? at : ($('wgrd-fx') || document.body);
+        const hb = host.getBoundingClientRect(), ab = spr.getBoundingClientRect();
+        const sz = Math.round(onBoss ? Math.max(90, Math.min(size || 220, (size || 220) * Math.max(ab.width, ab.height) / 300)) : (size || 220));
         const e = document.createElement('i'); e.className = 'wgkfx' + (o.cls ? ' ' + o.cls : '');
         e.style.cssText = `width:${sz}px;height:${sz}px;left:${ab.left - hb.left + ab.width / 2 - sz / 2 + (o.dx || 0)}px;top:${ab.top - hb.top + ab.height * (o.y != null ? o.y : 0.5) - sz / 2 + (o.dy || 0)}px;background-image:url(${KF}${n}.webp);--kd:${o.dur || 0.6}s;--ks:${-sz * 12}px`;
         host.appendChild(e); setTimeout(() => e.remove(), (o.dur || 0.6) * 1000 + 80); };
@@ -29076,7 +29099,7 @@ document.addEventListener('pointerdown', e => {
                 <div class="wgrd-hp"><i id="wgrd-hpf"></i><img src="${R}hpbar.webp" alt=""><span id="wgrd-hpt"></span></div>
                 <div class="wgrd-buff" id="wgrd-buff"></div>
                 <div class="wgrd-sk" id="wgrd-sk"></div>
-                <div class="wgrd-stage"><div class="wgrd-boss" id="wgrd-boss"><img src="${WG.raidImg(r.pk)}" alt="${esc(r.nm || '')}"></div><div class="wgrd-fx" id="wgrd-fx"></div></div>
+                <div class="wgrd-stage"><div class="wgrd-boss" id="wgrd-boss"><img src="${WG.raidImg(r.pk)}" alt="${esc(r.nm || '')}"></div><div class="wgrd-heroes" id="wgrd-heroes"></div><div class="wgrd-fx" id="wgrd-fx"></div></div>
                 <div class="wgrd-ch"><small>보스가 나에게 던진 글자</small><b id="wgrd-ch"></b><small class="one" id="wgrd-one"></small></div>
                 <div class="wgrd-team" id="wgrd-team"></div>
                 <div class="wgrd-mean" id="wgrd-mean"></div>
@@ -29102,7 +29125,11 @@ document.addEventListener('pointerdown', e => {
                 + (r.st && r.st.burn > srvNow() ? `<span class="b"><img src="${R}ic_burn.webp" alt="">화상</span>` : '');
             const dm = r.dmg || {}, cb = r.cb || {};
             $('wgrd-team').innerHTML = (d.seats || []).map(id => { const p = pl[id] || {}, c = cb[key(id)] || 0;
-                return `<div class="wgrd-p ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}"><span class="av">${WG.avHTML(p)}</span><b>${esc(p.name || '')}</b><span class="lt">${(() => { const c0 = (r.chs || {})[key(id)] || ''; let a = ''; try{ const k = Dueum.getPair(c0); if(k) a = `<i>(${esc(k)})</i>`; }catch(e){} return esc(c0) + a; })()}</span><span class="dmg">${(dm[key(id)] || 0).toLocaleString()}</span>${c >= 3 ? `<em class="cb t${TIER(c)}">${c} 콤보</em>` : ''}</div>`; }).join('');
+                return `<div class="wgrd-p ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}"><span class="av">${WG.avHTML(p)}</span><b>${esc(p.name || '')}</b><span class="lt">${(() => { const c0 = (r.chs || {})[key(id)] || ''; let a = ''; try{ const k = Dueum.getPair(c0); if(k) a = `<i>(${esc(k)})</i>`; }catch(e){} return esc(c0) + a; })()}</span><span class="dmg">${(dm[key(id)] || 0).toLocaleString()}</span>${(() => { const ge = p.ge || []; if(!ge.length || !WG.gi) return '<span class="ge none">장비 없음</span>'; const G = (WG.GEAR && WG.GEAR.GRADE) || [];
+                    return `<span class="ge" onclick="WG.rdGear('${esc(id)}')">${ge.slice(0, 6).map(it => `<span class="g${it.g}" style="--gc:${(G[it.g] || [])[1] || '#888'}">${WG.gi(it.ic, 13)}${it.up ? `<em>+${it.up}</em>` : ''}</span>`).join('')}</span>`; })()}${c >= 3 ? `<em class="cb t${TIER(c)}">${c} 콤보</em>` : ''}</div>`; }).join('');
+            const hr = $('wgrd-heroes'); if(hr){ const ids = (d.seats || []).slice(0, 4), sig = ids.map(id => id + ':' + ((pl[id] || {}).name || '')).join('|');
+                if(hr._sig !== sig){ hr._sig = sig; const mine = ids.filter(id => id === Online.myId), rest = ids.filter(id => id !== Online.myId);
+                    hr.innerHTML = [...rest, ...mine].map(id => `<span class="h ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}">${WG.avHTML(pl[id] || {})}</span>`).join(''); } }
             /* 보스 스킬 표시 */
             const sk = r.sk, sb = $('wgrd-sk'), boss = $('wgrd-boss');
             if(sb){ if(sk && !sk.done){ const S = SK[sk.k] || {}; sb.className = 'wgrd-sk on ' + (S.el || '');
@@ -29122,7 +29149,17 @@ document.addEventListener('pointerdown', e => {
             if(r.kill && !seen.kill){ seen.kill = 1; try{ WG.sfx('r_clear'); WG.kfx('holy_gold', $('wgrd-boss'), Math.min(innerWidth, 520), { dur: 1.1 }); }catch(e){} WG.raidFloat('보스 처치!', 'kill'); }
         }
     };
-    WG.raidSend = async function(){ const i = $('wgrd-inp'); if(!i) return; const v = i.value.trim(); if(!v) return; const ok = await GM.raid.hit(v); if(ok){ i.value = ''; } else { i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); } };
+    WG.raidSend = async function(){ const i = $('wgrd-inp'); if(!i) return; const v = i.value.trim(); if(!v) return; const ok = await GM.raid.hit(v);
+        const d = Online.lastData || {}, r = d.rd || {}, my = (r.chs || {})[key(Online.myId)] || '';
+        if(ok){ i.value = ''; WG._rdMiss = 0; return; }
+        i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake');
+        if(r.frz && srvNow() < r.frz) return;
+        if(WG._rdMissCh !== my){ WG._rdMissCh = my; WG._rdMiss = 0; }
+        WG._rdMiss = (WG._rdMiss || 0) + 1;
+        /* [v317] 세 번 틀리면 다음 글자로 넘어가요 */
+        if(WG._rdMiss >= 3 && Online.roomRef){ WG._rdMiss = 0; const up = {}; up['chs/' + key(Online.myId)] = giveCh(); up['cht/' + key(Online.myId)] = srvNow();
+            try{ await Online.roomRef.child('rd').update(up); }catch(e){} i.value = ''; WG.raidFloat('세 번 틀려서 새 글자를 받았어요', 'sys'); try{ WG.sfx('r_warn'); }catch(e){} }
+        else if(WG._rdMiss === 2) WG.raidFloat('한 번 더 틀리면 다음 글자로 넘어가요', 'sys'); };
     WG.raidClock = function(d){ const r = d.rd || {}, now = srvNow(), el = $('wgrd-tm'); if(!el) return;
         if(now < r.at){ el.textContent = '준비 ' + Math.ceil((r.at - now) / 1000); return; }
         const s = Math.max(0, Math.ceil((r.end - now) / 1000)); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); el.classList.toggle('low', s <= 20);
@@ -29159,8 +29196,19 @@ document.addEventListener('pointerdown', e => {
         if(f.el){ try{ WG.sfx({ burn: 'r_burn', freeze: 'r_ice', shock: 'r_shock', poison: 'r_poison' }[f.el]); }catch(e){} WG.raidFloat({ burn: '화상', freeze: '빙결! 보스 공격이 늦어져요', shock: '감전! 두 번 공격', poison: '독' }[f.el], 'el ' + f.el); }
         if(f.heal){ try{ WG.sfx('r_heal'); WG.kfx('leaf_storm', $('wgrd-team'), 260, { dur: 0.8 }); }catch(e){} WG.raidFloat('5콤보 힐! 하트 +1', 'heal'); }
         if(boss){ boss.classList.remove('hurt'); void boss.offsetWidth; boss.classList.add('hurt'); } if(!(WG._rdA && /attack|special/.test(WG._rdA.st) && performance.now() - WG._rdA.t0 < 900)) WG.raidAnim('hurt');
+        WG.rdDash(f.by, t);
         const p = document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`); if(p){ p.classList.remove('atk'); void p.offsetWidth; p.classList.add('atk'); }
     };
+    /* 내 캐릭터(와 같이 하는 사람)가 보스에게 달려가서 때리고 돌아와요 */
+    WG.rdDash = function(pid, t){ const h = document.querySelector(`#wgrd-heroes .h[data-pid="${CSS.escape(pid)}"]`), b = $('wgrd-boss'); if(!h || !b) return;
+        const hb = h.getBoundingClientRect(), bb = (b.querySelector('.wgrd-cv, img') || b).getBoundingClientRect();
+        const dx = Math.max(0, (bb.left + bb.width * 0.3) - (hb.left + hb.width * 0.5)), dy = (bb.top + bb.height * 0.6) - (hb.top + hb.height * 0.5);
+        h.style.setProperty('--dx', dx + 'px'); h.style.setProperty('--dy', Math.min(0, dy) + 'px'); h.classList.remove('dash', 'dash2'); void h.offsetWidth; h.classList.add(t >= 2 ? 'dash2' : 'dash'); };
+    /* 같이 하는 사람 장비 보기 (카드의 장비 줄을 누르면) */
+    WG.rdGear = function(pid){ const d = Online.lastData || {}, p = (d.players || {})[pid] || {}, ge = p.ge || []; if(!ge.length || !WG.gearPeek) return;
+        const nm = p.name || ''; WG._peek = WG._peek || {}; WG._peek[nm] = ge;
+        WG.pop(`<h3>${esc(nm)} 님의 보스 장비</h3><div class="gslots">${(WG.GEAR.SLOTS || []).map(([s, n]) => { const i = ge.findIndex(x => x.s === s); return `<div class="gslot"><span>${n}</span>${i >= 0 ? WG.gearCell(ge[i], 'eq', `WG.gearPeek('${esc(nm).replace(/'/g, '')}',${i})`) : WG.gearCell(null, 'eq')}</div>`; }).join('')}</div><p class="ghelp">장비를 누르면 자세히 볼 수 있어요</p>`,
+            `<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`); };
     WG.raidBossAtk = function(t){
         const s = $('online-content'); if(t === 'miss') return;
         try{ WG.sfx(t === 'block' ? 'r_block' : 'r_slam'); WG.kfx(t === 'block' ? 'holy_gold' : 'rock_spike', $('wgrd-team'), Math.min(innerWidth, 520) * 0.7, { dur: 0.75 }); }catch(e){}
