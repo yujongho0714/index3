@@ -27319,7 +27319,7 @@ window.OX_Q = [
 /* ===== [v299] 벌칙 연출: 차례에 못 치거나 오답을 여러 번 내면 — 번개 맞고 재 / 폭탄 맞고 숯검댕이 / 물벼락 (제미나이 도트 스프라이트, 눈 깜빡깜빡) ===== */
 (function(){
     const P = 'assets/arcade/pen/', N = 7;
-    ['pen_lightning', 'pen_bomb', 'pen_sootb', 'pen_pourb', 'pen_oops'].forEach(k => setTimeout(() => { const i = new Image(); i.src = P + k + '.webp'; }, 2500));
+    ['pen_lightning', 'pen_bomb', 'pen_sootb', 'pen_fallb', 'pen_oops'].forEach(k => setTimeout(() => { const i = new Image(); i.src = P + k + '.webp'; }, 2500));
     const ST = WG._penSt = {};   /* pid → 'ash' | 'soot' | 'wet' : 화면을 다시 그려도 상태 유지 */
     const figOf = pid => document.querySelector(`#online-ov [data-pid="${CSS.escape(pid)}"]`);
     const avOf = fig => fig && (fig.querySelector('.wgd-av img, .cl2-av img, img.wg-av, .wgg-av, img') || fig);
@@ -27363,7 +27363,7 @@ window.OX_Q = [
             if(e) await e;
         } else {                       /* 물벼락: 머리 위 양동이, 물줄기 안에서 눈만 깜빡 (캐릭터는 안 보임) */
             ST[pid] = 'hide';
-            await strip('pen_pourb', pid, r => bust(r, 1.15), { fps: 8, loopMs: 2800 });
+            await strip('pen_fallb', pid, r => bust(r, 1.9), { fps: 9, loopMs: 2800 });   /* 머리 위 양동이에서 폭포처럼 쏟아짐 */
         }
         delete ST[pid]; mark(pid);
         const av = avOf(figOf(pid)); if(av && av.animate) av.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 320 });
