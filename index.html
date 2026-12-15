@@ -7323,7 +7323,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     function isEoMode(gm){ return gm === 'any' || /-eo$/.test(gm || ''); }
     // [신규] 화면에서 고른 모드(4개) + "🙌 모든 단어 사용" 체크 → 게임 안에서 쓰는 모드
     //   끝말잇기→any · 초성→chosung-eo · 3글자 쿵쿵따→kung-eo · 아이템전→kung-item-eo (예전 어인정 모드와 같은 규칙)
-    const EO_MODE_OF = { shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo' };
+    const EO_MODE_OF = { shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo', 'shiri-item': 'shiri-item-eo' };
     function getGM(){
         const el = document.getElementById('gm'); const base = el ? el.value : 'shiri';
         const all = document.getElementById('eo-all');
@@ -10896,7 +10896,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     function srvNow(){ return Date.now() + _srvOffset; }
 
     // ---------- 싱글플레이와 똑같은 규칙값 ----------
-    const ONLINE_MODE_LABEL = { shiri: '끝말잇기', any: '끝말잇기 · 모든 단어', chosung: '초성 게임', 'chosung-eo': '초성 게임 · 모든 단어', kung: '3글자 쿵쿵따', 'kung-eo': '3글자 쿵쿵따 · 모든 단어', 'kung-item': '3글자 쿵쿵따 아이템전', 'kung-item-eo': '3글자 쿵쿵따 아이템전 · 모든 단어' };
+    const ONLINE_MODE_LABEL = { shiri: '끝말잇기', any: '끝말잇기 · 모든 단어', chosung: '초성 게임', 'chosung-eo': '초성 게임 · 모든 단어', kung: '3글자 쿵쿵따', 'kung-eo': '3글자 쿵쿵따 · 모든 단어', 'kung-item': '3글자 쿵쿵따 아이템전', 'kung-item-eo': '3글자 쿵쿵따 아이템전 · 모든 단어', 'shiri-item': '끝말잇기 아이템전', 'shiri-item-eo': '끝말잇기 아이템전 · 모든 단어' };
     // [2026-10] 실시간 대전 아이템 (싱글과 같은 4종 · 같은 효과)
     const ONLINE_REACTS = ['👍','😂','😱','👏','🥋'];   // 대전 중 이모티콘 반응
     const ONLINE_ITEMS = [{n:'점프',i:'🚀',c:'jmp'}, {n:'뒤로',i:'↩️',c:'rev'}, {n:'미들',i:'🎯',c:'mid'}, {n:'랜덤',i:'🎲',c:'rnd'}, {n:'패스',i:'⏭️',c:'pas'}];
@@ -20504,7 +20504,8 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         { v: 'shiri', nm: '끝말잇기', tab: 'shiri' },
         { v: 'kung', nm: '3글자 쿵쿵따', tab: 'kung' },
         { v: 'chosung', nm: '초성 게임', tab: 'cho' },
-        { v: 'kung-item', nm: '쿵쿵따 아이템전', tab: 'kung' }
+        { v: 'kung-item', nm: '쿵쿵따 아이템전', tab: 'kung' },
+        { v: 'shiri-item', nm: '끝말잇기 아이템전', tab: 'shiri' }
     ];
     const BOT_LV = { easy: '쉬움', normal: '보통', hard: '고수' };
     const THEMES = [
@@ -20792,7 +20793,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         if(C.pwOn && !String(C.pw || '').trim()) return OnlineUI.err('비밀번호를 넣어 주세요');
         try{ Sound.unlock(); }catch(e){}
         EO_OPTS.all = EO_OPTS.dia = EO_OPTS.verb = !!C.eo; try{ saveEoOpts(); }catch(e){}
-        const mode = C.eo ? ({ shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo' }[C.mode] || 'any') : C.mode;
+        const mode = C.eo ? ({ shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo', 'shiri-item': 'shiri-item-eo' }[C.mode] || 'any') : C.mode;
         await Online.createRoom2({ name: WG.myName(), mode, noOnepan: C.noOne, rounds: C.rounds, title: (C.title || '').trim().slice(0, 16) || (WG.myName() + '의 방'), pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: !!C.bonus });
     };
 
