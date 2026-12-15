@@ -22590,12 +22590,26 @@ window.OX_Q = [
         const q = Q[k], order = shuffle([0, 1, 2, 3]);
         return { k, t: q[0], c: order.map(i => q[1][i]), a: order.indexOf(q[2]) };
     }
+    /* [v319] 답을 누르면 바로 채점: 고친 수 없고, 맞히면 곧바로 올라가고(먼저 맞힌 순서 1등 +4 · 2등 +3 · 그 뒤 +2) 틀리면 곧바로 -2 */
+    function olJudge(room, id, k){
+        if(!room || !room.ol || room.ol.ph !== 'q' || room.ol.i == null) return false;
+        const p = (room.players || {})[id]; if(!p || p.out) return false;
+        room.oa = room.oa || {}; room.oat = room.oat || {}; if(room.oa[id] != null) return false;
+        const now = srvNow(), ok = k === room.ol.q.a, al = (room.seats || []).filter(x => room.players[x] && !room.players[x].out);
+        room.oa[id] = k; room.oat[id] = now;
+        const rk = ok ? 1 + al.filter(x => x !== id && room.oa[x] === room.ol.q.a).length : 0;
+        p.la = room.ol.i; p.lr = ok ? 1 : 0; p.rk = ok ? rk : null; p.bn = ok ? 20 * Math.max(1, al.length - rk + 1) : null;
+        p.fl = (p.fl == null ? 2 : p.fl) + (ok ? (rk === 1 ? 4 : rk === 2 ? 3 : 2) : -2);
+        if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + p.bn; }
+        if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; room.ol.top = true; } p.score = p.fl;
+        return true;
+    }
     GM.olla = {
         unit: '층',
         start: async function(d){
             const now = srvNow(), ord = (d.order || []).slice(), q = olPick([]);
             const upd = { status: 'playing', seats: ord, ol: { n: d.qn || 15, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + OL_MS, ph: 'q' }, oa: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/fl'] = 2; upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/pt'] = 0; upd['players/' + id + '/bn'] = null; }); upd.oat = null;
+            ord.forEach(id => { upd['players/' + id + '/fl'] = 2; upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/la'] = null; upd['players/' + id + '/pt'] = 0; upd['players/' + id + '/bn'] = null; }); upd.oat = null;
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
         tick: function(d){
@@ -22604,7 +22618,7 @@ window.OX_Q = [
                 /* 봇 답 */
                 al.forEach(id => { const p = d.players[id]; if(!p.cpu || oa[id] != null || botBusy[id + o.i] || now < o.at) return; botBusy[id + o.i] = 1;
                     const lv = p.lv || 'normal', pr = lv === 'easy' ? 0.55 : lv === 'hard' ? 0.9 : 0.72;
-                    setTimeout(() => { const k = Math.random() < pr ? o.q.a : [0, 1, 2, 3].filter(x => x !== o.q.a)[Math.floor(Math.random() * 3)]; Online.roomRef && Online.roomRef.child('oa/' + id).transaction(c => c == null ? k : undefined).then(r => { if(r && r.committed) Online.roomRef.child('oat/' + id).set(srvNow()); }); }, 1500 + Math.random() * (OL_MS - 4000)); });
+                    setTimeout(() => { const k = Math.random() < pr ? o.q.a : [0, 1, 2, 3].filter(x => x !== o.q.a)[Math.floor(Math.random() * 3)]; Online.roomRef && Online.roomRef.transaction(room => olJudge(room, id, k) ? room : undefined).catch(() => {}); }, 1500 + Math.random() * (OL_MS - 4000)); });
                 const all = al.length && al.every(id => oa[id] != null);
                 if(now >= o.dl || (all && now >= o.at + 1500)){
                     if(WG._olBusy === o.i) return; WG._olBusy = o.i;
@@ -22613,10 +22627,10 @@ window.OX_Q = [
                         const A2 = room.oa || {}, AT = room.oat || {}; let top = false;
                         const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT), RK = WG.fastRank((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT);
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
-                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0); p.bn = ok ? BN[id] : null; p.rk = ok ? RK[id] : null;
-                            p.fl = (p.fl == null ? 2 : p.fl) + (ok ? (RK[id] === 1 ? 4 : RK[id] === 2 ? 3 : 2) : -2); if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + (BN[id] || 0); }
-                            if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; top = true; } p.score = p.fl; });
-                        room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || null;
+                            if(A2[id] != null){ if(p.fl >= OL_TOP) top = true; return; }   /* 답한 사람은 누를 때 이미 올라가거나 떨어졌어요 */
+                            p.la = room.ol.i; p.lr = -1; p.bn = null; p.rk = null; p.fl = (p.fl == null ? 2 : p.fl) - 2;   /* 시간 안에 못 고르면 -2 */
+                            if(p.fl <= 0){ p.fl = 0; p.out = true; } p.score = p.fl; });
+                        room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || room.ol.top || null;
                         return room;
                     });
                 }
@@ -22668,9 +22682,9 @@ window.OX_Q = [
                     }
             }
             /* [v178] 칠판 보기를 바로 누르기 — 내가 고른 것 · 정답 표시 */
-            box.querySelectorAll('.wgo-ch button').forEach(b => { const k = +b.dataset.k, mk = oa[me]; b.classList.toggle('sel', mk === k && !reveal); b.classList.toggle('ok', reveal && k === q.a); b.classList.toggle('no', reveal && mk === k && k !== q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null || !(d.seats || []).includes(me); });
+            box.querySelectorAll('.wgo-ch button').forEach(b => { const k = +b.dataset.k, mk = oa[me]; const done = reveal || mk != null; b.classList.toggle('sel', mk === k && !done); b.classList.toggle('ok', done && k === q.a); b.classList.toggle('no', done && mk === k && k !== q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null || !(d.seats || []).includes(me); });
             const ans = $('wgo-ans');
-            if(ans){ const mk = oa[me]; ans.querySelectorAll('button').forEach(b => { const k = +b.dataset.k; b.classList.toggle('sel', mk === k); b.classList.toggle('ok', reveal && k === q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null; }); ans.classList.toggle('out', !!(pl[me] || {}).out); }
+            if(ans){ const mk = oa[me]; ans.querySelectorAll('button').forEach(b => { const k = +b.dataset.k; b.classList.toggle('sel', mk === k); b.classList.toggle('ok', (reveal || mk != null) && k === q.a); b.classList.toggle('no', mk === k && k !== q.a); b.disabled = reveal || (pl[me] || {}).out || mk != null; }); ans.classList.toggle('out', !!(pl[me] || {}).out); }
             /* [v178] 도르래 줄이 바구니를 끌어올림: 사람마다 도르래 하나 · 맞히면 줄이 감기며 한 층 위로 */
             const st = $('wgo-stage'); if(!st) return;
             st.classList.add('wgo-pul');
@@ -22702,7 +22716,8 @@ window.OX_Q = [
         const d = Online.lastData; if(!d || !d.ol || d.ol.ph !== 'q' || !Online.roomRef) return;
         const me = (d.players || {})[Online.myId]; if(!me || me.out) return;
         if(srvNow() < d.ol.at) return;
-        Online.roomRef.child('oa/' + Online.myId).transaction(c => c == null ? k : undefined).then(r => { if(r && r.committed) Online.roomRef.child('oat/' + Online.myId).set(srvNow()); }).catch(() => {});
+        if((d.oa || {})[Online.myId] != null) return;   /* 한 번 고르면 못 바꿔요 */
+        const me2 = Online.myId; Online.roomRef.transaction(room => olJudge(room, me2, k) ? room : undefined).then(r => { const p = r && r.committed && r.snapshot && r.snapshot.val() && r.snapshot.val().players[me2]; if(p){ try{ WG.sfx(p.lr === 1 ? 'point' : 'drop'); }catch(e){} } }).catch(() => {});
         try{ Sound.play && Sound.play('tap'); }catch(e){}
     };
 
@@ -28539,7 +28554,7 @@ document.addEventListener('pointerdown', e => {
             _u.apply(this, arguments);
             const o = d.ol || {}, pl = d.players || {}, me = Online.myId, reveal = o.ph === 'r' || o.ph === 'end';
             const list = (d.seats || []).map(id => { const p = pl[id] || {}, fl = p.out ? 0 : (p.fl == null ? 2 : p.fl), TOP = WG.OL_TOP || 7;
-                return { id, p, k: Math.max(0, Math.min(1, fl / TOP)), belt: BELT[WG.olBelt ? WG.olBelt(fl) : Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= TOP ? '꼭대기!' : (WG.olStep ? WG.olStep(fl) : fl) + '단계', mark: reveal && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', bn: reveal && p.bn ? p.bn : 0, rk: reveal && p.lr === 1 && p.rk ? p.rk : 0, pt: p.pt || 0, out: !!p.out, me: id === me }; });
+                return { id, p, k: Math.max(0, Math.min(1, fl / TOP)), belt: BELT[WG.olBelt ? WG.olBelt(fl) : Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= TOP ? '꼭대기!' : (WG.olStep ? WG.olStep(fl) : fl) + '단계', mark: (reveal || p.la === o.i) && p.la === o.i && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', bn: p.la === o.i && p.bn ? p.bn : 0, rk: p.la === o.i && p.lr === 1 && p.rk ? p.rk : 0, pt: p.pt || 0, out: !!p.out, me: id === me }; });
             WG.climbDraw('#online-content .wgo:not(.wgot) .wgo-stage-wrap', list);
         };
     }
