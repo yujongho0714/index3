@@ -7253,6 +7253,25 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             let w = String(word || '').toLowerCase();
             if(this.exact.has(w)) return true;
             return this.list.some(bad => w.includes(bad));
+        },
+        /* [v296] 채팅: 욕설은 막되, 사전에 등록된 단어 안에 들어 있는 경우(예: 시발점)는 통과 */
+        chatBad(text) {
+            const dict = (typeof Data !== 'undefined' && Data.d) || {};
+            const inDict = w => w.length >= 2 && dict[w] !== undefined && !this.exact.has(w);
+            return String(text || '').toLowerCase().split(/\s+/).filter(Boolean).some(tok => {
+                if(this.exact.has(tok)) return true;
+                for(const bad of this.list){
+                    let i = tok.indexOf(bad);
+                    while(i >= 0){
+                        let ok = false;
+                        for(let a = Math.max(0, i - 6); a <= i && !ok; a++)
+                            for(let e = i + bad.length; e <= Math.min(tok.length, a + 10) && !ok; e++) if(inDict(tok.slice(a, e))) ok = true;
+                        if(!ok) return true;
+                        i = tok.indexOf(bad, i + 1);
+                    }
+                }
+                return false;
+            });
         }
     };
 
@@ -8234,7 +8253,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             }
             // [비속어/성적인 표현 금지] 사전 검사를 건너뛰는 모드에서는 아무 단어나 통과될 수 있어,
             // 욕설/비속어/성적인 표현은 여기서 별도로 막습니다.
-            if(!err && Profanity.has(v)) {
+            if(!err && Profanity.has(v) && !(Data.d[v] !== undefined && !Profanity.exact.has(v))) {   // [v296] 사전에 등록된 단어는 통과
                 err = "⛔ 사용할 수 없는 단어예요";
             }
             if(!err){
@@ -11253,7 +11272,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             else if(!Dueum.check(tar, v.charAt(0))) return `'${tar}' 시작`;
             if((d.recent || []).includes(v)) return '최근 5단어 안에 있어요';
             if((d.used || []).includes(v)) return '이번 대전에서 이미 나온 단어예요';
-            if(Profanity.has(v)) return '사용할 수 없는 단어예요';
+            if(Profanity.has(v) && !(Data.d[v] !== undefined && !Profanity.exact.has(v))) return '사용할 수 없는 단어예요';   // [v296] 사전에 등록된 단어는 통과
             const m = Data.d[v];
             if(m === undefined) return '사전에 없는 단어입니다🥲';
             /* "모든 단어 사용" 방이면 방언·동사·만화 등 전부 인정 (체크가 하나로 합쳐짐) */
@@ -12131,7 +12150,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             }
 
             const tgt = document.getElementById('on-target');
-            if(tgt) tgt.textContent = data.lastChar || '';
+            if(tgt){ const lc = data.lastChar || '', pr = (lc && !onlineChoMode(data.mode)) ? Dueum.getPair(lc) : null; tgt.textContent = pr ? `${lc}(${pr})` : lc; }   // [v296] 두음법칙 같이 보여 줌: 력(역)
 
             // 입력칸 상태: 차례가 바뀌면 비우고, 내 차례가 되면 포커스
             const inp = document.getElementById('on-word-inp');
@@ -20403,6 +20422,22 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-gcb.out{opacity:0;transition:opacity .35s}
 @keyframes wgGcPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .wg-gcb.top{animation:none}
+
+/* [v296] 먼저 맞힌 1·2·3등 팻말 (다음 문제면 사라짐) */
+.wg-rkp{position:absolute;left:-14%;top:34%;z-index:6;width:54px;height:auto;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45));animation:wgRkp .45s cubic-bezier(.3,1.7,.5,1) both}
+.wg-rkp.r1{width:62px}
+#wgg-seats .wg-rkp{left:18%;top:8px}
+.wgo-car .wg-rkp{left:-6%;top:30%}
+/* 올라올라: 정답 O 바로 왼쪽에 붙임 (겹치지 않게) */
+#online-ov .cl2-car .wg-rkp{left:auto;right:calc(-14% + 38px);top:calc(30% + 3px);width:50px;transform:none;transform-origin:100% 50%;animation:wgRkp2 .45s cubic-bezier(.3,1.7,.5,1) both}
+#online-ov .cl2-car .wg-rkp.r1{width:56px;top:30%}
+@keyframes wgRkp2{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+#online-ov .wg-scr > .wg-gc-g{position:absolute;right:168px;top:6px;z-index:31;height:36px}
+
+@keyframes wgRkp{0%{transform:translate(-50%,-60%) scale(.2);opacity:0}100%{transform:translate(-50%,-100%) scale(1);opacity:1}}
+#wgg-seats .seat{position:relative}
+.wgo-car{position:relative}
+.wg-gc-b{white-space:nowrap;padding-left:8px!important;padding-right:8px!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -21014,7 +21049,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         const i = $('wg-chat-in'); if(!i || !Online.roomRef) return;
         let t = i.value.trim().slice(0, 60); if(!t) return;
         if(Date.now() - (WG._chatAt || 0) < 800) return; WG._chatAt = Date.now();
-        try{ if(Profanity.has(t.replace(/\s+/g, ''))) return OnlineUI.err('쓸 수 없는 말이 들어 있어요'); }catch(e){}
+        try{ if(Profanity.chatBad(t)) return OnlineUI.err('쓸 수 없는 말이 들어 있어요'); }catch(e){}
         i.value = '';
         try{ await Online.roomRef.child('chat').push({ n: Online.myName || WG.myName(), id: Online.myId, t, at: srvNow() }); }catch(e){ OnlineUI.err('채팅을 보내지 못했어요'); }
     };
@@ -22021,6 +22056,9 @@ window.OX_Q = [
     /* [v244] 먼저 맞힌 순서대로 추가 점수: 1번째 20×인원, 그다음 20점씩 적게 (4명이면 80·60·40·20) */
     WG.fastBonus = function(alive, isOk, T){ const T2 = T || {}, ok = alive.filter(isOk).sort((a, b) => (T2[a] || 9e15) - (T2[b] || 9e15)), n = alive.length, r = {};
         ok.forEach((id, i) => { r[id] = 20 * Math.max(1, n - i); }); return r; };
+    /* [v296] 먼저 맞힌 순서 (1·2·3등 팻말) */
+    WG.fastRank = function(alive, isOk, T){ const T2 = T || {}, r = {}; alive.filter(isOk).sort((a, b) => (T2[a] || 9e15) - (T2[b] || 9e15)).forEach((id, i) => { r[id] = i + 1; }); return r; };
+    WG.rkPlate = rk => rk >= 1 && rk <= 3 ? `<img class="wg-rkp r${rk}" src="assets/arcade/rb_${['1st', '2nd', '3rd'][rk - 1]}.png" alt="${rk}등">` : '';
     const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
 
@@ -22167,7 +22205,8 @@ window.OX_Q = [
     };
 
     /* ======================= 올라올라 ======================= */
-    const OL_MS = 12000, OL_TOP = 7, OL_GAP = 3200;
+    const OL_MS = 12000, OL_TOP = 20, OL_GAP = 3200;   /* [v296] 20칸 = 10단계 · 먼저 맞힌 순서대로 더 높이 (1등 +4 · 2등 +3 · 그 뒤 +2 · 틀리면 -2) */
+    WG.OL_TOP = OL_TOP; WG.olStep = fl => Math.floor((fl || 0) / 2); WG.olBelt = fl => Math.min(7, Math.max(1, Math.ceil((fl || 0) / OL_TOP * 7)));
     const BELT = ['white', 'white', 'yellow', 'green', 'blue', 'red', 'black', 'black'];
     const FLOOR_Y = [0.995, 0.935, 0.81, 0.69, 0.565, 0.445, 0.32, 0.195];
     function olPick(used){
@@ -22197,10 +22236,10 @@ window.OX_Q = [
                     Online.roomRef.transaction(room => {
                         if(!room || !room.ol || room.ol.ph !== 'q' || room.ol.i !== o.i) return;
                         const A2 = room.oa || {}, AT = room.oat || {}; let top = false;
-                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT);
+                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT), RK = WG.fastRank((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => A2[id] === room.ol.q.a, AT);
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
-                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0); p.bn = ok ? BN[id] : null;
-                            p.fl = (p.fl || 1) + (ok ? 1 : -1); if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + (BN[id] || 0); }
+                            const ok = A2[id] === room.ol.q.a; p.lr = ok ? 1 : (A2[id] == null ? -1 : 0); p.bn = ok ? BN[id] : null; p.rk = ok ? RK[id] : null;
+                            p.fl = (p.fl == null ? 2 : p.fl) + (ok ? (RK[id] === 1 ? 4 : RK[id] === 2 ? 3 : 2) : -2); if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + (BN[id] || 0); }
                             if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; top = true; } p.score = p.fl; });
                         room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || null;
                         return room;
@@ -22268,7 +22307,7 @@ window.OX_Q = [
             seats.forEach((id, j) => {
                 const p = pl[id] || {}; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
                 if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; el.innerHTML = '<i class="wgo-rope"></i><div class="wgo-car"></div>'; st.appendChild(el); }
-                const fl = p.out ? 0 : (p.fl == null ? 1 : p.fl), belt = BELT[Math.min(7, Math.max(1, fl || 1))];
+                const fl = p.out ? 0 : (p.fl == null ? 2 : p.fl), belt = BELT[WG.olBelt(fl)];
                 const x = seats.length <= 4 ? [13.2, 34.3, 65.7, 86.7][j] : PX[lane[j] != null ? lane[j] : j % 8];
                 const html = `<div class="wgo-bw"><img class="wgo-bb" src="${A}olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="${A}olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}</span>${p.out ? '<i class="wgo-tag out">탈락</i>' : `<i class="wgo-tag">${fl}층</i>`}${reveal && p.lr != null ? `<i class="wgo-mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? 'O' : 'X'}</i>` : ''}`;
                 const car = el.querySelector('.wgo-car');
@@ -22328,9 +22367,9 @@ window.OX_Q = [
                     Online.roomRef.transaction(room => {
                         if(!room || !room.bl || room.bl.ph !== 'q' || room.bl.i !== o.i) return;
                         const B = room.ba || {}, BT = room.bat || {};
-                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => B[id] === ba[id] && (marks[id] || 0) > 0, BT);
+                        const BN = WG.fastBonus((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => B[id] === ba[id] && (marks[id] || 0) > 0, BT), RK = WG.fastRank((room.seats || []).filter(id => room.players[id] && !room.players[id].out), id => B[id] === ba[id] && (marks[id] || 0) > 0, BT);
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
-                            const mk = B[id] === (ba[id]) ? (marks[id] || 0) : 0, ok = mk > 0; p.lr = ok ? 1 : 0; p.lh = mk === 0.5 ? 1 : null; p.lv2 = B[id] || ''; p.bn = ok ? BN[id] : null;
+                            const mk = B[id] === (ba[id]) ? (marks[id] || 0) : 0, ok = mk > 0; p.lr = ok ? 1 : 0; p.lh = mk === 0.5 ? 1 : null; p.lv2 = B[id] || ''; p.bn = ok ? BN[id] : null; p.rk = ok ? RK[id] : null;
                             if(ok){ p.ok = (p.ok || 0) + 1; p.score = (p.score || 0) + (mk === 1 ? 100 : 50) + (BN[id] || 0); }
                             else if(String(room.bl.mode || '').endsWith('gold')) p.out = true; });
                         room.bl.ph = 'r'; room.bl.nextAt = srvNow() + BL_GAP;
@@ -22393,7 +22432,7 @@ window.OX_Q = [
                 if(reveal && p.lr != null){ slip = `<span class="sl ${p.lr === 1 ? 'o' : 'x'}">${esc(p.lv2 || '(못 씀)')}</span>`; mk = `<span class="mk ${p.lr === 1 ? 'o' : 'x'}">${p.lr === 1 ? (p.lh ? '+50' : '+100') + (p.bn ? `<em class="bn">+${p.bn}</em>` : '') : '+0'}</span>`; }
                 else if(p.out) slip = `<span class="sl wait">탈락</span>`;
                 else slip = sub ? `<span class="sl">제출 완료</span>` : `<span class="sl wait">생각 중…</span>`;
-                return `<div class="seat ${p.out ? 'out' : ''} ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgg-av')}<span class="nm">${esc(p.name || '')}</span>${slip}${mk}<span class="sc">${p.score || 0}점</span></div>`;
+                return `<div class="seat ${p.out ? 'out' : ''} ${id === me ? 'me' : ''}">${reveal && p.lr === 1 ? WG.rkPlate(p.rk) : ''}${WG.avHTML(p, 'wgg-av')}<span class="nm">${esc(p.name || '')}</span>${slip}${mk}<span class="sc">${p.score || 0}점</span></div>`;
             }).join('');
         }
     };
@@ -22460,8 +22499,8 @@ window.OX_Q = [
         go:    () => { tone(N(84), 0, 0.25, 'square', 0.3); tone(N(79), 0, 0.25, 'square', 0.2); }
     };
     /* [12/10] 녹음 효과음 (ElevenLabs, assets/sfx) — 있으면 이것을, 못 불러오면 칩 소리 */
-    const FILES = ['move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
-    const VOL = { move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75, x_tap: 0.55, x_chr: 0.5, x_tick: 0.6, x_chat2: 0.55, x_bpop: 0.7 };
+    const FILES = ['kb1', 'kb2', 'kb3', 'kb4', 'kb5', 'kb6', 'kb7', 'kb8', 'kb_enter', 'move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
+    const VOL = { kb1: 0.55, kb2: 0.55, kb3: 0.55, kb4: 0.55, kb5: 0.55, kb6: 0.55, kb7: 0.55, kb8: 0.55, kb_enter: 0.65, move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75, x_tap: 0.55, x_chr: 0.5, x_tick: 0.6, x_chat2: 0.55, x_bpop: 0.7 };
     const BUF = {}; let loading = false;
     function loadAll(){
         const a = ac(); if(!a || loading) return; loading = true;
@@ -22477,6 +22516,8 @@ window.OX_Q = [
     const FILE_OF = (name, arg) => {
         if(name === 'combo'){ const c = +arg || 2; return 'combo' + (c >= 15 ? 4 : c >= 10 ? 3 : c >= 5 ? 2 : 1); }
         if(name === 'line') return (+arg || 1) >= 4 ? 'tetris' : 'line';
+        if(name === 'key') return 'kb' + (1 + Math.floor(Math.random() * 8));   /* [v296] 키보드 타자 소리 8가지 중 하나 */
+        if(name === 'enter') return 'kb_enter';
         return name;
     };
     WG.sfx = function(name, arg){ if(muted() || WG.sndOff('sfx')) return; try{ const x = XMAP[name]; if(x && playBuf(x)) return; if(playBuf(FILE_OF(name, arg))) return; const f = SFX[name]; if(f) f(arg); }catch(e){} };
@@ -23324,7 +23365,7 @@ window.OX_Q = [
     const BG = new Image(); BG.src = A + 'bg_volley.jpg';
     const BALL = new Image(); BALL.src = A + 'volleyball.png';
     const avCache = {};
-    function avImg(p){ let src = p && p.av; if(!src) return null; if(String(src).slice(0, 3) === 'qp:'){ src = WG.avSrc ? WG.avSrc(src) : ''; if(!src || src.length < 100) return null; } if(!avCache[src]){ const im = new Image(); im.src = src; avCache[src] = im; } return avCache[src]; }
+    function avImg(p){ let src = p && p.av; if(!src) return null; if(String(src).slice(0, 3) === 'qp:' || String(src).slice(0, 3) === 'px:'){ src = WG.avSrc ? WG.avSrc(src) : ''; if(!src || src.length < 100) return null; } if(!avCache[src]){ const im = new Image(); im.src = src; avCache[src] = im; } return avCache[src]; }
     function render(){
         const cv = $('wgv-cv'); if(!cv){ V.run = false; return; }
         const d = Online.lastData; if(!d){ V.raf = requestAnimationFrame(render); return; }
@@ -24245,6 +24286,8 @@ window.OX_Q = [
                         const r = room.ot, dn = r.done || {}, order = Object.keys(dn).sort((a, b) => dn[a].ms - dn[b].ms), gain = {};
                         order.forEach((id, j) => { const g = j < GAIN.length ? GAIN[j] : 1; gain[id] = { g, rk: j + 1 }; const p = room.players[id]; if(!p) return;
                             p.score = Math.min(TOP, (p.score || 0) + g); p.ok = (p.ok || 0) + 1; const tp = p.tp || { s: 0, n: 0, mx: 0 }; tp.s += dn[id].c; tp.n += 1; tp.mx = Math.max(tp.mx, dn[id].c); p.tp = tp; });
+                        /* [v296] 못 친 사람은 2칸 내려감 */
+                        (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || dn[id]) return; p.score = Math.max(0, (p.score || 0) - 2); gain[id] = { g: -2, rk: 0 }; });
                         r.gain = gain; r.ph = 'r'; r.dl = srvNow() + 4000;
                         if(Object.values(room.players).some(p => (p.score || 0) >= TOP) || r.i + 1 >= r.n) r.last = 1;
                         return room;
@@ -24316,7 +24359,7 @@ window.OX_Q = [
                 if(!el){ el = document.createElement('div'); el.className = 'wgo-bk'; el.dataset.pid = id; el.innerHTML = '<i class="wgo-rope"></i><div class="wgo-car"></div>'; st.appendChild(el); }
                 const fin = (o.done || {})[id], g = o.ph === 'r' ? (o.gain || {})[id] : null, k = Math.max(0, Math.min(1, sc / TOP));
                 const belt = ['white', 'yellow', 'green', 'blue', 'red', 'black', 'black'][Math.min(6, Math.floor(k * 6.99))];
-                const html = `<div class="wgo-bw"><img class="wgo-bb" src="assets/arcade/olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="assets/arcade/olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}</span><i class="wgo-tag">${sc}칸</i>${g ? `<i class="wgo-mk rk r${Math.min(5, g.rk)}">${g.rk}등</i>` : fin && o.ph === 'q' ? '<i class="wgo-mk o">완료</i>' : ''}`;
+                const html = `<div class="wgo-bw"><img class="wgo-bb" src="assets/arcade/olla_basket_${belt}.png" alt="">${WG.avHTML(p, 'wgo-av')}<img class="wgo-b" src="assets/arcade/olla_basket_${belt}.png" alt=""></div><span class="wgo-n">${esc(p.name || '')}</span><i class="wgo-tag">${sc}칸</i>${g ? (g.rk === 0 ? '<i class="wgo-mk x">-2칸</i>' : g.rk <= 3 ? WG.rkPlate(g.rk) : `<i class="wgo-mk rk r${Math.min(5, g.rk)}">${g.rk}등</i>`) : fin && o.ph === 'q' ? '<i class="wgo-mk o">완료</i>' : ''}`;
                 const car = el.querySelector('.wgo-car');
                 if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
                 el.classList.toggle('me', id === me);
@@ -25433,7 +25476,7 @@ window.OX_Q = [
     };
     WG.lySay = function(){ const i = $('wgly-in'); if(!i) return; const t = i.value.trim(); if(!t) return;
         const L = (Online.lastData || {}).ly; if(L && t.replace(/\s+/g, '').includes(L.w) && L.liar !== Online.myId) return toast('제시어를 그대로 말하면 안 돼요');
-        try{ if(window.Profanity && Profanity.has(t.replace(/\s+/g, ''))) return toast('쓸 수 없는 말이 들어 있어요'); }catch(e){}
+        try{ if(window.Profanity && Profanity.chatBad(t)) return toast('쓸 수 없는 말이 들어 있어요'); }catch(e){}
         i.value = ''; GM.ly.say(t); };
 })();
 
@@ -25794,7 +25837,15 @@ window.OX_Q = [
             paint(av, c.toDataURL('image/png'));
         })().catch(() => { RUN[av] = null; });
     }
+    /* [v296] 도트 아바타는 그림 대신 '입은 것 번호'만 주고받고 각자 폰에서 그림 (px:[성별,얼굴,머리,옷]) */
+    function kickPx(av){
+        if(RUN[av]) return;
+        RUN[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return paint(av, TRANSP); }
+            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '' } }, 146);
+            paint(av, c.toDataURL('image/png')); })().catch(() => { RUN[av] = null; });
+    }
     WG.avSrc = function(av){
+        if(av && String(av).slice(0, 3) === 'px:'){ if(RES[av]) return RES[av]; kickPx(av); return TRANSP; }
         if(!av || String(av).slice(0, 3) !== 'qp:') return av;
         if(RES[av]) return RES[av];
         kick(av); return TRANSP;
@@ -26258,6 +26309,8 @@ window.OX_Q = [
             let u;
             if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]);
                 if(WG.QP && WG.QP.ok){ try{ const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed(u, o.toDataURL('image/png')); }catch(e){} } }   /* [v223] 내 종이인형은 내 기기에서 바로 그려 둠 */
+            else if(S.eq.v5){ u = 'px:' + JSON.stringify([S.g, S.eq.p_face || '', S.eq.p_hair || '', S.eq.p_cloth || '']);   /* [v296] 번호만 보내고 각자 그림 */
+                const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed && WG.avSrcSeed(u, o.toDataURL('image/png')); }
             else { const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); u = o.toDataURL('image/png'); }
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
@@ -27080,7 +27133,7 @@ window.OX_Q = [
                 const chars = [...j.word], gap = Math.min(150, 600 / chars.length);
                 anim.innerHTML = ''; const box = document.createElement('div'); box.className = 'mw-word'; anim.appendChild(box); box.dataset.j = String(j.judgeTxt || '').toUpperCase();   /* [v196] 마이워드처럼 판정마다 글자 테두리 색 */
                 chars.forEach((c, i) => { const sp = document.createElement('span'); sp.className = 'mw-ch'; sp.textContent = c; sp.dataset.c = c; box.appendChild(sp);
-                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx('chr'); }catch(e){} }, i * gap); });
+                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx(i === chars.length - 1 ? 'enter' : 'key'); }catch(e){} }, i * gap); });   /* [v296] 글자 톡톡 = 타자 소리, 마지막 글자는 엔터
                 this._animUntil = Date.now() + chars.length * gap + 1500;
                 setTimeout(() => { if(tk !== this._animToken) return; box.classList.add('out'); try{ WG.sfx('swoosh'); }catch(e){} }, chars.length * gap + 900);
             }
@@ -27216,7 +27269,7 @@ window.OX_Q = [
     WG.gcSend = async function(){
         const i = $('wg-gc-in'); if(!i || !Online.roomRef) return; const t = i.value.trim().slice(0, 40); if(!t) return;
         if(Date.now() - (WG._gcAt || 0) < 900) return; WG._gcAt = Date.now();
-        try{ if(Profanity.has(t.replace(/\s+/g, ''))) return OnlineUI.err('쓸 수 없는 말이 들어 있어요'); }catch(e){}
+        try{ if(Profanity.chatBad(t)) return OnlineUI.err('쓸 수 없는 말이 들어 있어요'); }catch(e){}
         i.value = '';
         try{ await Online.roomRef.child('chat').push({ n: Online.myName || WG.myName(), id: Online.myId, t, at: srvNow() }); }catch(e){ OnlineUI.err('채팅을 보내지 못했어요'); }
     };
@@ -27246,6 +27299,13 @@ window.OX_Q = [
         const x = document.querySelector('#online-ov .wg-scr > .wgo-x'); if(x && !x.parentNode.querySelector(':scope > .wg-gc-b')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgb-ib pxbox wg-gc-b wg-gc-g'; b.textContent = '채팅'; b.onclick = () => WG.gcOpen(); x.parentNode.appendChild(b); badge(); }
     };
     new MutationObserver(() => { if(add._t) return; add._t = setTimeout(() => { add._t = 0; try{ add(); }catch(e){} }, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* ===== [v296] 게임 입력칸에 칠 때마다 타자 소리 (내 폰에서만) ===== */
+(function(){
+    let at = 0;
+    document.addEventListener('input', e => { const t = e.target; if(!t || t.tagName !== 'INPUT' || !t.closest || !t.closest('#online-ov')) return;
+        const n = performance.now(); if(n - at < 45) return; at = n; try{ WG.sfx('key'); }catch(er){} }, true);
 })();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
@@ -27932,7 +27992,7 @@ document.addEventListener('pointerdown', e => {
                 <div class="cl2-av">${WG.avHTML(bare(o.p), 'cl2-img')}<div class="cl2-tag" style="--b:${BELTC[o.belt] || '#fff'}">${esc(o.tag)}</div></div>
                 <img class="cl2-f" src="${A}olla_bfront_${o.belt}.png" alt="">
                 <b class="cl2-nm"><span>${esc(o.p.name || '')}</span>${o.pt != null ? `<em>${o.pt}점</em>` : ''}</b>
-                ${o.mark ? `<i class="cl2-mk ${o.mark}">${o.mark === 'o' ? 'O' : 'X'}</i>` : ''}${o.bn ? `<i class="cl2-bn">+${o.bn}</i>` : ''}${o.out ? '<i class="cl2-out">탈락</i>' : ''}`;
+                ${o.mark ? `<i class="cl2-mk ${o.mark}">${o.mark === 'o' ? 'O' : 'X'}</i>` : ''}${o.bn ? `<i class="cl2-bn">+${o.bn}</i>` : ''}${o.rk ? WG.rkPlate(o.rk) : ''}${o.out ? '<i class="cl2-out">탈락</i>' : ''}`;
             if(car.dataset.h !== html){ car.dataset.h = html; car.innerHTML = html; }
             el.style.width = cw + 'px'; el.style.left = lanes[j % lanes.length] + '%';
             el.classList.toggle('me', !!o.me); el.classList.toggle('out', !!o.out);
@@ -27956,8 +28016,8 @@ document.addEventListener('pointerdown', e => {
         GM.olla.update = function(d){
             _u.apply(this, arguments);
             const o = d.ol || {}, pl = d.players || {}, me = Online.myId, reveal = o.ph === 'r' || o.ph === 'end';
-            const list = (d.seats || []).map(id => { const p = pl[id] || {}, fl = p.out ? 0 : (p.fl == null ? 1 : p.fl);
-                return { id, p, k: Math.max(0, Math.min(1, fl / 7)), belt: BELT[Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= 7 ? '꼭대기!' : fl + '단계', mark: reveal && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', bn: reveal && p.bn ? p.bn : 0, pt: p.pt || 0, out: !!p.out, me: id === me }; });
+            const list = (d.seats || []).map(id => { const p = pl[id] || {}, fl = p.out ? 0 : (p.fl == null ? 2 : p.fl), TOP = WG.OL_TOP || 7;
+                return { id, p, k: Math.max(0, Math.min(1, fl / TOP)), belt: BELT[WG.olBelt ? WG.olBelt(fl) : Math.min(7, Math.max(1, fl || 1))], tag: p.out ? '탈락' : fl >= TOP ? '꼭대기!' : (WG.olStep ? WG.olStep(fl) : fl) + '단계', mark: reveal && p.lr != null ? (p.lr === 1 ? 'o' : 'x') : '', bn: reveal && p.bn ? p.bn : 0, rk: reveal && p.lr === 1 && p.rk ? p.rk : 0, pt: p.pt || 0, out: !!p.out, me: id === me }; });
             WG.climbDraw('#online-content .wgo:not(.wgot) .wgo-stage-wrap', list);
         };
     }
@@ -27967,8 +28027,8 @@ document.addEventListener('pointerdown', e => {
         GM.ot.update = function(d){
             _u.apply(this, arguments);
             const o = d.ot || {}, pl = d.players || {}, me = Online.myId, TOP = 30;
-            const list = (d.seats || []).filter(Boolean).map(id => { const p = pl[id] || {}, sc = p.score || 0, k = Math.max(0, Math.min(1, sc / TOP));
-                return { id, p, k, belt: ['white', 'yellow', 'green', 'blue', 'red', 'black', 'black'][Math.min(6, Math.floor(k * 6.99))], tag: sc + '칸', mark: '', out: false, me: id === me }; });
+            const list = (d.seats || []).filter(Boolean).map(id => { const p = pl[id] || {}, sc = p.score || 0, k = Math.max(0, Math.min(1, sc / TOP)), g = o.ph === 'r' ? (o.gain || {})[id] : null;
+                return { id, p, k, belt: ['white', 'yellow', 'green', 'blue', 'red', 'black', 'black'][Math.min(6, Math.floor(k * 6.99))], tag: sc + '칸', mark: g ? (g.rk ? 'o' : 'x') : '', bn: 0, rk: g && g.rk ? g.rk : 0, out: false, me: id === me }; });   /* [v296] 순위 팻말 · 못 치면 X */
             WG.climbDraw('#online-content .wgot .wgo-stage-wrap', list);
         };
     }
