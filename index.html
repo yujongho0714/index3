@@ -10940,10 +10940,10 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     // 속도: 라운드 6턴째부터 턴마다 8%씩 빨라져 최대 2배 (싱글과 동일)
     function onlineSpeed(roundTurn){ const over = (roundTurn || 1) - 5; return over > 0 ? Math.min(2, 1 + over * 0.08) : 1; }
     // [v292] 한 라운드 60초 · 한 사람 시간은 10초에서 3초까지 줄어듦 · 60초가 지나면 한 차례 1초씩 계속 (실패한 사람이 라운드 패배)
-    const ONLINE_ROUND_MS = 60000, ONLINE_TURN_MAX = 10000, ONLINE_TURN_MIN = 3000, ONLINE_OT_MS = 1000;
+    const ONLINE_ROUND_MS = 90000, ONLINE_TURN_MAX = 20000, ONLINE_TURN_MIN = 10000, ONLINE_OT_MS = 10000;   /* [v315] 아이들 타자가 느려서: 20초에서 줄어도 10초까지만 · 라운드 90초 · 연장도 한 차례 10초 */
     function onlineRoundLeft(room, t){ return room.rEnd ? Math.min(ONLINE_ROUND_MS, room.rEnd - (t != null ? t : (room.pauseUntil || 0))) : ONLINE_ROUND_MS; }
     function onlineTurnDur(room){ const rl = onlineRoundLeft(room); if(rl <= 0) return ONLINE_OT_MS;
-        const t = ONLINE_TURN_MAX - (ONLINE_TURN_MAX - ONLINE_TURN_MIN) * (1 - rl / ONLINE_ROUND_MS); return Math.round(Math.min(t, rl + ONLINE_OT_MS)); }
+        const t = ONLINE_TURN_MAX - (ONLINE_TURN_MAX - ONLINE_TURN_MIN) * (1 - rl / ONLINE_ROUND_MS); return Math.round(Math.max(ONLINE_TURN_MIN, t)); }
     function onlineTurnMs(room){ return room.turnMs || (room.turnLimit || 30) / (room.spd || 1) * 1000; }
 
 
@@ -27480,8 +27480,8 @@ window.OX_Q = [
     if(window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(() => { try{ WG.wcDeck(); }catch(e){} }, 120));
     WG.wcTick = function(){
         const d = Online.lastData, el = $('wc-tm'); if(!el || !d || d.status !== 'playing'){ try{ if(Sound.b && Sound.b.playbackRate !== 1) Sound.b.playbackRate = 1; }catch(e){} if(!el) clearInterval(WG._wcT); return; }
-        /* [v292] 라운드 60초: 남은 시간 표시 · 남은 30초부터 음악이 점점 빨라져 끝엔 1.5배 */
-        if(d.rEnd){ const now0 = srvNow(), rl = Math.max(0, Math.min(60000, d.rEnd - now0));
+        /* [v292] 라운드 90초: 남은 시간 표시 · 남은 30초부터 음악이 점점 빨라져 끝엔 1.5배 */
+        if(d.rEnd){ const now0 = srvNow(), rl = Math.max(0, Math.min(90000, d.rEnd - now0));
             const em = el.querySelector('em'); if(em) em.remove();   /* [v302] ROUND 글자 없앰 */
             const rate = rl >= 30000 ? 1 : 1 + 0.5 * (1 - rl / 30000); try{ if(Sound.b && Math.abs(Sound.b.playbackRate - rate) > 0.01){ Sound.b.preservesPitch = false; Sound.b.playbackRate = rate; } }catch(e){} }
         try{ const lc = $('wc-lc'), tp = $('wc-top'); if(lc && tp){ const hh = Math.max(60, lc.offsetHeight) + 'px'; if(tp._h !== hh){ tp._h = hh; tp.style.setProperty('--wcl-h', hh); } } }catch(e){}
