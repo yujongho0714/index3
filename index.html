@@ -11218,7 +11218,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 _lastJudge: null, _lastFail: null,
                 startedAt: now, endedAt: null
             };
-            (d.order || []).forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/mult'] = 2; upd['players/' + id + '/mc'] = 0; upd['players/' + id + '/rematch'] = null; upd['players/' + id + '/h'] = null; upd['players/' + id + '/st'] = null; });
+            (d.order || []).forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/mult'] = 2; upd['players/' + id + '/mc'] = 0; upd['players/' + id + '/rematch'] = null; upd['players/' + id + '/h'] = null; upd['players/' + id + '/st'] = null; upd['players/' + id + '/cs'] = null; });
             upd.typing = null;
             upd._oneShot = null; upd.react = null; upd.hints = null; upd.passArm = null; upd._grant = null; upd._judgeItem = null;
             // [아이템] 모두 빈 칸 4개로 시작 · 첫 차례에게 하나 지급
@@ -11466,16 +11466,16 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                     // [2026-12-09 족보] 스트레이트 · 투페어 · 풀하우스 · 잭팟 · 스피드 토스
                     let _rules = [], _extra = 0;
                     if(pl && !pl.cpu && room.bonus !== false){
-                        const prevW = (room.recent || []).slice(-1)[0] || '';
-                        const hist = (pl.h || []).slice(-2), seq = [...hist, v];
+                        // [v306] 쉬운 족보: 긴 단어 · 번개 입력 · 연속 성공 · 받침 공격
                         const jong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && (c % 28) !== 0; };
-                        if(prevW && v.length >= 3 && v.charAt(v.length - 1) === prevW.charAt(0)){ _rules.push('SPEED_TOSS'); _extra += jong(prevW.charAt(0)) ? 20 : 10; }
-                        if(prevW && prevW.length >= 2 && prevW.charAt(0) === prevW.charAt(prevW.length - 1) && v.length >= 3 && v.charAt(0) === v.charAt(v.length - 1)){ _rules.push('TWO_PAIR'); _extra += (v.length - 1) * 10; }
-                        if(seq.length >= 3 && seq[2].length === seq[1].length + 1 && seq[1].length === seq[0].length + 1){ pl.st = (pl.st || 0) + 1; _rules.push('STRAIGHT'); _extra += 20 * pl.st; } else pl.st = 0;
-                        const last = hist[hist.length - 1];
-                        if(last && last !== v){ const cnt = {}; [...v].forEach(c => cnt[c] = (cnt[c] || 0) + 1); if([...last].every(c => (cnt[c] = (cnt[c] || 0) - 1) >= 0)){ _rules.push('FULL_HOUSE'); _extra += 100; } }
-                        if(seq.length >= 3 && v.length >= 7 && seq.every(w => w.length === v.length)){ _rules.push('JACKPOT'); _extra += v.length * 10; }
-                        pl.h = seq.slice(-3);
+                        const L = [...v].length;
+                        if(L >= 5){ _rules.push('LONG5'); _extra += 20; } else if(L === 4){ _rules.push('LONG4'); _extra += 10; }
+                        const st0 = Math.max((room.turnDeadline || 0) - onlineTurnMs(room), room.pauseUntil || 0);
+                        if(now - st0 <= 3000){ _rules.push('FAST'); _extra += 10; }
+                        pl.cs = (pl.cs || 0) + 1;
+                        if(pl.cs === 3){ _rules.push('COMBO3'); _extra += 20; } else if(pl.cs === 5){ _rules.push('COMBO5'); _extra += 40; }
+                        const endC = v.charAt(v.length - 1);
+                        if(jong(endC) && !onlineChoMode(room.mode) && onlineHasFollowUp(endC)){ _rules.push('BATCHIM'); _extra += 10; }
                         gained += _extra;
                     }
                     if(pl){ pl.score = (pl.score || 0) + gained; pl.rankLevel = newLevel; pl.rankPct = newPct; if(newBadge) pl.rankBadge = newBadge; if(bonus){ pl.mc = (pl.mc || 0) + bonus; pl.mult = 2 + 2 * pl.mc; } }
@@ -11564,6 +11564,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 const lid = ord[room.turnIndex];
                 const seats = room.seats || ord;
                 if(room.players && room.players[lid]) room.players[lid].score = (room.players[lid].score || 0) - 100; // 싱글과 동일 -100
+                Object.keys(room.players || {}).forEach(k => { if(room.players[k]) room.players[k].cs = 0; });   // [v306] 연속 성공은 라운드마다 새로
                 room.log = [...(room.log || []), { k: 'f', r: room.round || 1, i: Math.max(0, seats.indexOf(lid)), c: room.lastChar || '', t: 1 }];
                 room._lastFail = { by: lid || '', target: room.lastChar || '', example: example || '', meaning: exMeaning || '', at: n, oneShot: !!room._oneShot };
                 room._oneShot = null;
@@ -20484,6 +20485,31 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #online-ov.wc8 #wc-seed span{min-width:24px;height:26px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border-radius:5px;background:#120a20;border:2px solid #6c54a0;color:#cfd6ff;font:400 16px/1 'Black Han Sans','Do Hyeon',sans-serif}
 #online-ov.wc8 #wc-seed span.done{opacity:.4}
 #online-ov.wc8 #wc-seed span.on{background:#ffd23f;border-color:#fff2c4;color:#3a1d00;transform:scale(1.12);box-shadow:0 0 8px rgba(255,210,63,.8)}
+/* [v306] 쉬운 족보 색 */
+#online-ov .wg-logo-long4,#online-ov .wg-logo-long5{color:#a6f03c}#online-ov .wg-logo-fast{color:#3ff0f0}
+#online-ov .wg-logo-combo3,#online-ov .wg-logo-combo5{color:#ff9a2e}#online-ov .wg-logo-batchim{color:#ff5fb8}
+#online-ov .wg-logo{white-space:nowrap;font-size:30px!important}
+#online-ov.wc8 .mw-rules{position:fixed;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+#online-ov.wc8 .mw-rules span{white-space:nowrap;font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:15px;line-height:1;padding:4px 8px;border-radius:6px;color:#fff;background:#1d2a5c;box-shadow:0 0 0 2px #fff,0 3px 0 2px rgba(0,0,0,.4);animation:mwRule 2.4s cubic-bezier(.2,1.4,.4,1) both}
+#online-ov.wc8 .mw-rules span.r-long4,#online-ov.wc8 .mw-rules span.r-long5{background:#3f9e1a}
+#online-ov.wc8 .mw-rules span.r-fast{background:#0e8fb0}
+#online-ov.wc8 .mw-rules span.r-combo3,#online-ov.wc8 .mw-rules span.r-combo5{background:#d0631a}
+#online-ov.wc8 .mw-rules span.r-batchim{background:#c2337e}
+#online-ov.wc8 .mw-rules b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:16px;color:#ffd23f;-webkit-text-stroke:1px #3a1d00;animation:mwRule 2.4s .2s both}
+@keyframes mwRule{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.15)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+/* [v306] 족보 설명 */
+.wg-jb-q{margin:-2px 0 4px auto;display:block;padding:6px 12px;border-radius:8px;border:2px solid #ffd23f;background:rgba(0,0,0,.25);color:#ffe680;font-weight:900;font-size:13px}
+#online-ov .wga-chips span.jb{cursor:pointer;background:#ffd23f!important;color:#3a2200!important}
+#online-ov.wc8 .wc-jb{align-self:flex-start;padding:4px 9px;border-radius:6px;border:2px solid #ffd23f;background:#1b1240;color:#ffe680;font-weight:900;font-size:12px;line-height:1}
+.wg-jb-in{margin:0 0 10px;font-size:13px;line-height:1.5;opacity:.9;text-align:center}
+.wg-jb{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:62vh;overflow:auto}
+.wg-jb-c{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.3);border:2px solid #3d4f8a}
+.wg-jb-c img{width:100%;aspect-ratio:240/352;object-fit:cover;display:block;background:#0b1330}
+.wg-jb-c .tx{padding:7px 8px 9px;display:flex;flex-direction:column;gap:3px}
+.wg-jb-c b{font-size:15px;font-weight:900}
+.wg-jb-c span{font-size:12px;line-height:1.4}
+.wg-jb-c small{font-size:11px;line-height:1.35;opacity:.75}
+.wg-jb-c.r-long b{color:#7fe06a}.wg-jb-c.r-fast b{color:#5fd8ff}.wg-jb-c.r-combo b{color:#ffa45a}.wg-jb-c.r-batchim b{color:#ff7fbf}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20513,7 +20539,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         { k: 'green', nm: '초록' }, { k: 'red', nm: '빨강' }, { k: 'sky', nm: '하늘' }, { k: 'black', nm: '검정' },
         { k: 'white', nm: '흰색' }, { k: 'lsky', nm: '연하늘' }, { k: 'pink', nm: '분홍' }, { k: 'yellow', nm: '노랑' }, { k: 'mint', nm: '민트' }
     ];
-    const BONUS_NM = { STRAIGHT: 'STRAIGHT', TWO_PAIR: 'TWO PAIR', FULL_HOUSE: 'FULL HOUSE', JACKPOT: 'JACKPOT', SPEED_TOSS: 'SPEED TOSS' };
+    const BONUS_NM = { LONG4: '긴 단어', LONG5: '아주 긴 단어', FAST: '번개 입력', COMBO3: '3 콤보', COMBO5: '5 콤보', BATCHIM: '받침 공격', STRAIGHT: 'STRAIGHT', TWO_PAIR: 'TWO PAIR', FULL_HOUSE: 'FULL HOUSE', JACKPOT: 'JACKPOT', SPEED_TOSS: 'SPEED TOSS' };
 
     const WG = window.WG = {
         rooms: [], filter: 'all', lobbyRef: null, lobbyCb: null, roomsTimer: null, useLobbyNode: true,
@@ -20766,7 +20792,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
                 <div class="wga-togs">
                     ${tg('eo', C.eo, '모든 단어 사용 (어인정)')}
                     ${tg('noOne', C.noOne, '한방단어 금지')}
-                    ${tg('bonus', C.bonus, '족보 보너스')}
+                    ${tg('bonus', C.bonus, '족보 보너스')}<button type="button" class="wg-jb-q" onclick="WG.jbHelp()">족보 설명 보기</button>
                     ${tg('pwOn', C.pwOn, '비밀번호 걸기')}
                     ${C.pwOn ? `<input id="wga-pw" class="wg-in" maxlength="8" placeholder="비밀번호 (8자까지)" value="${esc(C.pw)}" oninput="WG.cr.pw=this.value">` : ''}
                 </div>` : `
@@ -21048,6 +21074,19 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         return `<span class="np-st npA-st ${tcls}">${tag}</span><div class="np npA"><div class="np-rk">${img}</div><div class="np-tx"><span class="np-lv">LV.${lv}</span><span class="np-nm">${nm}</span></div></div>`;
     };
 
+    /* [v306] 족보 설명: 실제 플레이 장면으로 */
+    WG.jbHelp = function(){
+        const C = [
+            ['long', '긴 단어', '4글자 단어는 +10, 5글자 이상은 +20', '예) 행글라이더 (5글자) → +20'],
+            ['fast', '번개 입력', '내 차례가 오고 3초 안에 맞히면 +10', '예) 차례 오자마자 물새떼 → +10'],
+            ['combo', '콤보', '한 라운드에서 내 차례를 3번 연속 맞히면 +20, 5번 연속이면 +40', '시간이 다 돼서 지면 콤보는 0부터 다시'],
+            ['batchim', '받침 공격', '받침 있는 글자로 끝나는 단어를 내면 +10', '예) 다감각 (각) → +10 · 다음 사람이 이을 단어가 없는 한방단어는 안 돼요']
+        ];
+        WG.pop(`<h3>족보 보너스</h3><p class="wg-jb-in">단어를 이렇게 내면 점수를 더 받아요. 받은 족보는 내 캐릭터 머리 위에 떠요.</p>
+            <div class="wg-jb">${C.map(([k, n, r, ex]) => `<div class="wg-jb-c r-${k}"><img src="assets/arcade/help/jb_${k}.webp" alt="${n} 실제 플레이 장면" loading="lazy"><div class="tx"><b>${n}</b><span>${r}</span><small>${ex}</small></div></div>`).join('')}</div>`,
+            `<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`);
+    };
+
     /* ======================= 대기실 (A안) ======================= */
     OnlineUI.renderWaiting = function(data){
         this._view = 'waiting'; this._lastMissionDone = null;
@@ -21090,7 +21129,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
                 <div class="wga-ttl"><h1>${data.pw ? '<svg class="wga-lock" viewBox="0 0 13 14" aria-label="비밀방"><rect x="1" y="6" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M3.5 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>' : ''}${esc(data.title || '대기실')}</h1>
                 <div>방번호 <b>${esc(Online.code)}</b> · ${ord.length}/${max}명${specIds.length ? ' · 관전 ' + specIds.length + '명' : ''}</div></div>
                 <button type="button" class="wga-ib" onclick="WG.themePop()" aria-label="배경 색">색</button></header>
-            <div class="wga-chips">${chips.map((c, i) => `<span class="${i === 0 ? 'k' : ''}">${esc(c)}</span>`).join('')}</div>
+            <div class="wga-chips">${chips.map((c, i) => c === '족보 보너스' ? `<span class="jb" onclick="WG.jbHelp()">족보 보너스 ?</span>` : `<span class="${i === 0 ? 'k' : ''}">${esc(c)}</span>`).join('')}</div>
             <div class="wga-seats">${seats.join('')}</div>
             ${specIds.length ? `<div class="wga-spec">관전 ${specIds.map(id => `<span>${esc(spec[id].name)}${host ? ` <button type="button" onclick="WG.kick('${esc(id)}')" aria-label="내보내기">X</button>` : ''}</span>`).join('')}</div>` : ''}
             <div class="wga-chat"><div class="wga-chat-log" id="wg-chat-log"></div>
@@ -21178,12 +21217,22 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
     OnlineUI.showJudge = function(j, data){
         _showJudge(j, data);
         try{
-            if(j && j.rules && j.rules.length) WG.showRules(j.rules, j.extra || 0);
+            if(j && j.rules && j.rules.length) WG.showRules(j.rules, j.extra || 0, j.by);
             const f = document.querySelector(`.wg-fig[data-pid="${CSS.escape(j.by)}"]`);
             if(f){ const s = document.createElement('div'); s.className = 'wg-pop-score'; s.textContent = '+' + j.gained; f.appendChild(s); setTimeout(() => s.remove(), 1300); }
         }catch(e){}
     };
     WG.showRules = function(rules, extra){
+        /* [v306] 끝말잇기 대전: 화면을 가리지 않게 그 사람 캐릭터 위에 작은 딱지로 */
+        const ov0 = $('online-ov'), fg = arguments[2] && document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(arguments[2])}"]`);
+        if(ov0 && ov0.classList.contains('wc8') && fg){ fg.querySelectorAll('.mw-rules').forEach(e => e.remove());
+            const e = document.createElement('div'); e.className = 'mw-rules'; e.innerHTML = rules.map((r, i) => `<span class="r-${r.toLowerCase()}" style="animation-delay:${i * 0.15}s">${BONUS_NM[r] || r}</span>`).join('') + (extra ? `<b>+${extra}</b>` : '');
+            /* 데스크가 다시 그려져도 사라지지 않게 화면 위에 띄우고 캐릭터 위치를 따라감 */
+            const pid = arguments[2], t0 = performance.now(); e.style.position = 'fixed'; ov0.appendChild(e);
+            const fol = () => { const f = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(pid)}"]`); if(!e.isConnected) return;
+                if(f){ const r = f.getBoundingClientRect(), z = parseFloat(getComputedStyle(ov0).zoom) || 1; e.style.left = ((r.left + r.width / 2) / z) + 'px'; e.style.top = ((r.top + r.height * 0.08) / z) + 'px'; }
+                if(performance.now() - t0 < 2500) requestAnimationFrame(fol); else e.remove(); };
+            fol(); try{ Sound.play && Sound.play('item'); }catch(er){} return; }
         const box = $('wg-logo-box'); if(!box) return;
         box.innerHTML = rules.map((r, i) => `<div class="wg-logo wg-logo-${r.toLowerCase()}" style="animation-delay:${i * 0.18}s">${BONUS_NM[r] || r}</div>`).join('') + (extra ? `<div class="wg-logo-pts">+${extra}</div>` : '');
         box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
@@ -27128,6 +27177,9 @@ window.OX_Q = [
         let lc = $('wc-lc'); if(!lc){ lc = document.createElement('div'); lc.id = 'wc-lc'; top.insertBefore(lc, top.firstChild); }
         if(ms && ms.parentNode !== lc) lc.insertBefore(ms, lc.firstChild);
         if(!$('wc-seed')){ const sd = document.createElement('div'); sd.id = 'wc-seed'; lc.appendChild(sd); }
+        /* [v306] 족보 설명 단추 (족보 보너스 켠 방만) */
+        if(!$('wc-jb')){ const jb = document.createElement('button'); jb.type = 'button'; jb.id = 'wc-jb'; jb.className = 'wc-jb'; jb.textContent = '족보 설명'; jb.onclick = () => WG.jbHelp(); lc.appendChild(jb); }
+        try{ $('wc-jb').style.display = (Online.lastData && Online.lastData.bonus === false) ? 'none' : ''; }catch(e){}
         if(hi && hi.parentNode !== top) top.appendChild(hi);
         const card = mid.querySelector('.stage-card');
         if(card && !$('wc-tm')){ const t = document.createElement('div'); t.id = 'wc-tm'; t.className = 'wc-tm'; t.innerHTML = '<i></i><b>-</b>'; card.insertBefore(t, card.firstChild); }
