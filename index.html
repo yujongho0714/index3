@@ -26048,6 +26048,8 @@ window.OX_Q = [
         try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} }
     if(!S || !S.eq) S = JSON.parse(JSON.stringify(DEF));
     fixEq(S);
+    /* [v290] 새 아바타(av4)는 폐기 — 쓰던 사람은 도트 아바타로 바꿈. 산 아이템 기록은 그대로 둠(나중에 되살릴 수 있게) */
+    if(S.eq.v4){ delete S.eq.v4; S.eq.v5 = 1; try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} }
     /* [v212] 없어진 모자(산타·비니·야구모자)는 산 값 그대로 골드로 돌려줌 */
     const hatRefund = st => { let b = 0; for(const k in GONE_HAT){ if(st.own && st.own[k]){ b += GONE_HAT[k] * st.own[k]; delete st.own[k]; } } return b; };
     { const b = hatRefund(S); if(b > 0){ try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} setTimeout(() => { try{ LOOT.addGold(b); OnlineUI.err('모자가 머리스타일로 바뀌어서 갖고 있던 모자 값 ' + b.toLocaleString() + '골드를 돌려드렸어요'); }catch(e){} }, 3500); } }
@@ -26359,7 +26361,7 @@ window.OX_Q = [
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['nv', '새 아바타', ['n_face', 'n_hair', 'n_cloth', 'n_hat']], ['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']], ['qp', '종이인형', ['qface', 'qhair', 'qcloth', 'qeye', 'qchin', 'qear', 'qset', 'qbg']]];
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['hair', '머리', ['hair']], ['cloth', '옷', ['cloth']], ['face', '성형', ['face']], ['acc', '장신구', ['hat', 'glasses', 'deco', 'nose']], ['bg', '배경', ['bg', 'desk']], ['qp', '종이인형', ['qface', 'qhair', 'qcloth', 'qeye', 'qchin', 'qear', 'qset', 'qbg']]];
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
