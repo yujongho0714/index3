@@ -20583,6 +20583,75 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #online-ov.wc8 #on-deck .wgc-lvt{display:inline-flex;align-items:center;gap:2px}
 #online-ov.wc8 #on-deck .wgc-lvt img{width:1.5em;height:1.5em;image-rendering:pixelated;margin:-3px 0}
 #online-ov.wc8 #on-deck .wgc-num{display:inline-block;white-space:nowrap}
+/* [v310] 보스 레이드 화면 */
+#online-ov .wgrd{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;box-sizing:border-box;background:#0d1230 center/cover no-repeat;overflow:hidden}
+#online-ov .wgrd-head{display:flex;align-items:center;gap:8px}
+#online-ov .wgrd-bn{flex:1;display:flex;align-items:baseline;gap:6px;min-width:0;font-family:'Black Han Sans',sans-serif;color:#fff;text-shadow:0 2px 0 #000}
+#online-ov .wgrd-bn b{font-weight:400;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#online-ov .wgrd-bn em{font-style:normal;color:#ffd23f;font-size:16px}
+#online-ov .wgrd-bn small{font-size:12px;color:#ff9a9a}
+#online-ov .wgrd-tm{font-family:'Black Han Sans',sans-serif;font-size:20px;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:8px;border:2px solid #e8c25a}
+#online-ov .wgrd-tm.low{color:#ff7b7b;animation:wcBeat .5s ease-in-out infinite}
+#online-ov .wgrd-hp{position:relative;width:100%;aspect-ratio:700/79;flex:none}
+#online-ov .wgrd-hp img{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#online-ov .wgrd-hp i{position:absolute;left:9.2%;top:29.8%;height:40.4%;width:0;max-width:84.8%;z-index:1;background:linear-gradient(#ff8a7a,#e0302a 55%,#a3121a);transition:width .45s ease-out;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+#online-ov .wgrd-hp i{width:calc(var(--w,0) * .848)}
+#online-ov .wgrd-hp span{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans',sans-serif;font-size:13px;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
+#online-ov .wgrd-buff{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:26px}
+#online-ov .wgrd-buff .hearts{display:flex;gap:2px}
+#online-ov .wgrd-buff .hearts img{width:22px;height:22px}
+#online-ov .wgrd-buff .hearts img.off{filter:grayscale(1) brightness(.45)}
+#online-ov .wgrd-buff .b{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:12px;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:900;font-size:12px}
+#online-ov .wgrd-buff .b img{width:20px;height:20px}
+#online-ov .wgrd-buff .b.gold{color:#ffd23f;padding-left:8px;border-color:#e8c25a}
+#online-ov .wgrd-stage{position:relative;flex:1;min-height:150px;display:flex;align-items:center;justify-content:center}
+#online-ov .wgrd-boss{height:100%;max-height:300px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;animation:rdIdle 2.4s ease-in-out infinite}
+#online-ov .wgrd-boss img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+#online-ov .wgrd-boss.hurt img{animation:rdHurt .35s ease-out}
+#online-ov .wgrd-boss.charge img{animation:rdCharge .25s linear infinite;filter:drop-shadow(0 0 14px #ff3b3b) drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+@keyframes rdIdle{50%{transform:translateY(-6px) scale(1.02)}}
+@keyframes rdHurt{0%{transform:translateX(0);filter:brightness(3)}30%{transform:translateX(-8px)}60%{transform:translateX(6px)}100%{transform:none}}
+@keyframes rdCharge{50%{transform:translateX(2px)}}
+#online-ov .wgrd-fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#online-ov .wgrd-num{position:absolute;transform:translate(-50%,-50%);animation:rdNum 1.2s ease-out forwards;z-index:5}
+#online-ov .wgrd-num b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:34px;color:#fff;-webkit-text-stroke:2px #3a1d00;text-shadow:0 3px 0 #000}
+#online-ov .wgrd-num.crit b{color:#ffd23f;font-size:44px}
+#online-ov .wgrd-num.burn b{color:#ff8a3a;font-size:24px}
+#online-ov .wgrd-num.freeze b{color:#8fe3ff}
+#online-ov .wgrd-num.shock b{color:#fff36b}
+@keyframes rdNum{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}30%{transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-140%)}}
+#online-ov .wgrd-fl{position:absolute;left:50%;top:8%;transform:translateX(-50%);white-space:nowrap;font-family:'Black Han Sans',sans-serif;font-size:20px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;animation:rdFl 1.6s ease-out forwards;z-index:6}
+#online-ov .wgrd-fl.heal{color:#7dff9a}#online-ov .wgrd-fl.ouch{color:#ff7b7b}#online-ov .wgrd-fl.blk{color:#8fd0ff}#online-ov .wgrd-fl.kill{color:#ffd23f;font-size:30px}
+#online-ov .wgrd-fl.el.burn{color:#ffa14a}#online-ov .wgrd-fl.el.freeze{color:#8fe3ff}#online-ov .wgrd-fl.el.shock{color:#fff36b}
+@keyframes rdFl{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+#online-ov .wgrd-ch{align-self:center;display:flex;align-items:center;gap:8px}
+#online-ov .wgrd-ch small{font-weight:900;font-size:12px;color:#ffe680}
+#online-ov .wgrd-ch b{min-width:54px;height:54px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;background:url(assets/arcade/bd/dojang_t_last.webp) center/100% 100% no-repeat;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:32px;color:#5a3000}
+#online-ov .wgrd-ch b i{font-style:normal;font-size:14px;margin-left:2px}
+#online-ov .wgrd-team{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#online-ov .wgrd-p{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;border-radius:8px;background:rgba(10,18,50,.75);border:2px solid #3d4f8a;min-width:0}
+#online-ov .wgrd-p.me{border-color:#ffd23f}
+#online-ov .wgrd-p .av{width:46px;height:46px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+#online-ov .wgrd-p .av img,#online-ov .wgrd-p .av .wg-av,#online-ov .wgrd-p .av .wg-botimg{max-width:100%;max-height:100%;width:auto!important;height:auto!important}
+#online-ov .wgrd-p b{font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#online-ov .wgrd-p .dmg{font-family:'Black Han Sans',sans-serif;font-size:14px;color:#ffd23f}
+#online-ov .wgrd-p .cb{position:absolute;top:-8px;right:-4px;font-style:normal;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;color:#fff;background:#d0631a}
+#online-ov .wgrd-p .cb.t2{background:#7b3fd0}#online-ov .wgrd-p .cb.t3{background:#e0302a;box-shadow:0 0 8px #ff5a5a}
+#online-ov .wgrd-p.atk{animation:rdAtk .35s ease-out}
+@keyframes rdAtk{40%{transform:translateY(-8px) scale(1.06)}}
+#online-ov .wgrd-in{display:flex;gap:6px}
+#online-ov .wgrd-in input{flex:1;height:44px;font-size:18px}
+#online-ov .wgrd-in input.shake{animation:mwShake .3s}
+#online-ov .wgrd-in .mw-send{flex:none;width:84px}
+.wgrd-pick{display:flex;flex-direction:column;gap:6px}
+.wgrd-bc{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;text-align:left}
+.wgrd-bc.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+.wgrd-bc.corpse img{filter:grayscale(1) brightness(.7)}
+.wgrd-bc img{width:64px;height:64px;object-fit:contain;flex:none}
+.wgrd-bc span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.wgrd-bc b{font-size:15px}.wgrd-bc b em{font-style:normal;color:#ffd23f;font-size:13px}
+.wgrd-bc small{font-size:11px;opacity:.85}
+.wgrd-bc i{display:block;height:7px;border-radius:4px;background:#2a2a3a;overflow:hidden}.wgrd-bc i s{display:block;height:100%;background:#e0302a}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22695,7 +22764,7 @@ window.OX_Q = [
         go:    () => { tone(N(84), 0, 0.25, 'square', 0.3); tone(N(79), 0, 0.25, 'square', 0.2); }
     };
     /* [12/10] 녹음 효과음 (ElevenLabs, assets/sfx) — 있으면 이것을, 못 불러오면 칩 소리 */
-    const FILES = ['pen_boom', 'pen_zap', 'pen_water', 'kb1', 'kb2', 'kb3', 'kb4', 'kb5', 'kb6', 'kb7', 'kb8', 'kb_enter', 'move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
+    const FILES = ['r_spawn', 'r_hit1', 'r_hit2', 'r_hit3', 'r_crit', 'r_heal', 'r_slam', 'r_warn', 'r_clear', 'r_burn', 'r_ice', 'r_poison', 'r_shock', 'r_loot', 'r_ult', 'pen_boom', 'pen_zap', 'pen_water', 'kb1', 'kb2', 'kb3', 'kb4', 'kb5', 'kb6', 'kb7', 'kb8', 'kb_enter', 'move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
     const VOL = { pen_boom: 0.85, pen_zap: 0.7, pen_water: 0.7, kb1: 0.55, kb2: 0.55, kb3: 0.55, kb4: 0.55, kb5: 0.55, kb6: 0.55, kb7: 0.55, kb8: 0.55, kb_enter: 0.65, move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75, x_tap: 0.55, x_chr: 0.5, x_tick: 0.6, x_chat2: 0.55, x_bpop: 0.7 };
     const BUF = {}; let loading = false;
     function loadAll(){
@@ -28407,7 +28476,7 @@ document.addEventListener('pointerdown', e => {
 (function(){
     if(!window.WG || typeof Online === 'undefined') return;
     const $ = id => document.getElementById(id);
-    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wgc-card,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf,.wgly-res,.wgly-mine,.wgmf-role,.wgbg-msg,.wgcm-word,.wgcm-ans,.wgcm-wait';
+    const SKIP = 'input,textarea,button,.wgrk,.wgd-tag,.wgc-card,.wgrd-p,.wgrd-bc,.wga-seat,.q-me,.q-room,#wg-pop,.wgc-msg,.chat,.mw-word,.wgo-q,.wgcw-grid,.wgcw-clue,#on-hist,#on-anim,.wgav-it,.wgr2,.wgpf,.wgly-res,.wgly-mine,.wgmf-role,.wgbg-msg,.wgcm-word,.wgcm-ans,.wgcm-wait';
     function badge(p){
         let src = p.rankBadge || ''; if(!src){ try{ src = getRankImageSrc(p.rankLevel || 1) || ''; }catch(e){} }
         const i = document.createElement('i'); i.className = 'wgrk'; i.title = (p.rankLevel || 1) + '계급';
@@ -28594,6 +28663,292 @@ document.addEventListener('pointerdown', e => {
         else W.vfx('hit', { el: well, size: sz * 0.5 });
         if(c >= 3) setTimeout(() => W.vfx('combo', { el: well, size: sz * 0.9 }), 100);
     };
+})();
+
+/* ===== [v310] 보스 레이드: 모두가 같이 때리는 공용 보스 + 레이드 방(최대 4명 협동)
+   · 보스 그림은 '보스 팩'에서 불러옴 (지금은 포켓몬 팩 — 도장 안에서만 쓰는 것. 나중에 팩을 바꿔 끼우는 방식)
+   · 보스 레벨은 나올 때마다 다름 · 죽으면 하루 동안 '시체'로 남아 칠 수 있고, 새 보스가 바로 나옴
+   · 인원 버프(2·3·4명) · 콤보 이펙트 단계 · 5콤보마다 힐 · 화상·빙결·감전 · 레벨 비례 데미지 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const R = 'assets/arcade/raid/';
+    const key = n => String(n || '').replace(/[.$#\[\]\/]/g, '_');
+    /* 보스 팩: [번호, 이름, 타입, 능력치 합] */
+    const PK = [[1,"이상해씨","gp",318],[2,"이상해풀","gp",405],[3,"이상해꽃","gp",525],[4,"파이리","f",309],[5,"리자드","f",405],[6,"리자몽","fy",534],[7,"꼬부기","w",314],[8,"어니부기","w",405],[9,"거북왕","w",530],[10,"캐터피","b",195],[11,"단데기","b",205],[12,"버터플","by",395],[13,"뿔충이","bp",195],[14,"딱충이","bp",205],[15,"독침붕","bp",395],[16,"구구","oy",251],[17,"피죤","oy",349],[18,"피죤투","oy",479],[19,"꼬렛","o",253],[20,"레트라","o",413],[21,"깨비참","oy",262],[22,"깨비드릴조","oy",442],[23,"아보","p",288],[24,"아보크","p",448],[25,"피카츄","e",320],[26,"라이츄","e",485],[27,"모래두지","n",300],[28,"고지","n",450],[29,"니드런♀","p",275],[30,"니드리나","p",365],[31,"니드퀸","pn",505],[32,"니드런♂","p",273],[33,"니드리노","p",365],[34,"니드킹","pn",505],[35,"삐삐","a",323],[36,"픽시","a",483],[37,"식스테일","f",299],[38,"나인테일","f",505],[39,"푸린","oa",270],[40,"푸크린","oa",435],[41,"주뱃","py",245],[42,"골뱃","py",455],[43,"뚜벅쵸","gp",320],[44,"냄새꼬","gp",395],[45,"라플레시아","gp",490],[46,"파라스","bg",285],[47,"파라섹트","bg",405],[48,"콘팡","bp",305],[49,"도나리","bp",450],[50,"디그다","n",265],[51,"닥트리오","n",425],[52,"나옹","o",290],[53,"페르시온","o",440],[54,"고라파덕","w",320],[55,"골덕","w",500],[56,"망키","t",305],[57,"성원숭","t",455],[58,"가디","f",350],[59,"윈디","f",555],[60,"발챙이","w",300],[61,"슈륙챙이","w",385],[62,"강챙이","wt",510],[63,"캐이시","s",310],[64,"윤겔라","s",400],[65,"후딘","s",500],[66,"알통몬","t",305],[67,"근육몬","t",405],[68,"괴력몬","t",505],[69,"모다피","gp",300],[70,"우츠동","gp",390],[71,"우츠보트","gp",490],[72,"왕눈해","wp",335],[73,"독파리","wp",515],[74,"꼬마돌","rn",300],[75,"데구리","rn",390],[76,"딱구리","rn",495],[77,"포니타","f",410],[78,"날쌩마","f",500],[79,"야돈","ws",315],[80,"야도란","ws",490],[81,"코일","em",325],[82,"레어코일","em",465],[83,"파오리","oy",377],[84,"두두","oy",310],[85,"두트리오","oy",470],[86,"쥬쥬","w",325],[87,"쥬레곤","wi",475],[88,"질퍽이","p",325],[89,"질뻐기","p",500],[90,"셀러","w",305],[91,"파르셀","wi",525],[92,"고오스","hp",310],[93,"고우스트","hp",405],[94,"팬텀","hp",500],[95,"롱스톤","rn",385],[96,"슬리프","s",328],[97,"슬리퍼","s",483],[98,"크랩","w",325],[99,"킹크랩","w",475],[100,"찌리리공","e",330],[101,"붐볼","e",490],[102,"아라리","gs",325],[103,"나시","gs",530],[104,"탕구리","n",320],[105,"텅구리","n",425],[106,"시라소몬","t",455],[107,"홍수몬","t",455],[108,"내루미","o",385],[109,"또가스","p",340],[110,"또도가스","p",490],[111,"뿔카노","nr",345],[112,"코뿌리","nr",485],[113,"럭키","o",450],[114,"덩쿠리","g",435],[115,"캥카","o",490],[116,"쏘드라","w",295],[117,"시드라","w",440],[118,"콘치","w",320],[119,"왕콘치","w",450],[120,"별가사리","w",340],[121,"아쿠스타","ws",520],[122,"마임맨","sa",460],[123,"스라크","by",500],[124,"루주라","is",455],[125,"에레브","e",490],[126,"마그마","f",495],[127,"쁘사이저","b",500],[128,"켄타로스","o",490],[129,"잉어킹","w",200],[130,"갸라도스","wy",540],[131,"라프라스","wi",535],[132,"메타몽","o",288],[133,"이브이","o",325],[134,"샤미드","w",525],[135,"쥬피썬더","e",525],[136,"부스터","f",525],[137,"폴리곤","o",395],[138,"암나이트","rw",355],[139,"암스타","rw",495],[140,"투구","rw",355],[141,"투구푸스","rw",495],[142,"프테라","ry",515],[143,"잠만보","o",540],[144,"프리져","iy",580],[145,"썬더","ey",580],[146,"파이어","fy",580],[147,"미뇽","d",300],[148,"신뇽","d",420],[149,"망나뇽","dy",600],[150,"뮤츠","s",680],[151,"뮤","s",600],[152,"치코리타","g",318],[153,"베이리프","g",405],[154,"메가니움","g",525],[155,"브케인","f",309],[156,"마그케인","f",405],[157,"블레이범","f",534],[158,"리아코","w",314],[159,"엘리게이","w",405],[160,"장크로다일","w",530],[161,"꼬리선","o",215],[162,"다꼬리","o",415],[163,"부우부","oy",262],[164,"야부엉","oy",452],[165,"레디바","by",265],[166,"레디안","by",390],[167,"페이검","bp",250],[168,"아리아도스","bp",400],[169,"크로뱃","py",535],[170,"초라기","we",330],[171,"랜턴","we",460],[172,"피츄","e",205],[173,"삐","a",218],[174,"푸푸린","oa",210],[175,"토게피","a",245],[176,"토게틱","ay",405],[177,"네이티","sy",320],[178,"네이티오","sy",470],[179,"메리프","e",280],[180,"보송송","e",365],[181,"전룡","e",510],[182,"아르코","g",490],[183,"마릴","wa",250],[184,"마릴리","wa",420],[185,"꼬지모","r",410],[186,"왕구리","w",500],[187,"통통코","gy",250],[188,"두코","gy",340],[189,"솜솜코","gy",460],[190,"에이팜","o",360],[191,"해너츠","g",180],[192,"해루미","g",425],[193,"왕자리","by",390],[194,"우파","wn",210],[195,"누오","wn",430],[196,"에브이","s",525],[197,"블래키","k",525],[198,"니로우","ky",405],[199,"야도킹","ws",490],[200,"무우마","h",435],[201,"안농","s",336],[202,"마자용","s",405],[203,"키링키","os",455],[204,"피콘","b",290],[205,"쏘콘","bm",465],[206,"노고치","o",415],[207,"글라이거","ny",430],[208,"강철톤","mn",510],[209,"블루","a",300],[210,"그랑블루","a",450],[211,"침바루","wp",440],[212,"핫삼","bm",500],[213,"단단지","br",505],[214,"헤라크로스","bt",500],[215,"포푸니","ki",430],[216,"깜지곰","o",330],[217,"링곰","o",500],[218,"마그마그","f",250],[219,"마그카르고","fr",430],[220,"꾸꾸리","in",250],[221,"메꾸리","in",450],[222,"코산호","wr",410],[223,"총어","w",300],[224,"대포무노","w",480],[225,"딜리버드","iy",330],[226,"만타인","wy",485],[227,"무장조","my",465],[228,"델빌","kf",330],[229,"헬가","kf",500],[230,"킹드라","wd",540],[231,"코코리","n",330],[232,"코리갑","n",500],[233,"폴리곤2","o",515],[234,"노라키","o",465],[235,"루브도","o",250],[236,"베루키","t",210],[237,"카포에라","t",455],[238,"뽀뽀라","is",305],[239,"에레키드","e",360],[240,"마그비","f",365],[241,"밀탱크","o",490],[242,"해피너스","o",540],[243,"라이코","e",580],[244,"엔테이","f",580],[245,"스이쿤","w",580],[246,"애버라스","rn",300],[247,"데기라스","rn",410],[248,"마기라스","rk",600],[249,"루기아","sy",680],[250,"칠색조","fy",680],[251,"세레비","sg",600],[252,"나무지기","g",310],[253,"나무돌이","g",405],[254,"나무킹","g",530],[255,"아차모","f",310],[256,"영치코","ft",405],[257,"번치코","ft",530],[258,"물짱이","w",310],[259,"늪짱이","wn",405],[260,"대짱이","wn",535],[261,"포챠나","k",220],[262,"그라에나","k",420],[263,"지그제구리","o",240],[264,"직구리","o",420],[265,"개무소","b",195],[266,"실쿤","b",205],[267,"뷰티플라이","by",395],[268,"카스쿤","b",205],[269,"독케일","bp",385],[270,"연꽃몬","wg",220],[271,"로토스","wg",340],[272,"로파파","wg",480],[273,"도토링","g",220],[274,"잎새코","gk",340],[275,"다탱구","gk",480],[276,"테일로","oy",270],[277,"스왈로","oy",455],[278,"갈모매","wy",270],[279,"패리퍼","wy",440],[280,"랄토스","sa",198],[281,"킬리아","sa",278],[282,"가디안","sa",518],[283,"비구술","bw",269],[284,"비나방","by",454],[285,"버섯꼬","g",295],[286,"버섯모","gt",460],[287,"게을로","o",280],[288,"발바로","o",440],[289,"게을킹","o",670],[290,"토중몬","bn",266],[291,"아이스크","by",456],[292,"껍질몬","bh",236],[293,"소곤룡","o",240],[294,"노공룡","o",360],[295,"폭음룡","o",490],[296,"마크탕","t",237],[297,"하리뭉","t",474],[298,"루리리","oa",190],[299,"코코파스","r",375],[300,"에나비","o",260],[301,"델케티","o",400],[302,"깜까미","kh",380],[303,"입치트","ma",380],[304,"가보리","mr",330],[305,"갱도라","mr",430],[306,"보스로라","mr",530],[307,"요가랑","ts",280],[308,"요가램","ts",410],[309,"썬더라이","e",295],[310,"썬더볼트","e",475],[311,"플러시","e",405],[312,"마이농","e",405],[313,"볼비트","b",430],[314,"네오비트","b",430],[315,"로젤리아","gp",400],[316,"꼴깍몬","p",302],[317,"꿀꺽몬","p",467],[318,"샤프니아","wk",305],[319,"샤크니아","wk",460],[320,"고래왕자","w",400],[321,"고래왕","w",500],[322,"둔타","fn",305],[323,"폭타","fn",460],[324,"코터스","f",470],[325,"피그점프","s",330],[326,"피그킹","s",470],[327,"얼루기","o",360],[328,"톱치","n",290],[329,"비브라바","nd",340],[330,"플라이곤","nd",520],[331,"선인왕","g",335],[332,"밤선인","gk",475],[333,"파비코","oy",310],[334,"파비코리","dy",490],[335,"쟝고","o",458],[336,"세비퍼","p",458],[337,"루나톤","rs",460],[338,"솔록","rs",460],[339,"미꾸리","wn",288],[340,"메깅","wn",468],[341,"가재군","w",308],[342,"가재장군","wk",468],[343,"오뚝군","ns",300],[344,"점토도리","ns",500],[345,"릴링","rg",355],[346,"릴리요","rg",495],[347,"아노딥스","rb",355],[348,"아말도","rb",495],[349,"빈티나","w",200],[350,"밀로틱","w",540],[351,"캐스퐁","o",420],[352,"켈리몬","o",440],[353,"어둠대신","h",295],[354,"다크펫","h",455],[355,"해골몽","h",295],[356,"미라몽","h",455],[357,"트로피우스","gy",460],[358,"치렁","s",455],[359,"앱솔","k",465],[360,"마자","s",260],[361,"눈꼬마","i",300],[362,"얼음귀신","i",480],[363,"대굴레오","iw",290],[364,"씨레오","iw",410],[365,"씨카이저","iw",530],[366,"진주몽","w",345],[367,"헌테일","w",485],[368,"분홍장이","w",485],[369,"시라칸","wr",485],[370,"사랑동이","w",330],[371,"아공이","d",300],[372,"쉘곤","d",420],[373,"보만다","dy",600],[374,"메탕","ms",300],[375,"메탕구","ms",420],[376,"메타그로스","ms",600],[377,"레지락","r",580],[378,"레지아이스","i",580],[379,"레지스틸","m",580],[380,"라티아스","ds",600],[381,"라티오스","ds",600],[382,"가이오가","w",670],[383,"그란돈","n",670],[384,"레쿠쟈","dy",680],[385,"지라치","ms",600],[386,"테오키스","s",600],[387,"모부기","g",318],[388,"수풀부기","g",405],[389,"토대부기","gn",525],[390,"불꽃숭이","f",309],[391,"파이숭이","ft",405],[392,"초염몽","ft",534],[393,"팽도리","w",314],[394,"팽태자","w",405],[395,"엠페르트","wm",530],[396,"찌르꼬","oy",245],[397,"찌르버드","oy",340],[398,"찌르호크","oy",485],[399,"비버니","o",250],[400,"비버통","ow",410],[401,"귀뚤뚜기","b",194],[402,"귀뚤톡크","b",384],[403,"꼬링크","e",263],[404,"럭시오","e",363],[405,"렌트라","e",523],[406,"꼬몽울","gp",280],[407,"로즈레이드","gp",515],[408,"두개도스","r",350],[409,"램펄드","r",495],[410,"방패톱스","rm",350],[411,"바리톱스","rm",495],[412,"도롱충이","b",224],[413,"도롱마담","bg",424],[414,"나메일","by",424],[415,"세꿀버리","by",244],[416,"비퀸","by",474],[417,"파치리스","e",405],[418,"브이젤","w",330],[419,"플로젤","w",495],[420,"체리버","g",275],[421,"체리꼬","g",450],[422,"깝질무","w",325],[423,"트리토돈","wn",475],[424,"겟핸보숭","o",482],[425,"흔들풍손","hy",348],[426,"둥실라이드","hy",498],[427,"이어롤","o",350],[428,"이어롭","o",480],[429,"무우마직","h",495],[430,"돈크로우","ky",505],[431,"나옹마","o",310],[432,"몬냥이","o",452],[433,"랑딸랑","s",285],[434,"스컹뿡","pk",329],[435,"스컹탱크","pk",479],[436,"동미러","ms",300],[437,"동탁군","ms",500],[438,"꼬지지","r",290],[439,"흉내내","sa",310],[440,"핑복","o",220],[441,"페라페","oy",411],[442,"화강돌","hk",485],[443,"딥상어동","dn",300],[444,"한바이트","dn",410],[445,"한카리아스","dn",600],[446,"먹고자","o",390],[447,"리오르","t",285],[448,"루카리오","tm",525],[449,"히포포타스","n",330],[450,"하마돈","n",525],[451,"스콜피","pb",330],[452,"드래피온","pk",500],[453,"삐딱구리","pt",300],[454,"독개굴","pt",490],[455,"무스틈니","g",454],[456,"형광어","w",330],[457,"네오라이트","w",460],[458,"타만타","wy",345],[459,"눈쓰개","gi",334],[460,"눈설왕","gi",494],[461,"포푸니라","ki",510],[462,"자포코일","em",535],[463,"내룸벨트","o",515],[464,"거대코뿌리","nr",535],[465,"덩쿠림보","g",535],[466,"에레키블","e",540],[467,"마그마번","f",540],[468,"토게키스","ay",545],[469,"메가자리","by",515],[470,"리피아","g",525],[471,"글레이시아","i",525],[472,"글라이온","ny",510],[473,"맘모꾸리","in",530],[474,"폴리곤Z","o",535],[475,"엘레이드","st",518],[476,"대코파스","rm",525],[477,"야느와르몽","h",525],[478,"눈여아","ih",480],[479,"로토무","eh",440],[480,"유크시","s",580],[481,"엠라이트","s",580],[482,"아그놈","s",580],[483,"디아루가","md",680],[484,"펄기아","wd",680],[485,"히드런","fm",600],[486,"레지기가스","o",670],[487,"기라티나","hd",680],[488,"크레세리아","s",580],[489,"피오네","w",480],[490,"마나피","w",600],[491,"다크라이","k",600],[492,"쉐이미","g",600],[493,"아르세우스","o",720]];
+    const PACK = { nm: '포켓몬', img: n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png` };
+    const TY = { f: '불꽃', i: '얼음', p: '독', e: '전기', w: '물', g: '풀', d: '드래곤', s: '에스퍼', h: '고스트', k: '악', m: '강철', r: '바위', n: '땅', t: '격투', y: '비행', b: '벌레', a: '페어리', o: '노말' };
+    GAMES.raid = { nm: '보스 레이드', ic: 'assets/arcade/arc_raid.png', cat: 'raid', ready: true, sub: '최대 4명 협동 · 공용 보스' };
+    const RAID_MS = 180000, ATK_MS = 9000, HEARTS = 5, INTRO = 3000;
+    const PARTY = { 1: { b: 1, atk: 1, sh: 0 }, 2: { b: 1.1, atk: 1.1, sh: 0 }, 3: { b: 1.25, atk: 1.2, sh: 1 }, 4: { b: 1.5, atk: 1.35, sh: 2 } };
+    const party = n => PARTY[Math.max(1, Math.min(4, n | 0))];
+    WG.RAID = { PK, PACK, PARTY };
+
+    /* ---------- 공용 보스 (Firebase raidW) ---------- */
+    async function db(){ try{ return await fbReady(); }catch(e){ return null; } }
+    function newBoss(prevId){
+        const p = PK[Math.floor(Math.random() * PK.length)];
+        const lv = Math.max(3, Math.min(150, Math.round(p[3] / 6 - 25 + Math.random() * 40)));
+        const mhp = Math.round(lv * 800 + 3000);   /* 하는 아이들이 적어서 가볍게: Lv.10 ≈ 1만 · Lv.50 ≈ 4만 */
+        return { id: (prevId || 0) + 1, pk: p[0], nm: p[1], ty: p[2], lv, mhp, hp: mhp, born: srvNow() };
+    }
+    /* 보스가 없거나 죽었으면 바로 새 보스 · 죽은 보스는 하루 동안 시체 */
+    WG.raidWorld = async function(){
+        const d = await db(); if(!d) return null;
+        let out = null;
+        try{
+            const r = await d.ref('raidW').transaction(w => {
+                w = w || {}; const now = srvNow();
+                if(w.corpse && w.corpse.until && now > w.corpse.until) w.corpse = null;
+                if(!w.cur || !(w.cur.hp > 0)){
+                    if(w.cur && w.cur.nm){ w.corpse = Object.assign({}, w.cur, { hp: 0, deadAt: w.cur.deadAt || now, until: (w.cur.deadAt || now) + 86400000 }); w.kills = (w.kills || 0) + 1; }
+                    w.cur = newBoss(w.cur && w.cur.id);
+                }
+                return w;
+            });
+            out = r && r.snapshot ? r.snapshot.val() : null;
+        }catch(e){}
+        return out;
+    };
+    /* 공용 보스에 데미지 (죽이면 deadAt 기록) → 죽었는지 돌려줌 */
+    async function worldHit(bid, dmg){
+        const d = await db(); if(!d || !(dmg > 0)) return false;
+        let killed = false;
+        try{ await d.ref('raidW/cur').transaction(c => { killed = false; if(!c || c.id !== bid || !(c.hp > 0)) return c; c.hp = Math.max(0, c.hp - dmg); if(c.hp === 0){ c.deadAt = srvNow(); killed = true; } return c; }); }catch(e){}
+        if(killed) setTimeout(() => WG.raidWorld(), 800);
+        return killed;
+    }
+    WG.raidImg = pk => PACK.img(pk);
+
+    /* ---------- 방 만들기: 보스 정보 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        _rqc();
+        if(C.game !== 'raid') return;
+        C.tg = C.tg || 'cur';
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '모두가 같이 때리는 공용 보스예요. 보스가 던진 글자로 단어를 치면 공격! 같이 들어간 인원이 많을수록 경험치·골드와 공격력·방어가 올라가요.';
+        const row = document.querySelector('.wga-row2');
+        if(row){ row.innerHTML = `<div style="grid-column:1/-1"><div class="wg-lbl">최대 인원 <small style="opacity:.75">2명 +10% · 3명 +25% · 4명 +50%</small></div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(1, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+            const bx = document.createElement('div'); bx.id = 'wgrd-pick'; bx.className = 'wgrd-pick'; bx.innerHTML = '<div class="wg-lbl">보스 불러오는 중...</div>'; row.parentNode.insertBefore(bx, row);
+            WG.raidWorld().then(w => { const el = $('wgrd-pick'); if(!el) return; if(!w || !w.cur){ el.innerHTML = '<div class="wg-lbl">보스 정보를 못 불러왔어요</div>'; return; }
+                const card = (b, k, sub) => `<button type="button" class="wgrd-bc ${C.tg === k ? 'sel' : ''} ${k}" onclick="WG.qcSet('tg','${k}')"><img src="${WG.raidImg(b.pk)}" alt=""><span><b>${esc(b.nm)} <em>Lv.${b.lv}</em></b><small>${sub}</small><i><s style="width:${Math.max(0, Math.min(100, b.hp / b.mhp * 100))}%"></s></i></span></button>`;
+                el.innerHTML = `<div class="wg-lbl">도전할 보스</div>` + card(w.cur, 'cur', `${[...w.cur.ty].map(t => TY[t] || '').join('·')} · 체력 ${w.cur.hp.toLocaleString()} / ${w.cur.mhp.toLocaleString()}`)
+                    + (w.corpse ? card(w.corpse, 'corpse', `쓰러진 보스 · ${Math.max(1, Math.ceil((w.corpse.until - srvNow()) / 3600000))}시간 동안 칠 수 있어요 (참여 보상만)`) : '');
+                if(C.tg === 'corpse' && !w.corpse) C.tg = 'cur'; });
+        }
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'raid'){ const ch = document.querySelector('.wga-chips'); const n = (data.order || []).length;
+        if(ch) ch.innerHTML = `<span class="k">보스 레이드</span><span>${data.bm === 'corpse' ? '쓰러진 보스' : '공용 보스'}</span><span>지금 ${n}명 · 보상 +${Math.round((party(n).b - 1) * 100)}%</span>`; } };
+    const _qcGo = WG.qcGo;
+    WG.qcGo = async function(){
+        const C = WG.qc; if(C.game !== 'raid') return _qcGo();
+        const t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
+        if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
+        try{ Sound.unlock(); }catch(e){}
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || '보스 레이드', pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: 'raid', qn: 1, bm: C.tg === 'corpse' ? 'corpse' : 'cur' });
+    };
+    /* 레이드는 혼자서도 시작 */
+    const _start = WG.start;
+    WG.start = function(){ const d = Online.lastData; if(d && d.game === 'raid' && Online.isHost){ const ord = d.order || [], pl = d.players || {};
+        const nr = ord.filter(id => id !== d.hostId && pl[id] && !pl[id].cpu && !pl[id].ready); if(nr.length) return toast(nr.map(id => pl[id].name).join(', ') + ' 님이 아직 준비 안 했어요');
+        return GM.raid.start(d); } return _start.apply(this, arguments); };
+    /* 게임 고르기 화면에 레이드 칸 */
+    const _pick = WG.pickGame;
+    WG.pickGame = function(){ _pick.apply(this, arguments); const f = document.querySelector('.wgp-feat'); if(f && !document.querySelector('.wgp-raid')){
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'wgp-feat wgp-raid pxbox'; b.onclick = () => WG.gameSet('raid');
+        b.innerHTML = `<img src="${GAMES.raid.ic}" alt=""><span><b>보스 레이드</b><small>${GAMES.raid.sub}</small><i>같이 들어갈수록 보상이 커져요</i></span>`; f.after(b); } };
+
+    /* ---------- 단어 ---------- */
+    let IDX = null;
+    function idx(){ if(IDX && IDX.n === Data.l.length) return IDX.m; const m = new Map(); for(const w of Data.l){ if(w.length < 2 || w.length > 6) continue; const c = w[0]; let a = m.get(c); if(!a){ a = []; m.set(c, a); } a.push(w); } IDX = { n: Data.l.length, m }; return m; }
+    const alts = ch => { const s = [ch]; try{ const k = Dueum.getPair(ch); if(k) s.push(k); }catch(e){} return s; };
+    function startsOk(ch, w){ if(!w) return false; if(w[0] === ch) return true; try{ return Dueum.check(ch, w[0]); }catch(e){ return false; } }
+    function pickWord(ch, used){ const m = idx(); const pool = [].concat(...alts(ch).map(c => m.get(c) || [])).filter(w => !used.includes(w) && Data.d[w] && !(typeof Profanity !== 'undefined' && Profanity.has(w))); return pool.length ? pool[Math.floor(Math.random() * pool.length)] : ''; }
+    function hasNext(ch){ const m = idx(); return alts(ch).some(c => (m.get(c) || []).length > 0); }
+    function randCh(){ const m = idx(), ks = [...m.keys()].filter(k => (m.get(k) || []).length >= 30 && /[가-힣]/.test(k)); return ks[Math.floor(Math.random() * ks.length)] || '가'; }
+
+    /* ---------- 데미지: 단어 길이 × 레벨 × 인원 버프 × 콤보 단계 ---------- */
+    const TIER = cb => cb >= 7 ? 3 : cb >= 5 ? 2 : cb >= 3 ? 1 : 0;
+    const TIER_K = [1, 1.3, 1.6, 2.1];
+    function calcDmg(p, len, cb, n){
+        const lvl = Math.max(1, p.rankLevel || 1);
+        const base = len * (24 + Math.sqrt(lvl) * 9);
+        const crit = Math.random() < 0.12 + TIER(cb) * 0.04;
+        return { dmg: Math.round(base * party(n).atk * TIER_K[TIER(cb)] * (crit ? 1.8 : 1) * (0.9 + Math.random() * 0.2)), crit };
+    }
+
+    GM.raid = {
+        unit: '데미지',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4); if(!ord.length) return;
+            const w = await WG.raidWorld(); if(!w || !w.cur) return toast('보스 정보를 못 불러왔어요');
+            const b = (d.bm === 'corpse' && w.corpse) ? w.corpse : w.cur, corpse = b === w.corpse;
+            const now = srvNow(), at = now + INTRO, n = ord.length;
+            const upd = { status: 'playing', seats: ord, startedAt: now, endedAt: null,
+                rd: { bid: b.id, pk: b.pk, nm: b.nm, ty: b.ty, lv: b.lv, mhp: b.mhp, hp0: corpse ? 0 : b.hp, corpse: corpse ? 1 : 0, ch: randCh(), used: null, at, end: at + RAID_MS, nx: at + ATK_MS, last: at, ht: HEARTS, sh: party(n).sh, dealt: 0, n, dmg: null, cb: null, fx: null, bx: null, st: null, kill: 0, ph: 'fight' } };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        hit: async function(v, asId){
+            const me = asId || Online.myId, d0 = Online.lastData; if(!d0 || !d0.rd) return false;
+            v = String(v || '').trim(); const r0 = d0.rd;
+            if(!asId){
+                if(v.length < 2) return toast('두 글자 이상 쳐 주세요'), false;
+                if(!startsOk(r0.ch, v)) return toast(`'${r0.ch}'(으)로 시작해야 해요`), false;
+                if(Data.d[v] === undefined || (typeof Profanity !== 'undefined' && Profanity.has(v))) return toast('사전에 없는 단어예요'), false;
+                if((r0.used || []).includes(v)) return toast('이미 나온 단어예요'), false;
+            }
+            const p = (d0.players || {})[me] || {};
+            let res = null;
+            try{
+                await Online.roomRef.transaction(room => {
+                    res = null; if(!room || !room.rd || room.status !== 'playing') return;
+                    const r = room.rd, now = srvNow(); if(now < r.at || r.ph !== 'fight') return;
+                    if(!startsOk(r.ch, v) || (r.used || []).includes(v)) return;
+                    const cb = Object.assign({}, r.cb || {}); cb[key(me)] = (cb[key(me)] || 0) + 1; const c = cb[key(me)];
+                    const k = calcDmg(p, [...v].length, c, r.n);
+                    let dmg = k.dmg, el = '';
+                    const st = Object.assign({}, r.st || {});
+                    if(c >= 7 && c % 2 === 1){ dmg *= 2; el = 'shock'; }                         /* 감전: 두 번 때림 */
+                    else if(c >= 5 && c % 5 === 0){ el = 'freeze'; r.nx = Math.max(r.nx, now) + 3500; } /* 빙결: 보스 공격이 늦어짐 */
+                    else if(c >= 3){ el = 'burn'; st.burn = now + 5000; st.bb = Math.round(dmg * 0.08); }   /* 화상: 몇 초 동안 계속 */
+                    if(c % 5 === 0) r.ht = Math.min(HEARTS, (r.ht || 0) + 1);                    /* 5콤보마다 힐 */
+                    const dm = Object.assign({}, r.dmg || {}); dm[key(me)] = (dm[key(me)] || 0) + dmg;
+                    r.dmg = dm; r.cb = cb; r.st = st; r.dealt = (r.dealt || 0) + dmg; r.last = now;
+                    r.used = [...(r.used || []), v].slice(-200); r.ch = v[v.length - 1];
+                    r.fx = { by: me, w: v, d: dmg, c, cr: k.crit ? 1 : 0, el, heal: c % 5 === 0 ? 1 : 0, at: now };
+                    if(!r.corpse && r.dealt >= r.hp0){ r.ph = 'win'; r.kill = 1; room.status = 'ended'; room.endedAt = now; }
+                    const pl = room.players[me]; if(pl){ pl.score = dm[key(me)]; pl.ok = (pl.ok || 0) + 1; }
+                    res = { dmg, corpse: r.corpse, bid: r.bid };
+                    return room;
+                });
+            }catch(e){}
+            if(res && !res.corpse){ worldHit(res.bid, res.dmg).then(killed => { if(killed && Online.roomRef) Online.roomRef.child('rd').update({ kill: 1 }).catch(() => {}); }); }
+            return !!res;
+        },
+        tick: function(d){
+            const r = d.rd; if(!r || !Online.isHost || r.ph !== 'fight') return; const now = srvNow(), pl = d.players || {};
+            if(now < r.at) return;
+            /* 화상 도트 데미지 (1초마다) */
+            if(r.st && r.st.burn > now && (!WG._rdBurn || now - WG._rdBurn > 1000)){ WG._rdBurn = now; const bb = r.st.bb || 10;
+                Online.roomRef.child('rd').transaction(x => { if(!x || x.ph !== 'fight') return x; x.dealt = (x.dealt || 0) + bb; x.bx = { d: bb, el: 'burn', at: srvNow() }; return x; }).catch(() => {});
+                if(!r.corpse) worldHit(r.bid, bb); }
+            /* 시간 끝 */
+            if(now >= r.end){ Online.roomRef.transaction(room => { if(!room || !room.rd || room.status !== 'playing') return; room.rd.ph = room.rd.kill ? 'win' : 'time'; room.status = 'ended'; room.endedAt = srvNow(); return room; }).catch(() => {}); return; }
+            /* 한동안 아무도 못 치면 보스가 글자를 바꿈 */
+            if(now - r.last > 7000 && WG._rdCh !== r.last){ WG._rdCh = r.last; const nc = hasNext(r.ch) ? randCh() : randCh(); Online.roomRef.child('rd').update({ ch: nc, last: now, fx: { sys: 'ch', at: now } }).catch(() => {}); }
+            /* 보스 공격: 지난 공격 뒤로 아무도 못 맞혔으면 하트가 깎임 (방어막이 먼저 막음) */
+            if(now >= r.nx && WG._rdAtk !== r.nx){ WG._rdAtk = r.nx; const nx0 = r.nx;
+                Online.roomRef.transaction(room => { if(!room || !room.rd || room.status !== 'playing') return; const x = room.rd; if(x.nx !== nx0) return;
+                    const hitSince = (x.last || 0) > nx0 - ATK_MS; const now2 = srvNow();
+                    if(!hitSince){ if((x.sh || 0) > 0){ x.sh--; x.ba = { t: 'block', at: now2 }; } else { x.ht = Math.max(0, (x.ht || 0) - 1); x.ba = { t: 'hit', at: now2 };
+                        const cb = {}; Object.keys(x.cb || {}).forEach(k2 => cb[k2] = 0); x.cb = cb; } }
+                    else x.ba = { t: 'miss', at: now2 };
+                    x.nx = now2 + ATK_MS;
+                    if(x.ht <= 0){ x.ph = 'lose'; room.status = 'ended'; room.endedAt = now2; }
+                    return room; }).catch(() => {}); }
+            /* 봇: 2.5~5초마다 한 번 */
+            (d.seats || []).forEach(id => { const p = pl[id]; if(!p || !p.cpu) return; const t = WG._rdBot = WG._rdBot || {};
+                if(!t[id]) t[id] = now + 2500 + Math.random() * 2500; if(now < t[id]) return; t[id] = now + 2500 + Math.random() * 2500 + ({ easy: 2500, normal: 1200, hard: 0 }[p.lv] || 1200);
+                const w = pickWord(r.ch, r.used || []); if(w) GM.raid.hit(w, id); });
+        },
+        rank: function(d){
+            const r = d.rd || {}, pl = d.players || {}, dm = r.dmg || {};
+            return (d.seats || []).map(id => ({ id, v: dm[key(id)] || 0, sub: `데미지 ${(dm[key(id)] || 0).toLocaleString()}` })).sort((a, b) => b.v - a.v);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-raid';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgq'); ov.classList.add('wgraid2');
+            const r = d.rd || {};
+            $('online-content').innerHTML = `<div class="wg-scr wgrd" style="background-image:url(${R}raid_bg.webp)">
+                <header class="wgrd-head"><button type="button" class="wgb-ib pxbox" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                    <span class="wgrd-bn"><b>${esc(r.nm || '')}</b><em>Lv.${r.lv || 1}</em>${r.corpse ? '<small>쓰러진 보스</small>' : ''}</span><span class="wgrd-tm" id="wgrd-tm">3:00</span></header>
+                <div class="wgrd-hp"><i id="wgrd-hpf"></i><img src="${R}hpbar.webp" alt=""><span id="wgrd-hpt"></span></div>
+                <div class="wgrd-buff" id="wgrd-buff"></div>
+                <div class="wgrd-stage"><div class="wgrd-boss" id="wgrd-boss"><img src="${WG.raidImg(r.pk)}" alt="${esc(r.nm || '')}"></div><div class="wgrd-fx" id="wgrd-fx"></div></div>
+                <div class="wgrd-ch"><small>보스가 던진 글자</small><b id="wgrd-ch"></b></div>
+                <div class="wgrd-team" id="wgrd-team"></div>
+                <div class="wgrd-in"><input id="wgrd-inp" class="wg-in" autocomplete="off" maxlength="12" placeholder="글자로 시작하는 단어" onkeydown="if(event.key==='Enter')WG.raidSend()"><button type="button" class="mw-send" onclick="WG.raidSend()">공격</button></div>
+            </div>`;
+            WG._rdSeen = {}; try{ WG.sfx('r_spawn'); }catch(e){}
+            clearInterval(WG._rdT); WG._rdT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'raid' || d2.status !== 'playing' || !$('wgrd-tm')){ clearInterval(WG._rdT); return; } WG.raidClock(d2); }, 250);
+            WG.fit();
+        },
+        update: function(d){
+            const r = d.rd; if(!r || !$('wgrd-ch')) return; const pl = d.players || {}, seen = WG._rdSeen || (WG._rdSeen = {});
+            const hp = r.corpse ? 0 : Math.max(0, (r.hp0 || 0) - (r.dealt || 0));
+            const pct = r.corpse ? 0 : Math.max(0, Math.min(100, hp / (r.mhp || 1) * 100));
+            $('wgrd-hpf').style.setProperty('--w', pct + '%'); $('wgrd-hpt').textContent = r.corpse ? `쓰러진 보스 · 준 데미지 ${(r.dealt || 0).toLocaleString()}` : `${hp.toLocaleString()} / ${(r.mhp || 0).toLocaleString()}`;
+            let alt = ''; try{ const k = Dueum.getPair(r.ch); if(k) alt = `<i>(${esc(k)})</i>`; }catch(e){}
+            $('wgrd-ch').innerHTML = esc(r.ch || '') + alt;
+            const n = r.n || 1, P = party(n);
+            $('wgrd-buff').innerHTML = `<span class="hearts">${Array.from({ length: HEARTS }, (_, i) => `<img class="${i < (r.ht || 0) ? '' : 'off'}" src="${R}ic_heart.webp" alt="">`).join('')}</span>`
+                + (r.sh ? `<span class="b"><img src="${R}ic_def.webp" alt="">막기 ${r.sh}</span>` : '')
+                + (P.atk > 1 ? `<span class="b"><img src="${R}ic_atk.webp" alt="">공격 +${Math.round((P.atk - 1) * 100)}%</span>` : '')
+                + `<span class="b gold">${n}명 보상 +${Math.round((P.b - 1) * 100)}%</span>`
+                + (r.st && r.st.burn > srvNow() ? `<span class="b"><img src="${R}ic_burn.webp" alt="">화상</span>` : '');
+            const dm = r.dmg || {}, cb = r.cb || {};
+            $('wgrd-team').innerHTML = (d.seats || []).map(id => { const p = pl[id] || {}, c = cb[key(id)] || 0;
+                return `<div class="wgrd-p ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}"><span class="av">${WG.avHTML(p)}</span><b>${esc(p.name || '')}</b><span class="dmg">${(dm[key(id)] || 0).toLocaleString()}</span>${c >= 3 ? `<em class="cb t${TIER(c)}">${c} 콤보</em>` : ''}</div>`; }).join('');
+            /* 새 공격 연출 */
+            const f = r.fx;
+            if(f && f.at && seen.fx !== f.at){ seen.fx = f.at; if(f.sys === 'ch'){ WG.raidFloat('글자가 바뀌었어요', 'sys'); } else if(f.d) WG.raidHitFx(f, d); }
+            const bx = r.bx; if(bx && bx.at && seen.bx !== bx.at){ seen.bx = bx.at; WG.raidNum(bx.d, { el: 'burn' }); try{ WG.sfx('r_burn'); }catch(e){} }
+            const ba = r.ba; if(ba && ba.at && seen.ba !== ba.at){ seen.ba = ba.at; WG.raidBossAtk(ba.t); }
+            if(r.kill && !seen.kill){ seen.kill = 1; try{ WG.sfx('r_clear'); WG.vfx('legend', { el: $('wgrd-boss') }); }catch(e){} WG.raidFloat('보스 처치!', 'kill'); }
+        }
+    };
+    WG.raidSend = async function(){ const i = $('wgrd-inp'); if(!i) return; const v = i.value.trim(); if(!v) return; const ok = await GM.raid.hit(v); if(ok){ i.value = ''; } else { i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); } };
+    WG.raidClock = function(d){ const r = d.rd || {}, now = srvNow(), el = $('wgrd-tm'); if(!el) return;
+        if(now < r.at){ el.textContent = '준비 ' + Math.ceil((r.at - now) / 1000); return; }
+        const s = Math.max(0, Math.ceil((r.end - now) / 1000)); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); el.classList.toggle('low', s <= 20);
+        const b = $('wgrd-boss'); if(b){ const left = (r.nx || 0) - now; b.classList.toggle('charge', left < 2500 && left > 0); } };
+    WG.raidFloat = function(t, cls){ const fx = $('wgrd-fx'); if(!fx) return; const e = document.createElement('div'); e.className = 'wgrd-fl ' + (cls || ''); e.textContent = t; fx.appendChild(e); setTimeout(() => e.remove(), 1600); };
+    WG.raidNum = function(v, o){ const fx = $('wgrd-fx'); if(!fx) return; o = o || {}; const e = document.createElement('div'); e.className = 'wgrd-num ' + (o.el || '') + (o.crit ? ' crit' : '');
+        let h = ''; try{ if(window.RPG_GN) h = window.RPG_GN(v, { crit: !!o.crit }); }catch(er){}
+        e.innerHTML = h || `<b>${Number(v).toLocaleString()}</b>`; e.style.left = (30 + Math.random() * 40) + '%'; e.style.top = (20 + Math.random() * 30) + '%'; fx.appendChild(e); setTimeout(() => e.remove(), 1300); };
+    WG.raidHitFx = function(f, d){
+        const boss = $('wgrd-boss'), t = TIER(f.c || 0);
+        WG.raidNum(f.d, { crit: f.cr, el: f.el });
+        try{ WG.vfx(['hit', 'kick', 'combo', 'legend'][t], { el: boss, size: Math.min(innerWidth, 520) * (0.55 + t * 0.12), snd: false }); }catch(e){}
+        try{ WG.sfx(f.cr || t >= 3 ? 'r_crit' : ['r_hit1', 'r_hit2', 'r_hit3'][Math.floor(Math.random() * 3)]); }catch(e){}
+        if(f.el){ try{ WG.sfx({ burn: 'r_burn', freeze: 'r_ice', shock: 'r_shock', poison: 'r_poison' }[f.el]); }catch(e){} WG.raidFloat({ burn: '화상', freeze: '빙결! 보스 공격이 늦어져요', shock: '감전! 두 번 공격', poison: '독' }[f.el], 'el ' + f.el); }
+        if(f.heal){ try{ WG.sfx('r_heal'); WG.vfx('lvup', { el: $('wgrd-buff'), size: 260, snd: false }); }catch(e){} WG.raidFloat('5콤보 힐! 하트 +1', 'heal'); }
+        if(boss){ boss.classList.remove('hurt'); void boss.offsetWidth; boss.classList.add('hurt'); }
+        const p = document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(f.by)}"]`); if(p){ p.classList.remove('atk'); void p.offsetWidth; p.classList.add('atk'); }
+    };
+    WG.raidBossAtk = function(t){
+        const s = $('online-content'); if(t === 'miss') return;
+        try{ WG.sfx(t === 'block' ? 'r_warn' : 'r_slam'); WG.vfx(t === 'block' ? 'warn' : 'bomb', { el: $('wgrd-team'), size: 300, snd: false }); }catch(e){}
+        WG.raidFloat(t === 'block' ? '방어막이 막았어요!' : '보스 공격! 하트 -1', t === 'block' ? 'blk' : 'ouch');
+        if(s){ s.classList.remove('wg-shake'); void s.offsetWidth; s.classList.add('wg-shake'); setTimeout(() => s.classList.remove('wg-shake'), 600); }
+    };
+
+    /* ---------- 보상: 보스 레벨 · 인원 · 기여도 · 순위 · 처치 ---------- */
+    const _calc = WG.calcReward;
+    WG.calcReward = function(d, rows){
+        if(d.game !== 'raid') return _calc.apply(this, arguments);
+        const r = d.rd || {}, lv = r.lv || 1, n = r.n || 1, P = party(n), me = Online.myId;
+        const tot = Math.max(1, r.dealt || 0), mine = (r.dmg || {})[key(me)] || 0, share = mine / tot;
+        const place = rows.findIndex(x => x.id === me) + 1;
+        if(!mine) return { gold: 0, exp: 0, sc: 0 };
+        const rk = n > 1 ? ({ 1: 1.3, 2: 1.2, 3: 1.1 }[place] || 1) : 1;
+        const res = r.kill ? 1.5 : (r.ph === 'lose' ? 0.5 : 1), cor = r.corpse ? 0.5 : 1;
+        const k = P.b * rk * res * cor * (0.6 + 0.4 * Math.min(1, share * n));
+        const gold = Math.round((60 + lv * 3) * k), exp = Math.round((2000 + lv * 80) * k);
+        let sc = 0; if(!r.corpse){ sc = n > 1 ? ({ 1: 3, 2: 2, 3: 1 }[place] || (Math.random() < 0.3 ? 1 : 0)) : (Math.random() < 0.5 ? 1 : 0); if(r.ph === 'lose') sc = Math.min(sc, 1); }
+        if(sc){ try{ const v = (+localStorage.getItem('wg_scroll') || 0) + sc; localStorage.setItem('wg_scroll', String(v)); WG.stat('scroll', g => { g.n = (g.n || 0) + sc; }); }catch(e){} }
+        return { gold, exp, sc };
+    };
+    /* 결과 화면에 강화 주문서 줄 추가 */
+    const _end = WG.gmEnded;
+    WG.gmEnded = function(d){ _end.apply(this, arguments); if(d.game !== 'raid') return; const r = d.rd || {};
+        const box = document.querySelector('.wgq-res b'); if(box) box.textContent = r.kill ? '보스 처치!' : r.ph === 'lose' ? '하트를 다 잃었어요' : r.corpse ? '쓰러진 보스 공격 끝' : '시간이 다 됐어요';
+        const rw = document.querySelector('.wgq-rw'); let k = null; try{ k = JSON.parse(localStorage.getItem('wg_gm_raid_' + (d.startedAt || 0) + '_' + Online.code) || 'null'); }catch(e){}
+        if(rw && k && k.sc) rw.insertAdjacentHTML('beforeend', `<span>강화 주문서 <b>+${k.sc}</b></span>`); };
 })();
 </script>
 </body></html>
