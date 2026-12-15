@@ -11202,11 +11202,13 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             if((d.order || []).length < 2) return OnlineUI.err('2명 이상 모여야 시작할 수 있어요.');
             const now = srvNow();
             const lim = onlineTurnLimit(1);
+            // [v302] 라운드별 첫 제시어를 미리 무작위로 뽑아 둠 (겹치지 않게) — 화면 미션 아래에 보여 줌
+            const _starts = []; for(let r = 0, k = 0; r < (d.rounds || 5) && k < 60; k++){ const c = onlinePickStart(d.mode); if(!_starts.includes(c) || k > 40){ _starts.push(c); r++; } }
             const upd = {
                 status: 'playing',
                 seats: (d.order || []).slice(),
                 round: 1, roundTurn: 1, turnLimit: lim, spd: 1, rEnd: now + ONLINE_INTRO_MS + ONLINE_ROUND_MS, turnMs: onlineTurnDur({}),
-                lastChar: onlinePickStart(d.mode),
+                starts: _starts, lastChar: _starts[0],
                 turnIndex: 0,
                 missions: rollOnlineMissions(),
                 recent: null, used: null, log: null,
@@ -11575,7 +11577,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 room.roundTurn = 1;
                 room.turnLimit = onlineTurnLimit(1);
                 room.spd = 1;
-                room.lastChar = nextStart;
+                room.lastChar = (room.starts && room.starts[room.round - 1]) || nextStart;
                 room.missions = nextMissions;
                 room.pauseUntil = n + ONLINE_FAIL_MS + ONLINE_INTRO_MS;
                 room.rEnd = room.pauseUntil + ONLINE_ROUND_MS; room.turnMs = onlineTurnDur(room);
@@ -20447,6 +20449,41 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 
 .wg-pen-flash{position:fixed;inset:0;z-index:2147482999;pointer-events:none;background:#fff;animation:wgPenFl .45s ease-out forwards}
 @keyframes wgPenFl{0%{opacity:.85}30%{opacity:.2}45%{opacity:.6}100%{opacity:0}}
+/* [v302] 대기실 명패 A·B */
+#online-ov .wg-a .wga-seat:not(.empty){height:auto!important;min-height:0!important}
+#online-ov .wg-a .wga-seat:not(.empty) .wga-fig{flex:none!important;height:112px!important}
+#online-ov .wg-a .wga-seat .np-st{font-weight:900;font-size:11px;line-height:1;padding:4px 7px;color:#fff!important;white-space:nowrap;z-index:2}
+#online-ov .wg-a .np-st.h{background:#e8a400!important}#online-ov .wg-a .np-st.b{background:#6b52c8!important}#online-ov .wg-a .np-st.r{background:#2ea043!important}#online-ov .wg-a .np-st.w{background:#5a6b85!important}
+#online-ov .wg-a .npA-st{position:absolute;bottom:60px;right:6px;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#online-ov .wg-a .npA{position:relative;margin-top:auto;width:100%;height:54px;box-sizing:border-box;background:linear-gradient(#24324f,#131c33);border-top:3px solid #ffd23f;display:flex;align-items:center;gap:4px;padding:0 3px 0 3px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+#online-ov .wg-a .npA .np-rk{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(#3d4f78,#1a2440);box-shadow:0 0 0 2px #ffd23f,0 2px 0 3px #0b1124;display:grid;place-items:center;margin-top:-18px}
+#online-ov .wg-a .npA .np-rk img{width:30px;height:30px;image-rendering:pixelated}
+#online-ov .wg-a .npA .np-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+#online-ov .wg-a .npA .np-lv{font:900 12px/1 Arial,sans-serif;color:#ffd23f!important;letter-spacing:.5px}
+#online-ov .wg-a .npA .np-nm{font-weight:900;font-size:14px;letter-spacing:-.5px;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000!important}
+#online-ov .wg-a .npB{position:relative;margin:auto 4px 4px;width:calc(100% - 8px);box-sizing:border-box;background:#fff;border-radius:8px;box-shadow:0 0 0 2px #1d4f7a,0 3px 0 2px #1d4f7a;padding:5px 6px 6px;display:flex;flex-direction:column;gap:4px}
+#online-ov .wg-a .npB .np-st{position:absolute;right:6px;top:-13px;border-radius:10px;box-shadow:0 0 0 2px #fff}
+#online-ov .wg-a .npB .np-nm{text-align:center;font-weight:900;font-size:15px;color:#16324f!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none!important}
+#online-ov .wg-a .npB .np-row{display:flex;align-items:center;gap:4px;min-width:0}
+#online-ov .wg-a .npB .np-row img{width:20px;height:20px;image-rendering:pixelated;flex:none}
+#online-ov .wg-a .npB .np-lv{flex:none;height:22px;padding:0 6px;border-radius:5px;display:flex;align-items:center;gap:2px;background:linear-gradient(#ffe066,#f0a800);box-shadow:inset 0 0 0 2px #fff6c8,0 0 0 2px #9a6a00;color:#5a3a00!important;font:900 10px/1 Arial,sans-serif}
+#online-ov .wg-a .npB .np-lv b{font-size:14px;line-height:1}
+#online-ov .wg-a .npB .np-xp{flex:1;height:7px;border-radius:4px;background:#d5e3ef;box-shadow:inset 0 1px 0 #b0c4d6;overflow:hidden}
+#online-ov .wg-a .npB .np-xp i{display:block;height:100%;background:linear-gradient(#7fe06a,#2ea043)}
+.wg-np-h{margin-top:14px!important}
+.wg-np-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wg-np-pick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:8px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font-weight:900}
+.wg-np-pick button.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+.np-pv{display:block;width:100%;height:30px;border-radius:4px}
+.np-pvA{background:linear-gradient(#24324f,#131c33);border-top:3px solid #ffd23f}
+.np-pvB{background:#fff;box-shadow:inset 0 0 0 2px #1d4f7a;border-radius:7px}
+/* [v302] 라운드 제시어 줄 (미션 아래) */
+#online-ov.wc8 #wc-lc{flex:none;display:flex;flex-direction:column;gap:6px}
+#online-ov.wc8 #wc-seed{display:flex;align-items:center;gap:3px;flex-wrap:wrap;max-width:140px}
+#online-ov.wc8 #wc-seed small{width:100%;font-size:11px;font-weight:900;color:#ffe680;letter-spacing:1px}
+#online-ov.wc8 #wc-seed span{min-width:24px;height:26px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border-radius:5px;background:#120a20;border:2px solid #6c54a0;color:#cfd6ff;font:400 16px/1 'Black Han Sans','Do Hyeon',sans-serif}
+#online-ov.wc8 #wc-seed span.done{opacity:.4}
+#online-ov.wc8 #wc-seed span.on{background:#ffd23f;border-color:#fff2c4;color:#3a1d00;transform:scale(1.12);box-shadow:0 0 8px rgba(255,210,63,.8)}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20489,6 +20526,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
     WG.setTheme = function(k){ try{ localStorage.setItem('wg_theme', k); }catch(e){} WG.applyTheme(); WG.closePop(); };
     WG.themePop = function(){
         WG.pop(`<h3>배경 색</h3><div class="wg-theme-grid">${THEMES.map(t => `<button type="button" class="wg-sw wg-sw-${t.k} ${WG.theme() === t.k ? 'sel' : ''}" onclick="WG.setTheme('${t.k}')"><i></i><span>${t.nm}</span></button>`).join('')}</div>
+            <h3 class="wg-np-h">대기실 명패</h3><div class="wg-np-pick">${[['A', '남색 명패'], ['B', '흰 카드']].map(([k, n]) => `<button type="button" class="${WG.npStyle() === k ? 'sel' : ''}" onclick="WG.setNp('${k}')"><i class="np-pv np-pv${k}"></i><span>${n}</span></button>`).join('')}</div>
             <div class="wg-pop-sub">이 기기에만 저장돼요</div>`, `<button type="button" class="wg-btn wg-dark" onclick="WG.closePop()">닫기</button>`);
     };
 
@@ -20999,6 +21037,16 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         }, delay);
     };
 
+    /* [v302] 대기실 명패: A(남색 명패) · B(흰 카드 + 경험치 줄) — 색 메뉴에서 고름 (이 기기에만 저장) */
+    WG.npStyle = function(){ let v = 'A'; try{ v = localStorage.getItem('wg_np') || 'A'; }catch(e){} return v === 'B' ? 'B' : 'A'; };
+    WG.setNp = function(v){ try{ localStorage.setItem('wg_np', v); }catch(e){} try{ if(Online.lastData && Online.lastData.status === 'waiting') OnlineUI.renderWaiting(Online.lastData); }catch(e){} try{ WG.themePop(); }catch(e){} };
+    WG.npHTML = function(p, tag, tcls){
+        const lv = p.rankLevel || 1, img = p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : '', nm = esc(p.name || '???');
+        const pct = Math.max(0, Math.min(100, Math.round(p.rankPct || 0)));
+        if(WG.npStyle() === 'B') return `<div class="np npB"><span class="np-st ${tcls}">${tag}</span><div class="np-nm">${nm}</div><div class="np-row"><div class="np-lv">LV<b>${lv}</b></div>${img}<div class="np-xp"><i style="width:${pct}%"></i></div></div></div>`;
+        return `<span class="np-st npA-st ${tcls}">${tag}</span><div class="np npA"><div class="np-rk">${img}</div><div class="np-tx"><span class="np-lv">LV.${lv}</span><span class="np-nm">${nm}</span></div></div>`;
+    };
+
     /* ======================= 대기실 (A안) ======================= */
     OnlineUI.renderWaiting = function(data){
         this._view = 'waiting'; this._lastMissionDone = null;
@@ -21018,8 +21066,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
                 ${isH ? '<svg class="wga-crown" viewBox="0 0 22 14" aria-label="방장"><path d="M1 13 2 3l5 5 4-7 4 7 5-5 1 10z" fill="#ffd23f" stroke="#b8860b" stroke-width="1.5"/></svg>' : ''}
                 ${host && !isH ? `<button type="button" class="wga-kick" onclick="WG.kick('${esc(id)}')" aria-label="${esc(p.name)} 내보내기">X</button>` : ''}
                 <div class="wga-fig">${WG.avHTML(p)}</div><div class="wga-floor"></div>
-                <div class="wga-nm">${WG.rankImg(p)}<span>${esc(p.name || '???')}</span></div>
-                <div class="wga-tag ${tcls}">${tag}</div></div>`);
+                ${WG.npHTML(p, tag, tcls)}</div>`);
         }
         const specIds = Object.keys(spec);
         const GMeta = data.game && data.game !== 'word' && (window.WG_GAMES || {})[data.game];
@@ -27077,7 +27124,9 @@ window.OX_Q = [
         ov.classList.add('wc8');
         let top = $('wc-top'); if(!top){ top = document.createElement('div'); top.id = 'wc-top'; mid.insertBefore(top, mid.firstChild); }
         const ms = $('on-missions'), hi = $('on-hist');
-        if(ms && ms.parentNode !== top) top.appendChild(ms);
+        let lc = $('wc-lc'); if(!lc){ lc = document.createElement('div'); lc.id = 'wc-lc'; top.insertBefore(lc, top.firstChild); }
+        if(ms && ms.parentNode !== lc) lc.insertBefore(ms, lc.firstChild);
+        if(!$('wc-seed')){ const sd = document.createElement('div'); sd.id = 'wc-seed'; lc.appendChild(sd); }
         if(hi && hi.parentNode !== top) top.appendChild(hi);
         const card = mid.querySelector('.stage-card');
         if(card && !$('wc-tm')){ const t = document.createElement('div'); t.id = 'wc-tm'; t.className = 'wc-tm'; t.innerHTML = '<i></i><b>-</b>'; card.insertBefore(t, card.firstChild); }
@@ -27113,9 +27162,11 @@ window.OX_Q = [
         const d = Online.lastData, el = $('wc-tm'); if(!el || !d || d.status !== 'playing'){ try{ if(Sound.b && Sound.b.playbackRate !== 1) Sound.b.playbackRate = 1; }catch(e){} if(!el) clearInterval(WG._wcT); return; }
         /* [v292] 라운드 60초: 남은 시간 표시 · 남은 30초부터 음악이 점점 빨라져 끝엔 1.5배 */
         if(d.rEnd){ const now0 = srvNow(), rl = Math.max(0, Math.min(60000, d.rEnd - now0));
-            let em = el.querySelector('em'); if(!em){ em = document.createElement('em'); el.appendChild(em); }
-            const rs = Math.ceil(rl / 1000); em.textContent = rl > 0 ? 'ROUND ' + rs : 'OVERTIME'; em.classList.toggle('low', rl <= 10000);
+            const em = el.querySelector('em'); if(em) em.remove();   /* [v302] ROUND 글자 없앰 */
             const rate = rl >= 30000 ? 1 : 1 + 0.5 * (1 - rl / 30000); try{ if(Sound.b && Math.abs(Sound.b.playbackRate - rate) > 0.01){ Sound.b.preservesPitch = false; Sound.b.playbackRate = rate; } }catch(e){} }
+        /* [v302] 라운드 제시어 (미션 아래): 지금 라운드 글자 강조 */
+        const sd = $('wc-seed'); if(sd){ const st = d.starts || [], rd = d.round || 1, k = st.join('') + '|' + rd;
+            if(sd._k !== k){ sd._k = k; sd.style.display = st.length ? '' : 'none'; sd.innerHTML = st.length ? '<small>제시어</small>' + st.map((c, i) => `<span class="${i + 1 === rd ? 'on' : (i + 1 < rd ? 'done' : '')}">${OnlineUI.esc(c)}</span>`).join('') : ''; } }
         let s, tot = 1; try{ const now = srvNow(); tot = onlineTurnMs(d) / 1000; s = now < (d.pauseUntil || 0) ? tot : Math.max(0, ((d.turnDeadline || 0) - now) / 1000); }catch(e){ s = 0; }
         const sec = Math.ceil(s); el.querySelector('b').textContent = sec; el.classList.toggle('low', s <= Math.min(5, tot * 0.25)); el.querySelector('i').style.width = (Math.max(0, Math.min(1, s / tot)) * 83.3) + '%';
         if(el._last !== sec && sec <= 3 && sec > 0 && d.order && d.order[d.turnIndex] === Online.myId){ try{ WG.sfx('count'); }catch(e){} } el._last = sec;
