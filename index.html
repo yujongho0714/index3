@@ -25701,7 +25701,7 @@ window.OX_Q = [
     const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
-    const CARD_MS = 6000, TALK_MS = 25000, VOTE_MS = 30000, GUESS_MS = 20000, RES_MS = 7000;
+    const CARD_MS = 6000, TALK_MS = 30000, VOTE_MS = 30000, GUESS_MS = 30000, RES_MS = 7000;
     GAMES.ly = { nm: '라이어 게임', ic: A + 'arc_ly.webp', cat: 'party', ready: true, sub: '한 줄 설명 듣고 라이어 찾기 · 3~8명' };
     const parse = bm => { const [t, n, md, lp] = String(bm || 'rand:3:b:1').split(':'); return { t, n: [3, 5, 7].includes(+n) ? +n : 3, fool: md === 'f', laps: +lp === 2 ? 2 : 1 }; };
     WG.extGame('ly', {
@@ -25845,7 +25845,7 @@ window.OX_Q = [
             else if(L.ph === 'vote'){ const mv = (L.v || {})[me];
                 ah = seats.includes(me) ? `<div class="wgly-tip">라이어라고 생각하는 사람을 눌러요 <small>${Object.keys(L.v || {}).length} / ${seats.length}명 투표</small></div><div class="wgly-vote">${seats.filter(id => id !== me).map(id => `<button type="button" class="${mv === id ? 'sel' : ''}" data-v="${esc(id)}">${WG.avHTML(pl[id] || {}, 'wgly-vav')}<span>${nm(id)}</span></button>`).join('')}</div>` : '<div class="wgly-tip">투표 중이에요</div>'; }
             else if(L.ph === 'guess') ah = amLiar ? `<div class="wgly-tip"><b>들켰어요!</b> 제시어를 맞히면 이겨요</div><div class="wgly-guess">${WG.TOPICS[L.t].w.map(w => `<button type="button" class="${L.g === w ? 'sel' : ''}" data-g="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : `<div class="wgly-tip">라이어 <b>${nm(L.liar)}</b> 님이 제시어를 맞히는 중…</div>`;
-            if(act.dataset.h !== ah){ const keep = $('wgly-in') ? $('wgly-in').value : ''; act.dataset.h = ah; act.innerHTML = ah; const i = $('wgly-in'); if(i){ i.value = keep; if(WG._lyFoc !== L.r + ':' + L.si){ WG._lyFoc = L.r + ':' + L.si; try{ WG.sfx('turn'); }catch(e){} } } }
+            if(act.dataset.h !== ah){ const keep = $('wgly-in') ? $('wgly-in').value : ''; act.dataset.h = ah; act.innerHTML = ah; const i = $('wgly-in'); if(i){ i.value = keep; if(WG._lyFoc !== L.r + ':' + L.si){ WG._lyFoc = L.r + ':' + L.si; try{ WG.sfx('turn'); }catch(e){} try{ i.focus({ preventScroll: true }); }catch(e){} } } }   /* [v318] 내 차례면 입력칸이 바로 열려요 */
             WG.drawChat(d);
         }
     };
@@ -26703,7 +26703,7 @@ window.OX_Q = [
     const _avHTML = WG.avHTML;
     WG.avHTML = function(p, cls){
         const h = _avHTML(p, cls);
-        if(p && !p.cpu && p.ab) return `<div class="wgav-bgw" style="background-image:url(${A}${esc(p.ab)}.webp)">${h}</div>`;
+        if(p && !p.cpu && p.ab && !/wgly|nobg/.test(cls || '')) return `<div class="wgav-bgw" style="background-image:url(${A}${esc(p.ab)}.webp)">${h}</div>`;
         return h;
     };
 
@@ -29116,6 +29116,8 @@ document.addEventListener('pointerdown', e => {
             $('wgrd-hpf').style.setProperty('--w', pct + '%'); $('wgrd-hpt').textContent = r.corpse ? `쓰러진 보스 · 준 데미지 ${(r.dealt || 0).toLocaleString()}` : `${hp.toLocaleString()} / ${(r.mhp || 0).toLocaleString()}`;
             const myCh = (r.chs || {})[key(Online.myId)] || ''; let alt = ''; try{ const k = Dueum.getPair(myCh); if(k) alt = `<i>(${esc(k)})</i>`; }catch(e){}
             $('wgrd-ch').innerHTML = esc(myCh) + alt;
+            /* [v318] 내 글자가 오면 입력칸을 열어 둬요 (키보드가 바로 올라오게) */
+            if(r.ph === 'fight' && srvNow() >= (r.at || 0) && WG._rdFoc !== myCh + ':' + ((r.cht || {})[key(Online.myId)] || '')){ const ii = $('wgrd-inp'); if(ii && document.activeElement !== ii){ WG._rdFoc = myCh + ':' + ((r.cht || {})[key(Online.myId)] || ''); try{ ii.focus({ preventScroll: true }); }catch(e){} } }
             const on = $('wgrd-one'); if(on){ const ok = oneCh().includes(myCh); on.textContent = ok ? '한방 단어 가능! 2.5배' : ''; }
             const n = r.n || 1, P = party(n);
             $('wgrd-buff').innerHTML = `<span class="hearts">${Array.from({ length: r.hm || HEARTS }, (_, i) => `<img class="${i < (r.ht || 0) ? '' : 'off'}" src="${R}ic_heart.webp" alt="">`).join('')}</span>`
@@ -29125,11 +29127,11 @@ document.addEventListener('pointerdown', e => {
                 + (r.st && r.st.burn > srvNow() ? `<span class="b"><img src="${R}ic_burn.webp" alt="">화상</span>` : '');
             const dm = r.dmg || {}, cb = r.cb || {};
             $('wgrd-team').innerHTML = (d.seats || []).map(id => { const p = pl[id] || {}, c = cb[key(id)] || 0;
-                return `<div class="wgrd-p ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}"><span class="av">${WG.avHTML(p)}</span><b>${esc(p.name || '')}</b><span class="lt">${(() => { const c0 = (r.chs || {})[key(id)] || ''; let a = ''; try{ const k = Dueum.getPair(c0); if(k) a = `<i>(${esc(k)})</i>`; }catch(e){} return esc(c0) + a; })()}</span><span class="dmg">${(dm[key(id)] || 0).toLocaleString()}</span>${(() => { const ge = p.ge || []; if(!ge.length || !WG.gi) return '<span class="ge none">장비 없음</span>'; const G = (WG.GEAR && WG.GEAR.GRADE) || [];
+                return `<div class="wgrd-p ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}"><span class="av">${WG.avHTML(p, 'nobg')}</span><b>${esc(p.name || '')}</b><span class="lt">${(() => { const c0 = (r.chs || {})[key(id)] || ''; let a = ''; try{ const k = Dueum.getPair(c0); if(k) a = `<i>(${esc(k)})</i>`; }catch(e){} return esc(c0) + a; })()}</span><span class="dmg">${(dm[key(id)] || 0).toLocaleString()}</span>${(() => { const ge = p.ge || []; if(!ge.length || !WG.gi) return '<span class="ge none">장비 없음</span>'; const G = (WG.GEAR && WG.GEAR.GRADE) || [];
                     return `<span class="ge" onclick="WG.rdGear('${esc(id)}')">${ge.slice(0, 6).map(it => `<span class="g${it.g}" style="--gc:${(G[it.g] || [])[1] || '#888'}">${WG.gi(it.ic, 13)}${it.up ? `<em>+${it.up}</em>` : ''}</span>`).join('')}</span>`; })()}${c >= 3 ? `<em class="cb t${TIER(c)}">${c} 콤보</em>` : ''}</div>`; }).join('');
             const hr = $('wgrd-heroes'); if(hr){ const ids = (d.seats || []).slice(0, 4), sig = ids.map(id => id + ':' + ((pl[id] || {}).name || '')).join('|');
                 if(hr._sig !== sig){ hr._sig = sig; const mine = ids.filter(id => id === Online.myId), rest = ids.filter(id => id !== Online.myId);
-                    hr.innerHTML = [...rest, ...mine].map(id => `<span class="h ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}">${WG.avHTML(pl[id] || {})}</span>`).join(''); } }
+                    hr.innerHTML = [...rest, ...mine].map(id => `<span class="h ${id === Online.myId ? 'me' : ''}" data-pid="${esc(id)}">${WG.avHTML(pl[id] || {}, 'nobg')}</span>`).join(''); } }
             /* 보스 스킬 표시 */
             const sk = r.sk, sb = $('wgrd-sk'), boss = $('wgrd-boss');
             if(sb){ if(sk && !sk.done){ const S = SK[sk.k] || {}; sb.className = 'wgrd-sk on ' + (S.el || '');
@@ -29244,6 +29246,8 @@ document.addEventListener('pointerdown', e => {
         if(rw && k && k.sc) rw.insertAdjacentHTML('beforeend', `<span>강화 주문서 <b>+${k.sc}</b></span>`);
         if(rw && k && k.gd && k.gd.length && WG.GEAR) rw.insertAdjacentHTML('afterend', `<div class="wgrd-loot"><b>보스 장비 획득</b><div>${k.gd.map(it => `<button type="button" class="wgrd-li" style="--gc:${WG.GEAR.GRADE[it.g][1]}" onclick="WG.gearOpen('${it.id}')">${WG.gi(it.ic, 36)}<span><b>${esc(it.nm)}</b><small>${WG.GEAR.GRADE[it.g][0]} ${'★'.repeat(it.st || 1)}</small></span></button>`).join('')}</div></div>`); };
 })();
+/* [v318] 보내기 단추를 눌러도 입력칸 포커스가 안 빠지게 (폰 키보드가 닫혔다 열리지 않게) · 끝말잇기 · 보스 레이드 · 라이어 */
+document.addEventListener('mousedown', e => { const b = e.target.closest && e.target.closest('#on-send, .mw-send, .wgly-say button, .wgrd-in button'); const a = document.activeElement; if(b && a && a.tagName === 'INPUT') e.preventDefault(); }, true);
 
 /* ===== [v313] 보스 장비: 레이드에서만 얻는 아이콘 장비 (패션템과 따로 입음)
    무기·투구·갑옷·신발·반지·목걸이 6칸 · 등급 5단계 · 성급 1~5성 · 강화 +0~+10 (강화 주문서, 실패해도 안 깨짐)
