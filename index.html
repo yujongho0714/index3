@@ -27452,6 +27452,22 @@ window.OX_Q = [
         if(!seenFail) seenFail = -1; if(!seenPen) seenPen = -1; if(!seenOops) seenOops = -1;
     }, 300);
 })();
+/* [v305] 단어 뜻: 잘리지 않게 — 두 줄이 넘으면 글씨를 줄여서 세 줄까지 다 보이게 */
+(function(){
+    if(!window.WG) return;
+    WG.fitHint = function(){
+        const h = document.getElementById('on-hint'); if(!h || !h.textContent.trim()) return;
+        const cs = getComputedStyle(h), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        h.style.setProperty('-webkit-line-clamp', 'unset', 'important'); h.style.setProperty('max-height', 'none', 'important'); h.style.setProperty('height', 'auto', 'important');
+        let fs = 14;
+        for(const s of [14, 13, 12, 11, 10]){ fs = s; h.style.setProperty('font-size', s + 'px', 'important'); h.style.setProperty('line-height', '1.25', 'important');
+            const lines = Math.round((h.scrollHeight - pad) / (s * 1.25)); if(lines <= (s >= 13 ? 2 : 3)) break; }
+        h.style.setProperty('-webkit-line-clamp', '3', 'important');
+    };
+    let t = 0; const inHint = n => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('#on-hint')); };
+    new MutationObserver(ms => { if(!ms.some(m => inHint(m.target))) return; clearTimeout(t); t = setTimeout(() => { try{ WG.fitHint(); }catch(e){} }, 30); })
+        .observe(document.documentElement, { childList: true, characterData: true, subtree: true, attributeFilter: ['class'] });
+})();
 
 /* ===== [v184] 오락실 연출 감독: 모든 화면이 영화처럼 이어지게 =====
    1) 화면이 바뀔 때: 흐릿하게 다가오며 들어옴 (뚝 바뀌지 않게)
