@@ -15756,7 +15756,7 @@ function resLockUI(auto){
   if(!auto) setTimeout(function(){ inp.focus(); }, 50);
 }
 /* 처음 들어오면 한 번 물어보기 (이번에 '나중에'를 눌렀으면 다음에 다시) */
-setTimeout(function(){ var later = false; try{ later = sessionStorage.getItem('jd_res_later') === '1'; }catch(_){} if(!later) L.resOpen(true); }, 3500);
+/* [v320] 들어올 때마다 리소스 팩을 받으라고 묻지 않아요 — 그림은 필요할 때 알아서 받아요 · 로비 리소스 단추로만 열어요 */
 (function(){ var s = document.createElement('style'); s.textContent = "#res-ov{position:fixed;inset:0;z-index:100012;background:rgba(6,3,16,.82);display:flex;align-items:center;justify-content:center;padding:14px}#res-ov .res-box{width:min(380px,100%);background:linear-gradient(#22183c,#140e26);border:2px solid #46d7ff;border-radius:18px;padding:16px;color:#fff;text-align:center;box-shadow:0 0 30px #46d7ff44}#res-ov .res-ic{font-size:3rem;line-height:1}#res-ov .res-t{display:block;font-size:1.3rem;color:#46d7ff;margin:4px 0}#res-ov .res-s{font-size:.88rem;line-height:1.5;color:#e0d8ff}#res-ov .res-s b{color:#ffd23f}#res-ov .res-bar{position:relative;height:22px;border-radius:11px;background:#0008;margin:12px 0 8px;overflow:hidden}#res-ov .res-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fe3a5,#46d7ff);transition:width .2s}#res-ov .res-bar span{position:relative;font-size:.8rem;font-weight:900;line-height:22px}#res-ov .res-w{color:#ffb020;font-size:.8rem;font-weight:800}#res-ov .res-n{color:#bdb3d9;font-size:.78rem}#res-ov .res-b{display:flex;gap:8px;justify-content:center;margin-top:12px}#res-ov .res-b button{padding:10px 16px;border-radius:12px;font-weight:900;border:2px solid #ffffff44;background:#0006;color:#fff}#res-ov .res-b button.pri{background:#5b3fd0;border-color:#46d7ff}#res-ov .res-b button:disabled{opacity:.6}"; document.head.appendChild(s); })();
 function dlThumbH(u,dark){if(!DLAT||!u)return '<i class="dx-th"></i>';var c=DLAT.cell,x=(u.o%DLAT.cols)*c,y=Math.floor(u.o/DLAT.cols)*c;return '<i class="dx-th'+(dark?' dk':'')+'" style="background-image:var(--dlth);background-position:-'+x+'px -'+y+'px"></i>'}
 /* 이번 주 새 캐릭터 알림 (한 번만) */
@@ -20762,6 +20762,34 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 #online-ov .wgrd-p .ge>span.g4{box-shadow:0 0 4px #ffb020}
 #online-ov .wgrd-p .ge em{position:absolute;right:-3px;top:-5px;font:700 7px/1 sans-serif;color:#fff;font-style:normal;text-shadow:1px 1px 0 #000}
 #online-ov .wgrd-p .ge.none{font-size:9px;color:#7c86ad;cursor:default}
+/* [v320] 카드 계급 동그라미 크게 · 아래 이름표 글씨 크게 · 작은 카드는 이름 한 줄 */
+#online-ov.wc8 #on-deck .wgc-lv{left:4.6%!important;top:2.8%!important;width:21%!important;background:radial-gradient(circle,#fff8dc 0 56%,#e8c25a 57% 63%,#7a5310 64% 67%,transparent 69%)!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+#online-ov.wc8 #on-deck .wgc-lv img{width:68%!important;height:68%!important;object-fit:contain}
+#online-ov.wc8 #on-deck .wgc-mlv{display:none;font-style:normal}
+#online-ov.wc8 #on-deck .wgc-lvt{font-size:max(9px,5.4cqw)!important;padding:1px 5px!important;display:inline-flex;align-items:center;gap:2px}
+#online-ov.wc8 #on-deck .wgc-lvt img{width:1.25em;height:1.25em;object-fit:contain}
+#online-ov.wc8 #on-deck .wgc-tag{gap:2px!important}
+@container (max-width: 299px){
+  #online-ov.wc8 #on-deck .wgc-lvt{display:none!important}
+  #online-ov.wc8 #on-deck .wgc-lv{width:25%!important;left:3.5%!important;top:2%!important}
+  #online-ov.wc8 #on-deck .wgc-lv img{width:60%!important;height:60%!important;margin-top:-10%}
+  #online-ov.wc8 #on-deck .wgc-mlv{display:block;position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);font:400 max(8px,6.5cqw)/1 'Black Han Sans',sans-serif;color:#fff;background:#1a2547;border-radius:3px;padding:1px 4px;white-space:nowrap}
+}
+/* [v320] 글자 쿵 쿵 */
+#online-ov.wc8 .mw-ch.on{animation:bdThud .26s cubic-bezier(.3,1.6,.5,1) forwards!important}
+@keyframes bdThud{0%{transform:translateY(-60%) scale(1.9);opacity:0}55%{transform:translateY(4%) scale(.92);opacity:1}100%{transform:none;opacity:1}}
+#online-ov.wc8 #on-word.thud{animation:bdShake .18s ease-out}
+@keyframes bdShake{0%{transform:translateY(0)}35%{transform:translateY(3px)}70%{transform:translateY(-1px)}100%{transform:none}}
+/* [v320] 판정은 입력창 가운데 */
+#online-ov.wc8 .inp-row{position:relative}
+#online-ov .mw-jdg2{position:absolute;left:50%;top:50%;z-index:8;display:flex;align-items:center;gap:8px;pointer-events:none;transform:translate(-50%,-50%);animation:jdg2 1.7s ease-out forwards;white-space:nowrap}
+#online-ov .mw-jdg2 img{height:46px;width:auto;filter:drop-shadow(0 3px 0 #000a)}
+#online-ov .mw-jdg2 b{font:400 30px 'Black Han Sans',sans-serif;color:#ffe16a;-webkit-text-stroke:2px #3a1d00;paint-order:stroke}
+#online-ov .mw-jdg2 em{font:400 30px 'Black Han Sans',sans-serif;font-style:normal;color:#fff;-webkit-text-stroke:3px #2a1a6a;paint-order:stroke}
+#online-ov .mw-jdg2 .ms{font:400 15px 'Black Han Sans',sans-serif;color:#fff;background:#d9344a;padding:2px 6px;border-radius:4px}
+@keyframes jdg2{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}14%{transform:translate(-50%,-50%) scale(1.2);opacity:1}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.95)}}
+/* [v320] 카드가 까맣게 사라지던 것: 카드 게임의 '.wgc-card em'(아래 검은 띠) 규칙이 점수 배수 x6 표시에 붙어 카드 전체를 덮었어요 */
+#online-ov.wc8 #on-deck .wgc-x{left:auto!important;bottom:auto!important;right:5%!important;top:22%!important;background:none!important;padding:0!important;text-align:right;font-size:max(12px,7cqw)!important;color:#ffd23f;-webkit-text-stroke:2px #2a1500;paint-order:stroke}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26748,7 +26776,7 @@ window.OX_Q = [
                 <div class="wgc-card">
                     <div class="wgc-in" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}><div class="wgd-av">${avs}</div></div>
                     <img class="wgc-fr" src="assets/arcade/card/card_basic.webp" alt="">
-                    <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}</span>
+                    <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}<i class="wgc-mlv">LV.${p.rankLevel || 1}</i></span>
                     <div class="wgc-tag"><i class="wgc-lvt">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
                     <div class="wgd-sc wgc-sc" data-pid="${esc(pid)}"><b class="wgc-num" style="font-size:${String(from).length >= 5 ? 11.5 : String(from).length === 4 ? 14 : 17}cqw!important">${from}</b></div>
                     ${(p.mult || 1) > 2 ? `<em class="wgc-x">x${p.mult}</em>` : ''}
@@ -27517,7 +27545,8 @@ window.OX_Q = [
             const th = t.clientHeight; if(!th) return;
             if(im){ const z = Math.max(12, Math.min(18, Math.round(th * 0.8))); im.style.setProperty('width', z + 'px', 'important'); im.style.setProperty('height', z + 'px', 'important'); rk.style.setProperty('height', 'auto', 'important'); rk.style.setProperty('width', 'auto', 'important'); }
             t.style.setProperty('overflow', 'hidden', 'important'); sp.style.setProperty('display', 'inline-block', 'important'); sp.style.setProperty('max-width', 'none', 'important');
-            let fs = t.classList.contains('wgc-tag') ? Math.min(16, Math.max(10, Math.round(th * 0.42))) : 14; sp.style.setProperty('font-size', fs + 'px', 'important');
+            const one = t.classList.contains('wgc-tag') && t.closest('.wgc-card') && t.closest('.wgc-card').clientWidth < 300;   /* [v320] 카드가 작으면 이름만 한 줄로 크게 (레벨은 동그라미 안으로) */
+            let fs = t.classList.contains('wgc-tag') ? Math.min(one ? 22 : 28, Math.max(11, Math.round(th * (one ? 0.55 : 0.4)))) : 14; sp.style.setProperty('font-size', fs + 'px', 'important');
             const avail = t.clientWidth - 8 - (rk && !t.classList.contains('wgc-tag') ? rk.offsetWidth + 3 : 0);
             for(let k = 0; k < 14 && sp.scrollWidth > avail && fs > 9; k++){ fs -= 1; sp.style.setProperty('font-size', fs + 'px', 'important'); }
         });
@@ -27564,10 +27593,10 @@ window.OX_Q = [
             const anim = $('on-anim');
             if(anim && j.word){
                 this._animToken = (this._animToken || 0) + 1; const tk = this._animToken;
-                const chars = [...j.word], gap = Math.min(150, 600 / chars.length);
+                const chars = [...j.word], gap = chars.length >= 8 ? 200 : chars.length >= 5 ? 300 : 500;   /* [v320] 글자가 쿵 쿵 박힘: 4자까지 0.5초 · 5자 이상 0.3초 · 8자 이상 0.2초 */
                 anim.innerHTML = ''; const box = document.createElement('div'); box.className = 'mw-word'; anim.appendChild(box); box.dataset.j = String(j.judgeTxt || '').toUpperCase();   /* [v196] 마이워드처럼 판정마다 글자 테두리 색 */
                 chars.forEach((c, i) => { const sp = document.createElement('span'); sp.className = 'mw-ch'; sp.textContent = c; sp.dataset.c = c; box.appendChild(sp);
-                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); try{ WG.sfx(i === chars.length - 1 ? 'enter' : 'key'); }catch(e){} }, i * gap); });   /* [v296] 글자 톡톡 = 타자 소리, 마지막 글자는 엔터 */
+                    setTimeout(() => { if(tk !== this._animToken) return; sp.classList.add('on'); const bd = $('on-word'); if(bd){ bd.classList.remove('thud'); void bd.offsetWidth; bd.classList.add('thud'); } try{ WG.sfx(i === chars.length - 1 ? 'x_thump' : 'x_thud'); }catch(e){} }, i * gap); });   /* [v296] 글자 톡톡 = 타자 소리, 마지막 글자는 엔터 */
                 this._animUntil = Date.now() + chars.length * gap + 1500;
                 setTimeout(() => { if(tk !== this._animToken) return; box.classList.add('out'); try{ WG.sfx('swoosh'); }catch(e){} }, chars.length * gap + 900);
             }
@@ -27578,7 +27607,7 @@ window.OX_Q = [
             WG.wcJudge(j, data);
             /* 데스크 위 +점수 (마이워드처럼 옆에서 들어와 위로 사라짐) */
             const fig = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(j.by)}"]`);
-            if(fig && j.gained){ const e = document.createElement('div'); e.className = 'mw-gs'; e.textContent = '+' + j.gained; e.dataset.c = e.textContent; fig.appendChild(e); e.addEventListener('animationend', () => e.remove()); }
+            if(fig && j.gained && !document.querySelector('#online-ov.wc8')){ const e = document.createElement('div'); e.className = 'mw-gs'; e.textContent = '+' + j.gained; e.dataset.c = e.textContent; fig.appendChild(e); e.addEventListener('animationend', () => e.remove()); }
             WG.sfx(j.by === Online.myId ? 'judge' : 'pop');
         }catch(e){ console.warn(e); }
         return r;
@@ -27667,7 +27696,13 @@ window.OX_Q = [
     const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const LOGO = { PERFECT: 'judge_perfect', GREAT: 'judge_great', GOOD: 'judge_good' };
     WG.wcJudge = function(j, data){
-        /* [v202] 판정은 그 사람 캐릭터 머리 위에 작게 (단어판·뜻·최근 단어를 가리지 않음) */
+        /* [v320] 판정(PERFECT 등)과 +점수는 입력창 가운데에 크게 */
+        const wi = document.getElementById('on-word-inp'), ib = wi && wi.parentElement;
+        if(ib){ ib.querySelectorAll('.mw-jdg2').forEach(e => e.remove()); const k = String(j.judgeTxt || '').toUpperCase();
+            const e = document.createElement('div'); e.className = 'mw-jdg2';
+            e.innerHTML = `${LOGO[k] ? `<img src="assets/arcade/${LOGO[k]}.webp" alt="${esc(k)}">` : `<b>${esc(j.judgeTxt || '')}</b>`}${j.gained ? `<em>+${j.gained}</em>` : ''}${j.bonus ? `<span class="ms">미션 ×${j.mult || Math.pow(2, j.bonus)}</span>` : ''}`;
+            const lag = Math.min(2400, [...String(j.word || '')].length * ([...String(j.word || '')].length >= 8 ? 200 : [...String(j.word || '')].length >= 5 ? 300 : 500));
+            setTimeout(() => { ib.appendChild(e); setTimeout(() => e.remove(), 1700); }, lag); return; }
         const fig = document.querySelector(`#on-deck .wg-fig.wgd[data-pid="${CSS.escape(j.by)}"]`); if(!fig) return;
         fig.querySelectorAll('.mw-jdg').forEach(e => e.remove());
         const k = String(j.judgeTxt || '').toUpperCase();
