@@ -26297,7 +26297,7 @@ window.OX_Q = [
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자']
     ];
     const GR = { n: ['일반', 3000, '#9aa6c4'], r: ['고급', 9000, '#4fa3ff'], e: ['희귀', 25000, '#b072ff'], l: ['전설', 60000, '#ffb020'] };   /* [v313] 너무 쉽게 못 사게 값 올림 */
     const I = [];
@@ -26329,6 +26329,10 @@ window.OX_Q = [
     const CUTHAT = {};
     WG.avNoHat = (hair, hat) => !!(hat && BY[hair] && BY[hair].hh);   /* 모자 쓴 머리엔 머리띠·왕관 같이 못 씀 */
     const OLD_REFUND = {"hair_basic": 1500, "hair_brown": 1500, "hair_red": 1500, "hair_pink": 4000, "hair_silver": 4000, "hair_blue": 4000, "hair_slick": 9000, "hair_basic_cap": 1500, "hair_brown_cap": 1500, "hair_red_cap": 1500, "hair_pink_cap": 4000, "hair_silver_cap": 4000, "hair_blue_cap": 4000, "hair_slick_cap": 1500, "hair_basic_beanie": 4000, "hair_brown_beanie": 4000, "hair_red_beanie": 4000, "hair_pink_beanie": 4000, "hair_silver_beanie": 4000, "hair_blue_beanie": 4000, "hair_slick_beanie": 4000, "hair_basic_bucket": 4000, "hair_brown_bucket": 4000, "hair_red_bucket": 4000, "hair_pink_bucket": 4000, "hair_silver_bucket": 4000, "hair_blue_bucket": 4000, "hair_slick_bucket": 4000, "cloth_tee": 1500, "cloth_hoodie": 1500, "cloth_sweater": 1500, "cloth_dobok": 1500, "cloth_uniform": 4000, "cloth_varsity": 4000, "cloth_track": 4000, "cloth_hanbok": 9000, "cloth_idol": 9000, "cloth_denim": 1500, "cloth_leather": 4000, "cloth_vest": 9000, "cloth_king": 20000, "cloth_gonryong": 20000, "cloth_knight": 9000, "cloth_wizard": 9000, "cloth_pirate": 9000, "cloth_ninja": 4000, "cloth_sailor": 4000, "cloth_soccer": 1500, "cloth_bear": 4000, "cloth_santa": 4000, "hat_ribbon": 4000, "hat_catear": 9000, "hat_bunny": 9000, "acc_glasses_round": 1500, "acc_glasses_sun": 4000, "acc_glasses_heart": 9000, "acc_glasses_redframe": 1500, "acc_glasses_detective": 1500, "acc_glasses_star": 4000, "acc_glasses_goggle": 4000, "acc_glasses_visor": 9000, "acc_glasses_medpatch": 1500, "acc_glasses_pirate": 4000, "deco_blush": 1500, "deco_bandaid": 1500, "deco_hearts": 4000, "deco_stars": 4000, "deco_mask": 1500, "acc_ear_stud": 1500, "acc_ear_pearl": 4000, "acc_ear_hoop": 4000, "eyes_basic": 1500, "eyes_cool": 4000, "eyes_big": 4000, "eyes_sleepy": 1500, "eyes_fierce": 9000, "mouth_basic": 1500, "mouth_cool": 4000, "mouth_big": 1500, "mouth_sleepy": 1500, "mouth_fierce": 4000, "mouth_gum": 4000, "back_angel": 20000, "back_devil": 20000, "back_fairy": 9000, "back_ice": 9000, "back_butterfly": 9000, "back_phoenix": 20000, "back_jet": 20000, "back_dragon": 20000};
+    /* [v323] 카드 액자 (제미나이로 뽑은 틀) — 1·2·3위 액자는 랭킹 보상 */
+    add('cf_basic', 'cfr', '기본 카드', 'n', { free: 1 });
+    [['lego', '레고 카드', 'r'], ['pixel', '픽셀 카드', 'r'], ['sakura', '벚꽃 카드', 'r'], ['neon', '네온 카드', 'e'], ['ice', '얼음 카드', 'e'], ['flame', '불꽃 카드', 'e'], ['legend', '황금 날개 카드', 'l']].forEach(([k, nm, g]) => add('cf_' + k, 'cfr', nm, g));
+    [['rank1', '1위 다이아 카드'], ['rank2', '2위 은빛 카드'], ['rank3', '3위 동빛 카드']].forEach(([k, nm]) => add('cf_' + k, 'cfr', nm, 'l', { raid: 1, rk: 1 }));
     add('bg_dojang', 'bg', '도장', 'n');
     add('bg_classroom', 'bg', '노을 교실', 'n');
     add('bg_sakura', 'bg', '벚꽃길', 'r');
@@ -26548,7 +26552,7 @@ window.OX_Q = [
     WG.avIcon = (id, g) => icon(id, g);   /* [v245] 다른 사람 장비 아이콘 */
 
     /* ---------- 내 상태 ---------- */
-    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0' };
+    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0', cfr: 'cf_basic' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
     const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && GONE_HAT[st.eq.hat]) delete st.eq.hat; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
@@ -26747,12 +26751,12 @@ window.OX_Q = [
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
             if(Online.roomRef && Online.myId && Online.lastData && (Online.lastData.players || {})[Online.myId])
-                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue' }).catch(() => {});
+                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue', cf: S.eq.cfr || 'cf_basic' }).catch(() => {});
         }catch(e){ console.warn(e); }
     };
     WG.myAvatar = function(){ return WG._avNew || ''; };
     const _me = WG.me;
-    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; return o; };
+    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; o.cf = S.eq.cfr || 'cf_basic'; return o; };
     WG.meAvHTML = () => `<div class="wgav-mini" style="${S.eq.bg ? `background-image:url(${A}${S.eq.bg}.webp)` : ''}">${WG._avNew ? `<img src="${WG.avSrc ? WG.avSrc(WG._avNew) : WG._avNew}" data-av="${esc(WG._avNew)}" alt="">` : ''}</div>`;
     setTimeout(WG.avRefresh, 300);
 
@@ -26789,7 +26793,7 @@ window.OX_Q = [
                 ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
                 <div class="wgc-card">
                     <div class="wgc-in" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}><div class="wgd-av">${avs}</div></div>
-                    <img class="wgc-fr" src="assets/arcade/card/card_basic.webp" alt="">
+                    <img class="wgc-fr" src="assets/arcade/card/${p.cf && p.cf !== 'cf_basic' && /^cf_[a-z0-9]+$/.test(p.cf) ? esc(p.cf) : 'card_basic'}.webp" alt="">
                     <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}<i class="wgc-mlv">LV.${p.rankLevel || 1}</i></span>
                     <div class="wgc-tag"><i class="wgc-lvt">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
                     <div class="wgd-sc wgc-sc" data-pid="${esc(pid)}"><b class="wgc-num" style="font-size:${String(from).length >= 5 ? 11.5 : String(from).length === 4 ? 14 : 17}cqw!important">${from}</b></div>
@@ -26848,6 +26852,7 @@ window.OX_Q = [
             const c = await WG.QP.render(it.q, +id.split('_m')[1], {}); const o = document.createElement('canvas'); o.width = 96; o.height = 96; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
             x.drawImage(c, 37, 30, 80, 80, 0, 0, 96, 96); return (IMG[key] = o.toDataURL('image/png'));
         }
+        if(it.slot === 'cfr') return 'assets/arcade/card/' + (id === 'cf_basic' ? 'card_basic' : id) + '.webp';
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
             const key = 'pic9_' + g + '_' + id; if(IMG[key]) return IMG[key];
@@ -26892,12 +26897,12 @@ window.OX_Q = [
         const own = has(it.id), on = S.eq[it.slot] === it.id, tr = SH.try && SH.try[it.slot] === it.id;
         return `<button type="button" class="wgav-it g-${it.g} ${on ? 'on' : ''} ${tr ? 'try' : ''}" onclick="WG.shopPick('${it.id}')">
             <span class="ic"><img data-ic="${it.id}" alt=""></span>
-            <span class="gd" style="color:${GR[it.g][2]}">${GR[it.g][0]}${it.raid ? ' · 레이드' : ''}</span>
+            <span class="gd" style="color:${GR[it.g][2]}">${GR[it.g][0]}${it.rk ? ' · 랭킹' : it.raid ? ' · 레이드' : ''}</span>
             <b>${esc(it.nm)}</b>${it.lock ? '<small class="wgav-lk">입으면 머리 고정</small>' : ''}
-            <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
+            <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경', ['bg', 'desk']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
@@ -26913,7 +26918,7 @@ window.OX_Q = [
         const tile = ([gk, nm, ks]) => { const k = gk === 'nv' ? 'n_hair' : gk === 'px' ? 'p_hair' : ks[0], id = (SH.try && SH.try[k]) || S.eq[k] || (gk === 'nv' ? NVDEF[S.g].n_hair : gk === 'px' ? PXDEF[S.g].p_hair : ''); return `<button type="button" class="wgc-tile ${gk === 'nv' || gk === 'px' ? 'nv ' : ''}${G[0] === gk ? 'sel' : ''}" onclick="WG.shopGroup('${gk}')"><span class="ic">${id && BY[id] ? `<img data-ic="${id}" alt="">` : ''}</span><b>${nm}</b></button>`; };
         const cardC = it => { const own = has(it.id), on = S.eq[it.slot] === it.id, tr = SH.try && SH.try[it.slot] === it.id;
             return `<button type="button" class="wgc-card g-${it.g} ${SH.sel === it.id ? 'sel' : ''} ${on ? 'on' : ''} ${tr ? 'try' : ''}" onclick="WG.shopPick('${it.id}')">${it.g === 'x' ? '<i class="tg x">한정</i>' : it.g === 'l' ? '<i class="tg">전설</i>' : it.g === 'e' ? '<i class="tg e">희귀</i>' : ''}${!it.free && WG.AVPCT[it.g] && !/^q/.test(it.slot) ? `<i class="ab">+${WG.AVPCT[it.g]}%</i>` : ''}${on ? '<i class="tg on">착용</i>' : ''}
-                <span class="ic"><img data-ic="${it.id}" alt=""></span><b>${esc(it.nm)}${SH.tab === 'bag' ? '' : ` <em>${own ? '보유' : it.g === 'x' ? '뽑기' : it.price.toLocaleString()}</em>`}</b></button>`; };
+                <span class="ic"><img data-ic="${it.id}" alt=""></span><b>${esc(it.nm)}${SH.tab === 'bag' ? '' : ` <em>${own ? '보유' : it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.g === 'x' ? '뽑기' : it.price.toLocaleString()}</em>`}</b></button>`; };
         let foot;
         if(!sel) foot = SH.tab === 'bag' ? `<button type="button" class="wgc-btn b" disabled>입기</button><button type="button" class="wgc-btn o" disabled>팔기</button>` : `<button type="button" class="wgc-btn b" disabled>입어보기</button><button type="button" class="wgc-btn o" disabled>사기</button>`;
         else if(has(sel.id)) foot = `<button type="button" class="wgc-btn b" onclick="WG.shopWear('${sel.id}')">${S.eq[sel.slot] === sel.id ? (BASE[sel.slot] ? '착용 중' : '벗기') : '입기'}</button>` + (!sel.free && (S.own[sel.id] || 0) > 0 ? `<button type="button" class="wgc-btn o" onclick="WG.shopSell('${sel.id}')">팔기 +${sel.sell.toLocaleString()}</button>` : `<button type="button" class="wgc-btn o" disabled>기본 아이템</button>`);
@@ -26996,9 +27001,10 @@ window.OX_Q = [
         if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(/^n_/.test(it.slot)){ S.eq.v4 = 1; delete S.eq.v5; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(/^p_/.test(it.slot)){ S.eq.v5 = 1; delete S.eq.v4; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(it.q){ delete S.eq.v4; delete S.eq.v5; }
-        if(!S.eq.desk) S.eq.desk = 'desk_blue'; fixG(S.g, S.eq);
+        if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!S.eq.cfr) S.eq.cfr = 'cf_basic'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
     };
+    WG.cfGrant = function(id){ const it = BY[id]; if(!it || (S.own[id] || 0) > 0) return false; S.own[id] = 1; S.at = Date.now(); save(); toast(it.nm + '을(를) 받았어요 (랭킹 보상)'); return true; };
     WG.shopBuy = function(id){
         const it = BY[id]; if(!it || it.raid || has(id)) return;
         if(it.g === 'x') return toast('한정 아이템은 뽑기권으로만 나와요');
@@ -28118,6 +28124,7 @@ window.OX_Q = [
             else if(sort === 'wk') arr.sort((a, b) => wx(b) - wx(a));
             else arr.sort((a, b) => (b.lv || 1) - (a.lv || 1) || (b.st || 0) - (a.st || 0) || (b.w || 0) - (a.w || 0));
             const st = $('wg-rk-st'); if(st) st.textContent = `총 ${arr.length}명`;
+            try{ if(sort === 'lv' && !sub){ const nm0 = WG.myName && WG.myName(), mi = arr.findIndex(x => x.n === nm0); if(mi >= 0 && mi < 3 && WG.cfGrant) WG.cfGrant('cf_rank' + (mi + 1)); } }catch(e){}
             const list = $('wg-rk-list'); if(!list) return;
             if(!arr.length){ list.innerHTML = '<div class="wgb-empty">아직 이 종목 기록이 없어요</div>'; return; }
             list.innerHTML = arr.slice(0, 100).map((x, i) => {
