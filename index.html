@@ -12355,13 +12355,20 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
             const players = data.players || {};
             const ids = (data.seats || data.order || []).filter(id => players[id]);
             const sorted = [...ids].sort((a, b) => (onlineFinal(players[b]) - onlineFinal(players[a])));
-            const medal = ['🥇', '🥈', '🥉'];
-            const rows = sorted.map((id, i) => `
-                <div style="display:flex; width:100%; box-sizing:border-box; gap:10px; justify-content:space-between; align-items:center; padding:9px 12px; margin-bottom:6px; border-radius:10px; background:rgba(255,255,255,0.05); ${id === Online.myId ? 'border:1px solid var(--accent);' : ''}">
-                    <span style="font-weight:800;">${medal[i] || (i + 1) + '위'} ${this.esc(players[id].name)}${id === Online.myId ? ' (나)' : ''}</span>
-                    <span style="font-weight:900; color:#ffcf3f; text-align:right;">${onlineFinal(players[id]).toLocaleString()}점<span style="display:block; font-size:0.66rem; color:#999; font-weight:600;">${players[id].score || 0}점 × <b style="color:#ffcf3f;">${(players[id].score || 0) > 0 ? 2 + 2 * (players[id].mc || 0) : 2}</b>${(players[id].mc || 0) > 0 && (players[id].score || 0) > 0 ? ` (기본 2 + 미션 ${players[id].mc}개)` : ''}</span></span>
-                </div>`).join('');
-            const cards = sorted.map(pid => this.pCardHTML(pid, data, { showScore: true })).join('');
+            const seatIds = (data.seats || data.order || []).filter(id => players[id]);
+            const wcnt = {}; (data.log || []).forEach(e => { if(e && e.k === 'w'){ const pid = (data.seats || data.order || [])[e.i]; if(pid) wcnt[pid] = (wcnt[pid] || 0) + 1; } });
+            const top = sorted.length ? onlineFinal(players[sorted[0]]) : 0;
+            const mulOf = p => (p.score || 0) > 0 ? 2 + 2 * (p.mc || 0) : 2;
+            const th = seatIds.map((id, i) => `<th class="${id === Online.myId ? 'me' : ''}">${i + 1}P<small>${this.esc(players[id].name)}${id === Online.myId ? ' (나)' : ''}</small></th>`).join('');
+            const tr = (nm, fn, cls) => `<tr class="${cls || ''}"><td>${nm}</td>${seatIds.map(id => `<td class="${id === Online.myId ? 'me' : ''}">${fn(players[id], id)}</td>`).join('')}</tr>`;
+            const rows = `<table class="wg-endtb"><thead><tr><th></th>${th}</tr></thead><tbody>
+                ${tr('순위', (p, id) => (sorted.indexOf(id) + 1) + '위')}
+                ${tr('점수', p => (p.score || 0).toLocaleString())}
+                ${tr('배수', p => '× ' + mulOf(p))}
+                ${tr('낸 단어', (p, id) => (wcnt[id] || 0) + '개')}
+                ${tr('최종 점수', p => onlineFinal(p).toLocaleString(), 'fin')}
+            </tbody></table>`;
+            const cards = '';
             const stillIn = (data.order || []).includes(Online.myId);
             const _rord = data.order || [];
             const _voted = _rord.filter(id => players[id] && (players[id].rematch || players[id].cpu));
@@ -12375,9 +12382,8 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 </div>` : '';
             const inner = `
                 <div class="stage-card" style="width:100%; max-width:420px; margin:0 auto; text-align:center;">
-                    <div class="target-word" style="font-size:2rem;">🏁 대전 종료</div>
-                    <div class="p-deck" style="justify-content:center; flex-wrap:wrap; margin:10px 0;">${cards}</div>
-                    <div style="text-align:left; width:100%;">${rows}</div>
+                    <div class="target-word" style="font-size:2rem;">대전 종료</div>
+                    <div style="width:100%; margin-top:12px;">${rows}</div>
                     <div style="font-size:0.8rem; color:#8a93b8; margin-top:10px;">내 경기 기록에 저장됐고, 승/패는 랭킹에 반영돼요</div>
                 </div>
                 ${rematchHTML}
@@ -20790,6 +20796,14 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 @keyframes jdg2{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}14%{transform:translate(-50%,-50%) scale(1.2);opacity:1}24%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.95)}}
 /* [v320] 카드가 까맣게 사라지던 것: 카드 게임의 '.wgc-card em'(아래 검은 띠) 규칙이 점수 배수 x6 표시에 붙어 카드 전체를 덮었어요 */
 #online-ov.wc8 #on-deck .wgc-x{left:auto!important;bottom:auto!important;right:5%!important;top:22%!important;background:none!important;padding:0!important;text-align:right;font-size:max(12px,7cqw)!important;color:#ffd23f;-webkit-text-stroke:2px #2a1500;paint-order:stroke}
+
+.wg-endtb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92rem;color:#e8ecff}
+.wg-endtb th,.wg-endtb td{padding:9px 4px;border:1px solid rgba(255,255,255,.14);text-align:center;word-break:keep-all}
+.wg-endtb thead th{background:rgba(255,255,255,.08);font-weight:900;font-size:1rem}
+.wg-endtb thead th small{display:block;font-size:.68rem;font-weight:600;color:#aab3d8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-endtb tbody td:first-child{width:22%;background:rgba(255,255,255,.05);color:#aab3d8;font-weight:700}
+.wg-endtb .me{background:rgba(255,207,63,.09)}
+.wg-endtb tr.fin td{font-weight:900;color:#ffcf3f;font-size:1.05rem}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
