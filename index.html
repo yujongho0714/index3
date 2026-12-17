@@ -20804,6 +20804,9 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-endtb tbody td:first-child{width:22%;background:rgba(255,255,255,.05);color:#aab3d8;font-weight:700}
 .wg-endtb .me{background:rgba(255,207,63,.09)}
 .wg-endtb tr.fin td{font-weight:900;color:#ffcf3f;font-size:1.05rem}
+
+/* [v324] 글씨가 너무 두꺼워 돌/둘/돐 구분이 안 되던 것: 또렷한 고딕 */
+#online-ov.wc8[data-bdf="sys"] .mw-ch,#online-ov.wc8[data-bdf="sys"] #on-target{font-weight:800!important;font-size:27px!important;letter-spacing:0}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -20845,8 +20848,8 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
     WG.theme = function(){ try{ return localStorage.getItem('wg_theme') || 'auto'; }catch(e){ return 'auto'; } };
     WG.applyTheme = function(){ const ov = $('online-ov'); if(ov){ ov.setAttribute('data-wgt', WG.theme()); try{ WG.applyBd(); }catch(e){} } };
     /* [v307] 단어 보드 스킨 · 글씨체 (이 기기에만 저장) */
-    const BD_SKINS = [['dojang', '도장', 'bhs'], ['neon', '네온', 'dohyeon'], ['sea', '바다', 'jua'], ['pixel', '픽셀', 'gal']];
-    const BD_FONTS = [['auto', '스킨에 맞춤', ''], ['bhs', '블랙한산스', "'Black Han Sans'"], ['jua', '주아', "'Jua'"], ['dohyeon', '도현', "'Do Hyeon'"], ['gugi', '구기', "'Gugi'"], ['yeon', '연성', "'Yeon Sung'"], ['gal', '픽셀', "'Galmuri11'"]];
+    const BD_SKINS = [['dojang', '도장', 'sys'], ['neon', '네온', 'dohyeon'], ['sea', '바다', 'jua'], ['pixel', '픽셀', 'gal']];
+    const BD_FONTS = [['auto', '스킨에 맞춤', ''], ['sys', '또렷한 고딕', "'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic'"], ['bhs', '블랙한산스', "'Black Han Sans'"], ['jua', '주아', "'Jua'"], ['dohyeon', '도현', "'Do Hyeon'"], ['gugi', '구기', "'Gugi'"], ['yeon', '연성', "'Yeon Sung'"], ['gal', '픽셀', "'Galmuri11'"]];
     const lsg = (k, d) => { try{ return localStorage.getItem(k) || d; }catch(e){ return d; } };
     WG.bdSkin = () => { const v = lsg('wg_bd', 'dojang'); return BD_SKINS.some(x => x[0] === v) ? v : 'dojang'; };
     WG.bdFont = () => { const v = lsg('wg_bdf', 'auto'); return BD_FONTS.some(x => x[0] === v) ? v : 'auto'; };
@@ -20856,7 +20859,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         const u = k => `url(assets/arcade/bd/${sk}_${k}.webp)`;
         ov.style.setProperty('--bd-board', u('board')); ov.style.setProperty('--bd-tn', u('t_n')); ov.style.setProperty('--bd-tl', u('t_last')); ov.style.setProperty('--bd-tp', u('t_p')); ov.style.setProperty('--bd-tg', u('t_g'));
         ov.style.setProperty('--bd-font', ff + ",'Black Han Sans',sans-serif"); ov.style.setProperty('--bd-fs', fk === 'gal' ? '22px' : '25px');
-        ov.setAttribute('data-bd', sk);
+        ov.setAttribute('data-bd', sk); ov.setAttribute('data-bdf', fk);
     };
     WG.setBd = function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} WG.applyBd(); try{ WG.themePop(); }catch(e){} };
     WG.setTheme = function(k){ try{ localStorage.setItem('wg_theme', k); }catch(e){} WG.applyTheme(); WG.closePop(); };
