@@ -29251,13 +29251,25 @@ document.addEventListener('pointerdown', e => {
     WG.raidNum = function(v, o){ const fx = $('wgrd-fx'); if(!fx) return; o = o || {}; const e = document.createElement('div'); e.className = 'wgrd-num ' + (o.el || '') + (o.crit ? ' crit' : '') + (o.one ? ' one' : '');
         let h = ''; try{ h = WG.kNum(v, o.one ? KSK.one : o.el ? (KSK[o.el] || KSK.n) : o.crit ? KSK.crit : KSK.n, o.one ? 64 : o.crit ? 56 : 44); }catch(er){}
         e.innerHTML = h || `<b>${Number(v).toLocaleString()}</b>`; e.style.left = (30 + Math.random() * 40) + '%'; e.style.top = (20 + Math.random() * 30) + '%'; fx.appendChild(e); setTimeout(() => e.remove(), 1300); };
+    /* 내 캐릭터에서 보스까지 날아가는 기술 (도착하면 done 실행 = 보스에 맞는 효과) */
+    WG.kfxFly = function(n, pid, size, o, done){ o = o || {};
+        const h = document.querySelector(`#wgrd-heroes .h[data-pid="${CSS.escape(pid || '')}"]`) || document.querySelector(`#wgrd-team .wgrd-p[data-pid="${CSS.escape(pid || '')}"]`), b = $('wgrd-boss');
+        if(!h || !b){ try{ done && done(); }catch(e){} return; }
+        const hb = h.getBoundingClientRect(), bb = (b.querySelector('.wgrd-cv, img') || b).getBoundingClientRect();
+        const sz = Math.round(Math.max(56, Math.min(size || 120, (size || 120) * Math.max(bb.width, bb.height) / 300)));
+        const x0 = hb.left + hb.width * 0.6 - sz / 2, y0 = hb.top + hb.height * 0.4 - sz / 2, x1 = bb.left + bb.width * 0.5 - sz / 2, y1 = bb.top + bb.height * 0.55 - sz / 2;
+        const e = document.createElement('i'); e.className = 'wgkfx wgkfly';
+        e.style.cssText = `position:fixed;left:${x0}px;top:${y0}px;width:${sz}px;height:${sz}px;background-image:url(${KF}${n}.webp);--kd:.32s;--ks:${-sz * 12}px;animation:kfxPlay .32s steps(12) infinite;z-index:2147483000;transition:transform ${o.dur || .3}s cubic-bezier(.4,0,.9,.6);transform:translate(0,0) rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`;
+        document.body.appendChild(e); void e.offsetWidth; e.style.transform = `translate(${x1 - x0}px,${y1 - y0}px) rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`;
+        setTimeout(() => { e.remove(); try{ done && done(); }catch(er){} }, (o.dur || .3) * 1000);
+    };
     WG.raidHitFx = function(f, d){
         const boss = $('wgrd-boss'), t = TIER(f.c || 0);
         WG.raidNum(f.d, { crit: f.cr, one: f.one, el: f.el });
         const W = Math.min(innerWidth, 520), EFX = { burn: 'fire_burst', freeze: 'ice_spike', shock: 'bolt_purple', poison: 'void_purple' };
-        try{ if(f.one){ WG.raidFloat('한방! 2.5배', 'kill'); WG.kfx('void_purple', boss, W * 0.95, { dur: 1 }); setTimeout(() => WG.kfx('holy_gold', boss, W * 0.8, { dur: 0.9 }), 250); WG.sfx('r_ult'); }
-            else if(f.el) WG.kfx(EFX[f.el], boss, W * (0.62 + t * 0.06), { dur: 0.8, y: f.el === 'freeze' ? 0.62 : 0.5 });
-            else WG.kfx(['slash_blue', 'wind_blade', 'holy_gold', 'rock_spike'][t], boss, W * (0.5 + t * 0.1), { dur: 0.55 + t * 0.08 }); }catch(e){}
+        try{ if(f.one){ WG.raidFloat('한방! 2.5배', 'kill'); WG.sfx('r_ult'); WG.kfxFly('void_purple', f.by, W * 0.3, { dur: 0.3 }, () => { WG.kfx('void_purple', boss, W * 0.95, { dur: 1 }); setTimeout(() => WG.kfx('holy_gold', boss, W * 0.8, { dur: 0.9 }), 250); }); }
+            else if(f.el){ const nm = EFX[f.el]; WG.kfxFly(nm, f.by, W * 0.26, { dur: 0.28 }, () => WG.kfx(nm, boss, W * (0.62 + t * 0.06), { dur: 0.8, y: f.el === 'freeze' ? 0.62 : 0.5 })); }
+            else { const nm = ['slash_blue', 'wind_blade', 'holy_gold', 'rock_spike'][t]; WG.kfxFly(nm, f.by, W * (0.2 + t * 0.03), { dur: 0.26 }, () => WG.kfx(nm, boss, W * (0.5 + t * 0.1), { dur: 0.55 + t * 0.08 })); } }catch(e){}
         try{ WG.sfx(f.cr ? 'r_crit' : t >= 2 ? 'r_combo' : ['r_hit1', 'r_hit2', 'r_hit3'][Math.min(2, t + Math.floor(Math.random() * 2))]); }catch(e){}
         if(f.el){ try{ WG.sfx({ burn: 'r_burn', freeze: 'r_ice', shock: 'r_shock', poison: 'r_poison' }[f.el]); }catch(e){} WG.raidFloat({ burn: '화상', freeze: '빙결! 보스 공격이 늦어져요', shock: '감전! 두 번 공격', poison: '독' }[f.el], 'el ' + f.el); }
         if(f.heal){ try{ WG.sfx('r_heal'); WG.kfx('leaf_storm', $('wgrd-team'), 260, { dur: 0.8 }); }catch(e){} WG.raidFloat('5콤보 힐! 하트 +1', 'heal'); }
