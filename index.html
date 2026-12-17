@@ -11472,7 +11472,8 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                         // [v306] 쉬운 족보: 긴 단어 · 번개 입력 · 연속 성공 · 받침 공격
                         const jong = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && (c % 28) !== 0; };
                         const L = [...v].length;
-                        if(L >= 5){ _rules.push('LONG5'); _extra += 20; } else if(L === 4){ _rules.push('LONG4'); _extra += 10; }
+                        const _en = room.mode === 'en', _t2 = _en ? 12 : 5, _t1 = _en ? 8 : 4;   // 영어는 글자 수가 많아서 8글자부터 긴 단어, 12글자부터 아주 긴 단어
+                        if(L >= _t2){ _rules.push('LONG5'); _extra += 20; } else if(L >= _t1 && (_en || L === 4)){ _rules.push('LONG4'); _extra += 10; }
                         const st0 = Math.max((room.turnDeadline || 0) - onlineTurnMs(room), room.pauseUntil || 0);
                         if(now - st0 <= 3000){ _rules.push('FAST'); _extra += 10; }
                         pl.cs = (pl.cs || 0) + 1;
@@ -28490,7 +28491,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
                         <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button>
-                        <button type="button" class="q-btn q-blue2 q-gm" onclick="WG.gmOpen && WG.gmOpen()">${WG.GM ? 'GM 메뉴' : '운영자'}</button>
+                        <button type="button" class="q-btn q-blue2 q-gm" onclick="WG.gmOpen && WG.gmOpen()">${WG.ISGM ? 'GM 메뉴' : '운영자'}</button>
                     </div>
                     <div class="q-me">
                         <div class="q-frame q-card">
@@ -29735,7 +29736,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const err = m => { try{ OnlineUI.err(m); }catch(e){} };
     const HINT = 'wg_gm_hint';
-    WG.GM = false;
+    WG.ISGM = false;
     let _app = null;
     function load(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
     async function auth(){
@@ -29746,7 +29747,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         return _app.auth();
     }
     const okUser = u => !!u && GM_MAILS.includes(String(u.email || '').toLowerCase()) && u.emailVerified === true;
-    function setGM(v){ WG.GM = !!v; document.querySelectorAll('#online-ov .q-gm').forEach(b => { b.textContent = WG.GM ? 'GM 메뉴' : '운영자'; }); try{ if(WG.GM) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); }catch(e){} }
+    function setGM(v){ WG.ISGM = !!v; document.querySelectorAll('#online-ov .q-gm').forEach(b => { b.textContent = WG.ISGM ? 'GM 메뉴' : '운영자'; }); try{ if(WG.ISGM) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); }catch(e){} }
     WG.gmInit = async function(){
         let h = ''; try{ h = localStorage.getItem(HINT) || ''; }catch(e){}
         if(!h) return;
@@ -29763,7 +29764,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     WG.gmLogout = async function(){ try{ const a = await auth(); await a.signOut(); }catch(e){} setGM(false); WG.closePop(); };
     WG.gmTag = p => (p && p.gm ? '<i class="wg-gm">GM</i>' : '');
     /* 내 정보에 GM 표시 */
-    const _me = WG.me; if(_me) WG.me = function(){ const o = _me.apply(this, arguments); if(WG.GM) o.gm = 1; else delete o.gm; return o; };
+    const _me = WG.me; if(_me) WG.me = function(){ const o = _me.apply(this, arguments); if(WG.ISGM) o.gm = 1; else delete o.gm; return o; };
     /* 카드 이름 앞에 GM */
     const _pc = OnlineUI.pCardHTML;
     OnlineUI.pCardHTML = function(pid, data){
@@ -29776,7 +29777,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     const tabs = [['room', '방 관리'], ['gift', '지급'], ['dict', '사전']];
     let TAB = 'room';
     WG.gmOpen = function(t){
-        if(!WG.GM){
+        if(!WG.ISGM){
             WG.pop(`<div class="wggm"><h3>운영자 로그인</h3><p>운영자 구글 계정으로 로그인하면 GM 메뉴가 열려요.</p><button type="button" class="wggm-b" onclick="WG.gmLogin()">구글 계정으로 로그인</button></div>`, `<button type="button" class="wggm-b s" onclick="WG.closePop()">닫기</button>`);
             return;
         }
@@ -29797,8 +29798,8 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
             return `<div class="wggm-room"><div class="h"><b>${esc(r.title || c)}</b><small>${esc(c)} · ${esc(r.status || '')}</small><button type="button" class="wggm-b d" onclick="WG.gmClose('${esc(c)}')">방 닫기</button></div>
                 ${Object.keys(P).map(id => `<div class="p"><span>${esc((P[id] || {}).name || id)}</span>${id.indexOf('cpu_') === 0 ? '' : `<button type="button" class="wggm-b s" onclick="WG.gmKick('${esc(c)}','${esc(id)}')">내보내기</button>`}</div>`).join('') || '<div class="p"><span>사람이 없어요</span></div>'}</div>`; }).join(''));
     }
-    WG.gmClose = async function(c){ if(!WG.GM) return; if(!confirm('이 방을 닫을까요?')) return; try{ const db = await fbReady(); await db.ref('rooms/' + c).remove(); err('방을 닫았어요'); roomTab(); }catch(e){ err('닫지 못했어요'); } };
-    WG.gmKick = async function(c, id){ if(!WG.GM) return; try{ const db = await fbReady();
+    WG.gmClose = async function(c){ if(!WG.ISGM) return; if(!confirm('이 방을 닫을까요?')) return; try{ const db = await fbReady(); await db.ref('rooms/' + c).remove(); err('방을 닫았어요'); roomTab(); }catch(e){ err('닫지 못했어요'); } };
+    WG.gmKick = async function(c, id){ if(!WG.ISGM) return; try{ const db = await fbReady();
         await db.ref('rooms/' + c).transaction(r => { if(!r) return; r.order = (r.order || []).filter(x => x !== id); if(r.seats) r.seats = r.seats.filter(x => x !== id); if(r.players) delete r.players[id]; if(r.spec) delete r.spec[id]; r.kicked = r.kicked || {}; r.kicked[id] = true; return r; });
         err('내보냈어요'); roomTab(); }catch(e){ err('내보내지 못했어요'); } };
 
@@ -29811,7 +29812,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
             <button type="button" class="wggm-b" onclick="WG.gmGive()">보내기</button></div>`);
     }
     WG.gmGive = async function(){
-        if(!WG.GM) return;
+        if(!WG.ISGM) return;
         const n = (document.getElementById('wggm-n').value || '').trim(), g = Math.max(0, +document.getElementById('wggm-g').value || 0), e = Math.max(0, +document.getElementById('wggm-e').value || 0), it = document.getElementById('wggm-i').value;
         if(!n) return err('이름을 넣어 주세요'); if(!g && !e && !it) return err('보낼 것을 골라 주세요');
         try{
@@ -29842,7 +29843,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     }
     const dk = w => encodeURIComponent(w).replace(/\./g, '%2E');
     WG.gmDict = async function(kind){
-        if(!WG.GM) return; const w = (document.getElementById('wggm-w').value || '').trim(), m = (document.getElementById('wggm-m').value || '').trim(); if(!w) return err('단어를 넣어 주세요');
+        if(!WG.ISGM) return; const w = (document.getElementById('wggm-w').value || '').trim(), m = (document.getElementById('wggm-m').value || '').trim(); if(!w) return err('단어를 넣어 주세요');
         try{ const db = await fbReady(); const ref = db.ref('gm_dict/' + dk(w));
             if(kind === 'set'){ if(!m) return err('뜻을 넣어 주세요'); await ref.set({ m, at: Date.now() }); err('저장했어요'); }
             else if(kind === 'del'){ await ref.set({ del: 1, at: Date.now() }); err('사전에서 뺐어요'); }
