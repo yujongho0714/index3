@@ -12125,7 +12125,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
                 try{ Game.speedBanner(Math.round(onlineTurnMs(data) / 1000), data.spd || 1); }catch(e){}
             }
 
-            this.renderMissions(data.missions || []);
+            this.renderMissions(data.missions || [], data);
             this.renderHistory(data.recent || []);
             this.renderItems(data);
             this.renderHints(data);
@@ -12217,9 +12217,11 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         },
 
         // 미션 4칸 (싱글 uMission과 같은 마크업) + 방금 깬 칸 번쩍 + 금빛 폭발
-        renderMissions(missions){
+        renderMissions(missions, rd){
             const box = document.getElementById('on-missions');
             if(!box) return;
+            if(rd && String(rd.mode || '') === 'en'){ box.style.setProperty('display', 'none', 'important'); box.innerHTML = ''; return; }
+            box.style.removeProperty('display');
             box.style.display = 'flex';
             const prevDone = this._lastMissionDone;
             box.innerHTML = missions.map((m, i) => `
