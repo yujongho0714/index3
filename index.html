@@ -20832,11 +20832,9 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 
     const MODES = [
         { v: 'shiri', nm: '끝말잇기', tab: 'shiri' },
-        { v: 'kung', nm: '3글자 쿵쿵따', tab: 'kung' },
+        { v: 'en', nm: '영어 끝말잇기', tab: 'shiri' },
         { v: 'chosung', nm: '초성 게임', tab: 'cho' },
-        { v: 'kung-item', nm: '쿵쿵따 아이템전', tab: 'kung' },
-        { v: 'shiri-item', nm: '끝말잇기 아이템전', tab: 'shiri' },
-        { v: 'en', nm: '영어 끝말잇기', tab: 'shiri' }
+        { v: 'shiri-item', nm: '끝말잇기 아이템전', tab: 'shiri' }
     ];
     const BOT_LV = { easy: '쉬움', normal: '보통', hard: '고수' };
     const THEMES = [
@@ -22471,7 +22469,7 @@ window.OX_Q = [
     const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
     const A = 'assets/arcade/';
     const GAMES = window.WG_GAMES = {
-        word:  { nm: '끝말잇기 대전', ic: A + 'arc_wordchain.png', cat: 'word', ready: true, sub: '끝말 · 쿵쿵따 · 초성 · 아이템전' },
+        word:  { nm: '끝말잇기 대전', ic: A + 'arc_wordchain.png', cat: 'word', ready: true, sub: '끝말 · 영어 · 초성 · 아이템전' },
         olla:  { nm: '올라올라', ic: A + 'arc_olla.png', cat: 'quiz', ready: true, sub: '맞히면 띠 사다리 위로' },
         bell:  { nm: '초성 골든벨', ic: A + 'arc_bell.png', cat: 'quiz', ready: true, sub: '칠판에 쓰고 한꺼번에 공개' },
         ox:    { nm: 'OX 서바이벌', ic: A + 'arc_ox.png', cat: 'quiz', ready: false, sub: '맞는 쪽에 서기' },
@@ -26149,8 +26147,8 @@ window.OX_Q = [
         if(WG.solo){ const h = document.querySelector('.wgp .wgb-head h1'); if(h) h.textContent = '혼자 연습 · 무슨 게임?'; }
         /* [v219] 쿵쿵따 (큐플레이 원본 그림 · 도장 코드) */
         const f = document.querySelector('.wgp .wgp-feat');
-        if(f && !document.querySelector('.wgp-kkt')){ const b = f.cloneNode(true); b.classList.add('wgp-kkt'); b.removeAttribute('onclick'); b.onclick = () => { location.href = 'kkt/'; };
-            b.querySelector('b').textContent = '쿵쿵따'; b.querySelector('small').textContent = '세 글자 끝말잇기 · 큐플레이 원본'; const i = b.querySelector('i'); if(i) i.textContent = '도장 코드를 넣으면 들어가요';
+        if(f && !document.querySelector('.wgp-kkt')){ const b = f.cloneNode(true); b.classList.add('wgp-kkt'); b.removeAttribute('onclick'); b.onclick = () => { try{ WG.cr.mode = 'en'; }catch(e){} WG.gameSet('word'); };
+            b.querySelector('b').textContent = '영어 끝말잇기'; b.querySelector('small').textContent = '영어 단어로 끝말잇기 · 뜻과 품사가 나와요'; const i = b.querySelector('i'); if(i) i.textContent = '여럿이 · 봇과 연습 모두 돼요';
             f.after(b); }
         return r;
     };
