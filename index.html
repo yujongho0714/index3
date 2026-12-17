@@ -20820,7 +20820,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 @keyframes wgcFx{to{background-position:120% 0}}
 
 /* [v329] 단어 제출 · 콤보 · 결과표 효과 */
-#wgfx-lay{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden}
+#wgfx-lay{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147482000;pointer-events:none;overflow:hidden}
 .wgfx-word{position:absolute;left:50%;top:21%;transform:translateX(-50%);min-width:150px;padding:8px 22px 12px;text-align:center;background:linear-gradient(180deg,#1d2b66,#0f1740);border:3px solid #ffcf3f;box-shadow:0 0 0 3px #0a0f2c,0 0 0 5px #7a5410,0 6px 0 5px #0a0f2c,0 0 26px var(--c,#6cf);clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));animation:wgfxIn .25s ease-out both,wgfxOut .35s ease-in 1.9s forwards}
 .wgfx-word em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#ffe08a;letter-spacing:1px;margin-bottom:2px}
 .wgfx-ch{display:flex;justify-content:center;gap:3px}
@@ -20830,11 +20830,11 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 @keyframes wgfxOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @keyframes wgfxCh{60%{opacity:1;transform:translateY(-6px) scale(1.25)}100%{opacity:1;transform:none}}
 @keyframes wgfxLn{0%{width:0;opacity:1}100%{width:80%;opacity:0}}
-.wgfx-cb{position:absolute;right:14px;top:34%;display:flex;flex-direction:column;align-items:center;transform:rotate(7deg);opacity:0;animation:wgfxCb .5s cubic-bezier(.2,1.8,.4,1) var(--d,.3s) forwards,wgfxCbOut .3s ease-in calc(var(--d,.3s) + 1.5s) forwards}
+.wgfx-cb{position:absolute;right:10px;top:34%;display:flex;flex-direction:column;align-items:center;transform:rotate(7deg);opacity:0;animation:wgfxCb .5s cubic-bezier(.2,1.8,.4,1) var(--d,.3s) forwards,wgfxCbOut .3s ease-in calc(var(--d,.3s) + 1.5s) forwards}
 .wgfx-cb b{position:relative;font-size:64px;line-height:1;font-weight:900;color:#1c0b36;-webkit-text-stroke:10px #1c0b36;font-family:'Noto Sans KR',sans-serif}
 .wgfx-cb b::before{content:attr(data-t);position:absolute;inset:0;-webkit-text-stroke:0;background:linear-gradient(180deg,#fff 0%,#fff3a0 28%,#ffc83a 55%,#ff8a1f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #8a3c00)}
 .wgfx-cb span{margin-top:2px;padding:1px 10px;font-size:13px;font-weight:900;letter-spacing:5px;color:#fff;background:#1c0b36;border:2px solid #ffcf3f}
-.wgfx-cb.hot b::before{background:linear-gradient(180deg,#fff 0%,#ffd0d0 25%,#ff6a3a 60%,#d6200c 100%)}
+.wgfx-cb.hot b::before{background-image:linear-gradient(180deg,#fff 0%,#ffd0d0 25%,#ff6a3a 60%,#d6200c 100%)}
 .wgfx-cb.hot span{border-color:#ff6a3a;color:#ffd0b0}
 @keyframes wgfxCb{0%{opacity:0;transform:rotate(-10deg) scale(2.6)}100%{opacity:1;transform:rotate(7deg)}}
 @keyframes wgfxCbOut{to{opacity:0;transform:rotate(7deg) translateY(-14px)}}
@@ -26214,6 +26214,118 @@ window.OX_Q = [
     (document.head || document.documentElement).appendChild(st);
 })();
 
+/* [v217] 큐플레이 종이인형 (도장 코드를 넣은 기기만). 그림은 Firebase 저장소 qp/ 에 잠겨 있고,
+   받은 파일은 쿵쿵따와 같은 보관함(kkt-qp-1)에 넣어 다시 안 받는다. 공개 저장소에는 그림이 없다. */
+(function(){
+    const WG = window.WG = window.WG || {};
+    const BUCKET = 'taekwondo-wordgame.firebasestorage.app', CACHE = 'kkt-qp-1';
+    const QP = WG.QP = { ok: false, cat: null, man: null };
+    const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    let tok = null, tokAt = 0;
+    async function token(){
+        if(tok && Date.now() - tokAt < 40 * 60e3) return tok;
+        const { auth } = await QPKey.boot(); tok = await auth.currentUser.getIdToken(); tokAt = Date.now(); return tok;
+    }
+    QP.file = async function(path){
+        const url = `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent('qp/' + path)}?alt=media`;
+        let cache = null; try{ cache = await caches.open(CACHE); const hit = await cache.match(url); if(hit) return hit; }catch(e){}
+        const r = await fetch(url, { headers: { Authorization: 'Firebase ' + await token() } });
+        if(!r.ok) throw new Error('qp ' + r.status);
+        if(cache) try{ await cache.put(url, r.clone()); }catch(e){}
+        return r;
+    };
+    let initP = null;
+    QP.init = function(){
+        return initP || (initP = (async () => {
+            if(!window.QPKey) await load('kkt/qpkey.js');
+            if(!(await QPKey.isMember())){ initP = null; QP._err = 'not member'; return false; }
+            await QP.start(); return true;
+        })().catch(e => { initP = null; QP._err = String(e && e.message || e); return false; }));
+    };
+    QP.start = async function(){
+        const [cat, man] = await Promise.all([QP.file('data/catalog.json').then(r => r.json()), QP.file('data/manifest.json').then(r => r.json())]);
+        QP.cat = cat; QP.man = man; QP.ok = true;
+        try{ WG.avQPReady && WG.avQPReady(cat); }catch(e){ console.warn(e); }
+    };
+    QP.unlock = async function(code){
+        if(!window.QPKey) await load('kkt/qpkey.js');
+        if(!(await QPKey.unlock(code))) return false;
+        initP = Promise.resolve(true); await QP.start(); return true;
+    };
+    /* 부품 그림 한 장 (가로로 늘어선 프레임) */
+    const SH = {};
+    function sheet(G, name){
+        const fr = QP.man && QP.man.av[G][name]; if(!fr) return Promise.resolve(null);
+        return SH[name] || (SH[name] = QP.file(`av/${G}/${name}.png`).then(r => r.blob()).then(b => createImageBitmap(b)).then(img => ({ img, fr })).catch(() => { delete SH[name]; return null; }));
+    }
+    /* 154x200 카드에 종이인형 (배경 없이). qplay_core.Library.layers 순서 */
+    const frameAt = (fr, t) => { const tot = fr.reduce((a, f) => a + Math.max(f[5], 10), 0); t %= tot; for(let i = 0; i < fr.length; i++){ t -= Math.max(fr[i][5], 10); if(t < 0) return i; } return fr.length - 1; };
+    QP.render = async function(G, model, eq, t){
+        const L = [];
+        if(eq.bg) for(const k of ['_00', '_01']) L.push([`CITEM${G}${eq.bg}${k}`, -1]);
+        L.push([`CModel${G}`, model]);
+        for(const s of ['cloth', 'set', 'chin', 'eye', 'ear']) if(eq[s]) L.push([`CITEM${G}${eq[s]}`, model, 1]);
+        if(!eq.set) L.push(eq.hair ? [`CITEM${G}${eq.hair}`, model, 1] : [`CModel${G}_Head`, model]);
+        if(eq.bg) L.push([`CITEM${G}${eq.bg}_02`, -1]);
+        const sh = await Promise.all(L.map(([n]) => sheet(G, n)));
+        const c = document.createElement('canvas'); c.width = 154; c.height = 200; const x = c.getContext('2d');
+        L.forEach(([, f, worn], i) => { const s = sh[i]; if(!s || (worn && f >= s.fr.length)) return;
+            const [sx, w, h, px, py] = s.fr[f < 0 ? frameAt(s.fr, t || 0) : Math.min(f, s.fr.length - 1)]; x.drawImage(s.img, sx, 0, w, h, 77 - px, 134 - py, w, h); });
+        return c;
+    };
+    const ICON = {};
+    QP.icon = function(G, id){
+        return ICON[G + id] || (ICON[G + id] = QP.file(`ic/${G}/${id}.png`).then(r => r.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })).catch(() => { delete ICON[G + id]; return ''; }));
+    };
+    /* 오락실이 Firebase를 먼저 불러온 뒤에 확인 (먼저 하면 서로 엉킴). 안 되면 한 번 더 */
+    const tryInit = n => setTimeout(async () => { if(QP.ok) return; if(!(await QP.init()) && QP._err !== 'not member' && n < 8) tryInit(n + 1); }, n ? 5000 : 4000);
+    tryInit(0);
+})();
+/* [v217] 다른 사람 아바타가 'qp:[G,얼굴,부품]' 이면 이 기기에서 그린다. 도장 코드가 없는 기기는 기본 아바타로 */
+(function(){
+    const WG = window.WG, RES = {}, RUN = {}, FB = {};
+    const TRANSP = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    const parse = av => { try{ const [G, m, eq] = JSON.parse(av.slice(3)); if(G !== 'M' && G !== 'F') return null; return { G, m: +m || 1, eq: eq || {} }; }catch(e){ return null; } };
+    const fallback = G => FB[G] || (FB[G] = WG.avBust({ g: G === 'F' ? 'f' : 'm', eq: {} }, 146).then(c => c.toDataURL('image/png')).catch(() => TRANSP));
+    function paint(av, url){
+        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av) im.classList.add('qpav'); });
+        RES[av] = url;
+        document.querySelectorAll('img[data-av]').forEach(im => { if(im.dataset.av === av){ im.src = url; im.removeAttribute('srcset'); } });
+        document.querySelectorAll('[data-h]').forEach(e => { if(e.dataset.h && e.dataset.h.includes('data-av=')) e.dataset.h = ''; });   /* 바구니처럼 html을 기억해 두는 곳은 다시 그리게 */
+        WG._avImgDrop && WG._avImgDrop(av);
+    }
+    function kick(av){
+        if(RUN[av]) return; const p = parse(av);
+        setTimeout(async () => { if(!RES[av] && p){ RUN[av] = null; RES[av] = await fallback(p.G); paint(av, RES[av]); delete RES[av]; } }, 10000);   /* 10초 안에 못 그리면 기본 아바타 */
+        RUN[av] = (async () => {
+            if(!p) return paint(av, TRANSP);
+            const ok = WG.QP && (WG.QP.ok || await WG.QP.init());
+            if(!ok){ RUN[av] = null; return paint(av, await fallback(p.G)); }
+            const eq = { qface: `q${p.G}_m${p.m}` }; for(const k in p.eq) eq['q' + k] = `q${p.G}_${p.eq[k]}`;
+            const c = await WG.avBust({ g: p.G === 'F' ? 'f' : 'm', eq }, 146);
+            paint(av, c.toDataURL('image/png'));
+        })().catch(() => { RUN[av] = null; });
+    }
+    /* [v296] 도트 아바타는 그림 대신 '입은 것 번호'만 주고받고 각자 폰에서 그림 (px:[성별,얼굴,머리,옷]) */
+    function kickPx(av){
+        if(RUN[av]) return;
+        RUN[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return paint(av, TRANSP); }
+            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '' } }, 146);
+            paint(av, c.toDataURL('image/png')); })().catch(() => { RUN[av] = null; });
+    }
+    WG.avSrc = function(av){
+        if(av && String(av).slice(0, 3) === 'px:'){ if(RES[av]) return RES[av]; kickPx(av); return TRANSP; }
+        if(!av || String(av).slice(0, 3) !== 'qp:') return av;
+        if(RES[av]) return RES[av];
+        kick(av); return TRANSP;
+    };
+    WG.avSrcSeed = function(av, url){ if(av && url){ RES[av] = url; paint(av, url); } };
+    WG.avSrcRefresh = function(){            /* 코드를 막 넣었을 때: 기본 아바타로 그려둔 것을 다시 그림 */
+        for(const k in RES){ delete RES[k]; delete RUN[k]; }
+        document.querySelectorAll('img[data-av]').forEach(im => { if(String(im.dataset.av).slice(0, 3) === 'qp:') im.src = WG.avSrc(im.dataset.av); });
+    };
+})();
+
 /* ===== [2026-12-10] 아바타 꾸미기 · 점수 데스크 · 상점 · 레이드 아이템 ===== */
 (function(){
     if(typeof Online === 'undefined' || !window.WG) return;
@@ -29451,7 +29563,11 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     const cb = WG._cb = {};
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const lay = () => { let l = document.getElementById('wgfx-lay'); if(!l){ l = document.createElement('div'); l.id = 'wgfx-lay'; document.body.appendChild(l); } return l; };
-    function put(el, ms){ const l = lay(); l.appendChild(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, ms); }
+    function fit(){   /* 게임 상자(online-ov) 안쪽에만 보이게 */
+        const l = lay(), ov = document.getElementById('online-ov'); if(!ov) return;
+        const r = ov.getBoundingClientRect(); l.style.left = r.left + 'px'; l.style.top = r.top + 'px'; l.style.width = r.width + 'px'; l.style.height = r.height + 'px'; l.style.right = 'auto'; l.style.bottom = 'auto';
+    }
+    function put(el, ms){ const l = lay(); fit(); l.appendChild(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, ms); }
     WG.fxJudge = function(j, data){
         if(!j || !j.word) return;
         const ov = document.getElementById('online-ov'); if(!ov || getComputedStyle(ov).display === 'none') return;
