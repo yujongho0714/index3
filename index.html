@@ -20882,6 +20882,14 @@ html.wgfx-motion .wgc.act .wgd-av{animation:wgfxBob 1.3s ease-in-out infinite}
 #online-content.wgfx-in-up{animation:wgfxUp .55s cubic-bezier(.2,.9,.3,1)}
 @keyframes wgfxUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 .wgfx-low .wgfx-shake,.wgfx-low .wgfx-shake2,.wgfx-low .wgfx-hit,.wgfx-low .wgfx-bad,.wgfx-low .wgfx-num,.wgfx-low .wgfx-in,.wgfx-low .wgfx-in-up,.wgfx-low .wgfx-flash,.wgfx-low .wgc.act .wgd-av{animation:none!important}
+
+/* [v336] 폭발형 단어 연출 */
+.wgfx-bx{position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3}
+.wgfx-bx em{display:block;font-style:normal;font-size:11px;font-weight:800;color:#ffe08a;letter-spacing:1px;margin-bottom:2px;text-shadow:0 1px 0 #000}
+.wgfx-bx .wgfx-ch b{opacity:0;animation:wgfxCh .42s cubic-bezier(.2,1.5,.4,1) calc(var(--i) * .09s) forwards}
+.wgfx-ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:4px solid #ffd24a;border-radius:50%;pointer-events:none;animation:wgfxRing .6s ease-out forwards}
+@keyframes wgfxRing{from{transform:scale(.6);opacity:1}to{transform:scale(3.4);opacity:0}}
+html.wgfx-low .wgfx-ring{display:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -29611,6 +29619,31 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const r = ov.getBoundingClientRect(); l.style.left = r.left + 'px'; l.style.top = r.top + 'px'; l.style.width = r.width + 'px'; l.style.height = r.height + 'px'; l.style.right = 'auto'; l.style.bottom = 'auto';
     }
     function put(el, ms){ const l = lay(); fit(); l.appendChild(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, ms); }
+    function burst(w){
+        const bs = [...w.querySelectorAll('.wgfx-ch b')]; if(!bs.length || !w.isConnected) return;
+        const em = w.querySelector('em'); if(em) em.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+        const last = bs[bs.length - 1], tgt = document.getElementById('on-target');
+        const lr = last.getBoundingClientRect();
+        bs.slice(0, -1).forEach((b, i) => {
+            const a = (Math.random() * 1.6 - 0.8) + (i % 2 ? 0.9 : -0.9) - Math.PI / 2, d = 90 + Math.random() * 70, rot = (Math.random() * 300 - 150);
+            b.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${rot}deg) scale(.35)`, opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+        });
+        poke(document.getElementById('online-content'), 'wgfx-shake', 260);
+        last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)', offset: .45 }, { transform: 'scale(1.35)' }], { duration: 520, fill: 'forwards' });
+        setTimeout(() => {
+            if(!last.isConnected) return;
+            let dx = 0, dy = 120, sc = .8;
+            if(tgt){ const t = tgt.getBoundingClientRect(); dx = t.left + t.width / 2 - (lr.left + lr.width / 2); dy = t.top + t.height / 2 - (lr.top + lr.height / 2); sc = Math.min(1, Math.max(.5, t.height / lr.height)); }
+            last.animate([{ transform: 'scale(1.35)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 1, offset: .85 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+            setTimeout(() => {
+                if(!tgt || low()) return;
+                const t = tgt.getBoundingClientRect(), r = document.createElement('div'); r.className = 'wgfx-ring';
+                r.style.left = t.left + t.width / 2 - lay().getBoundingClientRect().left + 'px'; r.style.top = t.top + t.height / 2 - lay().getBoundingClientRect().top + 'px';
+                put(r, 700);
+                tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .35 }, { transform: 'scale(1)' }], { duration: 420 });
+            }, 400);
+        }, 560);
+    }
     WG.fxJudge = function(j, data){
         if(!j || !j.word) return;
         const ov = document.getElementById('online-ov'); if(!ov || getComputedStyle(ov).display === 'none') return;
@@ -29618,9 +29651,11 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const col = j.judgeCol || '#6cf';
         const chars = [...j.word];
         document.querySelectorAll('.wgfx-word,.wgfx-cb').forEach(e => e.remove());
-        const w = document.createElement('div'); w.className = 'wgfx-word'; w.style.setProperty('--c', col);
-        w.innerHTML = `<em>${esc(p.name || '')}</em><div class="wgfx-ch">${chars.map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</div><i class="wgfx-ln"></i>`;
-        put(w, 900 + chars.length * 90 + 900);
+        const w = document.createElement('div'); w.className = 'wgfx-bx'; w.style.setProperty('--c', col);
+        w.innerHTML = `<em>${esc(p.name || '')}</em><div class="wgfx-ch">${chars.map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</div>`;
+        put(w, 1500 + chars.length * 90 + 1400);
+        /* 폭발형: 단어가 터지고 마지막 글자만 남아 다음 글자 칸으로 */
+        setTimeout(() => { try{ burst(w); }catch(e){} }, 520 + chars.length * 90);
         const n = cb[j.by] = (cb[j.by] || 0) + 1;
         if(n >= 2){
             const c = document.createElement('div'); c.className = 'wgfx-cb' + (n >= 5 ? ' hot' : '');
