@@ -10896,7 +10896,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     function srvNow(){ return Date.now() + _srvOffset; }
 
     // ---------- 싱글플레이와 똑같은 규칙값 ----------
-    const ONLINE_MODE_LABEL = { shiri: '끝말잇기', any: '끝말잇기 · 모든 단어', chosung: '초성 게임', 'chosung-eo': '초성 게임 · 모든 단어', kung: '3글자 쿵쿵따', 'kung-eo': '3글자 쿵쿵따 · 모든 단어', 'kung-item': '3글자 쿵쿵따 아이템전', 'kung-item-eo': '3글자 쿵쿵따 아이템전 · 모든 단어', 'shiri-item': '끝말잇기 아이템전', 'shiri-item-eo': '끝말잇기 아이템전 · 모든 단어' };
+    const ONLINE_MODE_LABEL = { en: '영어 끝말잇기', shiri: '끝말잇기', any: '끝말잇기 · 모든 단어', chosung: '초성 게임', 'chosung-eo': '초성 게임 · 모든 단어', kung: '3글자 쿵쿵따', 'kung-eo': '3글자 쿵쿵따 · 모든 단어', 'kung-item': '3글자 쿵쿵따 아이템전', 'kung-item-eo': '3글자 쿵쿵따 아이템전 · 모든 단어', 'shiri-item': '끝말잇기 아이템전', 'shiri-item-eo': '끝말잇기 아이템전 · 모든 단어' };
     // [2026-10] 실시간 대전 아이템 (싱글과 같은 4종 · 같은 효과)
     const ONLINE_REACTS = ['👍','😂','😱','👏','🥋'];   // 대전 중 이모티콘 반응
     const ONLINE_ITEMS = [{n:'점프',i:'🚀',c:'jmp'}, {n:'뒤로',i:'↩️',c:'rev'}, {n:'미들',i:'🎯',c:'mid'}, {n:'랜덤',i:'🎲',c:'rnd'}, {n:'패스',i:'⏭️',c:'pas'}];
@@ -10984,6 +10984,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
     }
     // 라운드 제시어: 이 모드에서 쓸 수 있는 단어를 무작위로 골라 그 첫 글자를 제시어로 (최소 한 단어는 이어갈 수 있음 보장)
     function onlinePickStart(mode){
+        if(String((mode && mode.mode) || mode || '') === 'en') return (window.EN && EN.pickStart) ? EN.pickStart() : 'a';
         const L = Data.l;
         if(onlineChoMode(mode)){   // 초성 게임: 쓸 수 있는 단어를 하나 골라 그 첫 초성이 제시어 (최소 한 단어는 낼 수 있음 보장)
             for(let k = 0; k < 400; k++){
@@ -20828,7 +20829,8 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         { v: 'kung', nm: '3글자 쿵쿵따', tab: 'kung' },
         { v: 'chosung', nm: '초성 게임', tab: 'cho' },
         { v: 'kung-item', nm: '쿵쿵따 아이템전', tab: 'kung' },
-        { v: 'shiri-item', nm: '끝말잇기 아이템전', tab: 'shiri' }
+        { v: 'shiri-item', nm: '끝말잇기 아이템전', tab: 'shiri' },
+        { v: 'en', nm: '영어 끝말잇기', tab: 'shiri' }
     ];
     const BOT_LV = { easy: '쉬움', normal: '보통', hard: '고수' };
     const THEMES = [
@@ -21133,7 +21135,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
         if(C.pwOn && !String(C.pw || '').trim()) return OnlineUI.err('비밀번호를 넣어 주세요');
         try{ Sound.unlock(); }catch(e){}
         EO_OPTS.all = EO_OPTS.dia = EO_OPTS.verb = !!C.eo; try{ saveEoOpts(); }catch(e){}
-        const mode = C.eo ? ({ shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo', 'shiri-item': 'shiri-item-eo' }[C.mode] || 'any') : C.mode;
+        const mode = C.mode === 'en' ? 'en' : C.eo ? ({ shiri: 'any', chosung: 'chosung-eo', kung: 'kung-eo', 'kung-item': 'kung-item-eo', 'shiri-item': 'shiri-item-eo' }[C.mode] || 'any') : C.mode;
         await Online.createRoom2({ name: WG.myName(), mode, noOnepan: C.noOne, rounds: C.rounds, title: (C.title || '').trim().slice(0, 16) || (WG.myName() + '의 방'), pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: !!C.bonus });
     };
 
@@ -29436,6 +29438,76 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     /* 게임 고르기 레이드 칸 옆에 '보스 장비' 단추 */
     const _pick = WG.pickGame;
     WG.pickGame = function(){ _pick.apply(this, arguments); const r = document.querySelector('.wgp-raid'); if(r && !document.querySelector('.wgp-gear')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'wgp-gear pxbox'; b.onclick = () => WG.gearOpen(); b.innerHTML = `${WG.gi(GI.pools.wpn[3][0][0], 32)}<span><b>보스 장비</b><small>입기 · 강화 · 주문서 ${WG.scrolls()}장</small></span>`; r.after(b); } };
+})();
+
+/* ===== [v325] 영어 끝말잇기: 영어 단어(english-words.json, 뜻은 한글)로 이어가기 ===== */
+(function(){
+    if(typeof Online === 'undefined' || typeof Data === 'undefined') return;
+    const URLS = ['english-words.json', 'https://yujongho0714.github.io/wordsearch/english-words.json'];
+    const EN = window.EN = { ok: false, list: [], by: {}, set: null, _p: null };
+    EN.load = function(){
+        if(EN.ok) return Promise.resolve(true);
+        if(EN._p) return EN._p;
+        EN._p = (async () => {
+            for(const u of URLS){
+                try{
+                    const r = await fetch(u, { cache: 'default' }); if(!r.ok) continue;
+                    const o = await r.json(); const ks = Object.keys(o); if(ks.length < 50) continue;
+                    EN.set = new Set(); EN.list = []; EN.by = {};
+                    ks.forEach(w => {
+                        if(!/^[a-z]{2,}$/.test(w)) return;
+                        EN.set.add(w); EN.list.push(w); (EN.by[w[0]] = EN.by[w[0]] || []).push(w);
+                        if(Data.d && Data.d[w] === undefined) Data.d[w] = String(o[w]).slice(0, 80);
+                    });
+                    EN.ok = EN.list.length >= 50; if(EN.ok) return true;
+                }catch(e){}
+            }
+            EN._p = null; return false;
+        })();
+        return EN._p;
+    };
+    /* 제시어: 이어갈 단어가 넉넉한 알파벳만 */
+    EN.pickStart = function(){
+        if(!EN.ok) return 'a';
+        for(let k = 0; k < 200; k++){ const w = EN.list[Math.floor(Math.random() * EN.list.length)]; if(w.length >= 3 && w.length <= 8 && (EN.by[w[0]] || []).length >= 30) return w[0]; }
+        return 'a';
+    };
+    const isEn = d => !!d && String(d.mode || '') === 'en';
+    const _val = Online.validate;
+    Online.validate = function(v, d, itemCode){
+        if(!isEn(d)) return _val.apply(this, arguments);
+        if(!EN.ok){ EN.load(); return '영어 사전을 불러오는 중이에요 · 잠시 후 다시 해 주세요'; }
+        v = String(v || '').toLowerCase();
+        if(!v) return '단어를 입력하세요';
+        if(!/^[a-z]+$/.test(v)) return '영어 알파벳만 써요';
+        if(v.length < 2) return '2글자 이상이에요';
+        if(v[0] !== String(d.lastChar || '').toLowerCase()) return `'${String(d.lastChar || '').toUpperCase()}'로 시작해요`;
+        if((d.recent || []).includes(v)) return '최근 5단어 안에 있어요';
+        if((d.used || []).includes(v)) return '이번 대전에서 이미 나온 단어예요';
+        if(!EN.set.has(v)) return '사전에 없는 단어예요';
+        return '';
+    };
+    const _sub = Online.submitWord;
+    Online.submitWord = function(v, i, o){ const d = this.lastData; if(isEn(d)) v = String(v || '').trim().toLowerCase(); return _sub.call(this, v, i, o); };
+    const _cpu = Online.cpuDrive;
+    Online.cpuDrive = function(){
+        const d = this.lastData; if(!isEn(d)) return _cpu.apply(this, arguments);
+        if(!this.isHost || d.status !== 'playing') return;
+        const cur = (d.order || [])[d.turnIndex], p = (d.players || {})[cur]; if(!p || !p.cpu) return;
+        if(srvNow() < (d.pauseUntil || 0)) return;
+        const tk = onlineTurnKey(d); if(this._cpuTk === tk) return; this._cpuTk = tk;
+        EN.load();
+        setTimeout(async () => {
+            const d2 = this.lastData; if(!d2 || d2.status !== 'playing' || onlineTurnKey(d2) !== tk || !EN.ok) return;
+            const used = new Set([...(d2.used || []), ...(d2.recent || [])]), pool = EN.by[String(d2.lastChar || '').toLowerCase()] || [];
+            const lv = p.lv || 'normal', maxL = lv === 'hard' ? 12 : lv === 'normal' ? 8 : 6, cand = [];
+            for(let k = 0, n = pool.length; k < 600 && n; k++){ const w = pool[Math.floor(Math.random() * n)]; if(used.has(w) || w.length > maxL) continue; if(!(EN.by[w[w.length - 1]] || []).length) continue; cand.push(w); if(cand.length >= 40) break; }
+            if(!cand.length) return;
+            await this.submitWord(cand[Math.floor(Math.random() * cand.length)], -1, { asId: cur });
+        }, 1500 + Math.random() * 1500);
+    };
+    const _cr = Online.createRoom2;
+    if(_cr) Online.createRoom2 = async function(o){ if(o && o.mode === 'en') await EN.load(); return _cr.apply(this, arguments); };
 })();
 </script>
 </body></html>
