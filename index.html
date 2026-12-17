@@ -20808,6 +20808,10 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 
 /* [v324] 글씨가 너무 두꺼워 돌/둘/돐 구분이 안 되던 것: 또렷한 고딕 */
 #online-ov.wc8[data-bdf="sys"] .mw-ch,#online-ov.wc8[data-bdf="sys"] #on-target{font-weight:800!important;font-size:27px!important;letter-spacing:0}
+
+/* [v326] 움직이는 카드 액자 (제미나이로 뽑은 빛 효과 6장을 이어서 돌림) */
+.wgc-fx{position:absolute;inset:0;pointer-events:none;z-index:3;background-size:600% 100%;background-repeat:no-repeat;mix-blend-mode:screen;animation:wgcFx .9s steps(6) infinite}
+@keyframes wgcFx{to{background-position:120% 0}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26798,7 +26802,7 @@ window.OX_Q = [
                 ${act ? `<div class="wg-bub" id="wg-bub"><span id="wg-bub-t">${esc(WG.typingText(data, pid))}</span></div><svg class="wg-arrow" viewBox="0 0 18 14" aria-hidden="true"><path d="M9 14 0 0h18z"/></svg>` : ''}
                 <div class="wgc-card">
                     <div class="wgc-in" ${p.ab ? `style="background-image:url(${A}${esc(p.ab)}.webp)"` : ''}><div class="wgd-av">${avs}</div></div>
-                    <img class="wgc-fr" src="assets/arcade/card/${p.cf && p.cf !== 'cf_basic' && /^cf_[a-z0-9]+$/.test(p.cf) ? esc(p.cf) : 'card_basic'}.webp" alt="">
+                    <img class="wgc-fr" src="assets/arcade/card/${p.cf && p.cf !== 'cf_basic' && /^cf_[a-z0-9]+$/.test(p.cf) ? esc(p.cf) : 'card_basic'}.webp" alt="">${WG.cfFx(p.cf) ? `<i class="wgc-fx" style="background-image:url(assets/arcade/card/fx_${WG.cfFx(p.cf)}.webp)"></i>` : ''}
                     <span class="wgc-lv">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}<i class="wgc-mlv">LV.${p.rankLevel || 1}</i></span>
                     <div class="wgc-tag"><i class="wgc-lvt">${p.rankBadge ? `<img src="${esc(p.rankBadge)}" alt="">` : ''}LV.${p.rankLevel || 1}</i><b><span>${esc(p.name || '???')}</span></b></div>
                     <div class="wgd-sc wgc-sc" data-pid="${esc(pid)}"><b class="wgc-num" style="font-size:${String(from).length >= 5 ? 11.5 : String(from).length === 4 ? 14 : 17}cqw!important">${from}</b></div>
@@ -27009,6 +27013,8 @@ window.OX_Q = [
         if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!S.eq.cfr) S.eq.cfr = 'cf_basic'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
     };
+    WG.cfFx = id => ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] && (WG.cfFxOk || {})[({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id]] ? ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] : '';
+    WG.cfFxOk = { gold: 1, silver: 1, copper: 1 };
     WG.cfGrant = function(id){ const it = BY[id]; if(!it || (S.own[id] || 0) > 0) return false; S.own[id] = 1; S.at = Date.now(); save(); toast(it.nm + '을(를) 받았어요 (랭킹 보상)'); return true; };
     WG.shopBuy = function(id){
         const it = BY[id]; if(!it || it.raid || has(id)) return;
@@ -27263,6 +27269,9 @@ window.OX_Q = [
             const ok = isCho ? cho(w).indexOf(q) === 0 : (w.indexOf(q) >= 0 || (q.length >= 2 && String(D[w] || '').indexOf(q) >= 0));
             if(!ok) continue; n++; if(out.length < 3000) out.push(w);
         }
+        /* [v326] 영어 단어도 찾아요: 영어로 찾으면 그 알파벳 단어, 한글로 찾으면 뜻에 들어간 영어 단어 */
+        try{ if(window.EN && EN.ok && !isCho){ const ql = q.toLowerCase(), lat = /^[a-z]+$/.test(ql); let k = 0;
+            for(const w of EN.list){ const hit = lat ? w.indexOf(ql) >= 0 : String(D[w] || '').indexOf(q) >= 0; if(!hit) continue; n++; if(out.length < 3000 && k++ < 400) out.push(w); } } }catch(e){}
         out.sort((a, b) => (b.indexOf(q) === 0) - (a.indexOf(q) === 0) || (b === q) - (a === q) || a.length - b.length || (a < b ? -1 : 1));
         return { n, list: out.slice(0, LK.lim) };
     }
@@ -29454,10 +29463,14 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
                     const r = await fetch(u, { cache: 'default' }); if(!r.ok) continue;
                     const o = await r.json(); const ks = Object.keys(o); if(ks.length < 50) continue;
                     EN.set = new Set(); EN.list = []; EN.by = {};
+                    EN.info = {};
                     ks.forEach(w => {
                         if(!/^[a-z]{2,}$/.test(w)) return;
+                        const v = o[w]; let txt;
+                        if(Array.isArray(v)){ EN.info[w] = v; txt = v.map(x => '[' + x[0] + '] ' + x[1]).join(' '); }   /* [품사, 한글 뜻, 풀이] */
+                        else txt = String(v);
                         EN.set.add(w); EN.list.push(w); (EN.by[w[0]] = EN.by[w[0]] || []).push(w);
-                        if(Data.d && Data.d[w] === undefined) Data.d[w] = String(o[w]).slice(0, 80);
+                        if(Data.d && Data.d[w] === undefined) Data.d[w] = txt.slice(0, 90);
                     });
                     EN.ok = EN.list.length >= 50; if(EN.ok) return true;
                 }catch(e){}
@@ -29508,6 +29521,12 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     };
     const _cr = Online.createRoom2;
     if(_cr) Online.createRoom2 = async function(o){ if(o && o.mode === 'en') await EN.load(); return _cr.apply(this, arguments); };
+    if(window.WG){
+        const _lk = WG.lkOpen;
+        if(_lk) WG.lkOpen = function(){ EN.load().then(() => { const q = document.getElementById('wglk-q'); if(q && q.value) q.dispatchEvent(new Event('input')); }); return _lk.apply(this, arguments); };
+        const _cs = WG.crSet;
+        if(_cs) WG.crSet = function(k, v){ if(k === 'mode' && v === 'en') EN.load(); return _cs.apply(this, arguments); };
+    }
 })();
 </script>
 </body></html>
