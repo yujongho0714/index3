@@ -2589,7 +2589,8 @@ html:not(.wg-booted) #jd-splash.out{opacity:1!important;visibility:visible!impor
   if("serviceWorker" in navigator){
     var hadCtrl=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",function(){
-      if(!hadCtrl) return; try{ if(sessionStorage.getItem("jd-sw-reloaded")) return; sessionStorage.setItem("jd-sw-reloaded","1"); }catch(_){}
+      if(!hadCtrl) return; if(document.documentElement.classList.contains("wg-booted")) return;   /* 이미 화면이 떴으면 다시 불러오지 않음 (새 버전은 다음 실행부터) */
+      try{ if(sessionStorage.getItem("jd-sw-reloaded")) return; sessionStorage.setItem("jd-sw-reloaded","1"); }catch(_){}
       location.reload();
     });
   }
