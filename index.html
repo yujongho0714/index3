@@ -29613,7 +29613,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
 /* [v331] 운영자(GM) 모드: 구글 로그인(지정 계정만) → 이름 앞 GM 표시 · 방 닫기/강퇴 · 지급 · 사전 고치기 */
 (function(){
     const WG = window.WG = window.WG || {};
-    const GM_MAIL = 'schp2118@gmail.com';
+    const GM_MAILS = ['schp2118@gmail.com', 'schp2223@gmail.com'];
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const err = m => { try{ OnlineUI.err(m); }catch(e){} };
     const HINT = 'wg_gm_hint';
@@ -29627,7 +29627,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         if(!_app){ try{ _app = firebase.app('gm'); }catch(e){ _app = firebase.initializeApp({ apiKey: 'AIzaSyBhQaR8YuG4CovQgFBaPKd2nZSO7ZjP0PY', authDomain: 'taekwondo-wordgame.firebaseapp.com', projectId: 'taekwondo-wordgame' }, 'gm'); } }
         return _app.auth();
     }
-    const okUser = u => !!u && String(u.email || '').toLowerCase() === GM_MAIL && u.emailVerified === true;
+    const okUser = u => !!u && GM_MAILS.includes(String(u.email || '').toLowerCase()) && u.emailVerified === true;
     function setGM(v){ WG.GM = !!v; document.querySelectorAll('#online-ov .q-gm').forEach(b => { b.textContent = WG.GM ? 'GM 메뉴' : '운영자'; }); try{ if(WG.GM) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); }catch(e){} }
     WG.gmInit = async function(){
         let h = ''; try{ h = localStorage.getItem(HINT) || ''; }catch(e){}
