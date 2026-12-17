@@ -20914,6 +20914,36 @@ html.wgfx-low .wgfx-ring{display:none}
 #online-ov .wgtt canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;display:block}
 #online-ov .wgtt{padding-top:54px}
 #online-ov .wgtt .wgtt-av{width:34px;height:34px;flex:0 0 34px}
+
+/* [2026-12-18] 달리기 레이스 */
+#online-ov .wgrn{display:flex;flex-direction:column;height:100%;background:#0d1714;color:#e8f5ef;padding:54px 12px 6px;gap:6px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#online-ov .wgrn-hud{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;flex:0 0 auto}
+#online-ov .wgrn-sp{font-weight:800;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;min-width:4.6ch}
+#online-ov .wgrn-sp small{font-size:11px;color:#8fb0a4;margin-left:3px}#online-ov .wgrn-sp.over{color:#ffd43b}
+#online-ov .wgrn-bars{display:grid;gap:5px}
+#online-ov .wgrn-bar{height:9px;background:#15231f;border:1px solid #27403a;border-radius:3px;overflow:hidden}
+#online-ov .wgrn-bar i{display:block;height:100%;width:100%;background:#ffd43b;transform-origin:left}
+#online-ov .wgrn-bar.rg i{background:#ff5c8a;transform:scaleX(0)}
+#online-ov .wgrn-chips{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+#online-ov .wgrn-chip{font-weight:700;font-size:12px;padding:2px 8px;border:1px solid #27403a;border-radius:3px;background:#15231f;color:#8fb0a4}
+#online-ov .wgrn-chip.tm{background:#ffd43b;color:#0d1714;border-color:#ffd43b}
+#online-ov .wgrn-prog{position:relative;height:10px;background:#15231f;border:1px solid #27403a;border-radius:5px;flex:0 0 auto;margin:0 6px}
+#online-ov .wgrn-prog u{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #0d1714;transition:left .12s linear}
+#online-ov .wgrn-prog u.me{width:16px;height:16px;margin:-8px 0 0 -8px;border-color:#fff}
+#online-ov .wgrn-stage{position:relative;flex:1;min-height:120px;border:1px solid #27403a;border-radius:4px;overflow:hidden}
+#online-ov .wgrn-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#online-ov .wgrn-av-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#online-ov .wgrn-av{position:absolute;left:0;top:0;will-change:transform}
+#online-ov .wgrn-av .wgrn-avi{width:100%;display:block}
+#online-ov .wgrn-av b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;padding:0 5px;border-radius:3px;background:rgba(13,23,20,.8);color:var(--c,#fff);border:1px solid var(--c,#fff)}
+#online-ov .wgrn-pad{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex:0 0 auto;padding-bottom:4px}
+#online-ov .wgrn-stick{position:relative;width:124px;height:124px;border-radius:50%;background:#15231f;border:1px solid #27403a;flex:none;touch-action:none}
+#online-ov .wgrn-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#27403a;border:2px solid #8fb0a4}
+#online-ov .wgrn-btns{display:flex;align-items:flex-end;gap:8px}
+#online-ov .wgrn-b{font-weight:800;color:#e8f5ef;background:#15231f;border:2px solid #27403a;border-radius:50%;display:grid;place-items:center;text-align:center;line-height:1.2;flex:none;touch-action:none}
+#online-ov .wgrn-b small{display:block;font-size:9px;font-weight:400;color:#8fb0a4}
+#online-ov .wgrn-b.jump{width:78px;height:78px}#online-ov .wgrn-b.dash{width:78px;height:78px;border-color:#ffd43b}#online-ov .wgrn-b.rage{width:60px;height:60px;border-color:#ff5c8a}
+#online-ov .wgrn-b.on{background:#e8f5ef;color:#0d1714}#online-ov .wgrn-b.dash.on{background:#ffd43b}#online-ov .wgrn-b.dash.swipe{border-color:#5fe0a0;box-shadow:0 0 0 4px rgba(95,224,160,.45)}#online-ov .wgrn-b.rage.on{background:#ff5c8a;color:#fff}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25631,6 +25661,789 @@ window.OX_Q = [
     const _again = WG.gmAgain;
     WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'tt') await Online.roomRef.child('tt').remove(); }catch(e){} return _again.apply(this, arguments); };
     WG.ttSim = { ballAt };
+})();
+
+/* 연습장(주행 기술 연습장)의 컨트롤러를 그대로 가져옴: 대시·점프·이단점프·착지대시·대시 브레이크·분노 */
+(function(){
+const TICK_RATE = 60;
+const DT = 1 / TICK_RATE;
+
+/* ------------------------------------------------------------------ *
+ * 1. 상태 열거형
+ * ------------------------------------------------------------------ */
+const State = Object.freeze({
+  RUN: 'RUN',                       // 일반 달리기
+  DASH: 'DASH',                     // 대시 (게이지 소모)
+  AIR: 'AIR',                       // 점프로 뜬 상태
+  FALL: 'FALL',                     // 지형 끝에서 떨어지는 상태 (점프 아님)
+  LANDING_WINDOW: 'LANDING_WINDOW', // 착지 직후 '착지 대시' 사후 판정 구간
+  RAGE_TRANSFORM: 'RAGE_TRANSFORM', // 분노 변신 애니메이션 중 (이동 제한)
+});
+
+/* ------------------------------------------------------------------ *
+ * 2. 스탯 / 튜닝값 (시간은 초, 틱 단위는 이름에 Ticks)
+ * ------------------------------------------------------------------ */
+const DEFAULT_STATS = {
+  maxSpeed: 10,        // 최고 속도 (m/s)
+  accel: 30,           // 가속도
+  decel: 20,           // 감속도
+  boostAccel: 50,      // 추진력 스탯 (높을수록 최고속도 복귀가 빠름)
+  dashGaugeMax: 100,
+};
+
+const DEFAULT_TUNING = {
+  // 대시
+  dashSpeedMul: 1.35,
+  dashAccelMul: 2.0,
+  dashGaugeDrain: 20,        // 초당
+  gaugeRegen: 8,             // 초당 (대시 안 할 때)
+  // 중력/점프
+  gravity: -30,
+  jumpVel: 11,
+  airAccel: 6,               // 공중 조향력 (작게 = 관성 유지)
+  // 착지 대시
+  landingPreBufTicks: 6,     // 착지 '전' 입력 선입력 허용 (≈0.1s)
+  landingPostWinTicks: 5,    // 착지 '후' 판정 허용 (≈0.083s)
+  landingImpulse: 5,         // 성공 시 최고속도(대시) 위에 얹는 순간 속도
+  overspeedCapMul: 1.7,      // maxSpeed 대비 순간속도 상한
+  overspeedDecay: 7,         // 초과 속도 감쇠 (m/s²)
+  landingFailMul: 0.75,      // 실패 시 속도 배율
+  landingFailMulDashJump: 0.9,
+  landingGaugeRefund: 5,
+  // 이단점프 (공중에서 한 번 더)
+  maxAirJumps: 1,            // 공중 추가 점프 횟수
+  airJumpVel: 10,            // 이단점프 상승 속도
+  airJumpMinTicks: 3,        // 첫 점프 직후 너무 빨리 눌러 낭비하는 것 방지
+  preJumpBufTicks: 3,        // 착지 이 틱 이내에 누른 점프는 이단점프가 아니라 '착지 후 점프 선입력'으로 처리
+  jumpBufferTicks: 5,        // 점프 입력 보관 시간 (≈0.08s)
+  // 대시 점프: 단대(짧게 대시 후 점프) < 장대(오래 대시 후 점프) — 길게 대시할수록 더 멀리/높이
+  dashJumpHBase: 0.08,       // 대시 중 점프 시 수평 속도 +8% (최소)
+  dashJumpHRamp: 0.14,       // 대시를 오래 유지하면 최대 +14% 추가
+  dashJumpVBase: 0.06,       // 상승 속도 +6%
+  dashJumpVRamp: 0.10,       // 최대 +10% 추가
+  dashJumpRampTicks: 45,     // 이 틱 동안 대시를 유지하면 최대치 (≈0.75s)
+  shortDashRatio: 0.3,       // 대시 유지 비율이 이 미만이면 '단대시(단대)'
+  highDashRatio: 0.75,       // 이 이상이면 '높은 장대시(높장)', 그 사이는 '낮은 장대시(낮장)'
+  chainJumpTicks: 8,         // 착지 후 이 틱 안에 점프하면 연속 점프(선입력 점프대시) 후보
+  // 추진력
+  boostWindow: 0.8,          // 착지/브레이크 후 추진력 가속이 적용되는 시간
+  boostScale: 2.0,           // boostMul = 1 + boostScale * B/(B+boostHalf)
+  boostHalf: 50,
+  // 대시 브레이크(꺾기)
+  brakeComboTicks: 6,        // 점프+대시 동시 입력 허용 오차
+  brakeMinSpeedRatio: 0.6,   // maxSpeed 대비 최소 속도
+  brakeMinAngleDeg: 45,      // 진행 방향과 입력 방향의 최소 각도
+  brakeRetainDiag: 0.95,     // 대각선 꺾기 시 속도 보존율
+  brakeRetainOpp: 0.70,      // 정반대 꺾기 시 속도 보존율
+  // 분노
+  rageAnimTime: 1.5,         // 변신 애니메이션 길이
+  rageBuffTime: 8.0,
+  rageCooldown: 20.0,
+  rageBufferTicks: 3,
+  rageMoveDamp: 18,          // 변신 중 속도 감쇠
+  rageCancelOnJumpAir: false,// 점프 공중에서도 캔슬할지 (기본: 모서리 낙하만)
+  edgeGraceTicks: 10,        // 모서리를 벗어난 뒤에도 '낙하 캔슬'로 인정되는 틱 (≈0.17s)
+};
+
+/* ------------------------------------------------------------------ *
+ * 3. 틱 기반 입력 버퍼 — 입력 시각(틱)을 기록해 허용 오차 판정에 사용
+ * ------------------------------------------------------------------ */
+class InputBuffer {
+  constructor() {
+    this.tick = 0;
+    this.moveX = 0; this.moveZ = 0;
+    this.dashHeld = false;
+    this.last = { jump: -1e9, dash: -1e9, rage: -1e9 };
+  }
+  setMove(x, z) { this.moveX = x; this.moveZ = z; }
+  setDash(down) { if (down && !this.dashHeld) this.last.dash = this.tick; this.dashHeld = down; }
+  pressJump() { this.last.jump = this.tick; }
+  pressRage() { this.last.rage = this.tick; }
+  within(name, ticks) { return this.tick - this.last[name] <= ticks; }
+  consume(name) { this.last[name] = -1e9; }
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. 보조 수학
+ * ------------------------------------------------------------------ */
+const len2 = (x, z) => Math.hypot(x, z);
+function moveToward2(v, tx, tz, maxDelta) {
+  const dx = tx - v.x, dz = tz - v.z, d = len2(dx, dz);
+  if (d <= maxDelta || d < 1e-6) { v.x = tx; v.z = tz; return; }
+  v.x += (dx / d) * maxDelta; v.z += (dz / d) * maxDelta;
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. 컨트롤러
+ *    world.groundHeight(x, z) -> number | null   (null = 발판 없음 = 낙하)
+ * ------------------------------------------------------------------ */
+class RunnerController {
+  constructor({ stats = {}, tuning = {}, onEvent = () => {} } = {}) {
+    this.stats = { ...DEFAULT_STATS, ...stats };
+    this.T = { ...DEFAULT_TUNING, ...tuning };
+    this.onEvent = onEvent;
+    this.input = new InputBuffer();
+
+    this.tick = 0;
+    this.pos = { x: 0, y: 0, z: 0 };
+    this.vel = { x: 0, z: 0 };        // 수평 속도 벡터
+    this.vy = 0;
+    this.state = State.RUN;
+    this.grounded = true;
+    this.gauge = this.stats.dashGaugeMax;
+
+    this.ticksSinceGrounded = 0;
+    this.ticksInAir = 0;
+    this.heightAboveGround = 0;
+    this.jumpedFromDash = false;
+    this.braked = false;
+    this.boostTimer = 0;
+    this.windowTicks = 0;
+    this.windowStartTick = 0;
+    this.jumpedFromGroundJump = false;
+    this.airJumpsUsed = 0;
+    this.dashTicks = 0;
+    this.landTick = -1e9;
+
+    this.rage = { buffTimer: 0, cooldown: 0, animTimer: 0, invulnerable: false };
+  }
+
+  get speed() { return len2(this.vel.x, this.vel.z); }
+
+  /** UI/이펙트용: 지금 착지 대시를 누르면 성공하는 타이밍인가 */
+  get landingDashTiming() {
+    if (this.state === State.LANDING_WINDOW) return true;
+    if (this.grounded || this.vy >= 0) return false;
+    return this.heightAboveGround / -this.vy <= this.T.landingPreBufTicks * DT;
+  }
+
+  /** 추진력 배율: 포화형 곡선이라 스탯이 높아도 폭주하지 않음 */
+  get boostMul() {
+    const B = this.stats.boostAccel, T = this.T;
+    return 1 + T.boostScale * (B / (B + T.boostHalf));
+  }
+
+  /** 속도 v에서 최고속도까지 걸리는 시간 (추진력 구간 가속 기준) — 밸런싱/UI용 */
+  timeToMax(v, dash = true) {
+    const cap = this.stats.maxSpeed * (dash ? this.T.dashSpeedMul : 1);
+    const a = this.stats.accel * (dash ? this.T.dashAccelMul : 1) * this.boostMul;
+    return Math.max(0, (cap - v) / a);
+  }
+
+  emit(type, data) { this.onEvent({ type, tick: this.tick, ...data }); }
+  setState(s) { if (this.state !== s) { const from = this.state; this.state = s; this.emit('state', { from, to: s }); } }
+
+  /* ============================ 고정 틱 ============================ */
+  step(world) {
+    this.input.tick = this.tick;
+    this._timers();
+    this._handleRage();
+    this._handleJump();
+    this._horizontal();
+    this._integrateVertical(world);
+    this._gauge();
+    this.tick++;
+    this.input.tick = this.tick;
+  }
+
+  _timers() {
+    const r = this.rage;
+    this.boostTimer = Math.max(0, this.boostTimer - DT);
+    r.cooldown = Math.max(0, r.cooldown - DT);
+    if (r.buffTimer > 0) { r.buffTimer -= DT; if (r.buffTimer <= 0) { r.invulnerable = false; this.emit('rageEnd'); } }
+    if (this.grounded) this.ticksSinceGrounded = 0; else { this.ticksSinceGrounded++; this.ticksInAir++; }
+  }
+
+  /* ---------------- ④ 분노 + 모션 캔슬 ---------------- */
+  _handleRage() {
+    const T = this.T, r = this.rage, inp = this.input;
+    if (!inp.within('rage', T.rageBufferTicks) || r.cooldown > 0 || r.buffTimer > 0) return;
+    inp.consume('rage');
+
+    // 캔슬 트리거: 모서리에서 떨어지는 중(FALL) 이거나, 모서리를 막 벗어난 직후(유예)
+    const fellOffEdge = this.state === State.FALL ||
+      (!this.grounded && !this.jumpedFromGroundJump && this.ticksSinceGrounded <= T.edgeGraceTicks);
+    const jumpAirCancel = T.rageCancelOnJumpAir && !this.grounded;
+    const cancel = fellOffEdge || jumpAirCancel;
+
+    r.buffTimer = T.rageBuffTime;
+    r.cooldown = T.rageCooldown;
+    r.invulnerable = true;                 // 무적 즉시 적용 (애니메이션과 무관)
+    this.emit('rageShockwave', { pos: { ...this.pos } });
+
+    if (cancel) {
+      r.animTimer = 0;                     // 변신 모션 스킵 → 물리(낙하)가 그대로 진행
+      this.emit('rageAnimCancel', { reason: fellOffEdge ? 'edgeFall' : 'airborne' });
+    } else {
+      r.animTimer = T.rageAnimTime;
+      this.setState(State.RAGE_TRANSFORM);
+    }
+  }
+
+  /* ---------------- 점프 / ③ 대시 브레이크 진입 ---------------- */
+  _handleJump() {
+    const inp = this.input, T = this.T;
+    // 착지 판정 구간에서 점프가 들어오면 판정을 즉시 확정하고 연속 점프로 이어감 (선입력 점프대시)
+    if (this.grounded && this.state === State.LANDING_WINDOW && inp.within('jump', T.jumpBufferTicks)) {
+      if (inp.within('dash', T.landingPostWinTicks) && inp.last.dash >= this.windowStartTick) this._landingDashSuccess('post');
+      else this._landingFail();
+    }
+    const canJump = this.grounded && (this.state === State.RUN || this.state === State.DASH);
+    const inAir = !this.grounded && (this.state === State.AIR || this.state === State.FALL);
+    if (canJump && inp.within('jump', T.jumpBufferTicks)) {
+      const pressedAt = inp.last.jump;       // 착지 '전'에 눌렀는지 판별용 (선입력)
+      inp.consume('jump');
+      this.jumpedFromDash = this.state === State.DASH;
+      this.jumpedFromGroundJump = true;
+      this.vy = T.jumpVel;
+      this.grounded = false;
+      this.ticksInAir = 0;
+      this.braked = false;
+      this.airJumpsUsed = 0;
+      const chain = this.jumpedFromDash && pressedAt <= this.landTick && this.tick - this.landTick <= T.chainJumpTicks;
+      this.setState(State.AIR);
+      this._tryDashBrake();              // 점프와 동시에 꺾기 입력이 있었는가
+      this._dashJumpBoost(!this.braked, chain); // 대시 중 점프: 더 빠르고 멀리
+    } else if (inAir && this.airJumpsUsed < T.maxAirJumps && this.ticksInAir >= T.airJumpMinTicks && !this._aboutToLand() && inp.within('jump', T.jumpBufferTicks)) {
+      inp.consume('jump');
+      this._airJump();                   // 이단점프
+    } else if (this.state === State.AIR && !this.braked && this.ticksInAir <= T.brakeComboTicks) {
+      this._tryDashBrake();              // 점프 직후 대시를 늦게 누른 경우도 허용
+    }
+  }
+
+  _aboutToLand() { return this.vy < 0 && this.heightAboveGround / -this.vy <= this.T.preJumpBufTicks * DT; }
+
+  /** 대시 점프 보너스: 대시를 오래 유지(장대)할수록 수평 속도·상승 속도 증가 */
+  _dashJumpBoost(applyHorizontal, chain = false) {
+    if (!this.jumpedFromDash) return;
+    const T = this.T;
+    let t = Math.min(1, this.dashTicks / T.dashJumpRampTicks);
+    if (chain) t = Math.max(t, 0.5);       // 연속 점프는 최대 가속 상태를 유지한 채 이어짐
+    this.vy *= 1 + T.dashJumpVBase + T.dashJumpVRamp * t;
+    if (applyHorizontal) {
+      const sp = this.speed;
+      if (sp > 0.1) {
+        const ns = Math.min(sp * (1 + T.dashJumpHBase + T.dashJumpHRamp * t), this.stats.maxSpeed * T.overspeedCapMul);
+        this.vel.x *= ns / sp; this.vel.z *= ns / sp;
+      }
+    }
+    // kind: pre=선입력 점프대시(선점대) / short=단대시(단대) / low=낮은 장대시(낮장) / high=높은 장대시(높장)
+    const kind = chain ? 'pre' : t < T.shortDashRatio ? 'short' : t < T.highDashRatio ? 'low' : 'high';
+    this.emit('dashJump', { kind, t, speed: this.speed });
+  }
+
+  _airJump() {
+    const T = this.T, dashing = this.input.dashHeld && this.gauge > 0;
+    this.airJumpsUsed++;
+    this.vy = T.airJumpVel * (dashing ? 1 + T.dashJumpVBase + T.dashJumpVRamp * 0.5 : 1);
+    if (dashing) {                         // 대시 유지한 채 이단점프하면 수평 속도도 조금 더
+      const sp = this.speed;
+      if (sp > 0.1) {
+        const ns = Math.min(sp * (1 + T.dashJumpHBase * 0.5), this.stats.maxSpeed * T.overspeedCapMul);
+        this.vel.x *= ns / sp; this.vel.z *= ns / sp;
+      }
+    }
+    this.braked = true;                    // 공중 추가 점프 직후 대시 브레이크 오발동 방지
+    this.setState(State.AIR);
+    this.emit('airJump', { n: this.airJumpsUsed, dashing });
+  }
+
+  _inputDir() {
+    const { moveX, moveZ } = this.input, m = len2(moveX, moveZ);
+    return m > 0.01 ? { x: moveX / m, z: moveZ / m, m } : { x: 0, z: 0, m: 0 };
+  }
+
+  _tryDashBrake() {
+    const T = this.T, inp = this.input;
+    const sp = this.speed, d = this._inputDir();
+    if (this.braked || d.m < 0.5) return false;
+    if (sp < this.stats.maxSpeed * T.brakeMinSpeedRatio) return false;
+    if (!inp.within('dash', T.brakeComboTicks) && !inp.dashHeld) return false;
+    if (this.ticksInAir > T.brakeComboTicks) return false;
+
+    const ox = this.vel.x / sp, oz = this.vel.z / sp;
+    const dot = ox * d.x + oz * d.z;
+    if (dot > Math.cos((T.brakeMinAngleDeg * Math.PI) / 180)) return false; // 충분히 꺾는 입력만
+
+    // 꺾는 각도가 클수록 보존율이 낮아짐 (대각선 0.95 → 정반대 0.70)
+    const t = (1 - dot) / 2;                               // 0(같은 방향) ~ 1(정반대)
+    const retain = T.brakeRetainDiag + (T.brakeRetainOpp - T.brakeRetainDiag) * t;
+    const newSpeed = sp * retain;
+
+    // 핵심: 속도 '크기'는 거의 유지, '방향 벡터'만 즉시 교체 → 미끄러짐(관성) 제거
+    this.vel.x = d.x * newSpeed;
+    this.vel.z = d.z * newSpeed;
+    this.braked = true;
+    this.boostTimer = T.boostWindow;                       // 이후 최고속도 복귀를 추진력이 보조
+    this.input.consume('dash');
+    this.emit('dashBrake', { angleDot: dot, retain, speed: newSpeed });
+    return true;
+  }
+
+  /* ---------------- 수평 이동 (상태별) ---------------- */
+  _horizontal() {
+    const S = this.stats, T = this.T, inp = this.input, v = this.vel;
+    const d = this._inputDir();
+
+    switch (this.state) {
+      case State.RUN:
+      case State.DASH: {
+        // 상태 전환: 대시 버튼 + 게이지
+        this.setState(inp.dashHeld && this.gauge > 0 ? State.DASH : State.RUN);
+        const dash = this.state === State.DASH;
+        this.dashTicks = dash ? this.dashTicks + 1 : 0;
+        const cap = S.maxSpeed * (dash ? T.dashSpeedMul : 1);
+        let a = S.accel * (dash ? T.dashAccelMul : 1);
+        const sp = this.speed;
+
+        if (d.m === 0) { moveToward2(v, 0, 0, S.decel * DT); break; }
+        if (sp > cap + 1e-3) {
+          // 초과 속도(착지 대시/브레이크 잔여)는 급제동 없이 서서히 감쇠
+          const ns = Math.max(cap, sp - T.overspeedDecay * DT);
+          v.x *= ns / sp; v.z *= ns / sp;
+        } else {
+          if (this.boostTimer > 0) a *= this.boostMul;      // ② 추진력: 가속 시간 단축
+          moveToward2(v, d.x * cap, d.z * cap, a * DT);
+        }
+        break;
+      }
+      case State.AIR:
+      case State.FALL: {
+        // 공중: 관성 유지, 약한 조향만 (속도 크기는 보존)
+        if (d.m > 0) { const sp = this.speed; moveToward2(v, d.x * sp, d.z * sp, T.airAccel * DT); }
+        break;
+      }
+      case State.LANDING_WINDOW: {
+        // ① 판정 구간 동안은 속도를 건드리지 않고 사후 입력을 기다림
+        if (inp.within('dash', this.T.landingPostWinTicks) && inp.last.dash >= this.windowStartTick) {
+          this._landingDashSuccess('post');
+        } else if (--this.windowTicks <= 0) {
+          this._landingFail();
+        }
+        break;
+      }
+      case State.RAGE_TRANSFORM: {
+        // 변신 중 이동 제한: 서서히 정지. 발판이 사라지면 _integrateVertical 에서 캔슬됨
+        moveToward2(v, 0, 0, T.rageMoveDamp * DT);
+        this.rage.animTimer -= DT;
+        if (this.rage.animTimer <= 0) this.setState(State.RUN);
+        break;
+      }
+    }
+
+    this.pos.x += v.x * DT;
+    this.pos.z += v.z * DT;
+  }
+
+  /* ---------------- 수직 / 접지 판정 ---------------- */
+  _integrateVertical(world) {
+    const p = this.pos, T = this.T;
+    const wasGrounded = this.grounded;
+
+    if (!this.grounded) { this.vy += T.gravity * DT; p.y += this.vy * DT; }
+
+    const h = world.groundHeight(p.x, p.z);              // null이면 발판 없음
+    this.heightAboveGround = h === null ? Infinity : p.y - h;
+
+    if (wasGrounded) {
+      if (h === null || p.y - h > 0.05) this._leaveGround();      // 모서리 이탈
+      else p.y = h;
+    } else if (h !== null && p.y <= h && this.vy <= 0) {
+      p.y = h; this.vy = 0; this.grounded = true; this._onLand();
+    }
+  }
+
+  _leaveGround() {
+    this.grounded = false;
+    this.jumpedFromGroundJump = false;
+    this.jumpedFromDash = false;
+    this.airJumpsUsed = 0;             // 낭떠러지로 떨어져도 공중 점프 1회 가능
+    this.ticksInAir = 0;
+    this.ticksSinceGrounded = 0;
+    this.vy = Math.min(this.vy, 0);
+    if (this.state === State.RAGE_TRANSFORM) {
+      // ④-a 변신 도중 발판이 사라짐 → 낙하 물리가 모션을 강제로 취소
+      this.rage.animTimer = 0;
+      this.emit('rageAnimCancel', { reason: 'edgeFallDuringTransform' });
+    }
+    this.setState(State.FALL);
+    this.emit('leaveGround', { edge: true });
+  }
+
+  /* ---------------- ① 착지 대시 ---------------- */
+  _onLand() {
+    const T = this.T;
+    this.airJumpsUsed = 0;
+    this.landTick = this.tick;
+    this.emit('land', { speed: this.speed });
+    if (this.state === State.RAGE_TRANSFORM) return;         // 변신 중이면 변신 계속
+    if (this.input.within('dash', T.landingPreBufTicks)) {   // 착지 전 선입력
+      this._landingDashSuccess('pre');
+    } else {
+      this.windowTicks = T.landingPostWinTicks;              // 착지 후 사후 판정 대기
+      this.windowStartTick = this.tick;
+      this.setState(State.LANDING_WINDOW);
+    }
+  }
+
+  _landingDashSuccess(kind) {
+    const S = this.stats, T = this.T, v = this.vel;
+    const sp = this.speed;
+    let dx, dz;
+    if (sp > 0.1) { dx = v.x / sp; dz = v.z / sp; }
+    else { const d = this._inputDir(); dx = d.m ? d.x : 0; dz = d.m ? d.z : 1; }
+
+    // 순간 고정 가속(Impulse): max(현재속도, 대시 최고속도) + impulse, 상한 적용
+    const base = Math.max(sp, S.maxSpeed * T.dashSpeedMul);
+    const ns = Math.min(base + T.landingImpulse, S.maxSpeed * T.overspeedCapMul);
+    v.x = dx * ns; v.z = dz * ns;
+
+    this.gauge = Math.min(S.dashGaugeMax, this.gauge + T.landingGaugeRefund);
+    this.boostTimer = T.boostWindow;
+    this.input.consume('dash');
+    this.setState(this.gauge > 0 ? State.DASH : State.RUN);
+    this.emit('landingDash', { kind, speed: ns });
+  }
+
+  _landingFail() {
+    const T = this.T, m = this.jumpedFromDash ? T.landingFailMulDashJump : T.landingFailMul;
+    this.vel.x *= m; this.vel.z *= m;
+    this.boostTimer = T.boostWindow;     // ② 줄어든 속도에서 추진력이 복귀를 도움
+    this.setState(this.input.dashHeld && this.gauge > 0 ? State.DASH : State.RUN);
+    this.emit('landingFail', { speed: this.speed });
+  }
+
+  _gauge() {
+    const S = this.stats, T = this.T;
+    if (this.state === State.DASH) this.gauge = Math.max(0, this.gauge - T.dashGaugeDrain * DT);
+    else if (this.grounded && !this.input.dashHeld) this.gauge = Math.min(S.dashGaugeMax, this.gauge + T.gaugeRegen * DT);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 6. 고정 틱 루프 (렌더 프레임과 물리 분리)
+ * ------------------------------------------------------------------ */
+class FixedStepper {
+  constructor(update) { this.update = update; this.acc = 0; this.prev = null; }
+  frame(nowMs) {                       // requestAnimationFrame 콜백에서 호출
+    if (this.prev === null) this.prev = nowMs;
+    this.acc += Math.min((nowMs - this.prev) / 1000, 0.1);   // 스파이크 방지
+    this.prev = nowMs;
+    while (this.acc >= DT) { this.update(); this.acc -= DT; }
+    return this.acc / DT;              // 렌더 보간용 alpha
+  }
+}
+
+window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_TUNING };
+})();
+
+/* ===== [2026-12-18] 달리기 레이스 (1~4명, 봇 가능) =====
+   유종호 님의 '주행 기술 연습장' 조작(대시·점프·이단점프·착지대시·대시 브레이크·분노)을 그대로 쓰는 달리기.
+   내 캐릭터는 내 폰에서 계산하고, 위치만 방에 적어서 서로 보여 줌. 결승선에 먼저 닿으면 이김.
+   봇은 방장 화면에서 같은 컨트롤러로 달림. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM || !window.TR) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    const { RunnerController, State, DT, FixedStepper } = window.TR;
+    GAMES.rn = { nm: '달리기 레이스', ic: A + 'arc_volley.png', cat: 'board', ready: true, sub: '점프·대시·분노로 결승선까지 · 1~4명' };
+
+    /* ---------- 코스: 300m 한 바퀴를 두 바퀴 ---------- */
+    const PERIOD = 300, HALF_W = 4, LAPS = 2, LEN = PERIOD * LAPS, COUNT_MS = 3500, LIMIT_MS = 150000, GRACE_MS = 15000;
+    const SEG = [[0, 60, 0, 0], [66, 120, 0, 0], [120, 180, -6, -6], [180, 230, -6, 0], [230, 262, 0, 0], [278, 300, 0, 0]];
+    const world = {
+        groundHeight(x, z){
+            if(Math.abs(x) > HALF_W) return null;
+            const zz = ((z % PERIOD) + PERIOD) % PERIOD;
+            for(const [a, b, h0, h1] of SEG) if(zz >= a && zz < b) return h0 + (h1 - h0) * ((zz - a) / (b - a));
+            return null;
+        }
+    };
+    /* 걸리면 느려지는 장애물 (분노 무적이면 통과) : [한 바퀴 안 위치 z, x] */
+    const OBS0 = [[24, -2], [38, 2], [92, 0], [136, -2.4], [150, 2.4], [204, 0.5], [244, -1.5], [290, 1.8]];
+    const OBS = []; for(let k = 0; k < LAPS; k++) OBS0.forEach(([z, x]) => { if(k === 0 && z < 30) return; OBS.push({ z: z + k * PERIOD, x }); });
+    const LABELS = [[46, '틈 · 점프'], [104, '대시 점프 구간'], [210, '오르막'], [248, '이단점프']];
+    const COLORS = ['#ffd24a', '#7ec8ff', '#ff8f8f', '#7fe0a0'];
+
+    /* ---------- 방 설정 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'rn') C.max = Math.min(4, Math.max(2, C.max || 4));
+        _rqc();
+        if(C.game !== 'rn') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '왼쪽 조이스틱으로 방향, 오른쪽 점프·대시·분노 버튼으로 달려요. 대시 버튼을 누른 채 오른쪽으로 밀면 점프! 틈에 빠지면 직전 자리에서 다시 출발해요. 두 바퀴 먼저 돌면 이겨요. 혼자면 봇과 해요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">코스</div><div class="wga-step"><b>${LEN}m (2바퀴)</b></div></div><div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'rn'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">달리기 레이스</span><span>2~4명</span><span>${LEN}m</span><span>봇 가능</span>`; } };
+
+    /* ---------- 진행 ---------- */
+    GM.rn = {
+        unit: '승',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            if(ord.length < 2) return toast('달리기는 2명부터 해요 (봇도 돼요)');
+            const now = srvNow(), p = {}; ord.forEach(id => { p[id] = { x: 0, z: 0, y: 0, s: 'RUN' }; });
+            const upd = { status: 'playing', seats: ord, rn: { at: now + COUNT_MS, end: now + COUNT_MS + LIMIT_MS, p, f: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(){},
+        rank: function(d){
+            const r = d.rn || {}, f = r.f || {}, p = r.p || {}, at = r.at || 0;
+            const rows = (d.seats || []).map(id => ({ id, fin: f[id], z: (p[id] || {}).z || 0 }));
+            rows.sort((a, b) => (a.fin != null && b.fin != null) ? a.fin - b.fin : a.fin != null ? -1 : b.fin != null ? 1 : b.z - a.z);
+            return rows.map((x, i) => ({ id: x.id, v: x.fin != null ? 1000 - i : 0, sub: x.fin != null ? (Math.max(0, x.fin - at) / 1000).toFixed(1) + '초 완주' : '미완주 · ' + Math.round(Math.min(x.z, LEN)) + 'm' }));
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-rn';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgrn" id="wgrn">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgrn-hud"><div class="wgrn-sp" id="wgrn-sp">0.0<small>m/s</small></div><div class="wgrn-bars"><div class="wgrn-bar"><i id="wgrn-g"></i></div><div class="wgrn-bar rg"><i id="wgrn-r"></i></div></div><div class="wgrn-chips"><span id="wgrn-st" class="wgrn-chip">달리기</span><span id="wgrn-tm" class="wgrn-chip tm" hidden>착지 대시 타이밍</span></div></div>
+                <div class="wgrn-prog" id="wgrn-prog"><i class="fin"></i></div>
+                <div class="wgrn-stage" id="wgrn-stage"><canvas id="wgrn-cv"></canvas><div class="wgrn-av-layer" id="wgrn-avs"></div></div>
+                <div class="wgrn-pad">
+                    <div class="wgrn-stick" id="wgrn-stick"><div class="wgrn-knob" id="wgrn-knob"></div></div>
+                    <div class="wgrn-btns"><div class="wgrn-b rage" id="wgrn-bR">분노</div><div class="wgrn-b dash" id="wgrn-bD">대시<small>밀면 점프</small></div><div class="wgrn-b jump" id="wgrn-bJ">점프</div></div>
+                </div>
+            </div>`;
+            RN.start(d); WG.fit();
+        },
+        update: function(d){ RN.sync(d); }
+    };
+
+    /* ---------- 내 화면 ---------- */
+    const RN = {
+        raf: 0, me: null, stepper: null, keys: new Set(), stick: { x: 0, z: 0, on: false }, pv: { x: 0, y: 0, z: 0 }, remote: {}, bots: {}, avs: {}, pops: [], rings: [], banner: null,
+        camX: 0, camZ: 0, camY: 0, W: 300, H: 300, S: 30, oy: 200, lastSafe: 0, lastW: 0, finished: false, hostT: 0, wrT: 0, hitCd: 0, flash: 0, obsHit: {}, ctx: null, ro: null, kbd: null,
+        start(d){
+            const self = this; this.finished = false; this.remote = {}; this.bots = {}; this.avs = {}; this.pops = []; this.rings = []; this.banner = null; this.lastSafe = 0; this.camX = this.camZ = this.camY = 0; this.hitCd = 0; this.flash = 0;
+            const me = this.me = new RunnerController({ onEvent: e => this.onEvent(e) });
+            Object.assign(this.pv, me.pos);
+            this.stepper = new FixedStepper(() => this.step());
+            this.bind(); this.size();
+            const cv = $('wgrn-cv'); this.ctx = cv.getContext('2d');
+            if(this.ro) this.ro.disconnect(); this.ro = new ResizeObserver(() => this.size()); this.ro.observe($('wgrn-stage'));
+            clearInterval(this.wrT); this.wrT = setInterval(() => this.write(), 100);
+            cancelAnimationFrame(this.raf); let last = performance.now();
+            const loop = now => { if(!$('wgrn-cv')) return; const dt = Math.min(.05, (now - last) / 1000); last = now; this.frame(dt, now); this.raf = requestAnimationFrame(loop); };
+            this.raf = requestAnimationFrame(loop);
+            this.sync(d);
+        },
+        size(){
+            const st = $('wgrn-stage'), cv = $('wgrn-cv'); if(!st || !cv) return;
+            const r = st.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+            this.W = r.width; this.H = r.height; cv.width = Math.round(this.W * dpr); cv.height = Math.round(this.H * dpr);
+            if(this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.S = this.W / 11; this.oy = this.H * .72;
+            this.ctx = cv.getContext('2d'); this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        },
+        onEvent(e){
+            const me = this.me, p = me.pos;
+            const B = (name, sub, color) => { this.banner = { name, sub, color, t: 0 }; };
+            const JN = { pre: '선입력 점프대시', short: '단대시', low: '낮은 장대시', high: '높은 장대시' };
+            switch(e.type){
+                case 'landingDash': B('착지대시', e.speed.toFixed(1) + ' m/s', '#ffd43b'); this.rings.push({ x: p.x, z: p.z, y: p.y, t: 0, r0: .6, r1: 3, c: '#ffd43b' }); try{ WG.sfx('correct'); }catch(_){} break;
+                case 'dashBrake': B('대시 브레이크', '', '#5fe0a0'); break;
+                case 'rageShockwave': this.rings.push({ x: p.x, z: p.z, y: p.y, t: 0, r0: 1, r1: 7, c: '#ff5c8a', slow: 1 }); B('분노 · 무적', '', '#ff5c8a'); break;
+                case 'rageAnimCancel': B('분노 캔슬', '', '#ff5c8a'); break;
+                case 'airJump': B(e.dashing ? '이단점프 + 대시' : '이단점프', '', '#5fe0a0'); this.rings.push({ x: p.x, z: p.z, y: p.y, t: 0, r0: .4, r1: 1.8, c: '#5fe0a0' }); break;
+                case 'dashJump': B(JN[e.kind], e.speed.toFixed(1) + ' m/s', e.kind === 'pre' ? '#ff5c8a' : '#ffd43b'); break;
+                case 'land': this.rings.push({ x: p.x, z: p.z, y: p.y, t: 0, r0: .3, r1: 1.4, c: '#8fb0a4' }); break;
+            }
+        },
+        racing(d){ const r = d && d.rn; return !!r && srvNow() >= r.at && d.status === 'playing' && !this.finished; },
+        step(){
+            const me = this.me, d = Online.lastData, pv = this.pv;
+            Object.assign(pv, me.pos); me.step(world);
+            if(me.grounded){ const c = me.pos.z - 3; this.lastSafe = world.groundHeight(0, c) !== null ? Math.max(0, c) : me.pos.z; }
+            if(me.pos.y < -20){ me.pos.x = 0; me.pos.z = this.lastSafe; me.pos.y = world.groundHeight(0, this.lastSafe) || 0; me.vel.x = me.vel.z = 0; me.vy = 0; me.airJumpsUsed = 0; me.grounded = true; me.state = State.RUN; me.boostTimer = 0; Object.assign(pv, me.pos); this.pops.push({ t: '다시 출발', c: '#8fb0a4', life: 1 }); }
+            /* 장애물 */
+            if(this.hitCd > 0) this.hitCd -= DT;
+            else if(me.grounded && !me.rage.invulnerable){
+                for(const o of OBS){ if(Math.abs(o.z - me.pos.z) > 1.2) continue; if(Math.abs(o.x - me.pos.x) < .9){ me.vel.x *= .22; me.vel.z *= .22; me.gauge = Math.max(0, me.gauge - 25); this.hitCd = 1; this.flash = .4; try{ WG.sfx('wrong'); }catch(_){} this.pops.push({ t: '걸렸어요', c: '#ff6b5e', life: 1 }); break; } }
+            }
+            if(!this.finished && me.pos.z >= LEN){ this.finished = true; try{ Online.roomRef.child('rn/f/' + Online.myId).set(srvNow()); }catch(_){} this.pops.push({ t: '결승!', c: '#ffd43b', life: 1.4 }); try{ WG.sfx('correct'); }catch(_){} }
+        },
+        read(){
+            const me = this.me, k = this.keys, s = this.stick; let x = 0, z = 0;
+            if(this.finished || !this.racing(Online.lastData)){ me.input.setMove(0, 0); return; }
+            if(k.has('ArrowLeft') || k.has('KeyA')) x -= 1; if(k.has('ArrowRight') || k.has('KeyD')) x += 1; if(k.has('ArrowUp') || k.has('KeyW')) z += 1; if(k.has('ArrowDown') || k.has('KeyS')) z -= 1;
+            if(s.on && (s.x || s.z)){ x = s.x; z = s.z; } else if(!x && !z && !s.on) z = 1;   /* 놓으면 앞으로 자동 */
+            me.input.setMove(x, z);
+        },
+        bind(){
+            const me = this.me, inp = me.input, self = this;
+            const down = e => { if(e.repeat) return; if(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); self.keys.add(e.code); if(e.code === 'Space') inp.pressJump(); if(e.code === 'KeyR') inp.pressRage(); if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') inp.setDash(true); };
+            const up = e => { self.keys.delete(e.code); if(e.code === 'ShiftLeft' || e.code === 'ShiftRight') inp.setDash(false); };
+            if(this.kbd){ removeEventListener('keydown', this.kbd[0]); removeEventListener('keyup', this.kbd[1]); } this.kbd = [down, up]; addEventListener('keydown', down); addEventListener('keyup', up);
+            const btn = (id, dn, upf) => { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} el.classList.add('on'); dn(); }); const end = () => { el.classList.remove('on'); upf && upf(); }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); };
+            btn('wgrn-bJ', () => inp.pressJump()); btn('wgrn-bR', () => inp.pressRage());
+            (() => { const el = $('wgrn-bD'), TH = 26; let ox = null;
+                el.addEventListener('pointerdown', e => { e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} el.classList.add('on'); inp.setDash(true); ox = e.clientX; });
+                el.addEventListener('pointermove', e => { if(ox === null) return; if(e.clientX < ox) ox = e.clientX; if(e.clientX - ox >= TH){ inp.pressJump(); ox = e.clientX; el.classList.add('swipe'); setTimeout(() => el.classList.remove('swipe'), 160); } });
+                const end = () => { ox = null; el.classList.remove('on', 'swipe'); inp.setDash(false); }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); })();
+            const st = $('wgrn-stick'), kn = $('wgrn-knob'), s = this.stick;
+            const mv = e => { const r = st.getBoundingClientRect(), R0 = r.width / 2 - 14; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const dd = Math.hypot(dx, dy) || 1e-6; if(dd > R0){ dx *= R0 / dd; dy *= R0 / dd; } kn.style.transform = `translate(${dx}px,${dy}px)`; if(dd / R0 < .25){ s.x = 0; s.z = 0; } else { s.x = dx / dd; s.z = -dy / dd; } };
+            st.addEventListener('pointerdown', e => { e.preventDefault(); try{ st.setPointerCapture(e.pointerId); }catch(_){} s.on = true; mv(e); });
+            st.addEventListener('pointermove', e => { if(s.on) mv(e); });
+            const en = () => { s.on = false; s.x = s.z = 0; kn.style.transform = ''; }; st.addEventListener('pointerup', en); st.addEventListener('pointercancel', en);
+        },
+        /* 내 위치를 방에 적기 (0.1초마다) */
+        write(){
+            const d = Online.lastData; if(!d || d.game !== 'rn' || d.status !== 'playing' || !Online.roomRef || !this.me){ clearInterval(this.wrT); return; }
+            const p = this.me.pos, o = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), y: +p.y.toFixed(2), s: this.me.state, v: +this.me.speed.toFixed(1), rg: this.me.rage.invulnerable ? 1 : 0 };
+            Online.roomRef.child('rn/p/' + Online.myId).set(o).catch(() => {});
+        },
+        sync(d){
+            const r = d.rn; if(!r || !$('wgrn')) return;
+            const pl = d.players || {}, me = Online.myId;
+            (d.seats || []).forEach((id, i) => { if(id === me) return; const t = (r.p || {})[id]; if(!t) return; const c = this.remote[id] || (this.remote[id] = { x: t.x, z: t.z, y: t.y, tx: t.x, tz: t.z, ty: t.y }); c.tx = t.x; c.tz = t.z; c.ty = t.y; c.s = t.s; c.rg = t.rg; c.v = t.v; });
+            /* 아바타 */
+            const layer = $('wgrn-avs');
+            (d.seats || []).forEach((id, i) => { if(this.avs[id]) return; const el = document.createElement('div'); el.className = 'wgrn-av' + (id === me ? ' me' : ''); el.style.setProperty('--c', COLORS[i % 4]); el.innerHTML = `${WG.avHTML(pl[id] || {}, 'wgrn-avi')}<b>${esc((pl[id] || {}).name || '')}</b>`; layer.appendChild(el); this.avs[id] = el; });
+            if(Online.isHost) this.hostRun(d);
+        },
+        /* ----- 방장: 봇 달리기 · 끝내기 ----- */
+        hostRun(d){
+            if(this.hostT) return;
+            this.hostT = setInterval(() => {
+                const d2 = Online.lastData;
+                if(!d2 || d2.game !== 'rn' || d2.status !== 'playing' || !Online.isHost || !$('wgrn-cv')){ clearInterval(this.hostT); this.hostT = 0; return; }
+                this.hostTick(d2);
+            }, 33);
+        },
+        hostTick(d){
+            const r = d.rn, pl = d.players || {}, now = srvNow();
+            (d.seats || []).forEach(id => {
+                const p = pl[id]; if(!p || !p.cpu) return;
+                let b = this.bots[id];
+                if(!b){ const lv = p.lv || 'normal'; b = this.bots[id] = { lv, rc: new RunnerController({ stats: { maxSpeed: lv === 'easy' ? 8.8 : lv === 'hard' ? 10.4 : 9.6 } }), st: null, last: now, fin: false, wt: 0, jc: 0, lastSafe: 0 }; b.st = new FixedStepper(() => this.botStep(b)); }
+                if(now < r.at || b.fin) return;
+                b.st.frame(performance.now());
+                if(now - b.wt > 100){ b.wt = now; const q = b.rc.pos; Online.roomRef.child('rn/p/' + id).set({ x: +q.x.toFixed(2), z: +q.z.toFixed(2), y: +q.y.toFixed(2), s: b.rc.state, v: +b.rc.speed.toFixed(1), rg: b.rc.rage.invulnerable ? 1 : 0 }).catch(() => {}); }
+                if(b.rc.pos.z >= LEN && !b.fin){ b.fin = true; Online.roomRef.child('rn/f/' + id).set(now).catch(() => {}); }
+            });
+            /* 끝내기: 사람이 다 들어왔거나, 첫 완주 후 15초, 제한 시간 */
+            const f = r.f || {}, fin = Object.keys(f), humans = (d.seats || []).filter(id => !(pl[id] || {}).cpu);
+            const first = fin.length ? Math.min.apply(null, fin.map(k => f[k])) : null;
+            const allHuman = humans.length && humans.every(id => f[id] != null);
+            if(now >= r.at && (allHuman || (first != null && now > first + GRACE_MS) || now > r.end)){
+                if(this.endSent === d.startedAt) return; this.endSent = d.startedAt;
+                const rows = GM.rn.rank(d), w = rows.length && rows[0].v > 0 ? rows[0].id : null;
+                const upd = { status: 'ended', endedAt: now + 1200, 'rn/win': w }; if(w) upd['players/' + w + '/ok'] = 3;
+                Online.roomRef.update(upd).catch(() => {});
+            }
+        },
+        botStep(b){
+            const rc = b.rc, inp = rc.input, p = rc.pos, lv = b.lv;
+            const look = Math.max(2.4, rc.speed * (lv === 'easy' ? .26 : .31));
+            let mx = 0;
+            for(const o of OBS){ const dz = o.z - p.z; if(dz > 0 && dz < 9 && Math.abs(o.x - p.x) < 1.4) mx = o.x >= p.x ? -1 : 1; }
+            if(Math.abs(p.x) > HALF_W - 1) mx = -Math.sign(p.x);
+            inp.setMove(mx * .8, 1);
+            const wantDash = rc.gauge > (lv === 'hard' ? 8 : 25);
+            if(rc.grounded){
+                if(wantDash !== inp.dashHeld) inp.setDash(wantDash);
+                const ahead = world.groundHeight(p.x, p.z + look), here = world.groundHeight(p.x, p.z);
+                if(ahead === null && here !== null && (lv !== 'easy' || Math.random() > .04)) inp.pressJump();
+                else if(lv === 'hard' && rc.state === State.DASH && rc.dashTicks > 20 && ahead !== null && here !== null && ahead < here - 3) inp.pressJump();
+            } else {
+                if(rc.airJumpsUsed === 0 && rc.vy < -2 && world.groundHeight(p.x, p.z + rc.speed * .25) === null && lv !== 'easy') inp.pressJump();
+                if(lv !== 'easy' && rc.landingDashTiming && !inp.dashHeld) inp.setDash(true);
+                else if(lv !== 'easy' && !rc.grounded && rc.vy > 0 && inp.dashHeld && Math.random() < .02) inp.setDash(false);
+                if(rc.state === State.FALL && rc.rage.cooldown <= 0 && lv === 'hard') inp.pressRage();
+            }
+            rc.step(world);
+            if(rc.pos.y < -20){ rc.pos.x = 0; rc.pos.z = b.lastSafe; rc.pos.y = world.groundHeight(0, b.lastSafe) || 0; rc.vel.x = rc.vel.z = 0; rc.vy = 0; rc.airJumpsUsed = 0; rc.grounded = true; rc.state = State.RUN; }
+            if(rc.grounded){ const c = rc.pos.z - 3; b.lastSafe = world.groundHeight(0, c) !== null ? Math.max(0, c) : rc.pos.z; }
+            if(!rc.rage.invulnerable && rc.grounded){ b.hit = (b.hit || 0) - DT; if(b.hit <= 0) for(const o of OBS){ if(Math.abs(o.z - p.z) < 1.2 && Math.abs(o.x - p.x) < .9){ rc.vel.x *= .22; rc.vel.z *= .22; b.hit = 1; break; } } }
+        },
+        /* ----- 그리기 ----- */
+        sx(x){ return this.W / 2 + (x - this.camX) * this.S; },
+        sy(z, h){ return this.oy - (z - this.camZ) * this.S - (h - this.camY) * this.S * .6; },
+        frame(dt, now){
+            const d = Online.lastData; if(!d || d.game !== 'rn' || !d.rn) return;
+            this.read();
+            const a = this.stepper.frame(now), rp = this.me.pos, pv = this.pv, lerp = (x, y, t) => x + (y - x) * t;
+            this.camZ = lerp(pv.z, rp.z, a); this.camX += (rp.x * .35 - this.camX) * (1 - Math.exp(-dt * 6)); this.camY += (rp.y - this.camY) * (1 - Math.exp(-dt * 5));
+            for(const id in this.remote){ const c = this.remote[id]; const k = 1 - Math.exp(-dt * 12); c.x += (c.tx - c.x) * k; c.z += (c.tz - c.z) * k; c.y += (c.ty - c.y) * k; }
+            this.draw(d, dt, now, lerp(pv.x, rp.x, a), lerp(pv.y, rp.y, a), this.camZ);
+            this.hud(d);
+        },
+        draw(d, dt, now, mx, my, mz){
+            const g = this.ctx, W = this.W, H = this.H, S = this.S, sx = x => this.sx(x), sy = (z, h) => this.sy(z, h), r = d.rn, me = this.me;
+            g.fillStyle = '#0d1714'; g.fillRect(0, 0, W, H);
+            g.strokeStyle = 'rgba(143,176,164,.10)'; g.lineWidth = 1;
+            for(let z = Math.floor((this.camZ - 40) / 10) * 10; z < this.camZ + 80; z += 10){ const y = sy(z, this.camY - 6); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+            const poly = pts => { g.beginPath(); pts.forEach(([x, z, h], i) => i ? g.lineTo(sx(x), sy(z, h)) : g.moveTo(sx(x), sy(z, h))); g.closePath(); };
+            const base = Math.floor(this.camZ / PERIOD), list = [];
+            for(let k = base - 1; k <= base + 1; k++) SEG.forEach((s, i) => list.push({ z0: s[0] + k * PERIOD, z1: s[1] + k * PERIOD, h0: s[2], h1: s[3], i }));
+            list.sort((a, b) => b.z0 - a.z0);
+            for(const s of list){
+                if(s.z0 > this.camZ + 70 || s.z1 < this.camZ - 30 || s.z0 >= LEN + 30) continue;
+                const prev = SEG[(s.i + SEG.length - 1) % SEG.length], contig = (prev[1] % PERIOD) === (s.z0 % PERIOD) && s.z0 % PERIOD === SEG[s.i][0] && (s.i > 0 || prev[1] === PERIOD);
+                let hb = s.h0 - 3, face = true; if(contig){ if(prev[3] < s.h0 - .01) hb = prev[3]; else face = false; }
+                if(face){ poly([[-HALF_W, s.z0, s.h0], [HALF_W, s.z0, s.h0], [HALF_W, s.z0, hb], [-HALF_W, s.z0, hb]]); g.fillStyle = '#7a4a2e'; g.fill(); }
+                poly([[-HALF_W, s.z0, s.h0], [HALF_W, s.z0, s.h0], [HALF_W, s.z1, s.h1], [-HALF_W, s.z1, s.h1]]); g.fillStyle = (s.h0 + s.h1) / 2 < -1 ? '#146a66' : '#1f9189'; g.fill();
+                g.strokeStyle = 'rgba(255,255,255,.28)'; g.setLineDash([S * .7, S * .7]); g.lineWidth = 2;
+                for(const lx of [-HALF_W / 2, 0, HALF_W / 2]){ g.beginPath(); g.moveTo(sx(lx), sy(s.z0, s.h0)); g.lineTo(sx(lx), sy(s.z1, s.h1)); g.stroke(); }
+                g.setLineDash([]); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3;
+                for(const ex of [-HALF_W, HALF_W]){ g.beginPath(); g.moveTo(sx(ex), sy(s.z0, s.h0)); g.lineTo(sx(ex), sy(s.z1, s.h1)); g.stroke(); }
+                g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 ${Math.max(11, S * .4)}px sans-serif`; g.textAlign = 'center';
+                for(const [lz, txt] of LABELS){ const z = lz + Math.floor(s.z0 / PERIOD) * PERIOD; if(z >= s.z0 && z < s.z1) g.fillText(txt, sx(0), sy(z, s.h0 + (s.h1 - s.h0) * ((z - s.z0) / (s.z1 - s.z0)))); }
+            }
+            /* 결승선 */
+            if(Math.abs(LEN - this.camZ) < 60){ const y = sy(LEN, 0); g.fillStyle = '#fff'; for(let i = 0; i < 16; i++){ g.fillStyle = i % 2 ? '#111' : '#fff'; g.fillRect(sx(-HALF_W) + i * (S * 8 / 16), y - 6, S * 8 / 16, 12); } g.fillStyle = '#ffd43b'; g.font = `800 ${Math.max(14, S * .6)}px sans-serif`; g.textAlign = 'center'; g.fillText('결승', sx(0), y - 14); }
+            /* 장애물 */
+            for(const o of OBS){ if(Math.abs(o.z - this.camZ) > 60) continue; const gh = world.groundHeight(o.x, o.z); if(gh === null) continue; const cx = sx(o.x), cy = sy(o.z, gh);
+                g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(cx, cy, S * .45, S * .2, 0, 0, 7); g.fill(); g.fillStyle = '#e8573d'; g.beginPath(); g.moveTo(cx, cy - S * .75); g.lineTo(cx + S * .4, cy); g.lineTo(cx - S * .4, cy); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(cx - S * .22, cy - S * .35, S * .44, S * .1); }
+            /* 속도선 */
+            const sp = me.speed;
+            if(sp > me.stats.maxSpeed * .8){ g.strokeStyle = `rgba(255,255,255,${Math.min(.5, (sp - 7) / 20)})`; g.lineWidth = 2; for(let i = 0; i < 10; i++){ const x = (i * 53.7) % W, len = 14 + sp * 2, y = (i * 97.3 + this.camZ * S * 1.6) % (H + len); g.beginPath(); g.moveTo(x, y - len); g.lineTo(x, y); g.stroke(); } }
+            for(let i = this.rings.length - 1; i >= 0; i--){ const q = this.rings[i]; q.t += dt / (q.slow ? .7 : .45); if(q.t >= 1){ this.rings.splice(i, 1); continue; } g.strokeStyle = q.c; g.globalAlpha = 1 - q.t; g.lineWidth = 3; g.beginPath(); const rr = (q.r0 + (q.r1 - q.r0) * q.t) * S; g.ellipse(sx(q.x), sy(q.z, q.y), rr, rr * .6, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
+            /* 달리는 사람들: 그림자와 무적 테두리는 캔버스에, 캐릭터는 아바타 칸으로 */
+            const draws = [];
+            (d.seats || []).forEach((id, i) => { const isMe = id === Online.myId; const pos = isMe ? { x: mx, y: my, z: mz, rg: me.rage.invulnerable } : this.remote[id]; if(pos) draws.push({ id, i, x: pos.x, y: pos.y, z: pos.z, rg: pos.rg }); });
+            draws.sort((a, b) => b.z - a.z);
+            draws.forEach(o => {
+                const gh = world.groundHeight(o.x, o.z), cx = sx(o.x), cy = sy(o.z, o.y) - S * .1;
+                if(gh !== null && o.y >= gh - .02){ g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(sx(o.x), sy(o.z, gh), S * .5, S * .22, 0, 0, 7); g.fill();
+                    if(o.id === Online.myId && me.landingDashTiming){ const p = 1 + .15 * Math.sin(now / 60); g.strokeStyle = '#ffd43b'; g.lineWidth = 3; g.beginPath(); g.ellipse(sx(o.x), sy(o.z, gh), S * .95 * p, S * .42 * p, 0, 0, 7); g.stroke(); } }
+                if(o.rg){ g.strokeStyle = '#ff5c8a'; g.lineWidth = 3; g.globalAlpha = .6 + .4 * Math.sin(now / 90); g.beginPath(); g.arc(cx, cy - S * .4, S * .7, 0, 7); g.stroke(); g.globalAlpha = 1; }
+                const el = this.avs[o.id]; if(el){ const sz = S * 1.5; el.style.width = sz + 'px'; el.style.transform = `translate(${cx - sz / 2}px,${cy - sz * 1.1}px)`; el.style.zIndex = String(1000 - Math.round(o.z)); el.style.opacity = this.flash > 0 && o.id === Online.myId && Math.floor(now / 60) % 2 ? .4 : 1; }
+            });
+            if(this.flash > 0) this.flash -= dt;
+            /* 팝업·배너 */
+            g.textAlign = 'center';
+            for(let i = this.pops.length - 1; i >= 0; i--){ const q = this.pops[i]; q.life -= dt * .9; if(q.life <= 0){ this.pops.splice(i, 1); continue; } g.globalAlpha = Math.min(1, q.life); g.font = `800 ${Math.max(20, S * .9)}px sans-serif`; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(q.t, W / 2, H * .3 - (1 - q.life) * 30); g.fillStyle = q.c; g.fillText(q.t, W / 2, H * .3 - (1 - q.life) * 30); g.globalAlpha = 1; }
+            if(this.banner){ const b = this.banner; b.t += dt; if(b.t > 1.2) this.banner = null; else { const al = b.t < .9 ? 1 : 1 - (b.t - .9) / .3, pop = 1 + .3 * Math.max(0, 1 - b.t * 7); g.save(); g.globalAlpha = al; g.translate(W / 2, H * .42); g.scale(pop, pop); g.font = `800 ${Math.min(28, Math.max(14, S))}px sans-serif`; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = 'rgba(13,23,20,.9)'; g.strokeText(b.name, 0, 0); g.fillStyle = b.color; g.fillText(b.name, 0, 0); if(b.sub){ g.font = '700 14px sans-serif'; g.lineWidth = 4; g.strokeText(b.sub, 0, 22); g.fillStyle = '#fff'; g.fillText(b.sub, 0, 22); } g.restore(); } }
+            /* 출발 카운트 */
+            const left = r.at - srvNow();
+            if(left > 0){ const n = Math.ceil(left / 1000) - 0; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffd43b'; g.font = `900 ${Math.min(120, W * .35)}px sans-serif`; g.lineWidth = 8; g.strokeStyle = '#000'; const t = n > 3 ? '준비' : String(n); g.strokeText(t, W / 2, H * .45); g.fillText(t, W / 2, H * .45); }
+            else if(left > -700){ g.fillStyle = '#5fe0a0'; g.font = `900 ${Math.min(90, W * .28)}px sans-serif`; g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText('출발!', W / 2, H * .45); g.fillText('출발!', W / 2, H * .45); }
+        },
+        hud(d){
+            const me = this.me, r = d.rn, sp = me.speed;
+            const q = id => $(id); if(!q('wgrn-sp')) return;
+            q('wgrn-sp').innerHTML = `${sp.toFixed(1)}<small>m/s</small>`; q('wgrn-sp').classList.toggle('over', sp > me.stats.maxSpeed * me.T.dashSpeedMul + .2);
+            q('wgrn-g').style.transform = `scaleX(${me.gauge / me.stats.dashGaugeMax})`; q('wgrn-r').style.transform = `scaleX(${Math.min(1, me.rage.cooldown / me.T.rageCooldown)})`;
+            const NM = { RUN: '달리기', DASH: '대시', AIR: '공중', FALL: '낙하', LANDING_WINDOW: '착지 판정', RAGE_TRANSFORM: '분노 변신' };
+            q('wgrn-st').textContent = NM[me.state] || ''; q('wgrn-tm').hidden = !me.landingDashTiming;
+            /* 진행 막대: 사람마다 점 */
+            const pr = q('wgrn-prog'), pl = d.players || {};
+            (d.seats || []).forEach((id, i) => { let dot = pr.querySelector(`[data-i="${i}"]`); if(!dot){ dot = document.createElement('u'); dot.dataset.i = i; dot.style.background = COLORS[i % 4]; pr.appendChild(dot); }
+                const z = id === Online.myId ? me.pos.z : (this.remote[id] || {}).z || 0; dot.style.left = (Math.max(0, Math.min(1, z / LEN)) * 100) + '%'; dot.classList.toggle('me', id === Online.myId); });
+        }
+    };
+    /* 다시 하기 */
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'rn'){ await Online.roomRef.child('rn').remove(); RN.bots = {}; RN.endSent = null; } }catch(e){} return _again.apply(this, arguments); };
+    WG.rnDbg = RN;
 })();
 
 /* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
