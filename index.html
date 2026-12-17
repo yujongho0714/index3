@@ -20901,6 +20901,19 @@ html.wgfx-low .wgfx-ring{display:none}
 #online-ov .wgQ .q-me{gap:6px}
 #online-ov .wgQ .q-av{width:34%}
 }
+
+/* [2026-12-18] 탁구 */
+#online-ov .wgtt{display:flex;flex-direction:column;height:100%;background:#0d1424;color:#fff;position:relative}
+#online-ov .wgtt .wgtt-p{display:flex;align-items:center;gap:8px;padding:6px 12px;flex:0 0 auto;background:#141d33;border-bottom:2px solid #232f4d}
+#online-ov .wgtt .wgtt-p.me{border-bottom:0;border-top:2px solid #232f4d}
+#online-ov .wgtt .wgtt-p .nm{flex:1;font-weight:800;font-size:.95rem;overflow:hidden;white-space:nowrap}
+#online-ov .wgtt .wgtt-p b{font-size:1.7rem;font-weight:900;min-width:2ch;text-align:right}
+#online-ov .wgtt .wgtt-p.op b{color:#8fb8ff}#online-ov .wgtt .wgtt-p.me b{color:#ff9b92}
+#online-ov .wgtt .wgtt-av{width:38px;height:38px;flex:0 0 38px}
+#online-ov .wgtt .wgtt-cv{flex:1;min-height:0;position:relative}
+#online-ov .wgtt canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;display:block}
+#online-ov .wgtt{padding-top:54px}
+#online-ov .wgtt .wgtt-av{width:34px;height:34px;flex:0 0 34px}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22609,7 +22622,7 @@ window.OX_Q = [
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
                 <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz', 'cw'].filter(k => GAMES[k]).map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'tt', 'rn', 'mb'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -25432,6 +25445,192 @@ window.OX_Q = [
         seats.forEach(id => { const s = (room.players[id] || {}).score || 0; if(s > best){ best = s; win = id; } });
         c.win = win; room.status = 'ended'; room.endedAt = srvNow(); if(win && room.players[win]) room.players[win].ok = 3;
     }
+})();
+
+/* ===== [2026-12-18] 탁구 (1대1, 봇 가능) =====
+   유종호 님이 만든 '정도 탁구' 규칙(7점 먼저, 라켓 좌우로 밀기)을 방 안 게임으로 옮김.
+   공은 '이벤트'(서브·라켓에 맞은 순간)만 방에 적고, 두 사람 화면은 같은 식으로 공 위치를 계산함.
+   라켓에 맞았는지 · 점수는 방장 화면에서만 판정함. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const A = 'assets/arcade/';
+    GAMES.tt = { nm: '탁구', ic: A + 'arc_volley.png', cat: 'board', ready: true, sub: '라켓 밀어서 7점 먼저 · 1대1' };
+    const W = 360, H = 600, LM = 28, RM = 332, PY = H - 52, AY = 52, R = 8, WIN = 7, PW = 78;
+    const DIFF = { easy: { sp: 150, err: 55, base: 250, miss: .18 }, normal: { sp: 230, err: 28, base: 290, miss: .06 }, hard: { sp: 330, err: 10, base: 330, miss: 0 } };
+    const clampX = x => Math.max(LM + PW / 2, Math.min(RM - PW / 2, x));
+
+    /* 공 위치: 마지막 이벤트에서 시간만큼 지난 자리 (좌우 벽은 튕김) */
+    function ballAt(b, now){
+        const dt = Math.max(0, (now - b.t) / 1000), lo = LM + R, hi = RM - R, span = hi - lo;
+        const un = b.x + b.vx * dt, u = (((un - lo) % (2 * span)) + 2 * span) % (2 * span);
+        return { x: lo + (u > span ? 2 * span - u : u), y: b.y + b.vy * dt, vx: b.vx * (u > span ? -1 : 1), vy: b.vy, wait: now < b.t };
+    }
+
+    /* ---------- 방 설정 ---------- */
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'tt'){ C.max = 2; }
+        _rqc();
+        if(C.game !== 'tt') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '손가락을 좌우로 밀어서 라켓을 움직여요. 공을 놓치면 상대 점수! 7점 먼저 따면 이겨요. 혼자면 봇과 해요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">이기는 점수</div><div class="wga-step"><b>7점</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>2명</b></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'tt'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">탁구</span><span>1대1</span><span>7점 먼저</span><span>봇 가능</span>'; } };
+
+    /* ---------- 진행 (방장 화면에서 판정) ---------- */
+    const serveEv = (dir, lv, now) => ({ x: W / 2, y: H / 2, vx: Math.round((Math.random() * 2 - 1) * 90), vy: dir * (DIFF[lv] || DIFF.normal).base, t: now + 1500, n: Math.floor(Math.random() * 1e9) });
+    GM.tt = {
+        unit: '승',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 2);
+            if(ord.length !== 2) return toast('탁구는 2명이 해요 (봇도 돼요)');
+            const pl = d.players || {}, a = ord.find(id => !(pl[id] || {}).cpu) || ord[0], b = ord.find(id => id !== a), now = srvNow();
+            const lvOf = id => (pl[id] || {}).cpu ? ((pl[id] || {}).lv || 'normal') : 'normal';
+            const sc = {}; sc[a] = 0; sc[b] = 0;
+            const px = {}; px[a] = W / 2; px[b] = W / 2;
+            const upd = { status: 'playing', seats: ord, tt: { a, b, sc, px, lv: lvOf(a) === 'normal' && lvOf(b) === 'normal' ? 'normal' : (lvOf(a) !== 'normal' ? lvOf(a) : lvOf(b)), bl: serveEv(Math.random() < .5 ? 1 : -1, 'normal', now + 1000), fx: null, win: null }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(){},   /* 방장은 아래 빠른 반복(HOST)으로 판정 */
+        rank: function(d){
+            const t = d.tt || {}, sc = t.sc || {};
+            return (d.seats || []).map(id => ({ id, v: t.win === id ? 1 : 0, sub: (sc[id] || 0) + '점' + (t.win === id ? ' · 승리' : '') })).sort((x, y) => y.v - x.v);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-tt';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgtt" id="wgtt">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgtt-p op" id="wgtt-op"></div>
+                <div class="wgtt-cv" id="wgtt-cv"><canvas id="wgtt-c" width="${W}" height="${H}"></canvas></div>
+                <div class="wgtt-p me" id="wgtt-me"></div>
+            </div>`;
+            S.reset(); S.bind(); WG.fit();
+        },
+        update: function(d){ S.sync(d); }
+    };
+
+    /* ---------- 내 화면 상태 ---------- */
+    const S = {
+        raf: 0, hostT: 0, wrT: 0, myX: W / 2, opX: W / 2, lastW: 0, fxN: 0, rings: [], pops: [], lastN: -1, imgs: {}, aiX: W / 2, aiErr: 0, aiN: -1, handled: -1,
+        reset(){ this.myX = W / 2; this.opX = W / 2; this.rings = []; this.pops = []; this.lastN = -1; this.fxN = 0; this.handled = -1; this.aiX = W / 2; this.aiErr = 0; this.loadImgs(); },
+        loadImgs(){
+            ['bg', 'ball', 'me', 'op'].forEach(k => { if(this.imgs[k] !== undefined) return; const im = new Image(); this.imgs[k] = null; im.onload = () => { this.imgs[k] = im; }; im.src = A + 'tt_' + k + '.webp'; });
+        },
+        flip(d){ return !!(d && d.tt && d.tt.b === Online.myId); },
+        bind(){
+            const cv = $('wgtt-c'); if(!cv) return;
+            const mv = e => {
+                const r = cv.getBoundingClientRect(), sc = Math.min(r.width / W, r.height / H), ox = (r.width - W * sc) / 2;
+                let x = (e.clientX - r.left - ox) / sc; if(this.flip(Online.lastData)) x = W - x;
+                this.myX = clampX(x);
+            };
+            cv.addEventListener('pointerdown', e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} mv(e); e.preventDefault(); });
+            cv.addEventListener('pointermove', e => { if(e.buttons || e.pointerType === 'touch') mv(e); });
+            clearInterval(this.wrT); this.wrT = setInterval(() => {
+                const d = Online.lastData; if(!d || d.game !== 'tt' || d.status !== 'playing' || !Online.roomRef){ clearInterval(this.wrT); return; }
+                const x = Math.round(this.myX); if(x !== this.lastW){ this.lastW = x; Online.roomRef.child('tt/px/' + Online.myId).set(x).catch(() => {}); }
+            }, 70);
+            cancelAnimationFrame(this.raf); const loop = () => { if(!$('wgtt-c')){ return; } this.draw(); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop);
+        },
+        sync(d){
+            const t = d.tt; if(!t || !$('wgtt-me')) return;
+            const pl = d.players || {}, me = Online.myId, op = t.a === me ? t.b : t.a, sc = t.sc || {};
+            const bar = (id, el, you) => { el.innerHTML = `${WG.avHTML(pl[id] || {}, 'wgtt-av')}<span class="nm">${esc((pl[id] || {}).name || '')}</span><b>${sc[id] || 0}</b>`; el.classList.toggle('you', you); };
+            bar(op, $('wgtt-op'), false); bar(me, $('wgtt-me'), true);
+            if(t.fx && t.fx.n !== this.fxN){ this.fxN = t.fx.n;
+                if(t.fx.k === 'hit'){ this.rings.push({ x: t.fx.x, y: t.fx.y, r: 6, life: 1 }); try{ WG.sfx('flick'); }catch(e){} }
+                else if(t.fx.k === 'pt'){ const mine = t.fx.by === me; this.pops.push({ t: mine ? '득점!' : '아쉬워요', c: mine ? '#ff9b92' : '#8fb8ff', life: 1 }); try{ WG.sfx(mine ? 'correct' : 'wrong'); }catch(e){} if(mine && WG.fxBurst) WG.fxBurst($('wgtt-me'), true); } }
+            if(Online.isHost) this.hostRun(d);
+        },
+        /* ----- 방장 판정 ----- */
+        hostRun(d){
+            if(this.hostT) return;
+            this.hostT = setInterval(() => {
+                const d2 = Online.lastData;
+                if(!d2 || d2.game !== 'tt' || d2.status !== 'playing' || !Online.isHost || !$('wgtt-c')){ clearInterval(this.hostT); this.hostT = 0; return; }
+                this.judge(d2);
+            }, 33);
+        },
+        judge(d){
+            const t = d.tt, pl = d.players || {}, now = srvNow(), b = ballAt(t.bl, now), me = Online.myId;
+            const lvOf = id => (pl[id] || {}).lv || 'normal', cpu = id => !!(pl[id] || {}).cpu;
+            const xOf = id => id === me ? this.myX : cpu(id) ? (this['ai_' + id] == null ? W / 2 : this['ai_' + id]) : ((t.px || {})[id] == null ? W / 2 : t.px[id]);
+            /* 봇 라켓: 공이 오는 쪽이면 따라감 */
+            [t.a, t.b].forEach(id => { if(!cpu(id)) return;
+                const dif = DIFF[lvOf(id)] || DIFF.normal, toward = id === t.a ? b.vy > 0 : b.vy < 0;
+                if(this.aiN !== t.bl.n + ':' + id){ this.aiN = t.bl.n + ':' + id; const e0 = (Math.random() * 2 - 1) * dif.err; this['aiE_' + id] = Math.random() < dif.miss ? (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 50) : e0; }
+                const cur = this['ai_' + id] == null ? W / 2 : this['ai_' + id], tg = !b.wait && toward ? b.x + (this['aiE_' + id] || 0) : W / 2, st = dif.sp * .033;
+                this['ai_' + id] = clampX(cur + Math.max(-st, Math.min(st, tg - cur)));
+                if(Math.abs(this['ai_' + id] - (t.px || {})[id]) > 2 && now - (this['aiW_' + id] || 0) > 90){ this['aiW_' + id] = now; Online.roomRef.child('tt/px/' + id).set(Math.round(this['ai_' + id])).catch(() => {}); } });
+            if(b.wait) return;
+            const hitTry = (id, dir, py) => {
+                const px = xOf(id);
+                if(Math.abs(b.x - px) > PW / 2 + R) return false;
+                const rel = Math.max(-1, Math.min(1, (b.x - px) / (PW / 2))), sp = Math.min(Math.abs(b.vy) * 1.05, 720);
+                const ev = { x: Math.round(b.x), y: py, vx: Math.max(-420, Math.min(420, Math.round(rel * 230))), vy: Math.round(dir * sp), t: now, n: t.bl.n + 1 };
+                Online.roomRef.update({ 'tt/bl': ev, 'tt/fx': { k: 'hit', x: ev.x, y: ev.y, n: now } }).catch(() => {});
+                t.bl = ev; return true;
+            };
+            if(b.vy > 0 && b.y + R >= PY && b.y - R <= PY + 18){ if(hitTry(t.a, -1, PY - R)) return; }
+            else if(b.vy < 0 && b.y - R <= AY && b.y + R >= AY - 18){ if(hitTry(t.b, 1, AY + R)) return; }
+            if(b.y > H + 20) this.point(d, t.b); else if(b.y < -20) this.point(d, t.a);
+        },
+        point(d, by){
+            if(this.handled === d.tt.bl.n) return; this.handled = d.tt.bl.n;
+            const t = d.tt, now = srvNow(), sc = Object.assign({}, t.sc); sc[by] = (sc[by] || 0) + 1;
+            const upd = { 'tt/sc': sc, 'tt/fx': { k: 'pt', by, n: now }, ['players/' + by + '/score']: sc[by] };
+            if(sc[by] >= WIN){ upd['tt/win'] = by; upd.status = 'ended'; upd.endedAt = now + 1500; upd['players/' + by + '/ok'] = 3; }
+            else { const dir = by === t.a ? -1 : 1; upd['tt/bl'] = serveEv(dir, 'normal', now); upd['tt/bl'].t = now + 1300; }
+            Online.roomRef.update(upd).catch(() => {});
+            t.sc = sc; if(upd['tt/bl']) t.bl = upd['tt/bl'];
+        },
+        /* ----- 그리기 ----- */
+        draw(){
+            const d = Online.lastData, cv = $('wgtt-c'); if(!d || d.game !== 'tt' || !d.tt || !cv) return;
+            const t = d.tt, g = cv.getContext('2d'), me = Online.myId, flip = this.flip(d), op = t.a === me ? t.b : t.a, now = srvNow(), b = ballAt(t.bl, now);
+            const meSide = flip ? 'b' : 'a';
+            const opTarget = (t.px || {})[op] == null ? W / 2 : t.px[op];
+            this.opX += (opTarget - this.opX) * .4;
+            const px = { a: t.a === me ? this.myX : this.opX, b: t.b === me ? this.myX : this.opX };
+            g.clearRect(0, 0, W, H);
+            g.save(); if(flip){ g.translate(W, H); g.rotate(Math.PI); }
+            const bg = this.imgs.bg;
+            if(bg) g.drawImage(bg, 0, 0, W, H); else { g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H); g.fillStyle = '#17508f'; g.fillRect(LM, 26, RM - LM, H - 52); }
+            g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(LM, 26, RM - LM, H - 52);
+            g.lineWidth = 2; g.beginPath(); g.moveTo(W / 2, 26); g.lineTo(W / 2, H - 26); g.stroke();
+            g.fillStyle = '#e8edf3'; g.fillRect(LM - 10, H / 2 - 3, RM - LM + 20, 6);
+            g.fillStyle = '#9aa7b8'; for(let x = LM; x < RM; x += 12) g.fillRect(x, H / 2 - 1, 6, 2);
+            g.fillStyle = '#ccd5e2'; g.fillRect(LM - 12, H / 2 - 8, 6, 16); g.fillRect(RM + 6, H / 2 - 8, 6, 16);
+            const pad = (x, y, up, col, img) => {
+                if(img){ const h = Math.min(70, PW * img.naturalHeight / img.naturalWidth); g.drawImage(img, x - PW / 2, up ? y + 14 - h : y, PW, h); return; }
+                g.save(); g.translate(x, y); g.fillStyle = '#caa46a'; g.fillRect(-4, up ? -26 : 6, 8, 22);
+                g.fillStyle = col; g.beginPath(); g.roundRect(-PW / 2, 0, PW, 14, 7); g.fill(); g.strokeStyle = '#fff8'; g.lineWidth = 2; g.stroke(); g.restore();
+            };
+            pad(px.b, AY - 14, true, meSide === 'b' ? '#d6342e' : '#2b6fd6', this.imgs[meSide === 'b' ? 'me' : 'op']);
+            pad(px.a, PY, false, meSide === 'a' ? '#d6342e' : '#2b6fd6', this.imgs[meSide === 'a' ? 'me' : 'op']);
+            for(const r of this.rings){ r.r += .9; r.life -= .05; }
+            this.rings = this.rings.filter(r => r.life > 0);
+            for(const r of this.rings){ g.strokeStyle = 'rgba(255,255,255,' + r.life + ')'; g.lineWidth = 3; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 7); g.stroke(); }
+            g.fillStyle = '#0004'; g.beginPath(); g.arc(b.x + 3, b.y + 4, R, 0, 7); g.fill();
+            if(this.imgs.ball) g.drawImage(this.imgs.ball, b.x - R * 1.6, b.y - R * 1.6, R * 3.2, R * 3.2);
+            else { g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fill(); g.fillStyle = '#ffb02e'; g.beginPath(); g.arc(b.x - 2, b.y - 2, 3, 0, 7); g.fill(); }
+            g.restore();
+            if(b.wait){ g.fillStyle = '#fff'; g.font = '700 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('준비!', W / 2, H / 2 + 70); }
+            for(const p of this.pops){ p.life -= .02; g.globalAlpha = Math.max(p.life, 0); g.fillStyle = p.c; g.font = '800 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.t, W / 2, H / 2 - (1 - p.life) * 30); g.globalAlpha = 1; }
+            this.pops = this.pops.filter(p => p.life > 0);
+        }
+    };
+    /* 다시 하기 */
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'tt') await Online.roomRef.child('tt').remove(); }catch(e){} return _again.apply(this, arguments); };
+    WG.ttSim = { ballAt };
 })();
 
 /* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
