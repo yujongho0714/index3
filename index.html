@@ -10978,6 +10978,7 @@ window.jdpV = function(k, d){ return window.JDP ? JDP.v(k, d) : d; };
         return idx;
     }
     function onlineHasFollowUp(ch){
+        if(/^[a-zA-Z]$/.test(ch || '')){ const E = window.EN; return !E || !E.ok || ((E.by || {})[ch.toLowerCase()] || []).length > 0; }   // 영어 끝말잇기: 영어 사전으로 판정
         const idx = onlineIndex();
         for(const c of idx.keys()){ if(c === ch || Dueum.check(ch, c)) return true; }
         return false;
@@ -20859,6 +20860,27 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wggm-room .p{display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:.8rem;border-top:1px solid rgba(255,255,255,.08)}
 .wggm-f{display:flex;flex-direction:column;gap:8px}.wggm-f label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:#aab3d8;font-weight:700}
 .wggm-f input,.wggm-f select{padding:8px;font-size:.9rem;color:#fff;background:#0b1026;border:2px solid #3a4a8a;border-radius:0}
+
+/* [v333] 전체 움직임 효과 */
+.wgfx-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 38%,var(--c,#6cf) 130%);opacity:0;animation:wgfxFl .6s ease-out}
+@keyframes wgfxFl{0%{opacity:.0}18%{opacity:.5}100%{opacity:0}}
+.wgfx-shake{animation:wgfxSk .26s linear}
+@keyframes wgfxSk{0%,100%{transform:none}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,2px)}}
+.wgfx-shake2{animation:wgfxSk2 .42s linear}
+@keyframes wgfxSk2{0%,100%{transform:none}12%{transform:translate(-7px,2px)}28%{transform:translate(7px,-3px)}44%{transform:translate(-5px,-2px)}60%{transform:translate(5px,3px)}78%{transform:translate(-2px,1px)}}
+.wgc.wgfx-hit{animation:wgfxHit .65s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wgfxHit{0%{transform:none}25%{transform:translateY(-16px) scale(1.07)}55%{transform:translateY(2px) scale(.97)}100%{transform:none}}
+.wgc.wgfx-bad{animation:wgfxBad .65s linear;filter:saturate(.6)}
+@keyframes wgfxBad{0%,100%{transform:none}15%{transform:translateX(-9px) rotate(-2deg)}35%{transform:translateX(9px) rotate(2deg)}55%{transform:translateX(-6px)}75%{transform:translateX(5px)}}
+.wgc-num.wgfx-num{animation:wgfxNum .65s cubic-bezier(.2,1.8,.4,1)}
+@keyframes wgfxNum{0%{transform:scale(1)}30%{transform:scale(1.9);color:#ffe56a;text-shadow:0 0 12px #ffb400}100%{transform:scale(1)}}
+html.wgfx-motion .wgc.act .wgd-av{animation:wgfxBob 1.3s ease-in-out infinite}
+@keyframes wgfxBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.03)}}
+#online-content.wgfx-in{animation:wgfxIn2 .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes wgfxIn2{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+#online-content.wgfx-in-up{animation:wgfxUp .55s cubic-bezier(.2,.9,.3,1)}
+@keyframes wgfxUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.wgfx-low .wgfx-shake,.wgfx-low .wgfx-shake2,.wgfx-low .wgfx-hit,.wgfx-low .wgfx-bad,.wgfx-low .wgfx-num,.wgfx-low .wgfx-in,.wgfx-low .wgfx-in-up,.wgfx-low .wgfx-flash,.wgfx-low .wgc.act .wgd-av{animation:none!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -29608,6 +29630,56 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     };
     WG.fxFail = function(f){ if(f && f.by != null && cb[f.by] != null) cb[f.by] = 0; else Object.keys(cb).forEach(k => { cb[k] = 0; }); };
     WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); };
+
+    /* ---- 전체 움직임 효과 (중간 강도 · 설정에서 줄이기) ---- */
+    const LOW = 'wg_fx_low';
+    const low = () => { try{ return localStorage.getItem(LOW) === '1'; }catch(e){ return false; } };
+    const applyLow = () => document.documentElement.classList.toggle('wgfx-low', low());
+    applyLow(); try{ if(localStorage.getItem('wg_fx_motion') === '1') document.documentElement.classList.add('wgfx-motion'); }catch(e){}
+    WG.fxLowSet = v => { try{ localStorage.setItem(LOW, v ? '1' : '0'); }catch(e){} applyLow(); WG.sndPop && WG.sndPop(); };
+    const _sp = WG.sndPop;
+    if(_sp) WG.sndPop = function(){
+        _sp.apply(this, arguments);
+        const box = document.querySelector('#wg-pop .wg-pop-box'); if(!box) return;
+        const foot = box.querySelector('.wg-pop-foot'); const b = document.createElement('button');
+        b.type = 'button'; b.className = 'wg-snd-row ' + (low() ? '' : 'on'); b.innerHTML = '<span>움직이는 효과</span><i>' + (low() ? '줄임' : '켬') + '</i>';
+        b.onclick = () => WG.fxLowSet(!low()); box.insertBefore(b, foot);
+    };
+    const poke = (el, cls, ms) => { if(!el || low()) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => { try{ el.classList.remove(cls); }catch(e){} }, ms); };
+    const card = id => document.querySelector('#online-ov .wgc[data-pid="' + String(id).replace(/"/g, '') + '"]');
+    const flash = col => { if(low()) return; const f = document.createElement('div'); f.className = 'wgfx-flash'; f.style.setProperty('--c', col); put(f, 700); };
+    const MOTION = (() => { try{ return localStorage.getItem('wg_fx_motion') === '1'; }catch(e){ return false; } })();   /* 방향이 정해질 때까지 꺼 둠 */
+    const _j = WG.fxJudge;
+    if(MOTION) WG.fxJudge = function(j, data){
+        _j.apply(this, arguments);
+        try{
+            const c = card(j.by); poke(c, 'wgfx-hit', 700);
+            if(c) poke(c.querySelector('.wgc-num'), 'wgfx-num', 700);
+            poke(document.getElementById('online-content'), 'wgfx-shake', 260);
+            flash(j.judgeCol || '#6cf');
+        }catch(e){}
+    };
+    const _f = WG.fxFail;
+    if(MOTION) WG.fxFail = function(f){
+        _f.apply(this, arguments);
+        try{
+            poke(f && f.by != null ? card(f.by) : null, 'wgfx-bad', 700);
+            poke(document.getElementById('online-content'), 'wgfx-shake2', 420);
+            flash('#ff3b30');
+        }catch(e){}
+    };
+    /* 화면이 바뀔 때 들어오는 움직임 */
+    if(MOTION && window.OnlineUI){
+        let last = '';
+        ['renderHome', 'renderWaiting', 'buildPlaying', 'renderEnded'].forEach(n => {
+            const o = OnlineUI[n]; if(typeof o !== 'function') return;
+            OnlineUI[n] = function(){
+                const r = o.apply(this, arguments);
+                if(last !== n){ last = n; poke(document.getElementById('online-content'), n === 'renderEnded' ? 'wgfx-in-up' : 'wgfx-in', 520); }
+                return r;
+            };
+        });
+    }
 })();
 
 /* [v331] 운영자(GM) 모드: 구글 로그인(지정 계정만) → 이름 앞 GM 표시 · 방 닫기/강퇴 · 지급 · 사전 고치기 */
