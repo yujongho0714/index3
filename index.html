@@ -20944,6 +20944,10 @@ html.wgfx-low .wgfx-ring{display:none}
 #online-ov .wgrn-b small{display:block;font-size:9px;font-weight:400;color:#8fb0a4}
 #online-ov .wgrn-b.jump{width:78px;height:78px}#online-ov .wgrn-b.dash{width:78px;height:78px;border-color:#ffd43b}#online-ov .wgrn-b.rage{width:60px;height:60px;border-color:#ff5c8a}
 #online-ov .wgrn-b.on{background:#e8f5ef;color:#0d1714}#online-ov .wgrn-b.dash.on{background:#ffd43b}#online-ov .wgrn-b.dash.swipe{border-color:#5fe0a0;box-shadow:0 0 0 4px rgba(95,224,160,.45)}#online-ov .wgrn-b.rage.on{background:#ff5c8a;color:#fff}
+
+/* [2026-12-18] 모두의마블 */
+#online-ov .wgmb{position:relative;height:100%;background:#1b2a49;padding-top:54px}
+#online-ov .wgmb .wgmb-fr{width:100%;height:100%;border:0;display:block;background:#1b2a49}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26444,6 +26448,72 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     const _again = WG.gmAgain;
     WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'rn'){ await Online.roomRef.child('rn').remove(); RN.bots = {}; RN.endSent = null; } }catch(e){} return _again.apply(this, arguments); };
     WG.rnDbg = RN;
+})();
+
+/* ===== [2026-12-18] 모두의마블 (신의 손 & 파산대전) — AI와 한 판 =====
+   유종호 님이 만든 마블 파일을 그대로 방 안에서 엽니다 (marble/index.html).
+   끝나면 결과를 받아 골드·경험치·전적에 반영합니다. */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    GAMES.mb = { nm: '모두의마블', ic: 'assets/arcade/mb_ic.webp', cat: 'board', ready: true, sub: '신의 손 & 파산대전 · AI와 한 판' };
+
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'mb') C.max = 1;
+        _rqc();
+        if(C.game !== 'mb') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '캐릭터와 행운 아이템을 고르고 AI와 땅따먹기를 해요. 파산시키거나 세 줄·세 관광지·세 곳 독점을 먼저 만들면 이겨요. 이기면 골드와 경험치를 조금 받아요.';
+        const row = document.querySelector('.wga-row2');
+        if(row) row.innerHTML = `<div><div class="wg-lbl">상대</div><div class="wga-step"><b>AI</b></div></div><div><div class="wg-lbl">인원</div><div class="wga-step"><b>혼자</b></div></div>`;
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'mb'){
+            /* 혼자 하는 게임: 방장이 들어오면 AI 자리(봇)를 한 칸 자동으로 채워 줌 */
+            try{ const pl = data.players || {}, hasBot = Object.keys(pl).some(k => pl[k] && pl[k].cpu);
+                if(Online.isHost && !hasBot && WG._mbBot !== Online.code){ WG._mbBot = Online.code; setTimeout(() => { try{ WG.addBot('normal'); }catch(e){} }, 300); } }catch(e){}
+            const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">모두의마블</span><span>혼자</span><span>AI 대결</span>'; } };
+
+    GM.mb = {
+        unit: '승',
+        start: async function(d){
+            const pl0 = d.players || {}, ord = (d.order || []).filter(id => !(pl0[id] || {}).cpu).slice(0, 1);
+            if(!ord.length) return toast('시작할 수 없어요');
+            const now = srvNow(), upd = { status: 'playing', seats: ord, mb: { at: now, w: 0, l: 0 }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(){},
+        rank: function(d){ const m = d.mb || {}; return (d.seats || []).map(id => ({ id, v: m.w || 0, sub: (m.w || 0) + '승 ' + (m.l || 0) + '패' })); },
+        build: function(d){
+            OnlineUI._view = 'gm-mb';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgmb" id="wgmb">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <iframe id="wgmb-fr" class="wgmb-fr" src="marble/index.html" title="모두의마블" allow="autoplay"></iframe>
+            </div>`;
+            WG.fit();
+        },
+        update: function(){}
+    };
+    /* 한 판이 끝났을 때 (마블 화면이 알려 줌) → 결과 기록, 골드·경험치는 가볍게 */
+    addEventListener('message', e => {
+        const m = e.data; if(!m || m.wgMarble !== 'end') return;
+        const d = Online.lastData; if(!d || d.game !== 'mb' || !Online.roomRef) return;
+        const win = m.winner === 0, id = Online.myId, mb = d.mb || {};
+        const sig = (d.startedAt || 0) + ':' + ((mb.w || 0) + (mb.l || 0)); if(WG._mbSig === sig) return; WG._mbSig = sig;
+        const upd = {}; upd['mb/' + (win ? 'w' : 'l')] = (win ? (mb.w || 0) : (mb.l || 0)) + 1; if(win) upd['players/' + id + '/ok'] = 3;
+        Online.roomRef.update(upd).catch(() => {});
+        const gold = win ? 60 : 15, exp = win ? 40 : 15;
+        try{ WG.reward(gold, exp); }catch(_){}
+        try{ WG.stat('mb', g => { g.p = (g.p || 0) + 1; if(win) g.w = (g.w || 0) + 1; }); }catch(_){}
+        try{ WG.tkGameEnd && WG.tkGameEnd(); }catch(_){}
+        toast((win ? '이겼어요! ' : '아쉬워요. ') + '골드 +' + gold + ' · 경험치 +' + exp);
+    });
+    const _again = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'mb') await Online.roomRef.child('mb').remove(); }catch(e){} return _again.apply(this, arguments); };
 })();
 
 /* ===== [v254] 파티 게임 공용: 주제 단어 · 방 만들기 도우미 · 8인 방 ===== */
