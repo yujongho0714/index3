@@ -20842,6 +20842,23 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-endtb td.w1,.wg-endtb th.w1{background:rgba(255,207,63,.18);box-shadow:inset 0 0 0 2px #ffcf3f}
 .wg-endtb tr.fin td.w1{color:#ffe56a;text-shadow:0 0 10px #ffb400;font-size:1.25rem}
 @keyframes wgfxCard{from{opacity:0;transform:translateY(46px) rotate(var(--r,-3deg))}to{opacity:1;transform:none}}
+
+/* [v331] 운영자(GM) */
+.wg-gm{display:inline-block;margin-right:3px;padding:0 4px;font-style:normal;font-size:.72em;font-weight:900;letter-spacing:1px;color:#2a1600;background:linear-gradient(180deg,#fff3a0,#ffc83a 55%,#e08a10);border:1px solid #7a5410;vertical-align:middle;line-height:1.35}
+.wggm h3{margin:0 0 10px;font-size:1.05rem;color:#ffe08a}
+.wggm p{font-size:.85rem;color:#cfd6ff;margin:0 0 12px}
+.wggm-tabs{display:flex;gap:4px;margin-bottom:10px}
+.wggm-tabs button{flex:1;padding:7px 0;font-weight:800;font-size:.85rem;color:#aab3d8;background:#17204d;border:2px solid #3a4a8a;border-radius:0}
+.wggm-tabs button.on{color:#2a1600;background:linear-gradient(180deg,#fff3a0,#ffc83a);border-color:#ffcf3f}
+.wggm-b{padding:8px 14px;font-weight:900;font-size:.85rem;color:#2a1600;background:linear-gradient(180deg,#fff3a0,#ffc83a 60%,#e8a020);border:2px solid #7a5410;border-radius:0;box-shadow:0 3px 0 #5a3a08}
+.wggm-b.s{color:#e8ecff;background:#26356e;border-color:#5a6ec0;box-shadow:0 3px 0 #101a44}
+.wggm-b.d{color:#fff;background:#b83a2a;border-color:#6a1a10;box-shadow:0 3px 0 #4a1008}
+#wggm-body{max-height:52vh;overflow:auto}
+.wggm-room{border:2px solid #3a4a8a;background:#121a3f;margin-bottom:8px;padding:6px}
+.wggm-room .h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wggm-room .h b{flex:1;font-size:.85rem}.wggm-room .h small{color:#8a93b8;font-size:.7rem}
+.wggm-room .p{display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:.8rem;border-top:1px solid rgba(255,255,255,.08)}
+.wggm-f{display:flex;flex-direction:column;gap:8px}.wggm-f label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:#aab3d8;font-weight:700}
+.wggm-f input,.wggm-f select{padding:8px;font-size:.9rem;color:#fff;background:#0b1026;border:2px solid #3a4a8a;border-radius:0}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27043,6 +27060,8 @@ window.OX_Q = [
     };
     WG.cfFx = id => ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] && (WG.cfFxOk || {})[({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id]] ? ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] : '';
     WG.cfFxOk = { gold: 1, silver: 1, copper: 1 };
+    WG.itemGive = function(id){ const it = BY[id]; if(!it || (S.own[id] || 0) > 0) return false; S.own[id] = 1; S.at = Date.now(); save(); return it.nm; };
+    WG.itemList = () => I.filter(it => !it.free).map(it => ({ id: it.id, nm: it.nm, slot: it.slot }));
     WG.cfGrant = function(id){ const it = BY[id]; if(!it || (S.own[id] || 0) > 0) return false; S.own[id] = 1; S.at = Date.now(); save(); toast(it.nm + '을(를) 받았어요 (랭킹 보상)'); return true; };
     WG.shopBuy = function(id){
         const it = BY[id]; if(!it || it.raid || has(id)) return;
@@ -28430,6 +28449,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
                         <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button>
+                        <button type="button" class="q-btn q-blue2 q-gm" onclick="WG.gmOpen && WG.gmOpen()">${WG.GM ? 'GM 메뉴' : '운영자'}</button>
                     </div>
                     <div class="q-me">
                         <div class="q-frame q-card">
@@ -29588,6 +29608,141 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
     };
     WG.fxFail = function(f){ if(f && f.by != null && cb[f.by] != null) cb[f.by] = 0; else Object.keys(cb).forEach(k => { cb[k] = 0; }); };
     WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); };
+})();
+
+/* [v331] 운영자(GM) 모드: 구글 로그인(지정 계정만) → 이름 앞 GM 표시 · 방 닫기/강퇴 · 지급 · 사전 고치기 */
+(function(){
+    const WG = window.WG = window.WG || {};
+    const GM_MAIL = 'schp2118@gmail.com';
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const err = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const HINT = 'wg_gm_hint';
+    WG.GM = false;
+    let _app = null;
+    function load(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+    async function auth(){
+        const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        if(typeof firebase === 'undefined' || !firebase.initializeApp) await load(B + 'firebase-app-compat.js');
+        if(typeof firebase.auth !== 'function') await load(B + 'firebase-auth-compat.js');
+        if(!_app){ try{ _app = firebase.app('gm'); }catch(e){ _app = firebase.initializeApp({ apiKey: 'AIzaSyBhQaR8YuG4CovQgFBaPKd2nZSO7ZjP0PY', authDomain: 'taekwondo-wordgame.firebaseapp.com', projectId: 'taekwondo-wordgame' }, 'gm'); } }
+        return _app.auth();
+    }
+    const okUser = u => !!u && String(u.email || '').toLowerCase() === GM_MAIL && u.emailVerified === true;
+    function setGM(v){ WG.GM = !!v; document.querySelectorAll('#online-ov .q-gm').forEach(b => { b.textContent = WG.GM ? 'GM 메뉴' : '운영자'; }); try{ if(WG.GM) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); }catch(e){} }
+    WG.gmInit = async function(){
+        let h = ''; try{ h = localStorage.getItem(HINT) || ''; }catch(e){}
+        if(!h) return;
+        try{ const a = await auth(); a.onAuthStateChanged(u => setGM(okUser(u))); }catch(e){}
+    };
+    WG.gmLogin = async function(){
+        try{
+            const a = await auth();
+            const r = await a.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+            if(!okUser(r.user)){ await a.signOut(); setGM(false); err('운영자 계정이 아니에요'); return; }
+            setGM(true); WG.gmOpen();
+        }catch(e){ err(e && e.code === 'auth/popup-closed-by-user' ? '로그인을 닫았어요' : '로그인하지 못했어요'); }
+    };
+    WG.gmLogout = async function(){ try{ const a = await auth(); await a.signOut(); }catch(e){} setGM(false); WG.closePop(); };
+    WG.gmTag = p => (p && p.gm ? '<i class="wg-gm">GM</i>' : '');
+    /* 내 정보에 GM 표시 */
+    const _me = WG.me; if(_me) WG.me = function(){ const o = _me.apply(this, arguments); if(WG.GM) o.gm = 1; else delete o.gm; return o; };
+    /* 카드 이름 앞에 GM */
+    const _pc = OnlineUI.pCardHTML;
+    OnlineUI.pCardHTML = function(pid, data){
+        const h = _pc.apply(this, arguments);
+        const p = ((data && data.players) || {})[pid];
+        return p && p.gm ? h.replace('<b><span>', '<b><span>' + WG.gmTag(p), 1) : h;
+    };
+
+    /* ---------- 화면 ---------- */
+    const tabs = [['room', '방 관리'], ['gift', '지급'], ['dict', '사전']];
+    let TAB = 'room';
+    WG.gmOpen = function(t){
+        if(!WG.GM){
+            WG.pop(`<div class="wggm"><h3>운영자 로그인</h3><p>운영자 구글 계정으로 로그인하면 GM 메뉴가 열려요.</p><button type="button" class="wggm-b" onclick="WG.gmLogin()">구글 계정으로 로그인</button></div>`, `<button type="button" class="wggm-b s" onclick="WG.closePop()">닫기</button>`);
+            return;
+        }
+        if(t) TAB = t;
+        WG.pop(`<div class="wggm"><h3><i class="wg-gm">GM</i> 운영자 메뉴</h3>
+            <div class="wggm-tabs">${tabs.map(x => `<button type="button" class="${TAB === x[0] ? 'on' : ''}" onclick="WG.gmOpen('${x[0]}')">${x[1]}</button>`).join('')}</div>
+            <div id="wggm-body">불러오는 중…</div></div>`, `<button type="button" class="wggm-b s" onclick="WG.gmLogout()">로그아웃</button><button type="button" class="wggm-b s" onclick="WG.closePop()">닫기</button>`);
+        ({ room: roomTab, gift: giftTab, dict: dictTab }[TAB])();
+    };
+    const body = h => { const b = document.getElementById('wggm-body'); if(b) b.innerHTML = h; };
+
+    async function roomTab(){
+        const db = await fbReady(); if(!db) return body('연결이 안 돼요');
+        const sn = await db.ref('rooms').limitToLast(60).get(); const R = sn.val() || {};
+        const keys = Object.keys(R).sort();
+        if(!keys.length) return body('열린 방이 없어요');
+        body(keys.map(c => { const r = R[c] || {}; const P = r.players || {};
+            return `<div class="wggm-room"><div class="h"><b>${esc(r.title || c)}</b><small>${esc(c)} · ${esc(r.status || '')}</small><button type="button" class="wggm-b d" onclick="WG.gmClose('${esc(c)}')">방 닫기</button></div>
+                ${Object.keys(P).map(id => `<div class="p"><span>${esc((P[id] || {}).name || id)}</span>${id.indexOf('cpu_') === 0 ? '' : `<button type="button" class="wggm-b s" onclick="WG.gmKick('${esc(c)}','${esc(id)}')">내보내기</button>`}</div>`).join('') || '<div class="p"><span>사람이 없어요</span></div>'}</div>`; }).join(''));
+    }
+    WG.gmClose = async function(c){ if(!WG.GM) return; if(!confirm('이 방을 닫을까요?')) return; try{ const db = await fbReady(); await db.ref('rooms/' + c).remove(); err('방을 닫았어요'); roomTab(); }catch(e){ err('닫지 못했어요'); } };
+    WG.gmKick = async function(c, id){ if(!WG.GM) return; try{ const db = await fbReady();
+        await db.ref('rooms/' + c).transaction(r => { if(!r) return; r.order = (r.order || []).filter(x => x !== id); if(r.seats) r.seats = r.seats.filter(x => x !== id); if(r.players) delete r.players[id]; if(r.spec) delete r.spec[id]; r.kicked = r.kicked || {}; r.kicked[id] = true; return r; });
+        err('내보냈어요'); roomTab(); }catch(e){ err('내보내지 못했어요'); } };
+
+    function giftTab(){
+        const L = (WG.itemList ? WG.itemList() : []);
+        body(`<div class="wggm-f"><label>받을 사람 이름<input id="wggm-n" maxlength="20" placeholder="게임 이름"></label>
+            <label>골드<input id="wggm-g" type="number" min="0" placeholder="0"></label>
+            <label>경험치<input id="wggm-e" type="number" min="0" placeholder="0"></label>
+            <label>아이템<select id="wggm-i"><option value="">없음</option>${L.map(i => `<option value="${esc(i.id)}">${esc(i.nm)} (${esc(i.slot)})</option>`).join('')}</select></label>
+            <button type="button" class="wggm-b" onclick="WG.gmGive()">보내기</button></div>`);
+    }
+    WG.gmGive = async function(){
+        if(!WG.GM) return;
+        const n = (document.getElementById('wggm-n').value || '').trim(), g = Math.max(0, +document.getElementById('wggm-g').value || 0), e = Math.max(0, +document.getElementById('wggm-e').value || 0), it = document.getElementById('wggm-i').value;
+        if(!n) return err('이름을 넣어 주세요'); if(!g && !e && !it) return err('보낼 것을 골라 주세요');
+        try{
+            if(e && window.JD_RANK_ADD) window.JD_RANK_ADD(n, e);
+            if(g || it){ const db = await fbReady(); await db.ref('gm_gift/' + WG.rkKey(n)).push({ g, it: it || '', at: Date.now() }); }
+            err(n + ' 님에게 보냈어요');
+        }catch(x){ err('보내지 못했어요'); }
+    };
+    /* 받는 쪽: 접속하면 선물함 확인 */
+    WG.gmClaim = async function(){
+        try{
+            const n = WG.myName && WG.myName(); if(!n) return; const db = await fbReady(); if(!db) return;
+            const ref = db.ref('gm_gift/' + WG.rkKey(n)); const sn = await ref.get(); const v = sn.val(); if(!v) return;
+            for(const k of Object.keys(v)){ const x = v[k] || {}; const r = await ref.child(k).transaction(c => c ? null : undefined); if(!r.committed) continue;
+                let msg = []; if(x.g && window.LOOT && LOOT.addGold){ LOOT.addGold(x.g); msg.push(Number(x.g).toLocaleString() + '골드'); }
+                if(x.it && WG.itemGive){ const nm = WG.itemGive(x.it); if(nm) msg.push(nm); }
+                if(msg.length) err('운영자 선물: ' + msg.join(' · ')); }
+        }catch(e){}
+    };
+    setTimeout(() => { WG.gmClaim(); }, 6000);
+
+    async function dictTab(){
+        body(`<div class="wggm-f"><label>단어<input id="wggm-w" maxlength="20" placeholder="단어"></label>
+            <label>뜻<input id="wggm-m" maxlength="120" placeholder="뜻을 고치거나 새로 넣어요"></label>
+            <button type="button" class="wggm-b" onclick="WG.gmDict('set')">뜻 저장(추가)</button>
+            <button type="button" class="wggm-b d" onclick="WG.gmDict('del')">사전에서 빼기</button>
+            <button type="button" class="wggm-b s" onclick="WG.gmDict('undo')">빼기 되돌리기</button></div>`);
+    }
+    const dk = w => encodeURIComponent(w).replace(/\./g, '%2E');
+    WG.gmDict = async function(kind){
+        if(!WG.GM) return; const w = (document.getElementById('wggm-w').value || '').trim(), m = (document.getElementById('wggm-m').value || '').trim(); if(!w) return err('단어를 넣어 주세요');
+        try{ const db = await fbReady(); const ref = db.ref('gm_dict/' + dk(w));
+            if(kind === 'set'){ if(!m) return err('뜻을 넣어 주세요'); await ref.set({ m, at: Date.now() }); err('저장했어요'); }
+            else if(kind === 'del'){ await ref.set({ del: 1, at: Date.now() }); err('사전에서 뺐어요'); }
+            else { await ref.remove(); err('되돌렸어요'); }
+            WG.gmDictLoad && WG.gmDictLoad();
+        }catch(e){ err('저장하지 못했어요'); }
+    };
+    const BAN = new Set(); WG.gmBan = BAN;
+    WG.gmDictLoad = async function(){
+        try{ const db = await fbReady(); if(!db) return; const sn = await db.ref('gm_dict').get(); const V = sn.val() || {}; BAN.clear();
+            Object.keys(V).forEach(k => { let w = k; try{ w = decodeURIComponent(k); }catch(e){} const x = V[k] || {};
+                if(x.del){ BAN.add(w); } else if(x.m && window.Data && Data.d){ Data.d[w] = x.m; try{ if(Data.l && Data.l.add) Data.l.add(w); }catch(e){} } });
+        }catch(e){}
+    };
+    setTimeout(() => { WG.gmDictLoad(); }, 5000);
+    const _val = Online.validate;
+    Online.validate = function(v){ const r = _val.apply(this, arguments); if(r === '' && BAN.has(String(v || '').trim())) return '사전에 없는 단어예요'; return r; };
+    setTimeout(() => { WG.gmInit(); }, 1500);
 })();
 </script>
 </body></html>
