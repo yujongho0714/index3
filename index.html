@@ -21025,6 +21025,12 @@ html.wgfx-low .wgfx-streak{display:none}
 @keyframes mfsF2{to{transform:rotateY(360deg)}}
 .mfs-flip p{margin:6px 0 0;font:400 30px 'Black Han Sans',sans-serif;color:#ffe08a;opacity:0;animation:mfsIn .4s 1.1s both}
 .mfs-flip small{max-width:80%;text-align:center;font-size:13px;line-height:1.4;opacity:0;animation:mfsIn .4s 1.3s both}
+
+/* [v345] 라이어 · 내 설명 차례 */
+#online-ov .wgly .wgly-go{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;background:linear-gradient(#b0202e,#6a0a16);box-shadow:0 0 0 2px #ffd166}
+#online-ov .wgly .wgly-go b{font:400 20px 'Black Han Sans',sans-serif}
+#online-ov .wgly .wgly-go small{font-size:12px;opacity:.9}
+#online-ov .wgly .wgx-chat-row.ex{box-shadow:0 0 0 3px #ffd166;border-radius:12px;animation:mfsBob 1s ease-in-out infinite}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27174,15 +27180,28 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             /* 할 일 */
             const act = $('wgly-act'); let ah = '';
             if(L.ph === 'card') ah = '<div class="wgly-tip">카드를 확인하세요. 곧 설명이 시작돼요</div>';
-            else if(L.ph === 'talk') ah = cur === me ? `<div class="wgly-say"><input id="wgly-in" class="wg-in" maxlength="40" placeholder="제시어를 한 줄로 설명해요" autocomplete="off" onkeypress="if(event.key==='Enter') WG.lySay()"><button type="button" onclick="WG.lySay()">말하기</button></div>` : `<div class="wgly-tip"><b>${nm(cur)}</b> 님이 설명하는 중</div>`;
+            else if(L.ph === 'talk') ah = cur === me ? (WG._lyOk === L.r + ':' + L.si ? '<div class="wgly-tip wgly-go"><b>아래 입력칸에 설명을 적어서 보내요</b><small>보내면 다시 채팅할 수 있어요</small></div>' : '<div class="wgly-tip wgly-go"><b>지금은 설명하는 시간!</b><small>내 차례예요. 제시어를 한 줄로 설명해야 해요</small><button type="button" class="wgmf-rd" onclick="WG.lyOk()">확인</button></div>') : `<div class="wgly-tip"><b>${nm(cur)}</b> 님이 설명하는 중</div>`;
             else if(L.ph === 'vote'){ const mv = (L.v || {})[me];
                 ah = seats.includes(me) ? `<div class="wgly-tip">라이어라고 생각하는 사람을 눌러요 <small>${Object.keys(L.v || {}).length} / ${seats.length}명 투표</small></div><div class="wgly-vote">${seats.filter(id => id !== me).map(id => `<button type="button" class="${mv === id ? 'sel' : ''}" data-v="${esc(id)}">${WG.avHTML(pl[id] || {}, 'wgly-vav')}<span>${nm(id)}</span></button>`).join('')}</div>` : '<div class="wgly-tip">투표 중이에요</div>'; }
             else if(L.ph === 'guess') ah = amLiar ? `<div class="wgly-tip"><b>들켰어요!</b> 제시어를 맞히면 이겨요</div><div class="wgly-guess">${WG.TOPICS[L.t].w.map(w => `<button type="button" class="${L.g === w ? 'sel' : ''}" data-g="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : `<div class="wgly-tip">라이어 <b>${nm(L.liar)}</b> 님이 제시어를 맞히는 중…</div>`;
-            if(act.dataset.h !== ah){ const keep = $('wgly-in') ? $('wgly-in').value : ''; act.dataset.h = ah; act.innerHTML = ah; const i = $('wgly-in'); if(i){ i.value = keep; if(WG._lyFoc !== L.r + ':' + L.si){ WG._lyFoc = L.r + ':' + L.si; try{ WG.sfx('turn'); }catch(e){} try{ i.focus({ preventScroll: true }); }catch(e){} } } }   /* [v318] 내 차례면 입력칸이 바로 열려요 */
+            if(act.dataset.h !== ah){ act.dataset.h = ah; act.innerHTML = ah; }
+            /* [v345] 내 설명 차례: 확인을 눌러야 입력칸이 열리고, 채팅칸이 그대로 설명 입력칸이 돼요 */
+            const myTurn = L.ph === 'talk' && cur === me && seats.includes(me), ok = myTurn && WG._lyOk === L.r + ':' + L.si;
+            const row = document.querySelector('.wgly .wgx-chat-row'), ci = $('wg-chat-in');
+            if(row){ row.classList.toggle('off', myTurn && !ok); row.classList.toggle('ex', !!ok); }
+            if(ci){ ci.placeholder = ok ? '제시어를 한 줄로 설명해요' : '채팅 (토론)'; ci.maxLength = ok ? 40 : 60; }
+            if(myTurn && WG._lyFoc !== L.r + ':' + L.si){ WG._lyFoc = L.r + ':' + L.si; try{ WG.sfx('turn'); }catch(e){} }
             WG.drawChat(d);
         }
     };
-    WG.lySay = function(){ const i = $('wgly-in'); if(!i) return; const t = i.value.trim(); if(!t) return;
+    WG.lyOk = function(){ const L = (Online.lastData || {}).ly; if(!L) return; WG._lyOk = L.r + ':' + L.si; try{ WG.sfx('tap'); }catch(e){} GM.ly.update(Online.lastData); const i = $('wg-chat-in'); if(i) try{ i.focus(); }catch(e){} };
+    const _send = WG.sendChat;
+    WG.sendChat = function(){ const d = Online.lastData, L = d && d.ly;
+        if(d && d.game === 'ly' && d.status === 'playing' && L && L.ph === 'talk' && L.ord[L.si % L.ord.length] === Online.myId){
+            if(WG._lyOk !== L.r + ':' + L.si) return toast('먼저 확인을 눌러 주세요');
+            return WG.lySay(); }
+        return _send.apply(this, arguments); };
+    WG.lySay = function(){ const i = $('wg-chat-in'); if(!i) return; const t = i.value.trim(); if(!t) return;
         const L = (Online.lastData || {}).ly; if(L && t.replace(/\s+/g, '').includes(L.w) && L.liar !== Online.myId) return toast('제시어를 그대로 말하면 안 돼요');
         try{ if(window.Profanity && Profanity.chatBad(t)) return toast('쓸 수 없는 말이 들어 있어요'); }catch(e){}
         i.value = ''; GM.ly.say(t); };
