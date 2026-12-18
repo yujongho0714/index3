@@ -21211,6 +21211,30 @@ html body .p-card.pc-5.active,html body #app-root #game .p-card.pc-5.active{--nc
 html body .p-card.active::before,html body #app-root #game .p-card.active::before{content:"" !important;display:block !important;position:absolute;left:50%;top:-16px;width:0;height:0;margin-left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:11px solid var(--nc);filter:drop-shadow(0 0 5px var(--nc));animation:pcArrow .75s ease-in-out infinite;z-index:9;pointer-events:none}
 @keyframes pcNeon{from{box-shadow:0 0 4px var(--nc),0 0 9px var(--nc),inset 0 0 4px var(--nc)}to{box-shadow:0 0 9px var(--nc),0 0 20px var(--nc),0 0 30px var(--nc),inset 0 0 8px var(--nc)}}
 @keyframes pcArrow{0%{transform:translateY(-8px);opacity:.2}55%{opacity:1}100%{transform:translateY(5px);opacity:1}}
+
+/* [v377] 사천성 2.5D 타일 · 번개 선 · 터지는 연출 */
+html body #online-ov .wgsc-bd{perspective:900px;transform:perspective(900px) rotateX(11deg);transform-origin:50% 90%;gap:7px;padding:10px 10px 14px;background:linear-gradient(#0c1330,#17234d);box-shadow:0 0 0 2px #000,0 14px 20px rgba(0,0,0,.45)}
+html body #online-ov .wgsc-t{--h:40;border-radius:7px;padding:3px;background:linear-gradient(155deg,hsl(var(--h) 80% 97%),hsl(var(--h) 62% 84%) 70%,hsl(var(--h) 55% 74%));box-shadow:inset 0 0 0 2px hsl(var(--h) 52% 58%),inset 2px 2px 0 rgba(255,255,255,.8),0 1px 0 hsl(var(--h) 40% 48%),0 2px 0 hsl(var(--h) 40% 44%),0 3px 0 hsl(var(--h) 40% 40%),0 4px 0 hsl(var(--h) 40% 36%),0 5px 0 hsl(var(--h) 40% 30%),0 9px 8px rgba(0,0,0,.5);transition:transform .12s,box-shadow .12s;image-rendering:auto}
+html body #online-ov .wgsc-t img{filter:drop-shadow(1px 2px 0 rgba(0,0,0,.28));image-rendering:pixelated}
+html body #online-ov .wgsc-t::before{content:"";position:absolute;left:4px;top:3px;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+html body #online-ov .wgsc-t:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px hsl(var(--h) 52% 58%),inset 2px 2px 0 rgba(255,255,255,.8),0 2px 0 hsl(var(--h) 40% 36%),0 3px 4px rgba(0,0,0,.5)}
+html body #online-ov .wgsc-t.sel{transform:translateY(-6px) scale(1.07);z-index:2;background:linear-gradient(155deg,#fffbe0,#ffe27a 70%,#ffc93a);box-shadow:inset 0 0 0 2px #ff9a1a,inset 2px 2px 0 #fff,0 1px 0 #c9871a,0 2px 0 #b9771a,0 3px 0 #a9671a,0 4px 0 #99571a,0 5px 0 #89471a,0 16px 12px rgba(0,0,0,.45),0 0 16px 4px rgba(255,200,60,.85)}
+html body #online-ov .wgsc-t.pop{z-index:3;animation:wgscPop2 .5s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes wgscPop2{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-14px) scale(1.25) rotate(-8deg);filter:brightness(1.4)}100%{transform:translateY(-34px) scale(.1) rotate(200deg);opacity:0}}
+html body #online-ov .wgsc-t.hint{animation:wgscHint2 .6s ease-in-out infinite alternate}
+@keyframes wgscHint2{from{transform:translateY(0)}to{transform:translateY(-4px);filter:brightness(1.18)}}
+html body #online-ov .wgsc-pt{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;pointer-events:none;z-index:5;box-shadow:0 0 6px 2px currentColor;animation:wgscPt .6s ease-out forwards}
+@keyframes wgscPt{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+html body #online-ov .wgsc-ln{z-index:4;overflow:visible}
+html body #online-ov .wgsc-ln polyline{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:wgscDraw .2s ease-out forwards}
+html body #online-ov .wgsc-ln .wgsc-l1{stroke:rgba(255,150,40,.55);stroke-width:.5;filter:blur(2.5px)}
+html body #online-ov .wgsc-ln .wgsc-l2{stroke:#ffb020;stroke-width:.2}
+html body #online-ov .wgsc-ln .wgsc-l3{stroke:#fffbe6;stroke-width:.08}
+@keyframes wgscDraw{to{stroke-dashoffset:0}}
+html body #online-ov .wgsc-ln .wgsc-l1,html body #online-ov .wgsc-ln .wgsc-l2,html body #online-ov .wgsc-ln .wgsc-l3{animation:wgscDraw .2s ease-out forwards,wgscFade .3s .22s forwards}
+@keyframes wgscFade{to{opacity:0}}
+html body #online-ov .wgsc-nd{fill:#fff6c0;stroke:#ff9a1a;stroke-width:.05;transform-box:fill-box;transform-origin:center;opacity:0;animation:wgscNd .4s forwards}
+@keyframes wgscNd{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2.2)}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26194,7 +26218,7 @@ window.OX_Q = [
             bd.querySelectorAll('button.wgsc-t').forEach(b => { const r = +b.dataset.r, c = +b.dataset.c, k = this.G[r * PC + c];
                 b.classList.toggle('gone', k < 0); b.classList.toggle('sel', !!this.sel && this.sel[0] === r && this.sel[1] === c);
                 b.classList.toggle('hint', !!this.hint && this.hint.some(p => p[0] === r && p[1] === c));
-                const im = b.firstChild; if(k >= 0){ const u = SA + NAMES[k] + '.png'; if(im.getAttribute('src') !== u) im.setAttribute('src', u); } });
+                const im = b.firstChild; if(k >= 0){ b.style.setProperty('--h', (k * 37 + 12) % 360); const u = SA + NAMES[k] + '.png'; if(im.getAttribute('src') !== u) im.setAttribute('src', u); } });
             $('wgsc-sn').textContent = this.shuf;
         },
         remain(){ let n = 0; for(let r = 1; r <= ROWS; r++) for(let c = 1; c <= COLS; c++) if(this.G[r * PC + c] >= 0) n++; return n; },
@@ -26216,7 +26240,8 @@ window.OX_Q = [
             this.G[a[0] * PC + a[1]] = -1; this.G[b[0] * PC + b[1]] = -1; this.sel = null; this.hint = null;
             this.line(pts); try{ WG.sfx('correct'); }catch(e){}
             const bd = $('wgsc-bd');
-            [a, b].forEach(p => { const t = bd.querySelector(`button[data-r="${p[0]}"][data-c="${p[1]}"]`); if(t){ t.classList.add('pop'); const sp = document.createElement('i'); sp.className = 'wgsc-sp'; t.appendChild(sp); setTimeout(() => sp.remove(), 520); } });
+            [a, b].forEach(p => { const t = bd.querySelector(`button[data-r="${p[0]}"][data-c="${p[1]}"]`); if(t){ t.classList.add('pop'); const sp = document.createElement('i'); sp.className = 'wgsc-sp'; t.appendChild(sp); setTimeout(() => sp.remove(), 620);
+                for(let q = 0; q < 8; q++){ const e = document.createElement('i'), an = q / 8 * 6.283 + Math.random() * .5, dd = 26 + Math.random() * 22; e.className = 'wgsc-pt'; e.style.cssText = `--dx:${Math.cos(an) * dd}px;--dy:${Math.sin(an) * dd}px;background:hsl(${(+t.style.getPropertyValue('--h') || 40) + q * 12} 90% 62%)`; t.appendChild(e); setTimeout(() => e.remove(), 640); } } });
             this.pop('+' + add, this.combo);
             this.draw();
             try{ Online.roomRef.update({ ['players/' + Online.myId + '/score']: this.score }); }catch(e){}
@@ -26237,8 +26262,9 @@ window.OX_Q = [
         line(pts){
             const ln = $('wgsc-ln'); if(!ln) return;
             const P = pts.map(p => ((p[1] - 1) + .5) + ',' + ((p[0] - 1) + .5)).join(' ');
-            ln.innerHTML = `<polyline points="${P}" fill="none" stroke="#10182a" stroke-width=".26" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P}" fill="none" stroke="#ffd23f" stroke-width=".14" stroke-linejoin="round" stroke-linecap="round"/>`;
-            clearTimeout(this._lt); this._lt = setTimeout(() => { ln.innerHTML = ''; }, 260);
+            const dots = pts.map((p, i) => `<circle cx="${(p[1] - 1) + .5}" cy="${(p[0] - 1) + .5}" r="${i === 0 || i === pts.length - 1 ? .2 : .13}" class="wgsc-nd" style="animation-delay:${i * 70}ms"/>`).join('');
+            ln.innerHTML = `<polyline class="wgsc-l1" pathLength="1" points="${P}"/><polyline class="wgsc-l2" pathLength="1" points="${P}"/><polyline class="wgsc-l3" pathLength="1" points="${P}"/>${dots}`;
+            clearTimeout(this._lt); this._lt = setTimeout(() => { ln.innerHTML = ''; }, 520);
         },
         pop(t, cb){ const bd = $('wgsc-bd'); if(!bd) return;
             if(cb > 1){ bd.querySelectorAll('.wgsc-cbp').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'wgsc-cbp l' + Math.min(cb, 6); e.innerHTML = '<b>' + cb + ' 콤보</b><span>' + t + '</span>'; bd.appendChild(e); setTimeout(() => e.remove(), 900); try{ navigator.vibrate && navigator.vibrate(cb >= 4 ? [20, 20, 20] : 18); }catch(_){} return; }
