@@ -25772,7 +25772,7 @@ window.OX_Q = [
     OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'tt'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = '<span class="k">탁구</span><span>1대1</span><span>7점 먼저</span><span>봇 가능</span>'; } };
 
     /* ---------- 진행 (방장 화면에서 판정) ---------- */
-    const serveEv = (dir, lv, now) => ({ x: W / 2, y: H / 2, vx: Math.round((Math.random() * 2 - 1) * 90), vy: dir * (DIFF[lv] || DIFF.normal).base, t: now + 1500, n: Math.floor(Math.random() * 1e9) });
+    const LANE = 85, serveEv = (dir, lv, now) => ({ x: W / 2, y: H / 2, vx: Math.round((Math.random() < .5 ? -LANE : LANE) / (180 / (DIFF[lv] || DIFF.normal).base)), vy: dir * (DIFF[lv] || DIFF.normal).base, t: now + 1500, n: Math.floor(Math.random() * 1e9) });
     GM.tt = {
         unit: '승',
         start: async function(d){
@@ -25912,7 +25912,8 @@ window.OX_Q = [
                     let vx = Math.max(-330, Math.min(330, Math.round(rel * 210 + (this.pv[id] || 0) * (sw ? .45 : .3))));
                     let ax = 0; if(sp0 === 'cu'){ ax = (Math.random() < .5 ? -1 : 1) * 330; vx = Math.round(-ax * .55); }
                     g[id] = ready ? 0 : Math.min(100, (g[id] || 0) + (human ? [10, 22, 32][hj] : sw ? 28 : 18));
-                    const vy = dir * Math.sqrt(Math.max(sp * sp - vx * vx, (sp * .6) * (sp * .6)));
+                    const vy = dir * sp * .97, evy = Math.round(dir < 0 ? Math.min(bb.y, PY - 8) : Math.max(bb.y, AY + 8)), Tt = Math.max(.25, Math.abs((dir < 0 ? AY : PY) - evy) / Math.abs(vy)), Ln = W / 2 + (Math.random() < .5 ? -LANE : LANE);
+                    vx = Math.max(-700, Math.min(700, Math.round((Ln - bb.x - .5 * ax * Tt * Tt) / Tt)));
                     const ev = { x: Math.round(bb.x), y: Math.round(dir < 0 ? Math.min(bb.y, PY - 8) : Math.max(bb.y, AY + 8)), vx, vy: Math.round(vy), t: now, n: t.bl.n + 1 };
                     if(ax) ev.ax = ax; if(sp0 === 'kn') ev.kn = 1; if(sp0 === 'gh') ev.gh = 1;
                     Online.roomRef.update({ 'tt/bl': ev, 'tt/g': g, 'tt/fx': { k: 'hit', x: ev.x, y: ev.y, n: now, p: sw ? 1 : 0, sp: sp0, id, j: human ? hj : (sw ? 1 : 0) } }).catch(() => {});
@@ -26010,11 +26011,11 @@ window.OX_Q = [
             if(this.rally >= 2 && !b.wait) txt(this.rally + ' 랠리', 340, 150, 16, this.rally >= 5 ? '#ffd24a' : '#fff');
             if(this.banner){ this.banner.life -= .018; const k = this.banner.life; g.globalAlpha = Math.min(1, k * 2); txt(this.banner.t, SX, 190 - (1 - k) * 20, 26, '#ff9b3a'); g.globalAlpha = 1; if(k <= 0) this.banner = null; }
             { const inc = !b.wait && (flip ? b.vy < 0 : b.vy > 0), ly = flip ? AY : PY;
-              if(inc){ const tc = (ly - b.y) / (b.vy || 1) * 1000, bc = ballAt(t.bl, now + Math.max(tc, 0)); this.myX += (bc.x - this.myX) * .3;
-                if(tc > -150 && tc < 900){ const vx2 = fx(bc.x), p = proj(vx2, fy(ly)), fh = vx2 >= W / 2, col = fh ? '#ff6a55' : '#55a8ff', r2 = 20 + Math.max(tc, 0) / 900 * 64, hot = Math.abs(tc) < 100;
-                  g.save(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(p.x, p.y, 20, 0, 6.283); g.stroke();
+              if(inc){ const tc = (ly - b.y) / (b.vy || 1) * 1000, bc = ballAt(t.bl, now + Math.max(tc, 0)); this.myX += (bc.x - this.myX) * .15;
+                if(tc > -150 && tc < 1000){ const vx2 = fx(bc.x), p = proj(vx2, fy(ly)), fh = vx2 >= W / 2, col = fh ? '#ff6a55' : '#55a8ff', r2 = 26 + Math.max(tc, 0) / 1000 * 80, hot = Math.abs(tc) < 100;
+                  g.save(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(p.x, p.y, 26, 0, 6.283); g.stroke();
                   g.strokeStyle = hot ? '#ffe27a' : col; g.lineWidth = hot ? 6 : 4; g.beginPath(); g.arc(p.x, p.y, r2, 0, 6.283); g.stroke();
-                  if(hot){ g.fillStyle = 'rgba(255,226,122,.25)'; g.beginPath(); g.arc(p.x, p.y, 20, 0, 6.283); g.fill(); }
+                  if(hot){ g.fillStyle = 'rgba(255,226,122,.25)'; g.beginPath(); g.arc(p.x, p.y, 26, 0, 6.283); g.fill(); }
                   g.restore(); txt(fh ? '포핸드' : '백핸드', p.x, p.y - 34, 15, col); } }
               else this.myX += (W / 2 - this.myX) * .08; }
             for(const p of this.pops){ p.life -= p.sm ? .03 : .02; g.globalAlpha = Math.max(p.life, 0); txt(p.t, SX, (p.y || 330) - (1 - p.life) * 30, p.s || 34, p.c); g.globalAlpha = 1; }
