@@ -23463,7 +23463,7 @@ window.OX_Q = [
         if(C.game === 'omok'){ C.max = 2; C.tm = C.tm || 40; }
         _rqc();
         const g = GAMES[C.game], hero = document.querySelector('.wgq-hero small');
-        if(C.game === 'ox' && hero) hero.textContent = '문장을 보고 맞으면 O, 틀리면 X 쪽으로 옮겨 서요. 틀린 쪽에 서 있으면 탈락! 모두 틀리면 아무도 탈락하지 않아요. 끝까지 살아남으면 우승!';
+        if(C.game === 'ox' && hero) hero.textContent = '문장을 보고 맞으면 O, 틀리면 X 쪽으로 옮겨 서요. 틀려도 탈락하지 않아요. 연속으로 맞히면 콤보가 쌓여 점수가 더 올라가요. 점수가 가장 높은 사람이 우승!';
         if(C.game === 'omok'){
             if(hero) hero.textContent = '가로·세로·대각선으로 내 돌 다섯 개를 먼저 이으면 이겨요. 1대1이고, 혼자면 봇과 둘 수 있어요. 칸을 누르면 미리보기가 뜨고, 한 번 더 누르면 놓아요.';
             const row = document.querySelector('.wga-row2');
@@ -23490,7 +23490,7 @@ window.OX_Q = [
         start: async function(d){
             const now = srvNow(), ord = (d.order || []).slice(), q = oxPick([]);
             const upd = { status: 'playing', seats: ord, ox: { n: d.qn || 15, i: 0, q, used: [q.k], at: now + 2500, dl: now + 2500 + OX_MS, ph: 'q' }, op: null, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
-            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; });
+            ord.forEach(id => { upd['players/' + id + '/out'] = null; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/score'] = 0; upd['players/' + id + '/lr'] = null; upd['players/' + id + '/cb'] = 0; upd['players/' + id + '/mcb'] = 0; upd['players/' + id + '/pt'] = 0; });
             try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
         },
         tick: function(d){
@@ -23508,8 +23508,8 @@ window.OX_Q = [
                         const P = room.op || {}, ids = (room.seats || []).filter(id => room.players[id] && !room.players[id].out);
                         const anyOk = ids.some(id => P[id] === room.ox.q.a);
                         ids.forEach(id => { const p = room.players[id]; const ok = P[id] === room.ox.q.a; p.lr = ok ? 1 : 0;
-                            if(ok){ p.ok = (p.ok || 0) + 1; p.score = p.ok; } else if(anyOk) p.out = true; });
-                        room.ox.ph = 'r'; room.ox.nextAt = srvNow() + OX_GAP; room.ox.save = anyOk ? null : 1;
+                            if(ok){ p.ok = (p.ok || 0) + 1; p.cb = (p.cb || 0) + 1; p.mcb = Math.max(p.mcb || 0, p.cb); p.pt = (p.pt || 0) + 10 + 5 * Math.min(p.cb - 1, 8); p.score = p.ok; } else { p.cb = 0; } });   /* 틀려도 탈락 없음 · 연속으로 맞히면 콤보 */
+                        room.ox.ph = 'r'; room.ox.nextAt = srvNow() + OX_GAP; room.ox.save = null;
                         return room;
                     });
                 }
@@ -23517,7 +23517,7 @@ window.OX_Q = [
             }
             if(o.ph === 'r' && now >= o.nextAt){
                 if(WG._oxNext === o.i) return; WG._oxNext = o.i;
-                const startN = (d.seats || []).length, end = o.i + 1 >= o.n || !al.length || (startN >= 2 && al.length <= 1);
+                const startN = (d.seats || []).length, end = o.i + 1 >= o.n;
                 Online.roomRef.transaction(room => {
                     if(!room || !room.ox || room.ox.ph !== 'r' || room.ox.i !== o.i) return;
                     if(end){ room.status = 'ended'; room.ox.ph = 'end'; room.endedAt = srvNow(); return room; }
@@ -23528,7 +23528,7 @@ window.OX_Q = [
                 });
             }
         },
-        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).ok || 0, sub: (pl[id] || {}).out ? '탈락' : '끝까지 살아남음' })).sort((a, b) => ((pl[a.id] || {}).out ? 1 : 0) - ((pl[b.id] || {}).out ? 1 : 0) || b.v - a.v); },
+        rank: function(d){ const pl = d.players || {}; return (d.seats || []).map(id => { const p = pl[id] || {}; return { id, v: p.pt || 0, ok: p.ok || 0, sub: `${p.ok || 0}문제 맞힘 · 최고 ${p.mcb || 0}콤보 · ${p.pt || 0}점` }; }).sort((a, b) => b.v - a.v || b.ok - a.ok); },
         build: function(d){
             OnlineUI._view = 'gm-ox';
             const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
@@ -23548,7 +23548,7 @@ window.OX_Q = [
             const sig = o.i + ':' + o.ph;
             if(box.dataset.sig !== sig){
                 box.dataset.sig = sig;
-                box.innerHTML = `<div class="wgo-h"><span>문제 <b>${(o.i || 0) + 1}</b> / ${o.n}</span><span>살아남은 사람 <b>${alive(d).length}</b>명</span></div>
+                box.innerHTML = `<div class="wgo-h"><span>문제 <b>${(o.i || 0) + 1}</b> / ${o.n}</span><span>${(pl[me] || {}).cb > 1 ? '<b>' + pl[me].cb + '</b>콤보' : '연속으로 맞히면 콤보'}</span></div>
                     <p class="wgx-t">${esc(q.t || '')}</p>
                     ${reveal ? `<div class="wgx-ans ${q.a}">정답은 <b>${q.a === 'o' ? 'O' : 'X'}</b>${o.save ? ' · 모두 틀려서 아무도 탈락하지 않아요' : ''}</div>` : '<div class="wgo-tm"><i id="wgo-tm"></i></div>'}`;
                 if(!reveal){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
