@@ -31593,11 +31593,11 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         /* 단어칸의 마지막 글자 블록 (없으면 단어칸 오른쪽) */
         const spot = () => { const b = box(), sp = b ? [...b.querySelectorAll('.mw-ch')] : [], t = sp[sp.length - 1], bd = board();
             const r = t ? t.getBoundingClientRect() : bd ? bd.getBoundingClientRect() : null; if(!r || !r.width) return null;
-            return { x: t ? r.left + r.width / 2 : r.right - 30, y: r.top + r.height / 2, top: bd ? bd.getBoundingClientRect().top : r.top }; };
+            const bb = bd ? bd.getBoundingClientRect() : null; return { x: bb && bb.width ? bb.left + bb.width * .66 : (t ? r.left + r.width / 2 : r.right - 30), y: r.top + r.height / 2, top: bb ? bb.top : r.top }; };
         const toL = (x, y) => { fit(); const l = L.getBoundingClientRect(); return { x: x - l.left, y: y - l.top }; };
         let mode = 'hover', drop = null;
         const place = () => { const s = spot(); if(!s) return null;
-            const hover = toL(s.x, s.top - 34), land = toL(s.x, s.y);
+            const hover = toL(s.x, s.top - 48), land = toL(s.x, s.y);
             if(mode === 'hover'){ w.style.left = (hover.x - lc) + 'px'; w.style.top = (hover.y - hh) + 'px'; }
             return { hover, land }; };
         place(); w.style.visibility = 'visible';
