@@ -30261,7 +30261,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         const sub = sort === 'w' || sort === 'rate', adm = WG.isAdm();
         $('online-content').innerHTML = `<div class="wg-scr wg-b wgr2">
             <header class="wgb-head"><button type="button" class="wgb-ib pxbox" onclick="WG.renderLobby()" aria-label="로비로">&lt;</button><h1>대전 랭킹</h1><span class="wgb-on" id="wg-rk-st">불러오는 중</span></header>
-            <div class="wgb-tabs">${[['lv', '계급'], ['wk', '이번 주'], ['gd', '골드'], ['w', '승리'], ['rate', '승률']].map(t => `<button type="button" class="wgb-tab pxbox ${sort === t[0] ? 'sel' : ''}" onclick="WG.rkSort='${t[0]}'; OnlineUI.renderRanking()">${t[1]}</button>`).join('')}</div>
+            <div class="wgb-tabs">${[['lv', '계급'], ['hof', '명예의 전당'], ['wk', '이번 주'], ['gd', '골드'], ['w', '승리'], ['rate', '승률']].map(t => `<button type="button" class="wgb-tab pxbox ${sort === t[0] ? 'sel' : ''}" onclick="WG.rkSort='${t[0]}'; OnlineUI.renderRanking()">${t[1]}</button>`).join('')}</div>
             ${sub ? `<div class="wgr-games">${GK().map(t => `<button type="button" class="${gk === t[0] ? 'sel' : ''}" onclick="WG.rkGame='${t[0]}'; OnlineUI.renderRanking()">${esc(t[1])}</button>`).join('')}</div>` : ''}
             <div class="wgr-list" id="wg-rk-list"></div>
             <div class="wgr-foot"><button type="button" class="wga-sub" onclick="WG.rkResetAsk()">내 승패 초기화 · ${RESET_PRICE.toLocaleString()}골드</button>${adm ? `<button type="button" class="wga-sub wgr-adm-all" onclick="WG.admGoldZero()">운영자 · 모든 골드 0</button>` : ''}</div>
@@ -30285,6 +30285,13 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const st = $('wg-rk-st'); if(st) st.textContent = `총 ${arr.length}명`;
             try{ if(sort === 'lv' && !sub){ const nm0 = WG.myName && WG.myName(), mi = arr.findIndex(x => x.n === nm0); if(mi >= 0 && mi < 3 && WG.cfGrant) WG.cfGrant('cf_rank' + (mi + 1)); } }catch(e){}
             const list = $('wg-rk-list'); if(!list) return;
+            if(sort === 'hof'){   /* [v376] 종목별 명예의 전당: 종목마다 승리 1~3등 */
+                const medal = ['#ffd84a', '#cfd6e4', '#d79a5c'];
+                const cards = GK().filter(t => t[0] !== 'all').map(t => {
+                    const top = all.map(x => ({ x, r: rec(x, t[0]) })).filter(o => o.r.w > 0).sort((a, b) => b.r.w - a.r.w || a.r.l - b.r.l).slice(0, 3);
+                    return `<div class="wgr-row pxbox" style="display:block;padding:10px 12px"><b style="display:block;margin-bottom:6px">${esc(t[1])}</b>${top.length ? top.map((o, i) => `<div data-prof="${esc(o.x.n)}" style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;font-weight:700;color:${medal[i]}">${i + 1}</span><span style="flex:1">${esc(o.x.n)}${o.x.n === me ? ' (나)' : ''}</span><span>${o.r.w}승</span></div>`).join('') : '<small style="opacity:.6">아직 기록이 없어요</small>'}</div>`; }).join('');
+                list.innerHTML = cards; return;
+            }
             if(!arr.length){ list.innerHTML = '<div class="wgb-empty">아직 이 종목 기록이 없어요</div>'; return; }
             list.innerHTML = arr.slice(0, 100).map((x, i) => {
                 const r = R(x), n = r.w + r.d + r.l, pct = n ? Math.round(r.w * 100 / n) : 0;
