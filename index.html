@@ -25727,7 +25727,7 @@ window.OX_Q = [
     /* 화면 투영: 위에서 본 판(논리 좌표) -> 선수 뒤쪽 비스듬한 시점(그림 399x711). 논리 y 60~540이 탁구대 */
     const TF = 60, TN = 540, DF = 1 / 182, DN = 1 / 347, YH = -14.7, YC = 1.218;
     const proj = (x, y) => { const t = (y - TF) / (TN - TF), w = 1 / (DF + (DN - DF) * t); return { x: 199.5 + (x - W / 2) / 304 * w, y: YH + YC * w, k: w / 347 }; };
-    const fhOf = (side, bx, px) => { const f = side === 'b'; return (f ? W - bx : bx) >= (f ? W - px : px) - 8 ? 'fh' : 'bh'; };
+    const fhOf = (side, bx, px) => (side === 'b' ? W - bx : bx) >= W / 2 ? 'fh' : 'bh';
     const clampX = x => Math.max(LM + PW / 2, Math.min(RM - PW / 2, x));
 
     /* 공 위치: 마지막 이벤트에서 시간만큼 지난 자리 (좌우 벽은 튕김) */
@@ -25791,7 +25791,7 @@ window.OX_Q = [
     /* ---------- 내 화면 상태 ---------- */
     const S = {
         raf: 0, hostT: 0, wrT: 0, myX: W / 2, opX: W / 2, lastW: 0, fxN: 0, rings: [], pops: [], lastN: -1, imgs: {}, aiX: W / 2, aiErr: 0, aiN: -1, handled: -1,
-        reset(){ this.myX = W / 2; this.opX = W / 2; this.rings = []; this.pops = []; this.lastN = -1; this.fxN = 0; this.handled = -1; this.aiX = W / 2; this.aiErr = 0; this.sparks = []; this.trail = []; this.swing = {}; this.rally = 0; this.shake = 0; this.banner = null; this.mySw = 0; this.opSw = 0; this.lastSw = 0; this.anim = {}; this.off = -55; this.dim = 0; this.sfxT = 0; this.gv = {}; this.mvT = {}; this.lastDir = 0; this.lastJ = 0; this.pv = {}; this.pp = {}; this.loadImgs(); },
+        reset(){ this.myX = W / 2; this.opX = W / 2; this.rings = []; this.pops = []; this.lastN = -1; this.fxN = 0; this.handled = -1; this.aiX = W / 2; this.aiErr = 0; this.sparks = []; this.trail = []; this.swing = {}; this.rally = 0; this.shake = 0; this.banner = null; this.mySw = 0; this.opSw = 0; this.lastSw = 0; this.anim = {}; this.off = -55; this.dim = 0; this.sfxT = 0; this.gv = {}; this.mvT = {}; this.lastDir = 0; this.lastJ = 0; this.pv = {}; this.pp = {}; this.usedSw = {}; this.mySk = ''; this.loadImgs(); },
         loadImgs(){
             [['court', 'tt/court.webp'], ['ball', 'tt_ball.png'], ['pl', 'tt/pl_back.png'], ['op', 'tt/op_front.png'], ['spark', 'tt/spark.png'], ['star', 'tt/star.png']].forEach(([k, f]) => { if(this.imgs[k] !== undefined) return; const im = new Image(); this.imgs[k] = null; im.onload = () => { this.imgs[k] = im; }; im.onerror = () => { this.imgs[k] = false; }; im.src = A + f; });
             try{ document.fonts && document.fonts.load("16px DotGothic16"); }catch(e){}
@@ -25802,28 +25802,15 @@ window.OX_Q = [
             const d = Online.lastData; if(!d || !d.tt || d.status !== 'playing') return;
             const b = ballAt(d.tt.bl, srvNow()), meSide = this.flip(d) ? 'b' : 'a';
             const bx = this.flip(d) ? W - b.x : b.x, mv = this.flip(d) ? W - this.myX : this.myX;
-            if(!kind) kind = ((d.tt && (d.tt.g || {})[Online.myId]) || 0) >= 100 ? 'sm' : bx >= mv - 8 ? 'fh' : 'bh';
-            this.swing[meSide] = pn; this.anim[meSide] = { k: kind, t0: pn }; this.mySw = srvNow();
+            if(!kind) kind = bx >= W / 2 ? 'fh' : 'bh';
+            this.mySk = kind; this.swing[meSide] = pn; this.anim[meSide] = { k: ((d.tt.g || {})[Online.myId] || 0) >= 100 ? 'sm' : kind, t0: pn }; this.mySw = srvNow();
             try{ WG.sfx('flick'); }catch(e){}
-            if(Online.roomRef) Online.roomRef.child('tt/sw/' + Online.myId).set(this.mySw).catch(() => {});
+            if(Online.roomRef) Online.roomRef.update({ ['tt/sw/' + Online.myId]: this.mySw, ['tt/sk/' + Online.myId]: kind }).catch(() => {});
         },
         flip(d){ return !!(d && d.tt && d.tt.b === Online.myId); },
         bind(){
             const cv = $('wgtt-c'); if(!cv) return;
-            const mv = e => {
-                const r = cv.getBoundingClientRect(), sc = Math.min(r.width / CW, r.height / CH), ox = (r.width - CW * sc) / 2;
-                const cx = (e.clientX - r.left - ox) / sc, p = proj(W / 2, PY);
-                let x = W / 2 + (cx - 199.5) / (p.k * 347) * 304 + 55 * 0;
-                if(this.flip(Online.lastData)) x = W - x;
-                this.myX = clampX(x);
-            };
             cv.parentNode.querySelectorAll('.wgtt-bt').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); this.doSwing(b.dataset.k); }); });
-            let dn = null;
-            cv.addEventListener('pointerdown', e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} mv(e); dn = { t: performance.now(), x: e.clientX, y: e.clientY, mx: 0, last: e.clientX, lt: performance.now() }; e.preventDefault(); });
-            cv.addEventListener('pointermove', e => { if(e.buttons || e.pointerType === 'touch'){ mv(e);
-                if(dn){ dn.mx = Math.max(dn.mx, Math.abs(e.clientX - dn.x), Math.abs(e.clientY - dn.y)); const pn2 = performance.now(), v = Math.abs(e.clientX - dn.last) / Math.max(1, pn2 - dn.lt); dn.last = e.clientX; dn.lt = pn2; if(v > 1.6) this.doSwing(); } } });
-            const up = () => { if(dn && performance.now() - dn.t < 260 && dn.mx < 12) this.doSwing(); dn = null; };
-            cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { dn = null; });
             clearInterval(this.wrT); this.wrT = setInterval(() => {
                 const d = Online.lastData; if(!d || d.game !== 'tt' || d.status !== 'playing' || !Online.roomRef){ clearInterval(this.wrT); return; }
                 const x = Math.round(this.myX); if(x !== this.lastW){ this.lastW = x; Online.roomRef.child('tt/px/' + Online.myId).set(x).catch(() => {}); }
@@ -25848,7 +25835,7 @@ window.OX_Q = [
                     const NM = { th: '번개 스매시!', cu: '회오리 샷!', gh: '분신 샷!', kn: '너클볼!' };
                     if(t.fx.sp){ this.pops.push({ t: NM[t.fx.sp] || '찬스샷!', c: '#ffe27a', life: 1, s: 30, y: 250, sm: 1 }); this.dim = 1; }
                     else if(t.fx.p) this.pops.push({ t: spd > 560 ? '스매시!' : '드라이브!', c: '#ffd24a', life: 1, s: 22, y: 230, sm: 1 });
-                    if(mine){ const jg = t.fx.sp ? ['그레이트!', '#ffe27a', 30] : t.fx.p ? ['굿', '#9dffb0', 26] : ['배드', '#c9c9c9', 20]; this.pops.push({ t: jg[0], c: jg[1], life: 1, s: jg[2], y: 470, sm: 1 }); }
+                    if(mine){ const jj = t.fx.j == null ? (t.fx.p ? 1 : 0) : t.fx.j, jg = jj === 2 ? ['그레이트!', '#ffe27a', 30] : jj === 1 ? ['굿', '#9dffb0', 26] : ['배드', '#c9c9c9', 20]; this.pops.push({ t: jg[0], c: jg[1], life: 1, s: jg[2], y: 470, sm: 1 }); try{ navigator.vibrate && navigator.vibrate(jj === 2 ? [30, 25, 30] : jj === 1 ? 30 : 12); }catch(e){} }
                     if(this.rally >= 5 && this.rally % 2 === 1) this.banner = { t: '맞드라이브 ' + this.rally + '연타!', life: 1 };
                     try{ WG.sfx(t.fx.sp || spd > 420 ? 'flick' : 'tap'); }catch(e){} }
                 else if(t.fx.k === 'pt'){ const mine = t.fx.by === me; this.rally = 0; this.shake = 6; this.pops.push({ t: mine ? '득점!' : '아쉬워요', c: mine ? '#ff9b92' : '#8fb8ff', life: 1, s: 34 }); try{ WG.sfx(mine ? 'correct' : 'wrong'); }catch(e){} } }
@@ -25882,25 +25869,35 @@ window.OX_Q = [
             const t0 = this.lastJ && now - this.lastJ < 150 ? this.lastJ : now - 20; this.lastJ = now;
             const swung = id => { const sw = id === me ? this.mySw : (cpu(id) ? this['aiSw_' + id] : (t.sw || {})[id]); return !!sw && now - sw >= -80 && now - sw <= 420; };
             /* 라켓 판 전체(눈에 보이는 면)가 닿는 범위. 공이 지나가는 길을 잘게 나눠 검사해서 빠른 공도 뚫지 못함 */
-            const ZA = [PY - 26, PY + 46], ZB = [AY - 46, AY + 26];
-            const tryHit = (id, dir, z) => {
-                const px = xOf(id), reach = PW / 2 + R + 4;
+            const ZA = [PY - 26, PY + 46], ZB = [AY - 46, AY + 26], HA = [PY - 70, PY + 120], HB = [AY - 120, AY + 70];
+            const tryHit = (id, dir, z0) => {
+                const px = xOf(id), reach = PW / 2 + R + 4, human = !cpu(id), z = human ? (dir < 0 ? HA : HB) : z0;
                 for(let k = 1; k <= 5; k++){
-                    const bb = ballAt(t.bl, t0 + (now - t0) * k / 5);
-                    if(bb.y < z[0] || bb.y > z[1] || Math.abs(bb.x - px) > reach) continue;
+                    const tk = t0 + (now - t0) * k / 5, bb = ballAt(t.bl, tk);
+                    if(bb.y < z[0] || bb.y > z[1] || (!human && Math.abs(bb.x - px) > reach)) continue;
+                    let hj = 0, wrong = false;
+                    if(human){
+                        const sw0 = id === me ? this.mySw : (t.sw || {})[id];
+                        if(!sw0 || sw0 === (this.usedSw || (this.usedSw = {}))[id] || now - sw0 > 320 || now - sw0 < -150) continue;
+                        const ly = dir < 0 ? PY : AY, tc = tk + (ly - bb.y) / (b.vy || 1) * 1000, dt = Math.abs(sw0 - tc);
+                        hj = dt < 90 ? 2 : dt < 190 ? 1 : 0;
+                        const sk = id === me ? this.mySk : (t.sk || {})[id], ex = (id === t.a ? bb.x : W - bb.x) >= W / 2 ? 'fh' : 'bh';
+                        if(sk && sk !== ex){ wrong = true; hj = 0; }
+                        this.usedSw[id] = sw0;
+                    }
                     if(cpu(id)){ const L = lvOf(id); this['aiSw_' + id] = Math.random() < (L === 'hard' ? .75 : L === 'easy' ? .15 : .4) ? now : 0; }
-                    const sw = swung(id), rel = Math.max(-1, Math.min(1, (bb.x - px) / (PW / 2))), v0 = Math.abs(t.bl.vy);
-                    const g = Object.assign({}, t.g || {}); const ready = (g[id] || 0) >= 100 && sw;
+                    const sw = human ? hj >= 1 : swung(id), rel = human ? (Math.random() * 2 - 1) * (wrong ? 1 : .8) : Math.max(-1, Math.min(1, (bb.x - px) / (PW / 2))), v0 = Math.abs(t.bl.vy);
+                    const g = Object.assign({}, t.g || {}); const ready = (g[id] || 0) >= 100 && (human ? hj >= 1 : sw);
                     const sp0 = ready ? ['th', 'cu', 'gh', 'kn'][Math.floor(Math.random() * 4)] : '';
-                    let sp = Math.max(280, Math.min(v0 * (sw ? 1.22 : 1.0) + (sw ? 60 : 10), 780));
+                    let sp = human ? Math.max(280, Math.min(v0 * (hj === 2 ? 1.22 : hj === 1 ? 1.1 : 1.0) + (hj === 2 ? 70 : hj === 1 ? 35 : 5), 780)) : Math.max(280, Math.min(v0 * (sw ? 1.22 : 1.0) + (sw ? 60 : 10), 780));
                     if(sp0 === 'th') sp = Math.min(1000, Math.max(sp, 560) * 1.6); else if(sp0) sp = Math.max(sp, 420);
                     let vx = Math.max(-330, Math.min(330, Math.round(rel * 210 + (this.pv[id] || 0) * (sw ? .45 : .3))));
                     let ax = 0; if(sp0 === 'cu'){ ax = (Math.random() < .5 ? -1 : 1) * 330; vx = Math.round(-ax * .55); }
-                    g[id] = ready ? 0 : Math.min(100, (g[id] || 0) + (sw ? 28 : 18));
+                    g[id] = ready ? 0 : Math.min(100, (g[id] || 0) + (human ? [10, 22, 32][hj] : sw ? 28 : 18));
                     const vy = dir * Math.sqrt(Math.max(sp * sp - vx * vx, (sp * .6) * (sp * .6)));
                     const ev = { x: Math.round(bb.x), y: Math.round(dir < 0 ? Math.min(bb.y, PY - 8) : Math.max(bb.y, AY + 8)), vx, vy: Math.round(vy), t: now, n: t.bl.n + 1 };
                     if(ax) ev.ax = ax; if(sp0 === 'kn') ev.kn = 1; if(sp0 === 'gh') ev.gh = 1;
-                    Online.roomRef.update({ 'tt/bl': ev, 'tt/g': g, 'tt/fx': { k: 'hit', x: ev.x, y: ev.y, n: now, p: sw ? 1 : 0, sp: sp0, id } }).catch(() => {});
+                    Online.roomRef.update({ 'tt/bl': ev, 'tt/g': g, 'tt/fx': { k: 'hit', x: ev.x, y: ev.y, n: now, p: sw ? 1 : 0, sp: sp0, id, j: human ? hj : (sw ? 1 : 0) } }).catch(() => {});
                     t.g = g;
                     t.bl = ev; return true;
                 }
@@ -25994,6 +25991,14 @@ window.OX_Q = [
             if(b.wait) txt('준비!', SX, 420, 34, '#fff');
             if(this.rally >= 2 && !b.wait) txt(this.rally + ' 랠리', 340, 150, 16, this.rally >= 5 ? '#ffd24a' : '#fff');
             if(this.banner){ this.banner.life -= .018; const k = this.banner.life; g.globalAlpha = Math.min(1, k * 2); txt(this.banner.t, SX, 190 - (1 - k) * 20, 26, '#ff9b3a'); g.globalAlpha = 1; if(k <= 0) this.banner = null; }
+            { const inc = !b.wait && (flip ? b.vy < 0 : b.vy > 0), ly = flip ? AY : PY;
+              if(inc){ const tc = (ly - b.y) / (b.vy || 1) * 1000, bc = ballAt(t.bl, now + Math.max(tc, 0)); this.myX += (bc.x - this.myX) * .3;
+                if(tc > -150 && tc < 900){ const vx2 = fx(bc.x), p = proj(vx2, fy(ly)), fh = vx2 >= W / 2, col = fh ? '#ff6a55' : '#55a8ff', r2 = 20 + Math.max(tc, 0) / 900 * 64, hot = Math.abs(tc) < 100;
+                  g.save(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(p.x, p.y, 20, 0, 6.283); g.stroke();
+                  g.strokeStyle = hot ? '#ffe27a' : col; g.lineWidth = hot ? 6 : 4; g.beginPath(); g.arc(p.x, p.y, r2, 0, 6.283); g.stroke();
+                  if(hot){ g.fillStyle = 'rgba(255,226,122,.25)'; g.beginPath(); g.arc(p.x, p.y, 20, 0, 6.283); g.fill(); }
+                  g.restore(); txt(fh ? '포핸드' : '백핸드', p.x, p.y - 34, 15, col); } }
+              else this.myX += (W / 2 - this.myX) * .08; }
             for(const p of this.pops){ p.life -= p.sm ? .03 : .02; g.globalAlpha = Math.max(p.life, 0); txt(p.t, SX, (p.y || 330) - (1 - p.life) * 30, p.s || 34, p.c); g.globalAlpha = 1; }
             this.pops = this.pops.filter(p => p.life > 0);
             g.restore();
