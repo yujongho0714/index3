@@ -21068,6 +21068,45 @@ html.wgfx-low .wgfx-streak{display:none}
 .wgmf[data-my="P"] .wgmf-p.sel{background:#14408a;box-shadow:0 0 0 3px #7ab4ff,0 0 16px #4af}
 .wgmf[data-my="D"] .wgmf-p.sel{background:#0d6a45;box-shadow:0 0 0 3px #3cf2b0,0 0 16px #3cf2b0}
 html.wgfx-low .mfs-ban,html.wgfx-low .mfs-atk,html.wgfx-low .mfs-act{display:none}
+
+/* [v348] 테이블에 둘러앉는 배치 (마피아 · 라이어) */
+#online-ov .wgmf,#online-ov .wgly{background:radial-gradient(ellipse at 50% 38%,rgba(255,220,150,.22),transparent 60%),repeating-linear-gradient(90deg,#2a1c12 0 46px,#241810 46px 48px),#20150e}
+#online-ov .wgly{background:radial-gradient(ellipse at 50% 40%,rgba(255,225,160,.28),transparent 55%),linear-gradient(#1a1730,#0b0a18)}
+#online-ov .wgmf.night{background:radial-gradient(ellipse at 50% 38%,rgba(120,150,255,.14),transparent 55%),#070a1c}
+#online-ov .wgmf-ps{position:relative;display:block;height:min(88vw,330px);flex:0 0 auto;margin:2px 0}
+#online-ov .wgmf-ps::before{content:'';position:absolute;left:19%;right:19%;top:15%;bottom:15%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1f7a4a,#0d3c25 75%);box-shadow:0 0 0 7px #7a5028,0 0 0 11px #3a2410,0 12px 22px rgba(0,0,0,.6)}
+#online-ov .wgmf.night .wgmf-ps::before{background:radial-gradient(circle at 40% 35%,#173a5a,#07142a 75%)}
+#online-ov .wgmf-ps .tc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#online-ov .wgmf-ps .tc small{display:block;font-size:12px;opacity:.8}
+#online-ov .wgmf-ps .tc b{font:400 20px 'Black Han Sans',sans-serif;color:#ffe08a}
+#online-ov .wgmf-ps .wgmf-p{position:absolute;width:74px;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:none;gap:0;z-index:2}
+#online-ov .wgmf-ps .wgmf-p .wgmf-av{width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:#2c3a78;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+#online-ov .wgmf-ps .wgmf-p>span{font-size:12px;text-shadow:0 1px 3px #000;max-width:74px}
+#online-ov .wgmf-ps .wgmf-p.can .wgmf-av{border-color:#ffd166;animation:mfsBob 1s ease-in-out infinite}
+#online-ov .wgmf-ps .wgmf-p.sel{background:none}
+#online-ov .wgmf-ps .wgmf-p.sel .wgmf-av{border-color:#ff3040;box-shadow:0 0 0 3px rgba(255,48,64,.5),0 0 16px #f22}
+#online-ov .wgmf-ps .wgmf-p.me .wgmf-av{outline:2px dashed #7dffa6;outline-offset:2px}
+#online-ov .wgmf-ps .wgmf-p.dead{opacity:.4}
+#online-ov .wgmf-ps .mfbub{width:max-content;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin:0 0 4px;min-width:40px;max-width:120px;padding:4px 8px;border-radius:10px;background:#fff;color:#222;font:500 12px/1.3 'Noto Sans KR',sans-serif;quotes:none;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:mfsIn .25s both;z-index:5;white-space:normal}
+#online-ov .wgmf-ps .mfbub:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+/* 라이어: 긴 테이블 */
+#online-ov .wgly-ds{position:relative;display:block;flex:0 0 auto;height:min(92vw,340px);overflow:visible}
+#online-ov .wgly-ds::before{content:'';position:absolute;left:3%;right:3%;top:34%;bottom:34%;border-radius:18px;background:linear-gradient(#1f7a4a,#0d3c25);box-shadow:0 0 0 6px #7a5028,0 0 0 10px #3a2410,0 12px 22px rgba(0,0,0,.6)}
+#online-ov .wgly-tc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#online-ov .wgly-tc small{display:block;font-size:12px;opacity:.8}
+#online-ov .wgly-tc b{font:400 20px 'Black Han Sans',sans-serif;color:#ffe08a}
+#online-ov .wgly-row{position:absolute;width:24%;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:0;padding:0;background:none!important;outline:0!important;box-shadow:none!important;z-index:2}
+#online-ov .wgly-row .wgly-av{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:#2c3a78;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+#online-ov .wgly-row.cur .wgly-av{border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.5),0 0 16px #ffd166;animation:mfsBob 1s ease-in-out infinite alternate}
+#online-ov .wgly-row.me .wgly-av{outline:2px dashed #7dffa6;outline-offset:2px}
+#online-ov .wgly-row.liar .wgly-av{border-color:#ff3040}
+#online-ov .wgly-row>b{font-size:12px;text-shadow:0 1px 3px #000;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#online-ov .wgly-row>em{font-size:11px;line-height:1}
+#online-ov .wgly-row .said{position:absolute;left:50%;transform:translateX(-50%);width:118%;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+#online-ov .wgly-row.tp .said{top:100%;margin-top:6px}
+#online-ov .wgly-row.bt .said{bottom:100%;margin-bottom:6px;flex-direction:column-reverse}
+#online-ov .wgly-row .said span{max-width:100%;padding:3px 7px;border-radius:9px;background:#fff6d8;color:#3a2a10;font-size:12px;line-height:1.3;opacity:.7;animation:mfsIn .25s both}
+#online-ov .wgly-row .said span.new{opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27210,10 +27249,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             /* 설명 목록 */
             const ds = L.ds || {}, ks = Object.keys(ds).sort();
             const cur = L.ph === 'talk' ? L.ord[L.si % L.ord.length] : null;
-            const dh = (L.ord || []).map(id => { const said = ks.filter(k => ds[k].id === id).map(k => `<span>${esc(ds[k].t)}</span>`).join('');
+            const nO = (L.ord || []).length, topN = Math.ceil(nO / 2), botN = nO - topN;
+            const dh = (L.ord || []).map((id, i) => { const mine = ks.filter(k => ds[k].id === id).map(k => ds[k].t), said = mine.slice(-2).map((t, q, a) => `<span class="${q === a.length - 1 ? 'new' : ''}">${esc(t)}</span>`).join('');
+                const top = i < topN, j2 = top ? i : i - topN, cnt = top ? topN : botN, x = top ? (j2 + .5) / cnt * 100 : 100 - (j2 + .5) / cnt * 100, y = top ? 20 : 80;
                 const vc = L.res && L.res.cnt ? (L.res.cnt[id] || 0) : 0;
-                return `<div class="wgly-row ${id === cur ? 'cur' : ''} ${id === me ? 'me' : ''} ${(L.ph === 'res' || L.ph === 'end') && id === L.liar ? 'liar' : ''}">${WG.avHTML(pl[id] || {}, 'wgly-av')}<div class="t"><b>${nm(id)}${vc ? ` <i>${vc}표</i>` : ''}</b><div class="said">${said || (id === cur ? '<span class="wait">설명하는 중…</span>' : '')}</div></div><em>${(pl[id] || {}).score || 0}점</em></div>`; }).join('');
-            const dsb = $('wgly-ds'); if(dsb.dataset.h !== dh){ dsb.dataset.h = dh; dsb.innerHTML = dh; const r = dsb.querySelector('.cur'); if(r) r.scrollIntoView({ block: 'nearest' }); }
+                return `<div class="wgly-row ${top ? 'tp' : 'bt'} ${id === cur ? 'cur' : ''} ${id === me ? 'me' : ''} ${(L.ph === 'res' || L.ph === 'end') && id === L.liar ? 'liar' : ''}" style="left:${x}%;top:${y}%">${WG.avHTML(pl[id] || {}, 'wgly-av')}<b>${nm(id)}${vc ? ` <i>${vc}표</i>` : ''}</b><em>${(pl[id] || {}).score || 0}점</em><div class="said">${said || (id === cur ? '<span class="wait">설명하는 중…</span>' : '')}</div></div>`; }).join('') + `<div class="wgly-tc"><small>${esc(WG.topicNm(L.t))}</small><b>${L.ph === 'talk' ? Math.min(L.laps, Math.floor(L.si / Math.max(1, nO)) + 1) + '바퀴' : ''}</b></div>`;
+            const dsb = $('wgly-ds'); if(dsb.dataset.h !== dh){ dsb.dataset.h = dh; dsb.innerHTML = dh; const r = dsb.querySelector('.cur'); }
             /* 할 일 */
             const act = $('wgly-act'); let ah = '';
             if(L.ph === 'card') ah = '<div class="wgly-tip">카드를 확인하세요. 곧 설명이 시작돼요</div>';
@@ -27379,7 +27420,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
                 ${WG.gChatHTML('채팅 (토론)')}
             </div>`;
             $('wgmf-ps').onclick = e => { const b = e.target.closest('button[data-id]'); if(!b) return; WG.mfPick(b.dataset.id); };
-            clearInterval(WG._mfT); WG._mfT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'mf' || d2.status !== 'playing' || !$('wgmf-ps')){ clearInterval(WG._mfT); return; } const t = $('wgmf-tm'); if(t) t.textContent = WG.left((d2.mf || {}).dl) + '초'; }, 500);
+            clearInterval(WG._mfT); WG._mfT = setInterval(() => { if(WG._mfBub){ const d3 = Online.lastData; if(d3 && d3.game === 'mf') try{ GM.mf.update(d3); }catch(e){} } const d2 = Online.lastData; if(!d2 || d2.game !== 'mf' || d2.status !== 'playing' || !$('wgmf-ps')){ clearInterval(WG._mfT); return; } const t = $('wgmf-tm'); if(t) t.textContent = WG.left((d2.mf || {}).dl) + '초'; }, 500);
             WG.fit();
         },
         update: function(d){
@@ -27400,10 +27441,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const can = !dead && !spec && ((m.ph === 'vote') || (m.ph === 'night' && my && my !== 'C'));
             const myPick = m.ph === 'vote' ? v[me] : m.ph === 'night' ? nt[my] : null;
             const vc = {}; if(m.ph === 'vote') Object.keys(v).forEach(k => { if(v[k] !== 'skip') vc[v[k]] = (vc[v[k]] || 0) + 1; });
-            const ph = seats.map(id => { const p = pl[id] || {}, isD = !!(m.dead || {})[id], r = m.role[id];
+            const rot = Math.max(0, seats.indexOf(me)), nowT = srvNow(), bub = {}; Object.values(d.chat || {}).forEach(c => { if(c && !c.sys && c.id && nowT - (c.at || 0) < 8000 && (!bub[c.id] || bub[c.id].at < c.at)) bub[c.id] = c; });
+            WG._mfBub = Object.keys(bub).length;
+            const ph = `<div class="tc"><small>${m.day || 1}일째</small><b>${PH[m.ph] || ''}</b></div>` + seats.map((id, si) => { const ang = Math.PI / 2 + (si - rot) * 2 * Math.PI / seats.length, sx = 50 + 41 * Math.cos(ang), sy = 50 + 39 * Math.sin(ang); const p = pl[id] || {}, isD = !!(m.dead || {})[id], r = m.role[id];
                 const tag = isD ? `<i class="dd">${showAll || r === 'M' && my === 'M' ? RN[r] : '탈락'}</i>` : (showAll || (my === 'M' && r === 'M')) ? `<i class="rl r${r}">${RN[r]}</i>` : '';
                 const mk = m.ph === 'night' && my === 'M' && nt.M === id ? '<i class="tg">노림</i>' : '';
-                return `<button type="button" class="wgmf-p ${isD ? 'dead' : ''} ${id === me ? 'me' : ''} ${myPick === id ? 'sel' : ''} ${can && !isD && !(m.ph === 'vote' && id === me) && !(m.ph === 'night' && my === 'P' && id === me) ? 'can' : ''}" data-id="${esc(id)}" ${can ? '' : 'tabindex="-1"'}>${WG.avHTML(p, 'wgmf-av')}<span>${nm(id)}</span>${tag}${mk}${vc[id] ? `<b class="vc">${vc[id]}</b>` : ''}${m.ph === 'day' && (m.rd || {})[id] ? '<b class="rd">투표!</b>' : ''}</button>`; }).join('');
+                return `<button type="button" class="wgmf-p ${isD ? 'dead' : ''} ${id === me ? 'me' : ''} ${myPick === id ? 'sel' : ''} ${can && !isD && !(m.ph === 'vote' && id === me) && !(m.ph === 'night' && my === 'P' && id === me) ? 'can' : ''}" style="left:${sx}%;top:${sy}%" data-id="${esc(id)}" ${can ? '' : 'tabindex="-1"'}>${bub[id] ? `<q class="mfbub">${esc(bub[id].t)}</q>` : ''}${WG.avHTML(p, 'wgmf-av')}<span>${nm(id)}</span>${tag}${mk}${vc[id] ? `<b class="vc">${vc[id]}</b>` : ''}${m.ph === 'day' && (m.rd || {})[id] ? '<b class="rd">투표!</b>' : ''}</button>`; }).join('');
             const psb = $('wgmf-ps'); if(psb.dataset.h !== ph){ psb.dataset.h = ph; psb.innerHTML = ph; }
             /* 할 일 */
             const act = $('wgmf-act'); let ah = '';
