@@ -27852,7 +27852,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['mfc', '마피아 카드'], ['fxf', '글씨체'], ['fxs', '글자 색']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['mfc', '마피아 캐릭터'], ['fxf', '글씨체'], ['fxs', '글자 색']
     ];
     const GR = { n: ['일반', 3000, '#9aa6c4'], r: ['고급', 9000, '#4fa3ff'], e: ['희귀', 25000, '#b072ff'], l: ['전설', 60000, '#ffb020'] };   /* [v313] 너무 쉽게 못 사게 값 올림 */
     const I = [];
@@ -27887,7 +27887,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     /* [v323] 카드 액자 (제미나이로 뽑은 틀) — 1·2·3위 액자는 랭킹 보상 */
     add('cf_basic', 'cfr', '기본 카드', 'n', { free: 1 });
     /* [v350] 마피아 카드 속 캐릭터 세트 (직업별 옷을 입은 도트 캐릭터) */
-    add('mfc_basic', 'mfc', '기본 남자', 'n', { free: 1 }); add('mfc_girl', 'mfc', '갈색 머리 여자', 'n'); add('mfc_ninja', 'mfc', '은발 닌자 세트', 'r'); add('mfc_comic', 'mfc', '파랑 머리 코믹 세트', 'e'); add('mfc_royal', 'mfc', '금발 공주 세트', 'l');
+    add('mfc_basic', 'mfc', '마피아 전용 · 기본 남자', 'n', { free: 1 }); add('mfc_girl', 'mfc', '마피아 전용 · 갈색 머리 여자', 'n'); add('mfc_ninja', 'mfc', '마피아 전용 · 은발 닌자', 'r'); add('mfc_comic', 'mfc', '마피아 전용 · 파랑 머리 코믹', 'e'); add('mfc_royal', 'mfc', '마피아 전용 · 금발 공주', 'l');
     [['lego', '레고 카드', 'r'], ['pixel', '픽셀 카드', 'r'], ['sakura', '벚꽃 카드', 'r'], ['neon', '네온 카드', 'e'], ['ice', '얼음 카드', 'e'], ['flame', '불꽃 카드', 'e'], ['legend', '황금 날개 카드', 'l']].forEach(([k, nm, g]) => add('cf_' + k, 'cfr', nm, g));
     [['rank1', '1위 다이아 카드'], ['rank2', '2위 은빛 카드'], ['rank3', '3위 동빛 카드']].forEach(([k, nm]) => add('cf_' + k, 'cfr', nm, 'l', { raid: 1, rk: 1 }));
     /* [v343] 단어 연출 글씨체 · 글자 색 (CSS 글자 꾸미기, 그림 아님) */
@@ -28485,7 +28485,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 카드', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
