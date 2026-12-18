@@ -21179,6 +21179,24 @@ html.wgfx-low .mfs-ban,html.wgfx-low .mfs-atk,html.wgfx-low .mfs-act{display:non
 #online-ov .wgtt-bt.bh{left:14px}#online-ov .wgtt-bt.fh{right:14px}
 #online-ov .wgtt-cv.rdy .wgtt-bt{background:radial-gradient(circle at 35% 30%,#fff6c0,#ffd23f 60%,#d99a00);animation:wgttRdy .5s steps(2) infinite alternate}
 @keyframes wgttRdy{to{filter:brightness(1.25)}}
+
+/* [사천성 v360] 타이머 패널·콤보·터치 */
+#online-ov .wgsc-bd,#online-ov .wgsc-t,#online-ov .wgsc-bt button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#online-ov .wgsc-clock{padding:6px 12px 8px;background:linear-gradient(#0d1530,#141f45);box-shadow:0 0 0 2px #000,0 0 0 4px #c9a13a,inset 0 0 0 2px #2a3b78;gap:5px}
+#online-ov .wgsc-clock b{font-size:46px;letter-spacing:4px}
+#online-ov .wgsc-bar{height:14px;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #1b2a52}
+#online-ov .wgsc-bar i{transition:none;background:repeating-linear-gradient(90deg,#ffd23f 0 8px,#e0a800 8px 10px)}
+#online-ov .wgsc-cg{width:min(100%,340px);height:8px;background:#0a1022;box-shadow:0 0 0 2px #000;position:relative;overflow:hidden}
+#online-ov .wgsc-cg i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,#ff8a3a 0 6px,#e0601a 6px 8px)}
+#online-ov .wgsc-info{min-height:30px}
+#online-ov .wgsc-info #wgsc-combo.on{font-size:26px;color:#ff9a3a}
+#online-ov .wgsc-bd.hot{box-shadow:0 0 0 2px #000,0 0 0 4px #ff8a3a,0 0 14px 4px rgba(255,138,58,.6)}
+#online-ov .wgsc-cbp{position:absolute;left:50%;top:38%;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;z-index:6;pointer-events:none;animation:wgscCbp .9s steps(9) forwards}
+#online-ov .wgsc-cbp b{font:900 44px 'DotGothic16','Black Han Sans',sans-serif;color:#ffd23f;text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;white-space:nowrap}
+#online-ov .wgsc-cbp span{font:22px 'DotGothic16',sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
+#online-ov .wgsc-cbp.l3 b,#online-ov .wgsc-cbp.l4 b{color:#ff9a3a}
+#online-ov .wgsc-cbp.l5 b,#online-ov .wgsc-cbp.l6 b{color:#ff5a4a;font-size:54px}
+@keyframes wgscCbp{0%{transform:translate(-50%,10px) scale(.4)}20%{transform:translate(-50%,0) scale(1.25)}35%{transform:translate(-50%,0) scale(1)}100%{transform:translate(-50%,-50px) scale(1);opacity:0}}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -26127,7 +26145,7 @@ window.OX_Q = [
                 <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
                 <div class="wgsc-ps" id="wgsc-ps"></div>
                 <div class="wgsc-clock" id="wgsc-clock"><span class="ic"></span><b id="wgsc-time">0:00</b><div class="wgsc-bar"><i id="wgsc-fill"></i></div></div>
-                <div class="wgsc-info"><span id="wgsc-combo"></span><span id="wgsc-msg"></span></div>
+                <div class="wgsc-info"><span id="wgsc-combo"></span><span id="wgsc-msg"></span></div><div class="wgsc-cg" id="wgsc-cg"><i id="wgsc-cgf"></i></div>
                 <div class="wgsc-bd" id="wgsc-bd"><svg class="wgsc-ln" id="wgsc-ln" viewBox="0 0 ${COLS} ${ROWS}" preserveAspectRatio="none"></svg><div class="wgsc-cd" id="wgsc-cd"></div></div>
                 <div class="wgsc-bt"><button type="button" id="wgsc-hint">힌트</button><button type="button" id="wgsc-shuf">섞기 <small id="wgsc-sn"></small></button></div>
             </div>`;
@@ -26141,9 +26159,9 @@ window.OX_Q = [
         seed: -1, G: null, sel: null, combo: 0, lastAt: 0, score: 0, clears: 0, shuf: 3, idle: 0, hint: null, timer: 0, left: 0,
         init(d){
             this.seed = -1; clearInterval(this.timer);
-            const bd = $('wgsc-bd'); bd.onclick = e => { const b = e.target.closest('button[data-r]'); if(b) this.tap(+b.dataset.r, +b.dataset.c); };
+            const bd = $('wgsc-bd'); bd.onpointerdown = e => { const b = e.target.closest('button[data-r]'); if(b){ e.preventDefault(); this.tap(+b.dataset.r, +b.dataset.c); } };
             $('wgsc-hint').onclick = () => this.showHint(true); $('wgsc-shuf').onclick = () => this.shuffle(true);
-            this.timer = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'sc' || d2.status !== 'playing' || !$('wgsc-bd')){ clearInterval(this.timer); return; } this.sync(d2); }, 250);
+            this.timer = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'sc' || d2.status !== 'playing' || !$('wgsc-bd')){ clearInterval(this.timer); return; } this.sync(d2); }, 100);
             this.sync(d);
         },
         newBoard(seed){
@@ -26183,7 +26201,7 @@ window.OX_Q = [
             this.line(pts); try{ WG.sfx('correct'); }catch(e){}
             const bd = $('wgsc-bd');
             [a, b].forEach(p => { const t = bd.querySelector(`button[data-r="${p[0]}"][data-c="${p[1]}"]`); if(t){ t.classList.add('pop'); const sp = document.createElement('i'); sp.className = 'wgsc-sp'; t.appendChild(sp); setTimeout(() => sp.remove(), 520); } });
-            this.pop('+' + add);
+            this.pop('+' + add, this.combo);
             this.draw();
             try{ Online.roomRef.update({ ['players/' + Online.myId + '/score']: this.score }); }catch(e){}
             if(this.remain() === 0){ this.clears++; this.score += 60; this.pop('전부 없앴어요 +60'); try{ Online.roomRef.update({ ['players/' + Online.myId + '/score']: this.score }); }catch(e){} const sd = (Online.lastData.sc.seed + this.clears * 7919) | 0; this.newBoard(sd); return; }
@@ -26206,7 +26224,9 @@ window.OX_Q = [
             ln.innerHTML = `<polyline points="${P}" fill="none" stroke="#10182a" stroke-width=".26" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P}" fill="none" stroke="#ffd23f" stroke-width=".14" stroke-linejoin="round" stroke-linecap="round"/>`;
             clearTimeout(this._lt); this._lt = setTimeout(() => { ln.innerHTML = ''; }, 260);
         },
-        pop(t){ const bd = $('wgsc-bd'); if(!bd) return; const e = document.createElement('div'); e.className = 'wgsc-pop'; e.textContent = t; bd.appendChild(e); setTimeout(() => e.remove(), 800); },
+        pop(t, cb){ const bd = $('wgsc-bd'); if(!bd) return;
+            if(cb > 1){ bd.querySelectorAll('.wgsc-cbp').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'wgsc-cbp l' + Math.min(cb, 6); e.innerHTML = '<b>' + cb + ' 콤보</b><span>' + t + '</span>'; bd.appendChild(e); setTimeout(() => e.remove(), 900); try{ navigator.vibrate && navigator.vibrate(cb >= 4 ? [20, 20, 20] : 18); }catch(_){} return; }
+            const e = document.createElement('div'); e.className = 'wgsc-pop'; e.textContent = t; bd.appendChild(e); setTimeout(() => e.remove(), 800); },
         msg(t){ const m = $('wgsc-msg'); if(!m) return; m.textContent = t; clearTimeout(this._mt); this._mt = setTimeout(() => { if(m) m.textContent = ''; }, 1600); },
         sync(d){
             const s = d.sc; if(!s || !$('wgsc-bd')) return;
@@ -26218,7 +26238,7 @@ window.OX_Q = [
             const cd = $('wgsc-cd');
             if(now < s.t0){ $('wgsc-time').textContent = mmss(total); $('wgsc-fill').style.width = '100%'; $('wgsc-bd').classList.add('wait'); if(cd) cd.textContent = Math.max(1, Math.ceil((s.t0 - now) / 1000)); }
             else{ $('wgsc-bd').classList.remove('wait'); if(cd) cd.textContent = ''; const L = Math.max(0, left); $('wgsc-time').textContent = mmss(L); $('wgsc-fill').style.width = (L / total * 100) + '%'; $('wgsc-clock').classList.toggle('low', L < 15000); }
-            const cb = $('wgsc-combo'); if(cb){ const live = this.combo > 1 && (Date.now() - this.lastAt) <= COMBO_MS; cb.textContent = live ? this.combo + ' 콤보' : ''; cb.classList.toggle('on', live); }
+            const cb = $('wgsc-combo'); if(cb){ const live = this.combo > 1 && (Date.now() - this.lastAt) <= COMBO_MS; cb.textContent = live ? this.combo + ' 콤보' : ''; cb.classList.toggle('on', live); const cf = $('wgsc-cgf'); if(cf){ cf.style.width = live ? Math.max(0, 100 - (Date.now() - this.lastAt) / COMBO_MS * 100) + '%' : '0%'; } $('wgsc-bd').classList.toggle('hot', live && this.combo >= 3); }
             if(d.status === 'playing' && now >= s.t0 && !this.hint && Date.now() - this.idle > HINT_MS){ this.showHint(false); }
         }
     };
