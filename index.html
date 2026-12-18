@@ -21017,7 +21017,7 @@ html.wgfx-low .wgfx-streak{display:none}
 .mfs-cd em{position:absolute;left:0;right:0;bottom:-2px;font-style:normal;font-size:11px;background:rgba(0,0,0,.75);border-radius:4px}
 @keyframes mfsBob{50%{transform:translateY(-6px)}}
 .mfs-flip{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,6,20,.82);animation:mfsIn .3s both}
-.mfs-flip .in{position:relative;width:150px;aspect-ratio:3/4.2;perspective:600px}
+.mfs-flip .in{position:relative;width:150px;aspect-ratio:400/447;perspective:600px}
 .mfs-flip .in .wgmf-card{position:absolute;left:0;top:0;--w:150px;backface-visibility:hidden}
 .mfs-flip .in .wgmf-card.bk{animation:mfsF1 .9s .35s ease-in-out forwards}
 .mfs-flip .in .wgmf-card.fr{transform:rotateY(180deg);animation:mfsF2 .9s .35s ease-in-out forwards}
@@ -21107,6 +21107,24 @@ html.wgfx-low .mfs-ban,html.wgfx-low .mfs-atk,html.wgfx-low .mfs-act{display:non
 #online-ov .wgly-row.bt .said{bottom:100%;margin-bottom:6px;flex-direction:column-reverse}
 #online-ov .wgly-row .said span{max-width:100%;padding:3px 7px;border-radius:9px;background:#fff6d8;color:#3a2a10;font-size:12px;line-height:1.3;opacity:.7;animation:mfsIn .25s both}
 #online-ov .wgly-row .said span.new{opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+
+/* [v350] 마피아 직업 카드: 카드 액자 + 도트 캐릭터 */
+.wgmf-card{aspect-ratio:400/447}
+.wgmf-card.cM,.wgmf-card.cP,.wgmf-card.cD,.wgmf-card.cC{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.wgmf-card .in{position:absolute;left:7.5%;top:5.6%;width:85%;height:66%;overflow:hidden;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;font-style:normal}
+.wgmf-card.cM .in{background:radial-gradient(circle at 50% 70%,#c8283c,#4a0812 75%)}
+.wgmf-card.cP .in{background:radial-gradient(circle at 50% 70%,#3c82f0,#0a2260 75%)}
+.wgmf-card.cD .in{background:radial-gradient(circle at 50% 70%,#2cc88a,#06402e 75%)}
+.wgmf-card.cC .in{background:radial-gradient(circle at 50% 70%,#e0c070,#5a4216 75%)}
+.wgmf-card .pt{width:100%;height:auto;image-rendering:pixelated;display:block}
+.wgmf-card .frm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wgmf-card.cM .nm,.wgmf-card.cP .nm,.wgmf-card.cD .nm,.wgmf-card.cC .nm{left:9%;right:auto;width:42%;bottom:auto;top:75.5%;height:16%;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,12cqw,22px);color:#1c2438;text-shadow:none}
+.wgmf-card{container-type:inline-size}
+.wgmf-card.lg .nm{font-size:20px!important;bottom:auto!important}
+.wgmf-card .pt{width:auto;height:100%;max-width:100%;object-fit:contain;object-position:bottom}
+.wgmf-card .tm{position:absolute;left:52.5%;top:75.5%;width:36%;height:16%;display:flex;align-items:center;justify-content:center;font:400 clamp(7px,9cqw,15px) 'Black Han Sans',sans-serif;color:#ffd878;white-space:nowrap}
+.wgmf-card.cB .tm,.wgmf-card.bk .tm{display:none}
+.wgmf-card.sm .tm{display:none}.wgmf-card.sm .nm{left:9%;width:42%;font-size:7px!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27481,7 +27499,15 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         }
     };
     /* ---------- [v345] 역할 카드 모양 (그림은 assets/arcade/mf/ 에 있으면 위에 덮음) ---------- */
-    const cardHTML = (r, cls) => `<div class="wgmf-card c${r || 'B'} ${cls || ''}"><img class="art" src="${A}mf/card_${r || 'back'}.webp" alt="" onerror="this.remove()"><span class="nm">${r ? RN[r] : ''}</span></div>`;
+    /* [v350] 직업 카드: 내 카드 액자 + 직업 옷을 입은 내 마피아 캐릭터 세트 */
+    const myP = () => { try{ const d = Online.lastData; return (d && d.players && d.players[Online.myId]) || {}; }catch(e){ return {}; } };
+    const cardHTML = (r, cls, p) => {
+        if(!r) return `<div class="wgmf-card cB ${cls || ''}"><img class="art" src="${A}mf/card_back.webp" alt="" onerror="this.remove()"></div>`;
+        p = p || myP();
+        const set = /^mfc_[a-z]+$/.test(p.mc || '') ? p.mc.slice(4) : 'basic';
+        const cf = p.cf && p.cf !== 'cf_basic' && /^cf_[a-z0-9]+$/.test(p.cf) ? p.cf : 'card_basic';
+        return `<div class="wgmf-card c${r} ${cls || ''}"><i class="in"><img class="pt" src="${A}mf/${set}_${r}.png" alt=""></i><img class="frm" src="assets/arcade/card/${cf}.webp" alt=""><span class="nm">${RN[r]}</span><span class="tm">${r === 'M' ? '마피아팀' : '시민팀'}</span></div>`;
+    };
     const R6 = () => 1 + Math.floor(Math.random() * 6);
     const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
     const dieHTML = v => `<div class="mfd" data-v="${v}">${Array.from({ length: 9 }, (_, i) => `<i class="${(PIPS[v] || []).includes(i) ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -27826,7 +27852,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['fxf', '글씨체'], ['fxs', '글자 색']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['mfc', '마피아 카드'], ['fxf', '글씨체'], ['fxs', '글자 색']
     ];
     const GR = { n: ['일반', 3000, '#9aa6c4'], r: ['고급', 9000, '#4fa3ff'], e: ['희귀', 25000, '#b072ff'], l: ['전설', 60000, '#ffb020'] };   /* [v313] 너무 쉽게 못 사게 값 올림 */
     const I = [];
@@ -27860,6 +27886,8 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     const OLD_REFUND = {"hair_basic": 1500, "hair_brown": 1500, "hair_red": 1500, "hair_pink": 4000, "hair_silver": 4000, "hair_blue": 4000, "hair_slick": 9000, "hair_basic_cap": 1500, "hair_brown_cap": 1500, "hair_red_cap": 1500, "hair_pink_cap": 4000, "hair_silver_cap": 4000, "hair_blue_cap": 4000, "hair_slick_cap": 1500, "hair_basic_beanie": 4000, "hair_brown_beanie": 4000, "hair_red_beanie": 4000, "hair_pink_beanie": 4000, "hair_silver_beanie": 4000, "hair_blue_beanie": 4000, "hair_slick_beanie": 4000, "hair_basic_bucket": 4000, "hair_brown_bucket": 4000, "hair_red_bucket": 4000, "hair_pink_bucket": 4000, "hair_silver_bucket": 4000, "hair_blue_bucket": 4000, "hair_slick_bucket": 4000, "cloth_tee": 1500, "cloth_hoodie": 1500, "cloth_sweater": 1500, "cloth_dobok": 1500, "cloth_uniform": 4000, "cloth_varsity": 4000, "cloth_track": 4000, "cloth_hanbok": 9000, "cloth_idol": 9000, "cloth_denim": 1500, "cloth_leather": 4000, "cloth_vest": 9000, "cloth_king": 20000, "cloth_gonryong": 20000, "cloth_knight": 9000, "cloth_wizard": 9000, "cloth_pirate": 9000, "cloth_ninja": 4000, "cloth_sailor": 4000, "cloth_soccer": 1500, "cloth_bear": 4000, "cloth_santa": 4000, "hat_ribbon": 4000, "hat_catear": 9000, "hat_bunny": 9000, "acc_glasses_round": 1500, "acc_glasses_sun": 4000, "acc_glasses_heart": 9000, "acc_glasses_redframe": 1500, "acc_glasses_detective": 1500, "acc_glasses_star": 4000, "acc_glasses_goggle": 4000, "acc_glasses_visor": 9000, "acc_glasses_medpatch": 1500, "acc_glasses_pirate": 4000, "deco_blush": 1500, "deco_bandaid": 1500, "deco_hearts": 4000, "deco_stars": 4000, "deco_mask": 1500, "acc_ear_stud": 1500, "acc_ear_pearl": 4000, "acc_ear_hoop": 4000, "eyes_basic": 1500, "eyes_cool": 4000, "eyes_big": 4000, "eyes_sleepy": 1500, "eyes_fierce": 9000, "mouth_basic": 1500, "mouth_cool": 4000, "mouth_big": 1500, "mouth_sleepy": 1500, "mouth_fierce": 4000, "mouth_gum": 4000, "back_angel": 20000, "back_devil": 20000, "back_fairy": 9000, "back_ice": 9000, "back_butterfly": 9000, "back_phoenix": 20000, "back_jet": 20000, "back_dragon": 20000};
     /* [v323] 카드 액자 (제미나이로 뽑은 틀) — 1·2·3위 액자는 랭킹 보상 */
     add('cf_basic', 'cfr', '기본 카드', 'n', { free: 1 });
+    /* [v350] 마피아 카드 속 캐릭터 세트 (직업별 옷을 입은 도트 캐릭터) */
+    add('mfc_basic', 'mfc', '기본 남자', 'n', { free: 1 }); add('mfc_girl', 'mfc', '갈색 머리 여자', 'n'); add('mfc_ninja', 'mfc', '은발 닌자 세트', 'r'); add('mfc_comic', 'mfc', '파랑 머리 코믹 세트', 'e'); add('mfc_royal', 'mfc', '금발 공주 세트', 'l');
     [['lego', '레고 카드', 'r'], ['pixel', '픽셀 카드', 'r'], ['sakura', '벚꽃 카드', 'r'], ['neon', '네온 카드', 'e'], ['ice', '얼음 카드', 'e'], ['flame', '불꽃 카드', 'e'], ['legend', '황금 날개 카드', 'l']].forEach(([k, nm, g]) => add('cf_' + k, 'cfr', nm, g));
     [['rank1', '1위 다이아 카드'], ['rank2', '2위 은빛 카드'], ['rank3', '3위 동빛 카드']].forEach(([k, nm]) => add('cf_' + k, 'cfr', nm, 'l', { raid: 1, rk: 1 }));
     /* [v343] 단어 연출 글씨체 · 글자 색 (CSS 글자 꾸미기, 그림 아님) */
@@ -28096,7 +28124,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.avIcon = (id, g) => icon(id, g);   /* [v245] 다른 사람 장비 아이콘 */
 
     /* ---------- 내 상태 ---------- */
-    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0', cfr: 'cf_basic', fxf: 'ff_basic', fxs: 'fs_basic' };
+    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0', cfr: 'cf_basic', mfc: 'mfc_basic', fxf: 'ff_basic', fxs: 'fs_basic' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
     const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && GONE_HAT[st.eq.hat]) delete st.eq.hat; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
@@ -28295,12 +28323,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
             if(Online.roomRef && Online.myId && Online.lastData && (Online.lastData.players || {})[Online.myId])
-                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue', cf: S.eq.cfr || 'cf_basic', xf: S.eq.fxf || 'ff_basic', xs: S.eq.fxs || 'fs_basic' }).catch(() => {});
+                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue', cf: S.eq.cfr || 'cf_basic', mc: S.eq.mfc || 'mfc_basic', xf: S.eq.fxf || 'ff_basic', xs: S.eq.fxs || 'fs_basic' }).catch(() => {});
         }catch(e){ console.warn(e); }
     };
     WG.myAvatar = function(){ return WG._avNew || ''; };
     const _me = WG.me;
-    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; o.cf = S.eq.cfr || 'cf_basic'; o.xf = S.eq.fxf || 'ff_basic'; o.xs = S.eq.fxs || 'fs_basic'; return o; };
+    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; o.cf = S.eq.cfr || 'cf_basic'; o.mc = S.eq.mfc || 'mfc_basic'; o.xf = S.eq.fxf || 'ff_basic'; o.xs = S.eq.fxs || 'fs_basic'; return o; };
     WG.meAvHTML = () => `<div class="wgav-mini" style="${S.eq.bg ? `background-image:url(${A}${S.eq.bg}.webp)` : ''}">${WG._avNew ? `<img src="${WG.avSrc ? WG.avSrc(WG._avNew) : WG._avNew}" data-av="${esc(WG._avNew)}" alt="">` : ''}</div>`;
     setTimeout(WG.avRefresh, 300);
 
@@ -28406,6 +28434,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             [['끝', 70], ['말', 122]].forEach(([c, y]) => { x.lineWidth = 9; x.strokeStyle = st.stroke; if(st.glow){ x.shadowColor = st.glow; x.shadowBlur = 16; } x.strokeText(c, 96, y); x.shadowBlur = 0; x.fillStyle = fx; x.fillText(c, 96, y); });
             return (IMG[key] = o.toDataURL('image/png'));
         }
+        if(it.slot === 'mfc') return 'assets/arcade/mf/set_' + id.slice(4) + '.png';
         if(it.slot === 'cfr') return 'assets/arcade/card/' + (id === 'cf_basic' ? 'card_basic' : id) + '.webp';
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
@@ -28456,7 +28485,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 카드', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
@@ -28563,7 +28592,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(/^n_/.test(it.slot)){ S.eq.v4 = 1; delete S.eq.v5; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(/^p_/.test(it.slot)){ S.eq.v5 = 1; delete S.eq.v4; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(it.q){ delete S.eq.v4; delete S.eq.v5; }
-        if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!S.eq.cfr) S.eq.cfr = 'cf_basic'; fixG(S.g, S.eq);
+        if(!S.eq.desk) S.eq.desk = 'desk_blue'; if(!S.eq.cfr) S.eq.cfr = 'cf_basic'; if(!S.eq.mfc) S.eq.mfc = 'mfc_basic'; fixG(S.g, S.eq);
         S.at = Date.now(); save(); WG.shopDraw();
     };
     WG.cfFx = id => ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] && (WG.cfFxOk || {})[({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id]] ? ({ cf_rank1: 'gold', cf_legend: 'gold', cf_rank2: 'silver', cf_rank3: 'copper', cf_flame: 'flame', cf_ice: 'ice', cf_sakura: 'sakura' })[id] : '';
