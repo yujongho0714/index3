@@ -20948,6 +20948,19 @@ html.wgfx-low .wgfx-ring{display:none}
 /* [2026-12-18] 모두의마블 */
 #online-ov .wgmb{position:relative;height:100%;background:#1b2a49;padding-top:54px}
 #online-ov .wgmb .wgmb-fr{width:100%;height:100%;border:0;display:block;background:#1b2a49}
+
+/* [v343] 밀어치기 단어 연출 (얇은 글씨 · 글씨체/글자 색 적용) */
+.wgfx-bx.wgfx-sl{position:absolute;left:0;top:0;transform:none;text-align:left;white-space:nowrap;--fxf:'Noto Sans KR',sans-serif;--fxw:500;--fxc:#fff;--fxs:#1c0b36;--fxg:var(--c,#6cf)}
+.wgfx-sl em{position:absolute;left:0;top:-15px;margin:0}
+.wgfx-sl .wgfx-ch{justify-content:flex-start;gap:1px}
+.wgfx-sl .wgfx-ch b{opacity:1;animation:none;transform:none;font-family:var(--fxf);font-weight:var(--fxw);font-size:34px;line-height:1.15;color:var(--fxc);-webkit-text-stroke:3px var(--fxs);paint-order:stroke fill;text-shadow:0 0 10px var(--fxg);will-change:transform}
+.wgfx-sl.rb .wgfx-ch b{background-image:linear-gradient(180deg,#fff 0%,#ffd1f4 45%,#9fe8ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px #ff5ad6)}
+.wgfx-streak{position:absolute;left:0;width:100%;height:3px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--c,#6cf) 40%,#fff);opacity:0;animation:wgfxStk .5s ease-out forwards}
+@keyframes wgfxStk{0%{opacity:.9;transform:scaleX(.2);transform-origin:right}100%{opacity:0;transform:scaleX(1);transform-origin:right}}
+html.wgfx-low .wgfx-streak{display:none}
+.wgfx-pvw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#26366e,#141c40)}
+.wgfx-pvw b{font-family:var(--fxf);font-weight:var(--fxw);font-size:40px;color:var(--fxc);-webkit-text-stroke:4px var(--fxs);paint-order:stroke fill;text-shadow:0 0 12px var(--fxg)}
+.wgfx-pvw.rb b{background-image:linear-gradient(180deg,#fff,#ffd1f4 45%,#9fe8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px #ff5ad6)}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22656,7 +22669,7 @@ window.OX_Q = [
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
                 <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz', 'cw'].filter(k => GAMES[k]).map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'tt', 'rn', 'mb'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'tt', 'rn'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -27496,7 +27509,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['fxf', '글씨체'], ['fxs', '글자 색']
     ];
     const GR = { n: ['일반', 3000, '#9aa6c4'], r: ['고급', 9000, '#4fa3ff'], e: ['희귀', 25000, '#b072ff'], l: ['전설', 60000, '#ffb020'] };   /* [v313] 너무 쉽게 못 사게 값 올림 */
     const I = [];
@@ -27532,6 +27545,21 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     add('cf_basic', 'cfr', '기본 카드', 'n', { free: 1 });
     [['lego', '레고 카드', 'r'], ['pixel', '픽셀 카드', 'r'], ['sakura', '벚꽃 카드', 'r'], ['neon', '네온 카드', 'e'], ['ice', '얼음 카드', 'e'], ['flame', '불꽃 카드', 'e'], ['legend', '황금 날개 카드', 'l']].forEach(([k, nm, g]) => add('cf_' + k, 'cfr', nm, g));
     [['rank1', '1위 다이아 카드'], ['rank2', '2위 은빛 카드'], ['rank3', '3위 동빛 카드']].forEach(([k, nm]) => add('cf_' + k, 'cfr', nm, 'l', { raid: 1, rk: 1 }));
+    /* [v343] 단어 연출 글씨체 · 글자 색 (CSS 글자 꾸미기, 그림 아님) */
+    const FXF = {
+        ff_basic: ['기본 고딕', "'Noto Sans KR',sans-serif", 'n', 500], ff_jua: ['주아체', "'Jua',sans-serif", 'n', 500], ff_hyeon: ['도현체', "'Do Hyeon',sans-serif", 'n', 500],
+        ff_dot: ['도트체', "'DotGothic16',sans-serif", 'r', 500], ff_gaegu: ['개구쟁이체', "'Gaegu',sans-serif", 'r', 700], ff_gugi: ['구기체', "'Gugi',sans-serif", 'r', 500],
+        ff_myeong: ['나눔명조', "'Nanum Myeongjo',serif", 'r', 700], ff_pen: ['펜글씨체', "'Nanum Pen Script',cursive", 'e', 400], ff_han: ['블랙한산스', "'Black Han Sans',sans-serif", 'e', 400]
+    };
+    const FXS = {
+        fs_basic: ['기본 흰색', '#ffffff', '#1c0b36', '', 'n'], fs_ink: ['먹물', '#14102a', '#ffffff', '#9aa6c4', 'n'], fs_mint: ['민트', '#b8ffe6', '#06352a', '#3cf2b0', 'n'],
+        fs_ice: ['얼음', '#e4f6ff', '#0b2f73', '#6fd2ff', 'r'], fs_sakura: ['벚꽃', '#ffd9ea', '#6b1d3d', '#ff8fbd', 'r'], fs_gold: ['황금', '#ffe066', '#5a3300', '#ffb020', 'e'],
+        fs_flame: ['불꽃', '#ffb347', '#6b1100', '#ff4a1c', 'e'], fs_thunder: ['번개', '#fff7a8', '#2a1a6b', '#9b6bff', 'e'], fs_legend: ['무지개 빛', '#ffffff', '#3a1470', '#ff5ad6', 'l']
+    };
+    Object.keys(FXF).forEach(k => add(k, 'fxf', FXF[k][0], FXF[k][2], k === 'ff_basic' ? { free: 1 } : {}));
+    Object.keys(FXS).forEach(k => add(k, 'fxs', FXS[k][0], FXS[k][4], k === 'fs_basic' ? { free: 1 } : {}));
+    WG.fxStyle = (f, s) => { const a = FXF[f] || FXF.ff_basic, b = FXS[s] || FXS.fs_basic; return { fam: a[1], wt: a[3], fill: b[1], stroke: b[2], glow: b[3], rainbow: s === 'fs_legend' }; };
+    WG.fxFonts = () => Object.keys(FXF).map(k => FXF[k][1].split(',')[0].replace(/'/g, ''));
     add('bg_dojang', 'bg', '도장', 'n');
     add('bg_classroom', 'bg', '노을 교실', 'n');
     add('bg_sakura', 'bg', '벚꽃길', 'r');
@@ -27751,7 +27779,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.avIcon = (id, g) => icon(id, g);   /* [v245] 다른 사람 장비 아이콘 */
 
     /* ---------- 내 상태 ---------- */
-    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0', cfr: 'cf_basic' };
+    const BASE = { hair: 'hm1', cloth: 'cl0', desk: 'desk_blue', face: 'mface0', cfr: 'cf_basic', fxf: 'ff_basic', fxs: 'fs_basic' };
     const DEF = { g: 'm', eq: Object.assign({}, BASE), own: {} };
     const OLDID = { face_eyes_big: 'eyes_big', face_eyes_cool: 'eyes_cool', face_brow_thick: 'eyes_fierce', face_mouth_grin: 'mouth_big' };
     const fixEq = st => { if(!st || !st.eq) return st; for(const k in st.eq){ const v = st.eq[k]; if(OLDID[v]) st.eq[k] = OLDID[v]; } for(const o in OLDID){ if(st.own && st.own[o]){ st.own[OLDID[o]] = (st.own[OLDID[o]] || 0) + st.own[o]; delete st.own[o]; } } delete st.eq.brow; if(st.eq.hat && GONE_HAT[st.eq.hat]) delete st.eq.hat; for(const k in BASE) if(!st.eq[k]) st.eq[k] = BASE[k]; return st; };
@@ -27950,12 +27978,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
             const me = document.querySelector('.wgb-me-av'); if(me) me.innerHTML = WG.meAvHTML();
             if(Online.roomRef && Online.myId && Online.lastData && (Online.lastData.players || {})[Online.myId])
-                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue', cf: S.eq.cfr || 'cf_basic' }).catch(() => {});
+                Online.roomRef.child('players/' + Online.myId).update({ av: u, ab: S.eq.bg || '', ad: S.eq.desk || 'desk_blue', cf: S.eq.cfr || 'cf_basic', xf: S.eq.fxf || 'ff_basic', xs: S.eq.fxs || 'fs_basic' }).catch(() => {});
         }catch(e){ console.warn(e); }
     };
     WG.myAvatar = function(){ return WG._avNew || ''; };
     const _me = WG.me;
-    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; o.cf = S.eq.cfr || 'cf_basic'; return o; };
+    WG.me = function(name){ const o = _me(name); o.av = WG._avNew || o.av; o.ab = S.eq.bg || ''; o.ad = S.eq.desk || 'desk_blue'; o.cf = S.eq.cfr || 'cf_basic'; o.xf = S.eq.fxf || 'ff_basic'; o.xs = S.eq.fxs || 'fs_basic'; return o; };
     WG.meAvHTML = () => `<div class="wgav-mini" style="${S.eq.bg ? `background-image:url(${A}${S.eq.bg}.webp)` : ''}">${WG._avNew ? `<img src="${WG.avSrc ? WG.avSrc(WG._avNew) : WG._avNew}" data-av="${esc(WG._avNew)}" alt="">` : ''}</div>`;
     setTimeout(WG.avRefresh, 300);
 
@@ -28051,6 +28079,16 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const c = await WG.QP.render(it.q, +id.split('_m')[1], {}); const o = document.createElement('canvas'); o.width = 96; o.height = 96; const x = o.getContext('2d'); x.imageSmoothingEnabled = false;
             x.drawImage(c, 37, 30, 80, 80, 0, 0, 96, 96); return (IMG[key] = o.toDataURL('image/png'));
         }
+        if(it.slot === 'fxf' || it.slot === 'fxs'){
+            const key = 'fxic_' + id; if(IMG[key]) return IMG[key];
+            const st = it.slot === 'fxf' ? WG.fxStyle(id, 'fs_basic') : WG.fxStyle('ff_basic', id), fam = st.fam.split(',')[0].replace(/'/g, '');
+            try{ await Promise.race([document.fonts.load(`${st.wt} 44px "${fam}"`, '끝말'), new Promise(r => setTimeout(r, 1500))]); }catch(e){}
+            const o = document.createElement('canvas'); o.width = 192; o.height = 192; const x = o.getContext('2d');
+            x.font = `${st.wt} 78px ${st.fam}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+            const fx = it.slot === 'fxf' ? '#fff' : st.fill;
+            [['끝', 70], ['말', 122]].forEach(([c, y]) => { x.lineWidth = 9; x.strokeStyle = st.stroke; if(st.glow){ x.shadowColor = st.glow; x.shadowBlur = 16; } x.strokeText(c, 96, y); x.shadowBlur = 0; x.fillStyle = fx; x.fillText(c, 96, y); });
+            return (IMG[key] = o.toDataURL('image/png'));
+        }
         if(it.slot === 'cfr') return 'assets/arcade/card/' + (id === 'cf_basic' ? 'card_basic' : id) + '.webp';
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
@@ -28101,7 +28139,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
@@ -28114,7 +28152,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         const sel = SH.sel && BY[SH.sel], G = grpOf(SH.slot);
         /* [v203] 한 쪽에 3줄(9개)씩 · 쪽 넘기기 */
         const PER = 9, pages = Math.max(1, Math.ceil(list.length / PER)); if((SH.page || 0) >= pages) SH.page = pages - 1; const pg = SH.page || 0;
-        const tile = ([gk, nm, ks]) => { const k = gk === 'nv' ? 'n_hair' : gk === 'px' ? 'p_hair' : ks[0], id = (SH.try && SH.try[k]) || S.eq[k] || (gk === 'nv' ? NVDEF[S.g].n_hair : gk === 'px' ? PXDEF[S.g].p_hair : ''); return `<button type="button" class="wgc-tile ${gk === 'nv' || gk === 'px' ? 'nv ' : ''}${G[0] === gk ? 'sel' : ''}" onclick="WG.shopGroup('${gk}')"><span class="ic">${id && BY[id] ? `<img data-ic="${id}" alt="">` : ''}</span><b>${nm}</b></button>`; };
+        const tile = ([gk, nm, ks]) => { const k = gk === 'nv' ? 'n_hair' : gk === 'px' ? 'p_hair' : ks[0], id = (SH.try && SH.try[k]) || S.eq[k] || (gk === 'nv' ? NVDEF[S.g].n_hair : gk === 'px' ? PXDEF[S.g].p_hair : gk === 'fx' ? 'fs_gold' : ''); return `<button type="button" class="wgc-tile ${gk === 'nv' || gk === 'px' ? 'nv ' : ''}${G[0] === gk ? 'sel' : ''}" onclick="WG.shopGroup('${gk}')"><span class="ic">${id && BY[id] ? `<img data-ic="${id}" alt="">` : ''}</span><b>${nm}</b></button>`; };
         const cardC = it => { const own = has(it.id), on = S.eq[it.slot] === it.id, tr = SH.try && SH.try[it.slot] === it.id;
             return `<button type="button" class="wgc-card g-${it.g} ${SH.sel === it.id ? 'sel' : ''} ${on ? 'on' : ''} ${tr ? 'try' : ''}" onclick="WG.shopPick('${it.id}')">${it.g === 'x' ? '<i class="tg x">한정</i>' : it.g === 'l' ? '<i class="tg">전설</i>' : it.g === 'e' ? '<i class="tg e">희귀</i>' : ''}${!it.free && WG.AVPCT[it.g] && !/^q/.test(it.slot) ? `<i class="ab">+${WG.AVPCT[it.g]}%</i>` : ''}${on ? '<i class="tg on">착용</i>' : ''}
                 <span class="ic"><img data-ic="${it.id}" alt=""></span><b>${esc(it.nm)}${SH.tab === 'bag' ? '' : ` <em>${own ? '보유' : it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.g === 'x' ? '뽑기' : it.price.toLocaleString()}</em>`}</b></button>`; };
@@ -28141,6 +28179,14 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         const st = $('wgav-stage'); const L = look();
         st.style.backgroundImage = L.eq.bg ? `url(${A}${L.eq.bg}.webp)` : '';
         clearInterval(SH.anim);
+        if(SH.slot === 'fxf' || SH.slot === 'fxs'){   /* [v343] 글자 꾸미기 미리보기 */
+            clearInterval(SH.anim); st.innerHTML = ''; st.style.backgroundImage = ''; st.classList.remove('qbg');
+            const fs = WG.fxStyle(L.eq.fxf, L.eq.fxs), pv = document.createElement('div'); pv.className = 'wgfx-pvw';
+            pv.style.cssText = `--fxf:${fs.fam};--fxw:${fs.wt};--fxc:${fs.fill};--fxs:${fs.stroke};--fxg:${fs.glow || 'transparent'}`;
+            pv.innerHTML = '<b>다</b><b>음</b><b>글</b><b>자</b>' + (fs.rainbow ? '' : ''); pv.classList.toggle('rb', !!fs.rainbow); st.appendChild(pv);
+            (WG.fxFonts() || []).forEach(f => { try{ document.fonts.load('500 30px "' + f + '"', '다음글자'); }catch(e){} });
+            return;
+        }
         const bust = await WG.avBust(L, 220); bust.className = 'bust'; st.innerHTML = ''; st.appendChild(bust);
         if(L.eq.qface && L.eq.qbg && WG.QP && WG.QP.ok){   /* [v221] 움직이는 배경 */
             st.classList.add('qbg'); let busy = 0;
@@ -30733,30 +30779,44 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const r = ov.getBoundingClientRect(); l.style.left = r.left + 'px'; l.style.top = r.top + 'px'; l.style.width = r.width + 'px'; l.style.height = r.height + 'px'; l.style.right = 'auto'; l.style.bottom = 'auto';
     }
     function put(el, ms){ const l = lay(); fit(); l.appendChild(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, ms); }
-    function burst(w){
+    /* [v343] 밀어치기: 단어가 오른쪽 끝에서 날아와 제시어를 쳐내고, 마지막 글자가 새 제시어가 됨 */
+    function slam(w, tgt){
         const bs = [...w.querySelectorAll('.wgfx-ch b')]; if(!bs.length || !w.isConnected) return;
-        const em = w.querySelector('em'); if(em) em.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
-        const last = bs[bs.length - 1], tgt = document.getElementById('on-target');
-        const lr = last.getBoundingClientRect();
-        bs.slice(0, -1).forEach((b, i) => {
-            const a = (Math.random() * 1.6 - 0.8) + (i % 2 ? 0.9 : -0.9) - Math.PI / 2, d = 90 + Math.random() * 70, rot = (Math.random() * 300 - 150);
-            b.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${rot}deg) scale(.35)`, opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
-        });
-        poke(document.getElementById('online-content'), 'wgfx-shake', 260);
-        last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)', offset: .45 }, { transform: 'scale(1.35)' }], { duration: 520, fill: 'forwards' });
-        setTimeout(() => {
-            if(!last.isConnected) return;
-            let dx = 0, dy = 120, sc = .8;
-            if(tgt){ const t = tgt.getBoundingClientRect(); dx = t.left + t.width / 2 - (lr.left + lr.width / 2); dy = t.top + t.height / 2 - (lr.top + lr.height / 2); sc = Math.min(1, Math.max(.5, t.height / lr.height)); }
-            last.animate([{ transform: 'scale(1.35)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 1, offset: .85 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
-            setTimeout(() => {
-                if(!tgt || low()) return;
-                const t = tgt.getBoundingClientRect(), r = document.createElement('div'); r.className = 'wgfx-ring';
-                r.style.left = t.left + t.width / 2 - lay().getBoundingClientRect().left + 'px'; r.style.top = t.top + t.height / 2 - lay().getBoundingClientRect().top + 'px';
-                put(r, 700);
-                tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .35 }, { transform: 'scale(1)' }], { duration: 420 });
-            }, 400);
-        }, 560);
+        const L = lay(), lr0 = L.getBoundingClientRect(), last = bs[bs.length - 1];
+        const lastR = last.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        const lc = lastR.left + lastR.width / 2 - wr.left;                 /* 단어 왼쪽 끝에서 마지막 글자 가운데까지 */
+        const t = tgt ? tgt.getBoundingClientRect() : null;
+        const tx = t ? t.left + t.width / 2 - lr0.left : lr0.width / 2, ty = t ? t.top + t.height / 2 - lr0.top : lr0.height * .3;
+        const left = tx - lc;                                               /* 도착했을 때 단어 왼쪽 끝 */
+        w.style.left = left + 'px'; w.style.top = ty - wr.height / 2 + 'px'; w.style.visibility = 'visible';
+        const startX = lr0.width - left + 24, em = w.querySelector('em'), fast = low();
+        if(em) em.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 620, fill: 'forwards' });
+        if(!fast){   /* 지나간 자리 줄무늬 */
+            const st = document.createElement('div'); st.className = 'wgfx-streak'; st.style.top = ty + 'px'; st.style.setProperty('--c', w.style.getPropertyValue('--c') || '#6cf'); put(st, 600);
+        }
+        const dur = fast ? 160 : 340;
+        const fly = w.animate([
+            { transform: `translateX(${startX}px) skewX(-22deg)`, opacity: 0 },
+            { transform: `translateX(${startX * .75}px) skewX(-22deg)`, opacity: 1, offset: .12 },
+            { transform: 'translateX(-16px) skewX(-10deg)', opacity: 1, offset: .82 },
+            { transform: 'translateX(0) skewX(0deg)', opacity: 1 }
+        ], { duration: dur, easing: 'cubic-bezier(.12,.75,.25,1)', fill: 'forwards' });
+        fly.onfinish = () => {
+            /* 부딪히는 순간 */
+            if(tgt && !fast){
+                tgt.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(-70px,-10px) rotate(-24deg)', opacity: 0, offset: .55 }, { transform: 'translate(0,0) rotate(0)', opacity: 1 }], { duration: 520, easing: 'ease-out' });
+            }
+            bs.slice(0, -1).forEach((b, i) => {
+                const n = bs.length - 1 - i;
+                b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${-60 - n * 34}px,${(i % 2 ? 1 : -1) * (10 + n * 8)}px) rotate(${-40 - n * 25}deg) scale(.6)`, opacity: 0 }], { duration: fast ? 200 : 420, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+            });
+            last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: .35 }, { transform: 'scale(1.2)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 0 }], { duration: fast ? 260 : 620, easing: 'ease-out', fill: 'forwards' });
+            poke(document.getElementById('online-content'), 'wgfx-shake', 260);
+            if(!fast){
+                const r = document.createElement('div'); r.className = 'wgfx-ring'; r.style.left = tx + 'px'; r.style.top = ty + 'px'; put(r, 700);
+                if(tgt) setTimeout(() => { tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)', offset: .35 }, { transform: 'scale(1)' }], { duration: 380 }); }, 120);
+            }
+        };
     }
     WG.fxJudge = function(j, data){
         if(!j || !j.word) return;
@@ -30765,17 +30825,19 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const col = j.judgeCol || '#6cf';
         const chars = [...j.word];
         document.querySelectorAll('.wgfx-word,.wgfx-cb').forEach(e => e.remove());
-        const w = document.createElement('div'); w.className = 'wgfx-bx'; w.style.setProperty('--c', col);
+        const w = document.createElement('div'); w.className = 'wgfx-bx wgfx-sl'; w.style.setProperty('--c', col); w.style.visibility = 'hidden';
+        const fs = WG.fxStyle ? WG.fxStyle(p.xf, p.xs) : null;
+        if(fs){ w.style.setProperty('--fxf', fs.fam); w.style.setProperty('--fxw', fs.wt); w.style.setProperty('--fxc', fs.fill); w.style.setProperty('--fxs', fs.stroke); w.style.setProperty('--fxg', fs.glow || col); if(fs.rainbow) w.classList.add('rb'); }
         w.innerHTML = `<em>${esc(p.name || '')}</em><div class="wgfx-ch">${chars.map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</div>`;
-        put(w, 1500 + chars.length * 90 + 1400);
-        /* 폭발형: 단어가 터지고 마지막 글자만 남아 다음 글자 칸으로 */
-        setTimeout(() => { try{ burst(w); }catch(e){} }, 520 + chars.length * 90);
+        put(w, 2600);
+        const run = () => { try{ slam(w, document.getElementById('on-target')); }catch(e){ w.remove(); } };
+        if(fs && document.fonts && document.fonts.load){ let done = 0; const go = () => { if(!done){ done = 1; run(); } }; try{ document.fonts.load(`${fs.wt} 30px ${fs.fam}`, j.word).then(go, go); }catch(e){ go(); } setTimeout(go, 350); } else requestAnimationFrame(run);
         const n = cb[j.by] = (cb[j.by] || 0) + 1;
         if(n >= 2){
             const c = document.createElement('div'); c.className = 'wgfx-cb' + (n >= 5 ? ' hot' : '');
             c.innerHTML = `<b data-t="x${n}">x${n}</b><span>COMBO</span>`;
-            c.style.setProperty('--d', (chars.length * .09 + .25) + 's');
-            put(c, 2400 + chars.length * 90);
+            c.style.setProperty('--d', '.5s');
+            put(c, 2600);
         }
     };
     WG.fxFail = function(f){ if(f && f.by != null && cb[f.by] != null) cb[f.by] = 0; else Object.keys(cb).forEach(k => { cb[k] = 0; }); };
