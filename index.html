@@ -20816,7 +20816,7 @@ img.qpav,#online-ov img.qpav{image-rendering:pixelated;image-rendering:crisp-edg
 .wg-endtb tr.fin td{font-weight:900;color:#ffcf3f;font-size:1.05rem}
 
 /* [v324] 글씨가 너무 두꺼워 돌/둘/돐 구분이 안 되던 것: 또렷한 고딕 */
-#online-ov.wc8[data-bdf="sys"] .mw-ch,#online-ov.wc8[data-bdf="sys"] #on-target{font-weight:800!important;font-size:27px!important;letter-spacing:0}
+#online-ov.wc8[data-bdf="sys"] .mw-ch,#online-ov.wc8[data-bdf="sys"] #on-target{font-weight:600!important;font-size:27px!important;letter-spacing:0}
 
 /* [v326] 움직이는 카드 액자 (제미나이로 뽑은 빛 효과 6장을 이어서 돌림) */
 .wgc-fx{position:absolute;inset:0;pointer-events:none;z-index:3;background-size:600% 100%;background-repeat:no-repeat;mix-blend-mode:screen;animation:wgcFx .9s steps(6) infinite}
@@ -20950,16 +20950,16 @@ html.wgfx-low .wgfx-ring{display:none}
 #online-ov .wgmb .wgmb-fr{width:100%;height:100%;border:0;display:block;background:#1b2a49}
 
 /* [v343] 밀어치기 단어 연출 (얇은 글씨 · 글씨체/글자 색 적용) */
-.wgfx-bx.wgfx-sl{position:absolute;left:0;top:0;transform:none;text-align:left;white-space:nowrap;--fxf:'Noto Sans KR',sans-serif;--fxw:500;--fxc:#fff;--fxs:#1c0b36;--fxg:var(--c,#6cf)}
+.wgfx-bx.wgfx-sl{position:absolute;left:0;top:0;transform:none;text-align:left;white-space:nowrap;--fxf:'Noto Sans KR',sans-serif;--fxw:400;--fxc:#fff;--fxs:#1c0b36;--fxg:var(--c,#6cf)}
 .wgfx-sl em{position:absolute;left:0;top:-15px;margin:0}
 .wgfx-sl .wgfx-ch{justify-content:flex-start;gap:1px}
-.wgfx-sl .wgfx-ch b{opacity:1;animation:none;transform:none;font-family:var(--fxf);font-weight:var(--fxw);font-size:34px;line-height:1.15;color:var(--fxc);-webkit-text-stroke:3px var(--fxs);paint-order:stroke fill;text-shadow:0 0 10px var(--fxg);will-change:transform}
+.wgfx-sl .wgfx-ch b{opacity:1;animation:none;transform:none;font-family:var(--fxf);font-weight:var(--fxw);font-size:34px;line-height:1.15;color:var(--fxc);-webkit-text-stroke:1.4px var(--fxs);paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 5px var(--fxg);will-change:transform}
 .wgfx-sl.rb .wgfx-ch b{background-image:linear-gradient(180deg,#fff 0%,#ffd1f4 45%,#9fe8ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px #ff5ad6)}
 .wgfx-streak{position:absolute;left:0;width:100%;height:3px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--c,#6cf) 40%,#fff);opacity:0;animation:wgfxStk .5s ease-out forwards}
 @keyframes wgfxStk{0%{opacity:.9;transform:scaleX(.2);transform-origin:right}100%{opacity:0;transform:scaleX(1);transform-origin:right}}
 html.wgfx-low .wgfx-streak{display:none}
 .wgfx-pvw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#26366e,#141c40)}
-.wgfx-pvw b{font-family:var(--fxf);font-weight:var(--fxw);font-size:40px;color:var(--fxc);-webkit-text-stroke:4px var(--fxs);paint-order:stroke fill;text-shadow:0 0 12px var(--fxg)}
+.wgfx-pvw b{font-family:var(--fxf);font-weight:var(--fxw);font-size:40px;color:var(--fxc);-webkit-text-stroke:1.6px var(--fxs);paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px var(--fxg)}
 .wgfx-pvw.rb b{background-image:linear-gradient(180deg,#fff,#ffd1f4 45%,#9fe8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px #ff5ad6)}
 
 /* [v345] 마피아 · 주사위 던지기 · 역할 카드 뽑기 */
@@ -28296,7 +28296,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     [['rank1', '1위 다이아 카드'], ['rank2', '2위 은빛 카드'], ['rank3', '3위 동빛 카드']].forEach(([k, nm]) => add('cf_' + k, 'cfr', nm, 'l', { raid: 1, rk: 1 }));
     /* [v343] 단어 연출 글씨체 · 글자 색 (CSS 글자 꾸미기, 그림 아님) */
     const FXF = {
-        ff_basic: ['기본 고딕', "'Noto Sans KR',sans-serif", 'n', 500], ff_jua: ['주아체', "'Jua',sans-serif", 'n', 500], ff_hyeon: ['도현체', "'Do Hyeon',sans-serif", 'n', 500],
+        ff_basic: ['기본 고딕', "'Noto Sans KR',sans-serif", 'n', 400], ff_jua: ['주아체', "'Jua',sans-serif", 'n', 500], ff_hyeon: ['도현체', "'Do Hyeon',sans-serif", 'n', 500],
         ff_dot: ['도트체', "'DotGothic16',sans-serif", 'r', 500], ff_gaegu: ['개구쟁이체', "'Gaegu',sans-serif", 'r', 700], ff_gugi: ['구기체', "'Gugi',sans-serif", 'r', 500],
         ff_myeong: ['나눔명조', "'Nanum Myeongjo',serif", 'r', 700], ff_pen: ['펜글씨체', "'Nanum Pen Script',cursive", 'e', 400], ff_han: ['블랙한산스', "'Black Han Sans',sans-serif", 'e', 400]
     };
@@ -31602,7 +31602,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         fly.onfinish = () => {
             bs.slice(0, -1).forEach((b, i) => { const k = bs.length - 1 - i;
                 b.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-60 - k * 34}px,${(i % 2 ? 1 : -1) * (10 + k * 8)}px) rotate(${-40 - k * 25}deg) scale(.6)`, opacity: 0 }], { duration: fast ? 200 : 420, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }); });
-            last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', offset: .4 }, { transform: 'scale(1.15)' }], { duration: fast ? 160 : 380, easing: 'ease-out', fill: 'forwards' });
+            last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', offset: .4 }, { transform: 'scale(1.1)' }], { duration: fast ? 160 : 380, easing: 'ease-out', fill: 'forwards' });
         };
         /* 2) 단어칸 글자가 다 박힌 뒤 내려꽂기 */
         const gap = n >= 8 ? 200 : n >= 5 ? 300 : 500;
@@ -31613,8 +31613,8 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
             const dy = pl.land.y - pl.hover.y;
             last.getAnimations().forEach(a => { try{ a.commitStyles(); }catch(e){} a.cancel(); });
             const d = last.animate([
-                { transform: 'translateY(0) scale(1.15)' },
-                { transform: `translateY(${-14}px) scale(1.2,1.1)`, offset: .25 },
+                { transform: 'translateY(0) scale(1.1)' },
+                { transform: `translateY(${-14}px) scale(1.15,1.05)`, offset: .25 },
                 { transform: `translateY(${dy}px) scale(1.05,1.15)` }
             ], { duration: fast ? 120 : 260, easing: 'cubic-bezier(.6,0,.95,.6)', fill: 'forwards' });
             d.onfinish = () => {
