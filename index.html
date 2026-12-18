@@ -21031,6 +21031,43 @@ html.wgfx-low .wgfx-streak{display:none}
 #online-ov .wgly .wgly-go b{font:400 20px 'Black Han Sans',sans-serif}
 #online-ov .wgly .wgly-go small{font-size:12px;opacity:.9}
 #online-ov .wgly .wgx-chat-row.ex{box-shadow:0 0 0 3px #ffd166;border-radius:12px;animation:mfsBob 1s ease-in-out infinite}
+
+/* [v346] 마피아 · 밤낮 전환 / 공격 / 직업별 선택 연출 */
+.mfs-ban{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;animation:mfsBan 1.9s ease-in-out forwards}
+.mfs-ban.n{background:radial-gradient(ellipse at 50% 30%,#1a2358,#04061a 70%)}
+.mfs-ban.d{background:radial-gradient(ellipse at 50% 30%,#fff3b0,#ff9a3a 75%)}
+.mfs-ban.v{background:radial-gradient(ellipse at 50% 40%,#5a1030,#1a0410 75%)}
+.mfs-ban b{font:400 40px 'Black Han Sans',sans-serif;color:#fff;text-shadow:0 0 18px #6cf,0 3px 0 #0a0f2c;animation:mfsTxt 1.9s ease-out forwards}
+.mfs-ban.d b{color:#fff7d0;text-shadow:0 0 18px #ffd24a,0 3px 0 #7a3a00}
+.mfs-ban small{margin-top:6px;font-size:15px;color:#fff;opacity:.9;text-shadow:0 1px 3px #000}
+.mfs-ban i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:mfsTw 1s ease-in-out infinite alternate}
+.mfs-ban.d i{background:#ffe27a;box-shadow:0 0 10px #ffb020;width:14px;height:14px;animation:mfsRise 1.6s ease-out infinite}
+.mfs-ban i.s1{left:22%;top:24%}.mfs-ban i.s2{left:70%;top:18%;animation-delay:.3s}.mfs-ban i.s3{left:48%;top:70%;animation-delay:.6s}
+@keyframes mfsBan{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes mfsTxt{0%{transform:scale(.6);opacity:0;letter-spacing:12px}25%{transform:scale(1.08);opacity:1;letter-spacing:2px}100%{transform:scale(1)}}
+@keyframes mfsTw{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.3)}}
+@keyframes mfsRise{from{transform:translateY(40px);opacity:0}30%{opacity:1}to{transform:translateY(-40px);opacity:0}}
+.mfs-atk{position:absolute;z-index:61;width:0;height:0;pointer-events:none}
+.mfs-atk b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:400 34px 'Black Han Sans',sans-serif;color:#fff;-webkit-text-stroke:2px #5a0010;text-shadow:0 0 14px #f33;animation:mfsAtkT 1.3s ease-out forwards}
+.mfs-atk s{position:absolute;left:-60px;top:0;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 30%,#ff2a3a);box-shadow:0 0 12px #f22;transform-origin:0 50%;opacity:0;animation:mfsSlash .45s ease-out forwards}
+.mfs-atk s:nth-of-type(1){--r:-35deg;animation-delay:0s}.mfs-atk s:nth-of-type(2){--r:-20deg;top:14px;animation-delay:.1s}.mfs-atk s:nth-of-type(3){--r:-50deg;top:-14px;animation-delay:.2s}
+.mfs-atk.save b{color:#d8ffe6;-webkit-text-stroke:2px #07382a;text-shadow:0 0 14px #3cf2b0}
+.mfs-atk.save u{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border:4px solid #3cf2b0;border-radius:50%;animation:wgfxRing .8s ease-out forwards}
+.mfs-atk.save u+u{animation-delay:.2s}
+.mfs-atk.vote b{color:#ffe08a;-webkit-text-stroke:2px #3a2600;text-shadow:0 0 10px #ffb020}
+@keyframes mfsSlash{0%{opacity:1;transform:rotate(var(--r)) scaleX(0)}60%{opacity:1;transform:rotate(var(--r)) scaleX(1)}100%{opacity:0;transform:rotate(var(--r)) scaleX(1)}}
+@keyframes mfsAtkT{0%{opacity:0;transform:translate(-50%,-50%) scale(2)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.mfs-act{position:absolute;z-index:61;width:0;height:0;pointer-events:none}
+.mfs-act u{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;animation:wgfxRing .9s ease-out forwards}
+.mfs-act u+u{animation-delay:.25s}
+.mfs-act b{white-space:nowrap;position:absolute;left:0;top:-48px;transform:translateX(-50%);font:400 18px 'Black Han Sans',sans-serif;color:#fff;text-shadow:0 0 8px #000;animation:mfsAtkT 1.2s ease-out forwards}
+.mfs-act.M u{border:4px solid #ff3040;box-shadow:0 0 14px #f22}
+.mfs-act.P u{border:3px dashed #7ab4ff;box-shadow:0 0 14px #4af}
+.mfs-act.D u{border:4px solid #3cf2b0;box-shadow:0 0 14px #3cf2b0}
+.wgmf[data-my="M"] .wgmf-p.sel{background:#7a0a18;box-shadow:0 0 0 3px #ff3040,0 0 16px #f22}
+.wgmf[data-my="P"] .wgmf-p.sel{background:#14408a;box-shadow:0 0 0 3px #7ab4ff,0 0 16px #4af}
+.wgmf[data-my="D"] .wgmf-p.sel{background:#0d6a45;box-shadow:0 0 0 3px #3cf2b0,0 0 16px #3cf2b0}
+html.wgfx-low .mfs-ban,html.wgfx-low .mfs-atk,html.wgfx-low .mfs-act{display:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -27391,6 +27428,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             /* 효과 */
             if(m.last && WG._mfLast !== m.last.at){ WG._mfLast = m.last.at; const el = psb.querySelector(`[data-id="${CSS.escape(m.last.t)}"]`);
                 try{ if(m.last.k === 'save'){ WG.sfx('item'); WG.vfx && WG.vfx('bell', { el, size: 160 }); } else { WG.sfx(m.last.k === 'vote' ? 'die' : 'boom'); WG.vfx && WG.vfx(m.last.k === 'vote' ? 'smoke' : 'bad', { el, size: 170 }); } }catch(e){} }
+            /* [v346] 밤낮 전환 · 직업별 연출 */
+            scr && (scr.dataset.my = my || '');
+            const fk2 = (Online.code || '') + m.day + m.ph;
+            if(WG._mfBan !== fk2 && m.ph !== 'dice' && m.ph !== 'pick' && m.ph !== 'role'){ WG._mfBan = fk2; banner(m.ph, m.day, my); }
+            if(m.last && WG._mfAtk !== m.last.at){ WG._mfAtk = m.last.at; const el2 = psb.querySelector(`[data-id="${CSS.escape(m.last.t)}"]`); attackFx(m.last.k, el2); }
+            if(m.ph === 'night' && my && my !== 'C' && !dead && !spec){ const pick = (m.nt || {})[my], sk = fk2 + (pick || ''); if(pick && WG._mfAct !== sk){ WG._mfAct = sk; const el3 = psb.querySelector(`[data-id="${CSS.escape(pick)}"]`); actFx(my, el3); } }
             const ps2 = m.ph + m.day; if(WG._mfPh !== ps2){ WG._mfPh = ps2; try{ WG.sfx(m.ph === 'night' ? 'warn' : m.ph === 'vote' ? 'go' : 'turn'); }catch(e){} }
         }
     };
@@ -27488,6 +27531,26 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         const up = e => { const o = ds.hold; if(!o) return; ds.hold = null; const h = ds.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t); throwIt(o, (b.x - a.x) / dt, (b.y - a.y) / dt); };
         tr.onpointerup = up; tr.onpointercancel = up;
         const gb = $('mfs-go'); if(gb) gb.onclick = () => ds.throwAll();
+    }
+    function banner(ph, day, my){
+        const ov = $('online-ov'); if(!ov || document.documentElement.classList.contains('wgfx-low')) return;
+        const T = { night: ['밤이 되었어요', '모두 눈을 감아요', 'n'], morn: ['아침이 밝았어요', day + '일째 아침', 'd'], day: ['낮이 되었어요', '이야기를 나눠요', 'd'], vote: ['투표 시간', '내보낼 사람을 골라요', 'v'] }[ph]; if(!T) return;
+        const b = document.createElement('div'); b.className = 'mfs-ban ' + T[2]; b.innerHTML = `<i class="s1"></i><i class="s2"></i><i class="s3"></i><b>${T[0]}</b><small>${T[1]}</small>`; ov.appendChild(b);
+        setTimeout(() => { try{ b.remove(); }catch(e){} }, 1900);
+    }
+    function attackFx(k, el){
+        const ov = $('online-ov'); if(!ov) return; const r = el ? el.getBoundingClientRect() : null, o = ov.getBoundingClientRect();
+        const fx = document.createElement('div'); fx.className = 'mfs-atk ' + k; if(r){ fx.style.left = r.left - o.left + r.width / 2 + 'px'; fx.style.top = r.top - o.top + r.height / 2 + 'px'; }
+        fx.innerHTML = k === 'save' ? '<u></u><u></u><b>방어!</b>' : k === 'vote' ? '<b>퇴장</b>' : '<s></s><s></s><s></s><b>습격!</b>'; ov.appendChild(fx);
+        if(k === 'night') { const c = $('online-content'); if(c){ c.classList.remove('wgfx-shake'); void c.offsetWidth; c.classList.add('wgfx-shake'); setTimeout(() => c.classList.remove('wgfx-shake'), 300); } }
+        setTimeout(() => { try{ fx.remove(); }catch(e){} }, 1500);
+    }
+    function actFx(role, el){
+        const ov = $('online-ov'); if(!ov || !el) return; const r = el.getBoundingClientRect(), o = ov.getBoundingClientRect();
+        const fx = document.createElement('div'); fx.className = 'mfs-act ' + role; fx.style.left = r.left - o.left + r.width / 2 + 'px'; fx.style.top = r.top - o.top + r.height / 2 + 'px';
+        fx.innerHTML = '<u></u><u></u>' + ({ M: '<b>노림</b>', P: '<b>조사</b>', D: '<b>치료</b>' }[role] || ''); ov.appendChild(fx);
+        try{ WG.sfx && WG.sfx(role === 'M' ? 'warn' : role === 'D' ? 'item' : 'go'); }catch(e){}
+        setTimeout(() => { try{ fx.remove(); }catch(e){} }, 1300);
     }
     function finish(room, w){
         const m = room.mf, seats = room.seats || [];
