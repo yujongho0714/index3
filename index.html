@@ -31604,6 +31604,43 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
             }
         };
     }
+
+    /* [v363] 블록 떨어뜨리기: 낸 단어가 오른쪽 위에 글자 블록으로 나오고, 마지막 글자 블록이 가운데로 떨어지며 앞 단어 블록들을 왼쪽으로 밀어냄 */
+    let prevWord = '';
+    function run_drop(word, name, col, fs, tgt){
+        const chars = [...word]; if(!chars.length) return;
+        const ov = document.getElementById('online-ov'); if(!ov) return;
+        const fast = low(), L = lay(); fit();
+        const lr0 = L.getBoundingClientRect(), W = lr0.width, TW = 46, TH = 52, P = TW + 6;
+        const t = tgt ? tgt.getBoundingClientRect() : null;
+        const tx = t ? t.left + t.width / 2 - lr0.left : W / 2, ty = t ? t.top + t.height / 2 - lr0.top : lr0.height * .3;
+        const root = document.createElement('div'); root.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4';
+        const mk = (c, x, y, hot) => {
+            const d = document.createElement('div'); d.textContent = c;
+            d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${TW}px;height:${TH}px;display:flex;align-items:center;justify-content:center;font:900 28px/1 ${fs ? fs.fam : "'Noto Sans KR',sans-serif"};color:${hot && fs && fs.fill && fs.fill.indexOf('gradient') < 0 ? fs.fill : '#fff3a0'};background:linear-gradient(180deg,#2c3f8f,#16245c);border:3px solid ${hot ? col : '#ffd23f'};border-radius:10px;box-shadow:0 4px 0 #0a1238,0 0 ${hot ? 14 : 6}px ${hot ? col : '#0006'};box-sizing:border-box`;
+            root.appendChild(d); return d;
+        };
+        const old = [...prevWord].slice(-3).map((c, i, a) => mk(c, tx - TW / 2 - (a.length - 1 - i) * P, ty - TH / 2, false));
+        const m = chars.length, ry = Math.max(8, ty - 150);
+        const nw = chars.map((c, j) => mk(c, W - 12 - (m - j) * P, ry, true));
+        if(name){ const em = document.createElement('div'); em.textContent = name; em.style.cssText = `position:absolute;right:12px;top:${ry - 15}px;font:800 11px 'Noto Sans KR',sans-serif;color:#ffe08a;text-shadow:0 1px 0 #000`; root.appendChild(em); }
+        put(root, fast ? 1200 : 2400);
+        nw.forEach((d, j) => d.animate([{ transform: 'translateY(-26px) scale(.5)', opacity: 0 }, { transform: 'translateY(0) scale(1.08)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: fast ? 90 : 260, delay: fast ? 0 : j * 70, fill: 'backwards', easing: 'ease-out' }));
+        const wait = fast ? 120 : 260 + m * 70 + 260;
+        prevWord = word;
+        const last = nw[m - 1], lx = W - 12 - P + 0, dx = tx - TW / 2 - lx, dy = ty - TH / 2 - ry;
+        setTimeout(() => {
+            nw.slice(0, -1).forEach(d => d.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 220, fill: 'forwards' }));
+            const f = last.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .15}px,${dy * .1}px) scale(1.1)`, offset: .2 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: fast ? 140 : 300, easing: 'cubic-bezier(.55,0,.9,.55)', fill: 'forwards' });
+            f.onfinish = () => {
+                old.slice().reverse().forEach((d, k) => d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${-(k + 1) * P - 90}px,${(k % 2 ? 1 : -1) * 6}px) rotate(${-14 - k * 8}deg)`, opacity: 0 }], { duration: fast ? 160 : 420, delay: fast ? 0 : k * 60, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
+                last.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.25,.8)` }, { transform: `translate(${dx}px,${dy}px) scale(.95,1.1)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: 260, fill: 'forwards' });
+                poke(document.getElementById('online-content'), 'wgfx-shake', 260);
+                if(!fast){ const r = document.createElement('div'); r.className = 'wgfx-ring'; r.style.left = tx + 'px'; r.style.top = ty + 'px'; put(r, 700); }
+                last.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: fast ? 400 : 900, fill: 'forwards' });
+            };
+        }, wait);
+    }
     WG.fxJudge = function(j, data){
         if(!j || !j.word) return;
         const ov = document.getElementById('online-ov'); if(!ov || getComputedStyle(ov).display === 'none') return;
@@ -31615,9 +31652,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const fs = WG.fxStyle ? WG.fxStyle(p.xf, p.xs) : null;
         if(fs){ w.style.setProperty('--fxf', fs.fam); w.style.setProperty('--fxw', fs.wt); w.style.setProperty('--fxc', fs.fill); w.style.setProperty('--fxs', fs.stroke); w.style.setProperty('--fxg', fs.glow || col); if(fs.rainbow) w.classList.add('rb'); }
         w.innerHTML = `<em>${esc(p.name || '')}</em><div class="wgfx-ch">${chars.map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</div>`;
-        put(w, 2600);
-        const run = () => { try{ slam(w, document.getElementById('on-target')); }catch(e){ w.remove(); } };
-        if(fs && document.fonts && document.fonts.load){ let done = 0; const go = () => { if(!done){ done = 1; run(); } }; try{ document.fonts.load(`${fs.wt} 30px ${fs.fam}`, j.word).then(go, go); }catch(e){ go(); } setTimeout(go, 350); } else requestAnimationFrame(run);
+        run_drop(j.word, p.name || '', col, fs, document.getElementById('on-target'));
         const n = cb[j.by] = (cb[j.by] || 0) + 1;
         if(n >= 2){
             const c = document.createElement('div'); c.className = 'wgfx-cb' + (n >= 5 ? ' hot' : '');
@@ -31627,7 +31662,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         }
     };
     WG.fxFail = function(f){ if(f && f.by != null && cb[f.by] != null) cb[f.by] = 0; else Object.keys(cb).forEach(k => { cb[k] = 0; }); };
-    WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); };
+    WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); prevWord = ''; };
 
     /* ---- 전체 움직임 효과 (중간 강도 · 설정에서 줄이기) ---- */
     const LOW = 'wg_fx_low';
