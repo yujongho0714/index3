@@ -28247,7 +28247,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     function kickPx(av){
         if(RUN[av]) return;
         RUN[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return paint(av, TRANSP); }
-            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '' } }, 146);
+            const c = await WG.avBust({ g: a[0] === 'f' ? 'f' : 'm', eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '' } }, 146);
             paint(av, c.toDataURL('image/png')); })().catch(() => { RUN[av] = null; });
     }
     WG.avSrc = function(av){
@@ -28620,6 +28620,20 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     NV.forEach(([id, slot, only, k, o]) => { const src = o.of && BY[o.of]; if(o.of && !src) return;
         const it = Object.assign({ id, slot, k, nm: src ? src.nm : o.nm, g: src ? src.g : o.g, free: src ? src.free : (o.free || 0) }, only ? { only } : {}, o.of ? { of: o.of } : {});
         it.raid = 0; it.price = GR[it.g][1]; it.sell = Math.round(it.price * 0.3); I.push(it); BY[id] = it; });
+    /* [v375] 염색 · 렌즈 · 오드아이 · 피부색 상품 (일반은 싸게, 프리미엄은 비싸게) */
+    { const P = (id, nm, g, spec) => ({ id, nm, g, spec: Object.assign({ id }, spec) });
+      const HAIRC = [P('hd_ink', '먹색', 'n', { h: 230, s: .15, mul: .55 }), P('hd_choco', '진한 밤색', 'n', { h: 22, s: .5, mul: .7 }), P('hd_brown', '연갈색', 'n', { h: 32, s: .5, mul: 1 }), P('hd_blond', '금발', 'n', { h: 48, s: .85, mul: 1.1, dv: .22 }), P('hd_red', '빨강', 'n', { h: 355, s: .75, mul: .95, dv: .06 }), P('hd_orange', '주황', 'n', { h: 24, s: .9, mul: 1, dv: .1 }), P('hd_pink', '분홍', 'n', { h: 330, s: .75, mul: 1.1, dv: .1 }), P('hd_purple', '보라', 'n', { h: 275, s: .6, mul: 1, dv: .08 }), P('hd_blue', '파랑', 'n', { h: 215, s: .75, mul: 1 }), P('hd_sky', '하늘', 'n', { h: 195, s: .8, mul: 1.1, dv: .15 }), P('hd_mint', '민트', 'n', { h: 165, s: .6, mul: 1.1, dv: .15 }), P('hd_gray', '회색', 'n', { h: 220, s: .05, mul: 1.15, dv: .2 }), P('hd_white', '흰색', 'n', { h: 220, s: .04, mul: 1.3, dv: .35 }),
+        P('hp_rainbow', '프리미엄 무지개', 'l', { mode: 'rainbow' }), P('hp_gold', '프리미엄 금빛', 'e', { mode: 'metal', c: [[96, 58, 0], [242, 194, 48], [255, 245, 176]] }), P('hp_silver', '프리미엄 은빛', 'e', { mode: 'metal', c: [[58, 66, 84], [190, 202, 222], [250, 252, 255]] }), P('hp_neonpink', '프리미엄 네온 분홍', 'e', { mode: 'neon', h: 322 }), P('hp_neoncyan', '프리미엄 네온 하늘', 'e', { mode: 'neon', h: 182 }), P('hp_tippink', '프리미엄 끝 분홍', 'l', { mode: 'tip', h: 330, s: .8 }), P('hp_tipblue', '프리미엄 끝 파랑', 'e', { mode: 'tip', h: 210, s: .85 }), P('hp_sunset', '프리미엄 노을', 'l', { mode: 'grad', h1: 28, h2: 305, s: .8 })];
+      const LENSC = [P('ln_red', '빨강', 'n', { h: 2, s: .8, mul: 1 }), P('ln_orange', '주황', 'n', { h: 28, s: .85, mul: 1 }), P('ln_yellow', '노랑', 'n', { h: 52, s: .85, mul: 1.05 }), P('ln_sky', '하늘', 'n', { h: 195, s: .75, mul: 1.05 }), P('ln_blue', '파랑', 'n', { h: 220, s: .8, mul: 1 }), P('ln_violet', '보라', 'n', { h: 280, s: .65, mul: 1 }), P('ln_pink', '분홍', 'n', { h: 325, s: .65, mul: 1.05 }), P('ln_brown', '갈색', 'n', { h: 25, s: .55, mul: .75 }), P('ln_gray', '회색', 'n', { h: 220, s: .06, mul: 1 }), P('ln_black', '검정', 'n', { h: 230, s: .15, mul: .45 }),
+        P('lp_galaxy', '프리미엄 은하', 'l', { mode: 'grad', h1: 275, h2: 190, s: .85 }), P('lp_gold', '프리미엄 금빛', 'e', { mode: 'metal', c: [[96, 58, 0], [242, 194, 48], [255, 245, 176]] }), P('lp_neon', '프리미엄 네온 하늘', 'e', { mode: 'neon', h: 182 }), P('lp_flame', '프리미엄 불꽃', 'l', { mode: 'grad', h1: 8, h2: 52, s: .9 }), P('lp_rainbow', '프리미엄 무지개', 'l', { mode: 'rainbow' })];
+      const SKINC = [P('sk_snow', '하얀 피부', 'n', { h: 22, s: .3, dv: .06 }), P('sk_rose', '분홍빛 피부', 'n', { h: 12, s: .38, dv: .02 }), P('sk_tan', '구릿빛 피부', 'n', { h: 26, s: .6, mul: .85, dv: -.04 }), P('sk_brown', '갈색 피부', 'r', { h: 24, s: .62, mul: .7, dv: -.06 }), P('sk_dark', '짙은 갈색 피부', 'r', { h: 22, s: .6, mul: .5, dv: -.08 }),
+        P('sp_blue', '프리미엄 푸른 피부', 'e', { h: 205, s: .35, dv: .02 }), P('sp_lilac', '프리미엄 연보라 피부', 'e', { h: 275, s: .3, dv: .04 }), P('sp_mint', '프리미엄 민트 피부', 'e', { h: 160, s: .32, dv: .02 }), P('sp_gold', '프리미엄 금빛 피부', 'l', { mode: 'metal', c: [[120, 76, 8], [240, 190, 60], [255, 240, 170]] }), P('sp_silver', '프리미엄 은빛 피부', 'l', { mode: 'metal', c: [[70, 78, 96], [192, 204, 224], [248, 251, 255]] })];
+      const ODD = [['od_bluey', '파랑·노랑', 'n', 'ln_blue', 'ln_yellow'], ['od_redblue', '빨강·파랑', 'n', 'ln_red', 'ln_blue'], ['od_pinksky', '분홍·하늘', 'r', 'ln_pink', 'ln_sky'], ['od_violetor', '보라·주황', 'r', 'ln_violet', 'ln_orange'], ['od_blackred', '검정·빨강', 'r', 'ln_black', 'ln_red'], ['od_graygold', '회색·금빛', 'e', 'ln_gray', 'lp_gold'], ['od_galaxyneon', '프리미엄 은하·네온', 'e', 'lp_galaxy', 'lp_neon'], ['od_flamesky', '프리미엄 불꽃·하늘', 'l', 'lp_flame', 'ln_sky']];
+      const add2 = (slot, c) => { const it = { id: c.id, slot, k: c.id, nm: c.nm, g: c.g, free: 0, dye: 1 }; if(c.spec) it.spec = c.spec; if(c.sl) it.specL = c.sl; if(c.sr) it.specR = c.sr; it.raid = 0; it.price = GR[it.g][1]; it.sell = Math.round(it.price * 0.3); I.push(it); BY[it.id] = it; };
+      HAIRC.forEach(c => add2('p_dye', c)); LENSC.forEach(c => add2('p_lens', Object.assign({}, c, { id: 'lens_' + c.id })));
+      SKINC.forEach(c => add2('p_skin', c));
+      const LB = {}; LENSC.forEach(c => { LB[c.id] = c.spec; });
+      ODD.forEach(([id, nm, g, a, b]) => add2('p_odd', { id, nm, g, sl: LB[a], sr: LB[b] })); }
     const NVREADY = {}; ['n_mfaceb', 'n_ffaceb', 'n_cldbm', 'n_cldbf', 'n_hm1', 'n_hm8', 'n_hf0', 'n_mface0', 'n_mface5', 'n_mface7', 'n_fface0', 'n_cl0', 'n_cl27', 'n_cl32', 'n_hmsp', 'n_hfbr', 'n_mfacebd', 'n_ffacevi', 'n_clzip', 'n_clcar', 'n_cap1', 'n_hood1', 'n_hm0', 'n_hm2', 'n_hm3', 'n_hm4', 'n_hm5', 'n_hm6', 'n_hm7', 'n_hf1'].forEach(k => { NVREADY[k] = 1; });   /* 그림 다 된 것만 상점에 보임 */
     WG.avNVREADY = NVREADY;
     const DL = {"desk_blue":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_throne":{"tag":[0.1382,0.2141,0.7247,0.1141],"sc":[0.2342,0.4244,0.5327,0.3436],"ar":1.2154},"desk_neon":{"tag":[0.135,0.209,0.73,0.1218],"sc":[0.23,0.4128,0.5401,0.3564],"ar":1.2154},"desk_candy":{"tag":[0.1403,0.2154,0.7205,0.1141],"sc":[0.2342,0.4231,0.5327,0.3462],"ar":1.2154},"desk_korean":{"tag":[0.1414,0.2167,0.7184,0.109],"sc":[0.2373,0.4282,0.5264,0.3359],"ar":1.2154},"desk_ice":{"tag":[0.1403,0.2128,0.7205,0.1167],"sc":[0.2331,0.4231,0.5348,0.3462],"ar":1.2154},"desk_pirate":{"tag":[0.1382,0.2115,0.7247,0.1179],"sc":[0.2289,0.4192,0.5422,0.3513],"ar":1.2154},"desk_gold":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_pink":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_black":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_mint":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_red":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154},"desk_purple":{"tag":[0.1382,0.2128,0.7236,0.1167],"sc":[0.2331,0.4231,0.5338,0.3462],"ar":1.2154}};
@@ -28701,6 +28715,39 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     const A5 = 'assets/arcade/px/', P5 = n => img(A5 + n + '.png');
     const PXDEF = { m: { p_face: 'p_f1', p_hair: 'p_h1' }, f: { p_face: 'p_f2', p_hair: 'p_h2' } };
     const kOf5 = (id, slot) => { const it = BY[id]; return it && it.slot === slot ? it.k : ''; };
+    /* [v375] 염색 · 렌즈 · 오드아이 · 피부색: 그림을 칸마다 색만 바꿔서 입힘 (원본 그림은 그대로) */
+    const hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if(d){ if(mx === r) h = ((g - b) / d + 6) % 6; else if(mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; } return [h, mx ? d / mx : 0, mx / 255]; };
+    const rgbOf = (h, s, v) => { h = ((h % 360) + 360) % 360; const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0; const k = Math.floor(h / 60); if(k === 0){ r = c; g = x; } else if(k === 1){ r = x; g = c; } else if(k === 2){ g = c; b = x; } else if(k === 3){ g = x; b = c; } else if(k === 4){ r = x; b = c; } else { r = c; b = x; } return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; };
+    const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    const lerpC = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const isSkinPx = (h, s, v) => (h <= 45 || h >= 345) && s >= .05 && s <= .6 && v >= .45 && !(s > .45 && v < .6);
+    const SEL = {
+        hair: (x, y, h, s, v) => !(h >= 8 && h <= 42 && s >= .15 && s <= .42 && v >= .8),   /* 귀 살색은 빼고 */
+        skin: (x, y, h, s, v) => isSkinPx(h, s, v),
+        eyeL: (x, y, h, s, v) => x < 58 && y >= 47 && y <= 59 && x >= 42 && s > .3 && v > .3 && !isSkinPx(h, s, v),
+        eyeR: (x, y, h, s, v) => x >= 58 && y >= 47 && y <= 59 && x <= 80 && s > .3 && v > .3 && !isSkinPx(h, s, v)
+    };
+    const DYEC = {};
+    WG.avDye = function(im, kind, spec, key){
+        if(!im || !spec) return im;
+        const ck = key + '|' + kind + '|' + (spec.id || ''); if(DYEC[ck]) return DYEC[ck];
+        const w = im.width || 128, hh = im.height || 128, c = document.createElement('canvas'); c.width = w; c.height = hh;
+        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0);
+        let id; try{ id = x.getImageData(0, 0, w, hh); }catch(e){ return im; }
+        const d = id.data, sel = SEL[kind]; let y0 = hh, y1 = 0, picked = [];
+        for(let py = 0; py < hh; py++) for(let px = 0; px < w; px++){ const i = (py * w + px) * 4; if(d[i + 3] < 8) continue;
+            const q = hsv(d[i], d[i + 1], d[i + 2]); if(!sel(px, py, q[0], q[1], q[2])) continue; picked.push(i, px, py, q[0], q[1], q[2]); if(py < y0) y0 = py; if(py > y1) y1 = py; }
+        const sp = Math.max(1, y1 - y0);
+        for(let n = 0; n < picked.length; n += 6){ const i = picked[n], px = picked[n + 1], py = picked[n + 2], h0 = picked[n + 3], s0 = picked[n + 4], v0 = picked[n + 5], t = (py - y0) / sp; let o;
+            if(spec.mode === 'rainbow'){ o = v0 < .3 ? rgbOf(px * 4 + py * 2, .5, v0) : rgbOf(px * 4 + py * 2, .8, cl01(v0 * 1.05 + .08)); }
+            else if(spec.mode === 'metal'){ const u = cl01((v0 - .3) / .65); o = v0 < .3 ? spec.c[0] : u < .5 ? lerpC(spec.c[0], spec.c[1], u * 2) : lerpC(spec.c[1], spec.c[2], (u - .5) * 2); }
+            else if(spec.mode === 'neon'){ o = v0 < .3 ? rgbOf(spec.h, .6, v0 + .1) : rgbOf(spec.h, .85, cl01(.62 + v0 * .38)); }
+            else if(spec.mode === 'grad'){ const hh2 = spec.h1 + (spec.h2 - spec.h1) * t; o = v0 < .3 ? rgbOf(hh2, .5, v0) : rgbOf(hh2, spec.s || .8, cl01(v0 * (spec.mul || 1) + (spec.dv || 0))); }
+            else if(spec.mode === 'tip'){ o = t > .55 ? (v0 < .3 ? rgbOf(spec.h, .5, v0) : rgbOf(spec.h, spec.s || .8, cl01(v0 * (spec.mul || 1.05) + (spec.dv || 0)))) : null; }
+            else { o = v0 < .3 ? rgbOf(spec.h, Math.min(.55, spec.s), v0 * (spec.mul || 1)) : rgbOf(spec.h, cl01(spec.s * (.75 + .5 * s0)), cl01(v0 * (spec.mul || 1) + (spec.dv || 0))); }
+            if(o){ d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; } }
+        x.putImageData(id, 0, 0); return (DYEC[ck] = c);
+    };
     WG.avCompose5 = async function(look){
         const g = look.g === 'f' ? 'f' : 'm', e = look.eq || {}, D = PXDEF[g];
         const L = [];
@@ -28710,6 +28757,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(!look.nohair) L.push('hair_' + (kOf5(e.p_hair, 'p_hair') || kOf5(D.p_hair, 'p_hair')));
         const c = document.createElement('canvas'); c.width = AW; c.height = AH; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
         const ims = await Promise.all(L.map(P5));
+        { const dy = id => { const it = BY[id]; return it && it.dye ? it : null; }, hd = dy(e.p_dye), od = dy(e.p_odd), ln = od ? null : dy(e.p_lens), sk = dy(e.p_skin);
+          L.forEach((nm, i) => { let im = ims[i]; if(!im) return;
+            if(/^face_/.test(nm)){ if(od){ im = WG.avDye(im, 'eyeL', od.specL, nm); im = WG.avDye(im, 'eyeR', od.specR, nm + '.r'); } else if(ln){ im = WG.avDye(im, 'eyeL', ln.spec, nm); im = WG.avDye(im, 'eyeR', ln.spec, nm + '.r'); } }
+            if(sk && (/^face_/.test(nm) || /^body_/.test(nm))) im = WG.avDye(im, 'skin', sk.spec, nm + '.s');
+            if(hd && /^hair_/.test(nm)) im = WG.avDye(im, 'hair', hd.spec, nm);
+            ims[i] = im; }); }
         let s = 3;   /* 상반신은 3배, 머리가 옆으로 넓으면 잘리지 않게 줄임 */
         if(!look.full){ const t = document.createElement('canvas'); t.width = t.height = 128; const tx = t.getContext('2d'); ims.forEach(im => im && tx.drawImage(im, 0, 0));
             const d = tx.getImageData(0, 0, 128, 96).data; let w = 0;
@@ -28820,7 +28873,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             let u;
             if(qLook({ g: S.g, eq: S.eq })){ const ql = qLook({ g: S.g, eq: S.eq }); u = 'qp:' + JSON.stringify([ql.G, ql.m, ql.eq]);
                 if(WG.QP && WG.QP.ok){ try{ const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed(u, o.toDataURL('image/png')); }catch(e){} } }   /* [v223] 내 종이인형은 내 기기에서 바로 그려 둠 */
-            else if(S.eq.v5){ u = 'px:' + JSON.stringify([S.g, S.eq.p_face || '', S.eq.p_hair || '', S.eq.p_cloth || '']);   /* [v296] 번호만 보내고 각자 그림 */
+            else if(S.eq.v5){ u = 'px:' + JSON.stringify([S.g, S.eq.p_face || '', S.eq.p_hair || '', S.eq.p_cloth || ''].concat(S.eq.p_dye || S.eq.p_lens || S.eq.p_odd || S.eq.p_skin ? [[S.eq.p_dye || '', S.eq.p_lens || '', S.eq.p_odd || '', S.eq.p_skin || '']] : []));   /* [v296] 번호만 보내고 각자 그림 */
                 const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); WG.avSrcSeed && WG.avSrcSeed(u, o.toDataURL('image/png')); }
             else { const o = await WG.avBust({ g: S.g, eq: S.eq }, 146); u = o.toDataURL('image/png'); }
             WG._avNew = u; WG._av = u; WG._avAt = Date.now() + 1e12;
@@ -28943,10 +28996,12 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(/^p_/.test(it.slot)){   /* [v282] 도트 아바타 아이콘 */
             const key = 'pic9_' + g + '_' + id; if(IMG[key]) return IMG[key];
             const eq = { v5: 1 }; eq[it.slot] = id;
-            const c = await WG.avCompose5({ g, eq, full: 1, nobody: it.slot !== 'p_face', nocloth: it.slot !== 'p_cloth', noface: it.slot !== 'p_face', nohair: it.slot !== 'p_hair' });   /* 머리는 머리카락만 */
+            const sl = it.slot === 'p_dye' ? 'p_hair' : /^p_(lens|odd|skin)$/.test(it.slot) ? 'p_face' : it.slot;
+            const c = await WG.avCompose5({ g, eq, full: 1, nobody: sl !== 'p_face', nocloth: sl !== 'p_cloth', noface: sl !== 'p_face', nohair: sl !== 'p_hair' });   /* 머리는 머리카락만 */
             const d = c.getContext('2d').getImageData(0, 0, AW, AH).data; let x0 = AW, y0 = AH, x1 = 0, y1 = 0;
             for(let y = 0; y < AH; y++) for(let x = 0; x < AW; x++) if(d[(y * AW + x) * 4 + 3] > 20){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-            if(it.slot === 'p_face'){ x0 = 39 * 2 - 7; x1 = 89 * 2 - 7; y0 = 32 * 2 + AH - 256; y1 = 70 * 2 + AH - 256; }   /* 얼굴은 눈썹~턱만 크게 (목·정수리 빼고) */
+            if(it.slot === 'p_face' || it.slot === 'p_skin'){ x0 = 39 * 2 - 7; x1 = 89 * 2 - 7; y0 = 32 * 2 + AH - 256; y1 = 70 * 2 + AH - 256; }
+            if(it.slot === 'p_lens' || it.slot === 'p_odd'){ x0 = 42 * 2 - 7; x1 = 80 * 2 - 7; y0 = 45 * 2 + AH - 256; y1 = 61 * 2 + AH - 256; }   /* 얼굴은 눈썹~턱만 크게 (목·정수리 빼고) */
             const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1), o = document.createElement('canvas'); o.width = 96; o.height = 96; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = false;
             const k = Math.min(88 / bw, 70 / bh); ox.drawImage(c, x0, y0, bw, bh, Math.round((96 - bw * k) / 2), Math.round((74 - bh * k) / 2), Math.round(bw * k), Math.round(bh * k));   /* 아래 이름표에 가리지 않게 위쪽 칸 안에 */
             return (IMG[key] = o.toDataURL('image/png'));
@@ -28988,9 +29043,9 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth', 'p_dye', 'p_lens', 'p_odd', 'p_skin']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
-    Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
+    Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', p_dye: '염색', p_lens: '렌즈', p_odd: '오드아이', p_skin: '피부색', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
     WG.shopGroup = gk => { const g = GROUPS.find(x => x[0] === gk) || GROUPS[0]; SH.slot = g[2][0]; SH.sel = null; SH.page = 0; WG.shopDraw(); };
     WG.shopPage = d => { SH.page = Math.max(0, (SH.page || 0) + d); WG.shopDraw(); };
@@ -29084,6 +29139,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(it.slot === 'hair' && WG.avNoHat(id, cur.hat)) SH.try.hat = '';   /* 고르면 바로 미리 입혀 봄 */
         if(/^n_/.test(it.slot)){ SH.try.v4 = 1; SH.try.v5 = 0; }
         if(/^p_/.test(it.slot)){ SH.try.v5 = 1; SH.try.v4 = 0; }
+        if(it.slot === 'p_lens') SH.try.p_odd = ''; if(it.slot === 'p_odd') SH.try.p_lens = '';
         if(has(id)) { SH.try = null; WG.shopWear(id, true); return; }
         WG.shopDraw();
     };
@@ -29092,6 +29148,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id)) return toast('모자 쓴 머리라 머리띠·왕관은 같이 못 써요');
         if(S.eq[it.slot] === id && !keep && !it.free && !BASE[it.slot]){ delete S.eq[it.slot]; }
         else S.eq[it.slot] = id;
+        if(S.eq.p_lens && S.eq.p_odd){ if(it.slot === 'p_odd') delete S.eq.p_lens; else delete S.eq.p_odd; }
         if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset' && S.eq.qset) delete S.eq.qhair; if(it.slot === 'qhair' && S.eq.qhair) delete S.eq.qset; }
         if(it.slot === 'hair' && WG.avNoHat(id, S.eq.hat)){ delete S.eq.hat; toast('모자 쓴 머리라 머리띠·왕관은 벗었어요'); }
         if(/^n_/.test(it.slot)){ S.eq.v4 = 1; delete S.eq.v5; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(/^p_/.test(it.slot)){ S.eq.v5 = 1; delete S.eq.v4; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); } else if(it.q){ delete S.eq.v4; delete S.eq.v5; }
@@ -29108,6 +29165,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(it.g === 'x') return toast('한정 아이템은 뽑기권으로만 나와요');
         if(!(window.LOOT && LOOT.spendGold && LOOT.spendGold(it.price))) return toast('골드가 모자라요');
         S.own[it.of || id] = (S.own[it.of || id] || 0) + 1; if(!(it.slot === 'hat' && WG.avNoHat(S.eq.hair, id))) S.eq[it.slot] = id; if(/^n_/.test(it.slot)){ S.eq.v4 = 1; delete S.eq.v5; } if(/^p_/.test(it.slot)){ S.eq.v5 = 1; delete S.eq.v4; Object.keys(S.eq).forEach(k => { if(/^q/.test(k)) delete S.eq[k]; }); }
+        if(S.eq.p_lens && S.eq.p_odd){ if(it.slot === 'p_odd') delete S.eq.p_lens; else delete S.eq.p_odd; }
         if(it.q){ try{ localStorage.removeItem('wg_qoff'); }catch(e){} if(!S.eq.qface) S.eq.qface = 'q' + it.q + '_m1'; if(it.slot === 'qset') delete S.eq.qhair; if(it.slot === 'qhair') delete S.eq.qset; } S.at = Date.now(); SH.try = null; save();
         try{ WG.sfx && WG.sfx('coin'); }catch(e){}
         toast(it.nm + ' 샀어요'); WG.shopDraw();
@@ -29160,7 +29218,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     const FACEP = { n: 3000, r: 8000, e: 18000, l: 40000, x: 0 };
     I.forEach(it => { if(it.slot === 'face' && !it.free){ it.price = FACEP[it.g] || it.price; it.sell = 0; } });
     WG.AVPCT = { n: 1, r: 2, e: 4, l: 8, x: 10 };
-    WG.avBonus = function(eq){ eq = eq || S.eq; let b = 0; const md = eq.v5 ? 'p' : eq.v4 ? 'n' : ''; Object.keys(eq || {}).forEach(k => { const it = BY[eq[k]]; if(!it || it.free || /^q/.test(it.slot)) return; const sy = /^n_/.test(it.slot) ? 'n' : /^p_/.test(it.slot) ? 'p' : ''; if(sy !== md && !/^(bg|desk)$/.test(it.slot)) return; b += WG.AVPCT[it.g] || 0; }); return b; };
+    WG.avBonus = function(eq){ eq = eq || S.eq; let b = 0; const md = eq.v5 ? 'p' : eq.v4 ? 'n' : ''; Object.keys(eq || {}).forEach(k => { const it = BY[eq[k]]; if(!it || it.free || it.dye || /^q/.test(it.slot)) return; const sy = /^n_/.test(it.slot) ? 'n' : /^p_/.test(it.slot) ? 'p' : ''; if(sy !== md && !/^(bg|desk)$/.test(it.slot)) return; b += WG.AVPCT[it.g] || 0; }); return b; };
     WG.attBonus = function(){ try{ const a = JSON.parse(localStorage.getItem('wg_att') || 'null'); if(!a) return 0; const lv = Math.min(150, a.lv || 0), gem = { normal: 1, rare: 2, epic: 3, unique: 4, legendary: 5 }[a.gr] || 0; return Math.min(30, Math.floor(lv / 10) * 2) + gem; }catch(e){ return 0; } };
     /* 받는 골드·경험치에 패션 능력(+출석 보너스) */
     const _rw0 = WG.reward;
