@@ -23147,6 +23147,7 @@ window.OX_Q = [
                     <div class="wgo-ch">${q.c.map((c, k) => `<button type="button" data-k="${k}" class="${reveal ? (k === q.a ? 'ok' : (oa[me] === k ? 'no' : '')) : ''}" onclick="WG.olAns(${k})"><i>${k + 1}</i>${esc(c)}</button>`).join('')}</div>
                     <div class="wgo-tm"><i id="wgo-tm"></i></div>`;
                 if(o.ph === 'q' && srvNow() < o.at){ box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
+                if(o.ph === 'q'){ try{ WG.sfx('chalk'); }catch(e){} }   /* 칠판에 문제 쓰는 소리 */
                 if(reveal){ const mine = pl[me]; if(WG.vfxRound) WG.vfxRound(mine, 'o' + d.startedAt + sig, 'ok'); if(mine && mine.lr === 1 && WG._rwSig !== 'o' + d.startedAt + sig){ WG._rwSig = 'o' + d.startedAt + sig; WG.reward(8, 300); }
                     }
             }
@@ -23358,8 +23359,8 @@ window.OX_Q = [
         go:    () => { tone(N(84), 0, 0.25, 'square', 0.3); tone(N(79), 0, 0.25, 'square', 0.2); }
     };
     /* [12/10] 녹음 효과음 (ElevenLabs, assets/sfx) — 있으면 이것을, 못 불러오면 칩 소리 */
-    const FILES = ['r_block', 'r_combo', 'r_spawn', 'r_hit1', 'r_hit2', 'r_hit3', 'r_crit', 'r_heal', 'r_slam', 'r_warn', 'r_clear', 'r_burn', 'r_ice', 'r_poison', 'r_shock', 'r_loot', 'r_ult', 'pen_boom', 'pen_zap', 'pen_water', 'kb1', 'kb2', 'kb3', 'kb4', 'kb5', 'kb6', 'kb7', 'kb8', 'kb_enter', 'move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
-    const VOL = { pen_boom: 0.85, pen_zap: 0.7, pen_water: 0.7, kb1: 0.55, kb2: 0.55, kb3: 0.55, kb4: 0.55, kb5: 0.55, kb6: 0.55, kb7: 0.55, kb8: 0.55, kb_enter: 0.65, move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75, x_tap: 0.55, x_chr: 0.5, x_tick: 0.6, x_chat2: 0.55, x_bpop: 0.7 };
+    const FILES = ['x_chalk', 'r_block', 'r_combo', 'r_spawn', 'r_hit1', 'r_hit2', 'r_hit3', 'r_crit', 'r_heal', 'r_slam', 'r_warn', 'r_clear', 'r_burn', 'r_ice', 'r_poison', 'r_shock', 'r_loot', 'r_ult', 'pen_boom', 'pen_zap', 'pen_water', 'kb1', 'kb2', 'kb3', 'kb4', 'kb5', 'kb6', 'kb7', 'kb8', 'kb_enter', 'move', 'rot', 'drop', 'hold', 'line', 'tetris', 'combo1', 'combo2', 'combo3', 'combo4', 'tier', 'tspin', 'b2b', 'pc', 'send', 'warn', 'ko', 'die', 'item', 'boom', 'hit', 'spike', 'point', 'stone', 'flick', 'card', 'draw', 'count', 'go', 'correct', 'wrong', 'win', 'coin', 'pop', 'turn', 'join', 'chat'].concat(['tap','pop2','ding','chat2','chr','swoosh','ok','spark','tick','beep','win2','lose','lvup','rise','thump','bpop','thud','wood','piece','card2','vball','spike2','bomb','whoosh','mpop','reveal','chime','bell','boing'].map(k => 'x_' + k));
+    const VOL = { x_chalk: 0.6, pen_boom: 0.85, pen_zap: 0.7, pen_water: 0.7, kb1: 0.55, kb2: 0.55, kb3: 0.55, kb4: 0.55, kb5: 0.55, kb6: 0.55, kb7: 0.55, kb8: 0.55, kb_enter: 0.65, move: 0.45, rot: 0.5, count: 0.6, chat: 0.5, warn: 0.7, pc: 0.8, win: 0.8, boom: 0.75, x_tap: 0.55, x_chr: 0.5, x_tick: 0.6, x_chat2: 0.55, x_bpop: 0.7 };
     const BUF = {}; let loading = false;
     function loadAll(){
         const a = ac(); if(!a || loading) return; loading = true;
@@ -23371,7 +23372,7 @@ window.OX_Q = [
         src.connect(g); g.connect(master); src.start(); return true;
     }
     /* [v179] 공용 효과음(attack/poke/sfx 의 el_*)을 먼저 씀 */
-    const XMAP = { tap: 'x_tap', pop: 'x_bpop', join: 'x_ding', chat: 'x_chat2', chr: 'x_chr', swoosh: 'x_swoosh', correct: 'x_ok', point: 'x_rise', coin: 'x_spark', count: 'x_tick', warn: 'x_beep', win: 'x_win2', die: 'x_lose', stone: 'x_wood', flick: 'x_piece', card: 'x_card2', hit: 'x_thud', spike: 'x_spike2', boom: 'x_bomb', send: 'x_whoosh', item: 'x_mpop', go: 'x_chime', judge: 'x_reveal', ding: 'x_ding', drop: 'x_thump', bounce: 'x_boing', bell: 'x_bell', lvup: 'x_lvup' };
+    const XMAP = { chalk: 'x_chalk', tap: 'x_tap', pop: 'x_bpop', join: 'x_ding', chat: 'x_chat2', chr: 'x_chr', swoosh: 'x_swoosh', correct: 'x_ok', point: 'x_rise', coin: 'x_spark', count: 'x_tick', warn: 'x_beep', win: 'x_win2', die: 'x_lose', stone: 'x_wood', flick: 'x_piece', card: 'x_card2', hit: 'x_thud', spike: 'x_spike2', boom: 'x_bomb', send: 'x_whoosh', item: 'x_mpop', go: 'x_chime', judge: 'x_reveal', ding: 'x_ding', drop: 'x_thump', bounce: 'x_boing', bell: 'x_bell', lvup: 'x_lvup' };
     const FILE_OF = (name, arg) => {
         if(name === 'combo'){ const c = +arg || 2; return 'combo' + (c >= 15 ? 4 : c >= 10 ? 3 : c >= 5 ? 2 : 1); }
         if(name === 'line') return (+arg || 1) >= 4 ? 'tetris' : 'line';
@@ -28541,6 +28542,18 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_h62', 'p_hair', '', 'h62', { nm: '회색 긴머리', g: 'n' }],
         ['p_h63', 'p_hair', '', 'h63', { nm: '검은 올림머리', g: 'n' }],
         ['p_h64', 'p_hair', '', 'h64', { nm: '청록 뾰족머리', g: 'e' }],
+        ['p_h65', 'p_hair', '', 'h65', { nm: '분홍 옆묶음 웨이브', g: 'r' }],
+        ['p_h66', 'p_hair', '', 'h66', { nm: '보라 단발 앞머리', g: 'n' }],
+        ['p_h67', 'p_hair', '', 'h67', { nm: '빨강 모히칸', g: 'e' }],
+        ['p_h68', 'p_hair', '', 'h68', { nm: '금발 땋은 두 갈래', g: 'r' }],
+        ['p_h69', 'p_hair', '', 'h69', { nm: '연갈색 헝클머리', g: 'n' }],
+        ['p_h70', 'p_hair', '', 'h70', { nm: '머리띠 갈색 긴머리', g: 'r' }],
+        ['p_h71', 'p_hair', '', 'h71', { nm: '주황 양갈래', g: 'n' }],
+        ['p_h72', 'p_hair', '', 'h72', { nm: '남색 투블럭 올백', g: 'r' }],
+        ['p_h73', 'p_hair', '', 'h73', { nm: '연보라 포니테일', g: 'e' }],
+        ['p_h74', 'p_hair', '', 'h74', { nm: '검정 히메컷', g: 'r' }],
+        ['p_h75', 'p_hair', '', 'h75', { nm: '밤색 곱슬머리', g: 'n' }],
+        ['p_h76', 'p_hair', '', 'h76', { nm: '노랑 바가지머리', g: 'n' }],
         ['p_c4', 'p_cloth', '', 'c4', { nm: '교복 블레이저', g: 'r' }],
         ['p_c5', 'p_cloth', '', 'c5', { nm: '세일러 교복', g: 'r' }],
         ['p_c6', 'p_cloth', '', 'c6', { nm: '민트 후드티', g: 'n' }],
