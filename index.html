@@ -25848,6 +25848,7 @@ window.OX_Q = [
                     const NM = { th: '번개 스매시!', cu: '회오리 샷!', gh: '분신 샷!', kn: '너클볼!' };
                     if(t.fx.sp){ this.pops.push({ t: NM[t.fx.sp] || '찬스샷!', c: '#ffe27a', life: 1, s: 30, y: 250, sm: 1 }); this.dim = 1; }
                     else if(t.fx.p) this.pops.push({ t: spd > 560 ? '스매시!' : '드라이브!', c: '#ffd24a', life: 1, s: 22, y: 230, sm: 1 });
+                    if(mine){ const jg = t.fx.sp ? ['그레이트!', '#ffe27a', 30] : t.fx.p ? ['굿', '#9dffb0', 26] : ['배드', '#c9c9c9', 20]; this.pops.push({ t: jg[0], c: jg[1], life: 1, s: jg[2], y: 470, sm: 1 }); }
                     if(this.rally >= 5 && this.rally % 2 === 1) this.banner = { t: '맞드라이브 ' + this.rally + '연타!', life: 1 };
                     try{ WG.sfx(t.fx.sp || spd > 420 ? 'flick' : 'tap'); }catch(e){} }
                 else if(t.fx.k === 'pt'){ const mine = t.fx.by === me; this.rally = 0; this.shake = 6; this.pops.push({ t: mine ? '득점!' : '아쉬워요', c: mine ? '#ff9b92' : '#8fb8ff', life: 1, s: 34 }); try{ WG.sfx(mine ? 'correct' : 'wrong'); }catch(e){} } }
