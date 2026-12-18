@@ -23058,7 +23058,7 @@ window.OX_Q = [
         p.la = room.ol.i; p.lr = ok ? 1 : 0; p.rk = ok ? rk : null; p.bn = ok ? 20 * Math.max(1, al.length - rk + 1) : null;
         p.fl = (p.fl == null ? 2 : p.fl) + (ok ? (rk === 1 ? 4 : rk === 2 ? 3 : 2) : -2);
         if(ok){ p.ok = (p.ok || 0) + 1; p.pt = (p.pt || 0) + 100 + p.bn; }
-        if(p.fl <= 0){ p.fl = 0; p.out = true; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; room.ol.top = true; } p.score = p.fl;
+        if(p.fl <= 0){ p.fl = 0; } if(p.fl >= OL_TOP){ p.fl = OL_TOP; room.ol.top = true; } p.score = p.fl;   /* 바닥이면 그냥 바닥 · 탈락 없음 */
         return true;
     }
     GM.olla = {
@@ -23086,7 +23086,7 @@ window.OX_Q = [
                         (room.seats || []).forEach(id => { const p = room.players[id]; if(!p || p.out) return;
                             if(A2[id] != null){ if(p.fl >= OL_TOP) top = true; return; }   /* 답한 사람은 누를 때 이미 올라가거나 떨어졌어요 */
                             p.la = room.ol.i; p.lr = -1; p.bn = null; p.rk = null; p.fl = (p.fl == null ? 2 : p.fl) - 2;   /* 시간 안에 못 고르면 -2 */
-                            if(p.fl <= 0){ p.fl = 0; p.out = true; } p.score = p.fl; });
+                            if(p.fl <= 0){ p.fl = 0; } p.score = p.fl; });
                         room.ol.ph = 'r'; room.ol.nextAt = srvNow() + OL_GAP; room.ol.top = top || room.ol.top || null;
                         return room;
                     });
@@ -23096,7 +23096,7 @@ window.OX_Q = [
             if(o.ph === 'r' && now >= o.nextAt){
                 if(WG._olNext === o.i) return; WG._olNext = o.i;
                 const startN = (d.seats || []).length;
-                const end = o.top || o.i + 1 >= o.n || !al.length || (startN >= 2 && al.length <= 1);
+                const end = o.top || o.i + 1 >= o.n;   /* 틀려도 끝나지 않음 · 꼭대기에 닿거나 문제를 다 풀면 끝 */
                 Online.roomRef.transaction(room => {
                     if(!room || !room.ol || room.ol.ph !== 'r' || room.ol.i !== o.i) return;
                     if(end){ room.status = 'ended'; room.ol.ph = 'end'; room.endedAt = srvNow(); return room; }
