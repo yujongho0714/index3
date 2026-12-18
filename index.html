@@ -31565,79 +31565,85 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const r = ov.getBoundingClientRect(); l.style.left = r.left + 'px'; l.style.top = r.top + 'px'; l.style.width = r.width + 'px'; l.style.height = r.height + 'px'; l.style.right = 'auto'; l.style.bottom = 'auto';
     }
     function put(el, ms){ const l = lay(); fit(); l.appendChild(el); setTimeout(() => { try{ el.remove(); }catch(e){} }, ms); }
-    /* [v343] 밀어치기: 단어가 오른쪽 끝에서 날아와 제시어를 쳐내고, 마지막 글자가 새 제시어가 됨 */
-    function slam(w, tgt){
+    /* [v364] 밀어치기 + 내려꽂기: 단어가 오른쪽에서 날아와(예전 그대로) 마지막 글자만 단어칸 위에 남고,
+       단어칸에 글자 블록이 다 박히면 그 글자가 그대로 밑으로 쾅 내려꽂히며 블록들을 왼쪽으로 전부 밀어내고 새 제시어가 됨.
+       키보드가 내려가며 화면 배치가 바뀌어도 매 순간 단어칸 위치를 다시 재서 따라감 */
+    function slamDrop(w, n){
         const bs = [...w.querySelectorAll('.wgfx-ch b')]; if(!bs.length || !w.isConnected) return;
-        const L = lay(), lr0 = L.getBoundingClientRect(), last = bs[bs.length - 1];
-        const lastR = last.getBoundingClientRect(), wr = w.getBoundingClientRect();
-        const lc = lastR.left + lastR.width / 2 - wr.left;                 /* 단어 왼쪽 끝에서 마지막 글자 가운데까지 */
-        const t = tgt ? tgt.getBoundingClientRect() : null;
-        const tx = t ? t.left + t.width / 2 - lr0.left : lr0.width / 2, ty = t ? t.top + t.height / 2 - lr0.top : lr0.height * .3;
-        const left = tx - lc;                                               /* 도착했을 때 단어 왼쪽 끝 */
-        w.style.left = left + 'px'; w.style.top = ty - wr.height / 2 + 'px'; w.style.visibility = 'visible';
-        const startX = lr0.width - left + 24, em = w.querySelector('em'), fast = low();
+        const L = lay(), last = bs[bs.length - 1], fast = low();
+        const OU = (typeof OnlineUI !== 'undefined') ? OnlineUI : null;
+        const box = () => document.querySelector('#on-anim .mw-word');
+        const board = () => document.getElementById('on-word');
+        const wr = w.getBoundingClientRect(), lr = last.getBoundingClientRect();
+        const lc = lr.left + lr.width / 2 - wr.left, hh = wr.height / 2;
+        /* 단어칸의 마지막 글자 블록 (없으면 단어칸 오른쪽) */
+        const spot = () => { const b = box(), sp = b ? [...b.querySelectorAll('.mw-ch')] : [], t = sp[sp.length - 1], bd = board();
+            const r = t ? t.getBoundingClientRect() : bd ? bd.getBoundingClientRect() : null; if(!r || !r.width) return null;
+            return { x: t ? r.left + r.width / 2 : r.right - 30, y: r.top + r.height / 2, top: bd ? bd.getBoundingClientRect().top : r.top }; };
+        const toL = (x, y) => { fit(); const l = L.getBoundingClientRect(); return { x: x - l.left, y: y - l.top }; };
+        let mode = 'hover', drop = null;
+        const place = () => { const s = spot(); if(!s) return null;
+            const hover = toL(s.x, s.top - 34), land = toL(s.x, s.y);
+            if(mode === 'hover'){ w.style.left = (hover.x - lc) + 'px'; w.style.top = (hover.y - hh) + 'px'; }
+            return { hover, land }; };
+        place(); w.style.visibility = 'visible';
+        (function follow(){ if(!w.isConnected || mode !== 'hover') return; try{ place(); }catch(e){} requestAnimationFrame(follow); })();
+        /* 1) 오른쪽에서 날아와 단어칸 위에 멈춤 (예전 밀어치기) */
+        const em = w.querySelector('em');
         if(em) em.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 620, fill: 'forwards' });
-        if(!fast){   /* 지나간 자리 줄무늬 */
-            const st = document.createElement('div'); st.className = 'wgfx-streak'; st.style.top = ty + 'px'; st.style.setProperty('--c', w.style.getPropertyValue('--c') || '#6cf'); put(st, 600);
-        }
-        const dur = fast ? 160 : 340;
+        const lw = L.getBoundingClientRect().width, startX = Math.max(80, lw - parseFloat(w.style.left || 0) + 24);
+        if(!fast){ const pl = place(); if(pl){ const st = document.createElement('div'); st.className = 'wgfx-streak'; st.style.top = pl.hover.y + 'px'; st.style.setProperty('--c', w.style.getPropertyValue('--c') || '#6cf'); put(st, 600); } }
         const fly = w.animate([
             { transform: `translateX(${startX}px) skewX(-22deg)`, opacity: 0 },
             { transform: `translateX(${startX * .75}px) skewX(-22deg)`, opacity: 1, offset: .12 },
             { transform: 'translateX(-16px) skewX(-10deg)', opacity: 1, offset: .82 },
             { transform: 'translateX(0) skewX(0deg)', opacity: 1 }
-        ], { duration: dur, easing: 'cubic-bezier(.12,.75,.25,1)', fill: 'forwards' });
+        ], { duration: fast ? 160 : 340, easing: 'cubic-bezier(.12,.75,.25,1)', fill: 'forwards' });
         fly.onfinish = () => {
-            /* 부딪히는 순간 */
-            if(tgt && !fast){
-                tgt.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(-70px,-10px) rotate(-24deg)', opacity: 0, offset: .55 }, { transform: 'translate(0,0) rotate(0)', opacity: 1 }], { duration: 520, easing: 'ease-out' });
-            }
-            bs.slice(0, -1).forEach((b, i) => {
-                const n = bs.length - 1 - i;
-                b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${-60 - n * 34}px,${(i % 2 ? 1 : -1) * (10 + n * 8)}px) rotate(${-40 - n * 25}deg) scale(.6)`, opacity: 0 }], { duration: fast ? 200 : 420, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
-            });
-            last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: .35 }, { transform: 'scale(1.2)', opacity: 1, offset: .75 }, { transform: 'scale(1)', opacity: 0 }], { duration: fast ? 260 : 620, easing: 'ease-out', fill: 'forwards' });
-            poke(document.getElementById('online-content'), 'wgfx-shake', 260);
-            if(!fast){
-                const r = document.createElement('div'); r.className = 'wgfx-ring'; r.style.left = tx + 'px'; r.style.top = ty + 'px'; put(r, 700);
-                if(tgt) setTimeout(() => { tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)', offset: .35 }, { transform: 'scale(1)' }], { duration: 380 }); }, 120);
-            }
+            bs.slice(0, -1).forEach((b, i) => { const k = bs.length - 1 - i;
+                b.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-60 - k * 34}px,${(i % 2 ? 1 : -1) * (10 + k * 8)}px) rotate(${-40 - k * 25}deg) scale(.6)`, opacity: 0 }], { duration: fast ? 200 : 420, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }); });
+            last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', offset: .4 }, { transform: 'scale(1.15)' }], { duration: fast ? 160 : 380, easing: 'ease-out', fill: 'forwards' });
         };
-    }
-
-    /* [v363] 블록 떨어뜨리기: 낸 단어가 오른쪽 위에 글자 블록으로 나오고, 마지막 글자 블록이 가운데로 떨어지며 앞 단어 블록들을 왼쪽으로 밀어냄 */
-    let prevWord = '';
-    function run_drop(word, name, col, fs, tgt){
-        const chars = [...word]; if(!chars.length) return;
-        const ov = document.getElementById('online-ov'); if(!ov) return;
-        const fast = low(), L = lay(); fit();
-        const lr0 = L.getBoundingClientRect(), W = lr0.width, TW = 46, TH = 52, P = TW + 6;
-        const t = tgt ? tgt.getBoundingClientRect() : null;
-        const tx = t ? t.left + t.width / 2 - lr0.left : W / 2, ty = t ? t.top + t.height / 2 - lr0.top : lr0.height * .3;
-        const root = document.createElement('div'); root.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4';
-        const mk = (c, x, y, hot) => {
-            const d = document.createElement('div'); d.textContent = c;
-            d.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${TW}px;height:${TH}px;display:flex;align-items:center;justify-content:center;font:900 28px/1 ${fs ? fs.fam : "'Noto Sans KR',sans-serif"};color:${hot && fs && fs.fill && fs.fill.indexOf('gradient') < 0 ? fs.fill : '#fff3a0'};background:linear-gradient(180deg,#2c3f8f,#16245c);border:3px solid ${hot ? col : '#ffd23f'};border-radius:10px;box-shadow:0 4px 0 #0a1238,0 0 ${hot ? 14 : 6}px ${hot ? col : '#0006'};box-sizing:border-box`;
-            root.appendChild(d); return d;
-        };
-        const old = [...prevWord].slice(-3).map((c, i, a) => mk(c, tx - TW / 2 - (a.length - 1 - i) * P, ty - TH / 2, false));
-        const m = chars.length, ry = Math.max(8, ty - 150);
-        const nw = chars.map((c, j) => mk(c, W - 12 - (m - j) * P, ry, true));
-        if(name){ const em = document.createElement('div'); em.textContent = name; em.style.cssText = `position:absolute;right:12px;top:${ry - 15}px;font:800 11px 'Noto Sans KR',sans-serif;color:#ffe08a;text-shadow:0 1px 0 #000`; root.appendChild(em); }
-        put(root, fast ? 1200 : 2400);
-        nw.forEach((d, j) => d.animate([{ transform: 'translateY(-26px) scale(.5)', opacity: 0 }, { transform: 'translateY(0) scale(1.08)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: fast ? 90 : 260, delay: fast ? 0 : j * 70, fill: 'backwards', easing: 'ease-out' }));
-        const wait = fast ? 120 : 260 + m * 70 + 260;
-        prevWord = word;
-        const last = nw[m - 1], lx = W - 12 - P + 0, dx = tx - TW / 2 - lx, dy = ty - TH / 2 - ry;
+        /* 2) 단어칸 글자가 다 박힌 뒤 내려꽂기 */
+        const gap = n >= 8 ? 200 : n >= 5 ? 300 : 500;
+        const wait = Math.max(fast ? 200 : 700, (n - 1) * gap + (fast ? 120 : 320));
         setTimeout(() => {
-            nw.slice(0, -1).forEach(d => d.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 220, fill: 'forwards' }));
-            const f = last.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .15}px,${dy * .1}px) scale(1.1)`, offset: .2 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: fast ? 140 : 300, easing: 'cubic-bezier(.55,0,.9,.55)', fill: 'forwards' });
-            f.onfinish = () => {
-                old.slice().reverse().forEach((d, k) => d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${-(k + 1) * P - 90}px,${(k % 2 ? 1 : -1) * 6}px) rotate(${-14 - k * 8}deg)`, opacity: 0 }], { duration: fast ? 160 : 420, delay: fast ? 0 : k * 60, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
-                last.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.25,.8)` }, { transform: `translate(${dx}px,${dy}px) scale(.95,1.1)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(1)` }], { duration: 260, fill: 'forwards' });
-                poke(document.getElementById('online-content'), 'wgfx-shake', 260);
-                if(!fast){ const r = document.createElement('div'); r.className = 'wgfx-ring'; r.style.left = tx + 'px'; r.style.top = ty + 'px'; put(r, 700); }
-                last.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: fast ? 400 : 900, fill: 'forwards' });
+            if(!w.isConnected) return;
+            const pl = place(); mode = 'drop'; if(!pl){ w.remove(); return; }
+            const dy = pl.land.y - pl.hover.y;
+            last.getAnimations().forEach(a => { try{ a.commitStyles(); }catch(e){} a.cancel(); });
+            const d = last.animate([
+                { transform: 'translateY(0) scale(1.15)' },
+                { transform: `translateY(${-14}px) scale(1.2,1.1)`, offset: .25 },
+                { transform: `translateY(${dy}px) scale(1.05,1.15)` }
+            ], { duration: fast ? 120 : 260, easing: 'cubic-bezier(.6,0,.95,.6)', fill: 'forwards' });
+            d.onfinish = () => {
+                /* 쾅! */
+                try{ WG.sfx('x_thump'); }catch(e){}
+                poke(document.getElementById('online-content'), 'wgfx-shake', 320);
+                const bd = board(); if(bd){ bd.classList.remove('thud'); void bd.offsetWidth; bd.classList.add('thud'); }
+                if(!fast){ const r = document.createElement('div'); r.className = 'wgfx-ring'; r.style.left = pl.land.x + 'px'; r.style.top = pl.land.y + 'px'; put(r, 700); }
+                last.animate([{ transform: `translateY(${dy}px) scale(1.35,.7)` }, { transform: `translateY(${dy}px) scale(.92,1.12)`, offset: .45 }, { transform: `translateY(${dy}px) scale(1)` }], { duration: fast ? 120 : 240, fill: 'forwards' });
+                /* 단어칸 블록 전부 왼쪽으로 밀려 나감 (오른쪽부터 차례로 밀림) */
+                const b = box(); let push = 0;
+                if(b){ b.dataset.fly = '1'; b.style.animation = 'none';
+                    const sp = [...b.querySelectorAll('.mw-ch')], br = (board() || b).getBoundingClientRect();
+                    sp.forEach((c, i) => { const r = c.getBoundingClientRect(), k = sp.length - 1 - i, far = r.right - br.left + 40 + k * 8;
+                        c.animate([{ transform: 'translateX(0) rotate(0)', opacity: 1 }, { transform: `translateX(${-far * .35}px) rotate(${-6 - k * 3}deg)`, opacity: 1, offset: .35 }, { transform: `translateX(${-far}px) rotate(${-18 - k * 6}deg)`, opacity: 0 }],
+                            { duration: fast ? 220 : 480, delay: fast ? 0 : k * 45, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }); });
+                    push = fast ? 220 : 480 + (sp.length - 1) * 45; }
+                /* 3) 꽂힌 글자는 단어칸 가운데(제시어 자리)로 미끄러져 새 제시어가 됨 */
+                const bd2 = board(); const c2 = bd2 ? bd2.getBoundingClientRect() : null;
+                const cx = c2 ? toL(c2.left + c2.width / 2, 0).x : pl.land.x, mx = cx - pl.land.x;
+                setTimeout(() => {
+                    last.animate([{ transform: `translateY(${dy}px)` }, { transform: `translate(${mx}px,${dy}px) scale(1.12)` }], { duration: fast ? 120 : 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+                        .onfinish = () => {
+                            try{ if(OU){ OU._animUntil = Date.now(); OU._animToken = (OU._animToken || 0) + 1; OU.tick && OU.tick(); } }catch(e){}
+                            const tg = document.getElementById('on-target'); if(tg && !fast) tg.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+                            try{ WG.sfx('pop'); }catch(e){}
+                            last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => w.remove();
+                        };
+                }, Math.max(80, push * .55));
             };
         }, wait);
     }
@@ -31652,7 +31658,9 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         const fs = WG.fxStyle ? WG.fxStyle(p.xf, p.xs) : null;
         if(fs){ w.style.setProperty('--fxf', fs.fam); w.style.setProperty('--fxw', fs.wt); w.style.setProperty('--fxc', fs.fill); w.style.setProperty('--fxs', fs.stroke); w.style.setProperty('--fxg', fs.glow || col); if(fs.rainbow) w.classList.add('rb'); }
         w.innerHTML = `<em>${esc(p.name || '')}</em><div class="wgfx-ch">${chars.map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</div>`;
-        run_drop(j.word, p.name || '', col, fs, document.getElementById('on-target'));
+        put(w, 6000);
+        const run = () => { try{ slamDrop(w, chars.length); }catch(e){ w.remove(); } };
+        if(fs && document.fonts && document.fonts.load){ let done = 0; const go = () => { if(!done){ done = 1; run(); } }; try{ document.fonts.load(`${fs.wt} 30px ${fs.fam}`, j.word).then(go, go); }catch(e){ go(); } setTimeout(go, 350); } else requestAnimationFrame(run);
         const n = cb[j.by] = (cb[j.by] || 0) + 1;
         if(n >= 2){
             const c = document.createElement('div'); c.className = 'wgfx-cb' + (n >= 5 ? ' hot' : '');
@@ -31662,7 +31670,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
         }
     };
     WG.fxFail = function(f){ if(f && f.by != null && cb[f.by] != null) cb[f.by] = 0; else Object.keys(cb).forEach(k => { cb[k] = 0; }); };
-    WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); prevWord = ''; };
+    WG.fxReset = function(){ Object.keys(cb).forEach(k => { delete cb[k]; }); };
 
     /* ---- 전체 움직임 효과 (중간 강도 · 설정에서 줄이기) ---- */
     const LOW = 'wg_fx_low';
