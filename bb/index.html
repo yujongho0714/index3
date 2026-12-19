@@ -141,6 +141,8 @@ var THEMES=[['jelly','젤리'],['fruit','과일'],['ice','얼음'],['lava','용�
 var EMB=/[?&]embed=1/.test(location.search),TKEY=EMB?'wg_theme':'bb_theme';
 try{TH=localStorage.getItem(TKEY)||'jelly'}catch(e){}
 if(!THEMES.some(function(t){return t[0]===TH}))TH='jelly';
+function ownTh(){if(!EMB)return null;try{return JSON.parse(localStorage.getItem('wg_themes_own')||'["jelly"]')}catch(e){return['jelly']}}
+(function(){var o=ownTh();if(o&&o.indexOf(TH)<0)TH='jelly'})();
 function loadTheme(n){if(n==='jelly'||THI[n])return;THI[n]=[];for(var i=1;i<=7;i++){(function(i){var im=new Image();im.onload=function(){if(pieces){renderTray();draw()}};im.src='a/th_'+n+'_'+i+'.png';THI[n][i]=im})(i)}}
 loadTheme(TH);
 (function(){
@@ -191,7 +193,7 @@ document.getElementById('bg').addEventListener('click',function(){
 bgLabel();
 function thLabel(){var n=THEMES.filter(function(t){return t[0]===TH})[0][1];document.getElementById('th').textContent='테마: '+n}
 document.getElementById('th').addEventListener('click',function(){
-  var i=THEMES.findIndex(function(t){return t[0]===TH});TH=THEMES[(i+1)%THEMES.length][0];
+  var i=THEMES.findIndex(function(t){return t[0]===TH});var o=ownTh();for(var q=0;q<THEMES.length;q++){i=(i+1)%THEMES.length;if(!o||o.indexOf(THEMES[i][0])>=0)break}TH=THEMES[i][0];
   try{localStorage.setItem(TKEY,TH)}catch(e){}
   loadTheme(TH);thLabel();var now=performance.now();for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(grid[y][x])wob[y*N+x]=now+(x+y)*40;
   renderTray();kick();

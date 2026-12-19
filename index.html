@@ -26207,8 +26207,9 @@ window.OX_Q = [
     /* ---------- 진행 ---------- */
     /* [v378] 블록 테마 (사천성·블록블라스트 공용): 젤리/과일/얼음/용암/보석 */
     WG.THEMES = [['jelly', '기본'], ['fruit', '과일'], ['ice', '얼음'], ['lava', '용암'], ['gem', '보석']];
-    WG.theme = function(){ let t = 'jelly'; try{ t = localStorage.getItem('wg_theme') || 'jelly'; }catch(e){} return WG.THEMES.some(x => x[0] === t) ? t : 'jelly'; };
-    WG.themeNext = function(){ const i = WG.THEMES.findIndex(x => x[0] === WG.theme()); const n = WG.THEMES[(i + 1) % WG.THEMES.length][0]; try{ localStorage.setItem('wg_theme', n); }catch(e){} return n; };
+    WG.owned = () => { try{ return JSON.parse(localStorage.getItem('wg_themes_own') || '["jelly"]'); }catch(e){ return ['jelly']; } };
+    WG.theme = function(){ let t = 'jelly'; try{ t = localStorage.getItem('wg_theme') || 'jelly'; }catch(e){} return WG.THEMES.some(x => x[0] === t) && WG.owned().indexOf(t) >= 0 ? t : 'jelly'; };
+    WG.themeNext = function(){ const i = WG.THEMES.findIndex(x => x[0] === WG.theme()); let n = WG.theme(), o = WG.owned(); for(let q = 1; q <= WG.THEMES.length; q++){ const c = WG.THEMES[(i + q) % WG.THEMES.length][0]; if(o.indexOf(c) >= 0){ n = c; break; } } try{ localStorage.setItem('wg_theme', n); }catch(e){} return n; };
     GM.sc = {
         unit: '점',
         start: async function(d){
@@ -28483,7 +28484,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
 
     /* ---------- 아이템 목록 ---------- */
     const SLOTS = [
-        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['mfc', '마피아 캐릭터'], ['fxf', '글씨체'], ['fxs', '글자 색']
+        ['hair', '헤어'], ['cloth', '옷'], ['face', '성형'], ['hat', '모자·머리띠'], ['glasses', '안경'], ['deco', '얼굴 꾸미기'], ['nose', '코'], ['bg', '배경'], ['desk', '데스크'], ['cfr', '카드 액자'], ['mfc', '마피아 캐릭터'], ['bt', '블록 타일'], ['fxf', '글씨체'], ['fxs', '글자 색']
     ];
     const GR = { n: ['일반', 3000, '#9aa6c4'], r: ['고급', 9000, '#4fa3ff'], e: ['희귀', 25000, '#b072ff'], l: ['전설', 60000, '#ffb020'] };   /* [v313] 너무 쉽게 못 사게 값 올림 */
     const I = [];
@@ -28516,6 +28517,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     WG.avNoHat = (hair, hat) => !!(hat && BY[hair] && BY[hair].hh);   /* 모자 쓴 머리엔 머리띠·왕관 같이 못 씀 */
     const OLD_REFUND = {"hair_basic": 1500, "hair_brown": 1500, "hair_red": 1500, "hair_pink": 4000, "hair_silver": 4000, "hair_blue": 4000, "hair_slick": 9000, "hair_basic_cap": 1500, "hair_brown_cap": 1500, "hair_red_cap": 1500, "hair_pink_cap": 4000, "hair_silver_cap": 4000, "hair_blue_cap": 4000, "hair_slick_cap": 1500, "hair_basic_beanie": 4000, "hair_brown_beanie": 4000, "hair_red_beanie": 4000, "hair_pink_beanie": 4000, "hair_silver_beanie": 4000, "hair_blue_beanie": 4000, "hair_slick_beanie": 4000, "hair_basic_bucket": 4000, "hair_brown_bucket": 4000, "hair_red_bucket": 4000, "hair_pink_bucket": 4000, "hair_silver_bucket": 4000, "hair_blue_bucket": 4000, "hair_slick_bucket": 4000, "cloth_tee": 1500, "cloth_hoodie": 1500, "cloth_sweater": 1500, "cloth_dobok": 1500, "cloth_uniform": 4000, "cloth_varsity": 4000, "cloth_track": 4000, "cloth_hanbok": 9000, "cloth_idol": 9000, "cloth_denim": 1500, "cloth_leather": 4000, "cloth_vest": 9000, "cloth_king": 20000, "cloth_gonryong": 20000, "cloth_knight": 9000, "cloth_wizard": 9000, "cloth_pirate": 9000, "cloth_ninja": 4000, "cloth_sailor": 4000, "cloth_soccer": 1500, "cloth_bear": 4000, "cloth_santa": 4000, "hat_ribbon": 4000, "hat_catear": 9000, "hat_bunny": 9000, "acc_glasses_round": 1500, "acc_glasses_sun": 4000, "acc_glasses_heart": 9000, "acc_glasses_redframe": 1500, "acc_glasses_detective": 1500, "acc_glasses_star": 4000, "acc_glasses_goggle": 4000, "acc_glasses_visor": 9000, "acc_glasses_medpatch": 1500, "acc_glasses_pirate": 4000, "deco_blush": 1500, "deco_bandaid": 1500, "deco_hearts": 4000, "deco_stars": 4000, "deco_mask": 1500, "acc_ear_stud": 1500, "acc_ear_pearl": 4000, "acc_ear_hoop": 4000, "eyes_basic": 1500, "eyes_cool": 4000, "eyes_big": 4000, "eyes_sleepy": 1500, "eyes_fierce": 9000, "mouth_basic": 1500, "mouth_cool": 4000, "mouth_big": 1500, "mouth_sleepy": 1500, "mouth_fierce": 4000, "mouth_gum": 4000, "back_angel": 20000, "back_devil": 20000, "back_fairy": 9000, "back_ice": 9000, "back_butterfly": 9000, "back_phoenix": 20000, "back_jet": 20000, "back_dragon": 20000};
     /* [v323] 카드 액자 (제미나이로 뽑은 틀) — 1·2·3위 액자는 랭킹 보상 */
+    add('th_fruit', 'bt', '과일 타일', 'r'); add('th_ice', 'bt', '얼음 타일', 'r'); add('th_lava', 'bt', '용암 타일', 'e'); add('th_gem', 'bt', '보석 타일', 'e');
     add('cf_basic', 'cfr', '기본 카드', 'n', { free: 1 });
     /* [v350] 마피아 카드 속 캐릭터 세트 (직업별 옷을 입은 도트 캐릭터) */
     add('mfc_basic', 'mfc', '마피아 전용 · 기본 남자', 'n', { free: 1 }); add('mfc_girl', 'mfc', '마피아 전용 · 갈색 머리 여자', 'n'); add('mfc_ninja', 'mfc', '마피아 전용 · 은발 닌자', 'r'); add('mfc_comic', 'mfc', '마피아 전용 · 파랑 머리 코믹', 'e'); add('mfc_royal', 'mfc', '마피아 전용 · 금발 공주', 'l');
@@ -28902,11 +28904,20 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
     { const b = hatRefund(S); if(b > 0){ try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} setTimeout(() => { try{ LOOT.addGold(b); OnlineUI.err('모자가 머리스타일로 바뀌어서 갖고 있던 모자 값 ' + b.toLocaleString() + '골드를 돌려드렸어요'); }catch(e){} }, 3500); } }
     WG.avState = () => S;
     const has = id => { const it = BY[id]; if(it && it.of) return has(it.of) || (S.own[id] || 0) > 0; return !!(it && (it.free || (S.own[id] || 0) > 0)); };
+    WG.btSync = function(){
+        try{
+            const own = ['jelly']; ['fruit', 'ice', 'lava', 'gem'].forEach(k => { if((S.own['th_' + k] || 0) > 0) own.push(k); });
+            localStorage.setItem('wg_themes_own', JSON.stringify(own));
+            const w = S.eq.bt ? String(S.eq.bt).slice(3) : 'jelly'; localStorage.setItem('wg_theme', own.indexOf(w) >= 0 ? w : 'jelly');
+        }catch(e){}
+    };
     function save(){
+        try{ WG.btSync(); }catch(e){}
         try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){}
         clearTimeout(save._t);
         save._t = setTimeout(async () => { try{ const db = await fbReady(); const n = WG.myName(); if(db && n) db.ref('avatar3/' + WG.rkKey(n)).set({ g: S.g, eq: S.eq, own: S.own, at: Date.now(), tk: S.tk || 0, pl: S.pl || 0, ach: S.ach || 0 }); }catch(e){} }, 1500);
     }
+    try{ WG.btSync(); }catch(e){}
     (async () => { try{ const db = await fbReady(); const n = WG.myName(); if(!db || !n) return; const v = (await db.ref('avatar3/' + WG.rkKey(n)).get()).val();
         if(v && v.eq && (v.at || 0) > (S.at || 0)){ S = fixEq({ g: v.g || 'm', eq: v.eq, own: v.own || {}, at: v.at, tk: v.tk || 0, pl: v.pl || 0, ach: v.ach || 0 }); for(const k in GONE_HAT) delete S.own[k]; try{ localStorage.setItem('wg_av3', JSON.stringify(S)); }catch(e){} WG.avRefresh(); } }catch(e){} })();
 
@@ -29242,6 +29253,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             [['끝', 70], ['말', 122]].forEach(([c, y]) => { x.lineWidth = 9; x.strokeStyle = st.stroke; if(st.glow){ x.shadowColor = st.glow; x.shadowBlur = 16; } x.strokeText(c, 96, y); x.shadowBlur = 0; x.fillStyle = fx; x.fillText(c, 96, y); });
             return (IMG[key] = o.toDataURL('image/png'));
         }
+        if(it.slot === 'bt') return 'bb/a/th_' + id.slice(3) + '_1.png';
         if(it.slot === 'mfc') return 'assets/arcade/mf/set_' + id.slice(4) + '.png';
         if(it.slot === 'cfr') return 'assets/arcade/card/' + (id === 'cf_basic' ? 'card_basic' : id) + '.webp';
         if(it.slot === 'bg' || it.slot === 'desk') return A + id + '.webp';
@@ -29295,7 +29307,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             <em>${SH.tab === 'bag' ? (on ? '착용 중' : (it.free ? '기본' : '보유 ' + (S.own[it.id] || 0))) : (own ? '보유' : (it.rk ? '랭킹 보상' : it.raid ? '레이드 보상' : it.price.toLocaleString()))}</em></button>`;
     };
     /* [v179] 고르신 C안: 큰 캐릭터 + 오른쪽 6칸 · 상점/가방 · 분류 칩 · 3칸 카드 · 입어보기/사기 */
-    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth', 'p_dye', 'p_lens', 'p_odd', 'p_skin']], ['bg', '배경·카드', ['bg', 'desk', 'cfr']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
+    const GROUPS = [['px', '도트 아바타', ['p_face', 'p_hair', 'p_cloth', 'p_dye', 'p_lens', 'p_odd', 'p_skin']], ['bg', '배경·카드', ['bg', 'desk', 'cfr', 'bt']], ['mf', '마피아 캐릭터 (마피아 전용)', ['mfc']], ['fx', '글자 꾸미기', ['fxf', 'fxs']]];   /* [v295] 도트 아바타만 */
     const SLN = {}; SLOTS.forEach(([k, n]) => { SLN[k] = n; });
     Object.assign(SLN, { p_face: '얼굴', p_hair: '머리', p_cloth: '옷', p_dye: '염색', p_lens: '렌즈', p_odd: '오드아이', p_skin: '피부색', n_face: '얼굴', n_hair: '머리', n_cloth: '옷', n_hat: '모자·후드', qface: '얼굴', qhair: '머리', qcloth: '옷', qeye: '눈', qchin: '턱', qear: '귀', qset: '세트', qbg: '배경' });
     const grpOf = k => GROUPS.find(g => g[2].includes(k)) || GROUPS[0];
