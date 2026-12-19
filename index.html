@@ -21176,7 +21176,7 @@ html.wgfx-low .mfs-ban,html.wgfx-low .mfs-atk,html.wgfx-low .mfs-act{display:non
 #online-ov .wgtt .wgtt-p{display:none}
 #online-ov .wgtt{padding-top:0;background:#1a1208}
 #online-ov .wgtt .wgtt-cv canvas{image-rendering:auto}
-#online-ov .wgtt-bt{position:absolute;bottom:14px;width:84px;height:84px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8ecf2,#9aa4b4 60%,#6c7686);color:#1a2236;font:15px 'DotGothic16','Black Han Sans',sans-serif;box-shadow:0 0 0 3px #1a2236,0 6px 0 3px #3a4456;cursor:pointer;touch-action:none;z-index:5}
+#online-ov .wgtt-bt{position:absolute;bottom:14px;width:118px;height:118px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8ecf2,#9aa4b4 60%,#6c7686);color:#1a2236;font:20px 'DotGothic16','Black Han Sans',sans-serif;box-shadow:0 0 0 3px #1a2236,0 6px 0 3px #3a4456;cursor:pointer;touch-action:none;z-index:5}
 #online-ov .wgtt-bt:active{transform:translateY(4px);box-shadow:0 0 0 3px #1a2236,0 2px 0 3px #3a4456}
 #online-ov .wgtt-bt.bh{left:14px}#online-ov .wgtt-bt.fh{right:14px}
 #online-ov .wgtt-cv.rdy .wgtt-bt{background:radial-gradient(circle at 35% 30%,#fff6c0,#ffd23f 60%,#d99a00);animation:wgttRdy .5s steps(2) infinite alternate}
@@ -21247,6 +21247,12 @@ html body #online-ov .wgsc-bd.thm .wgsc-t.sel{background:none;box-shadow:none;tr
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel::before{animation:wgthW .5s linear infinite;filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 3px #fff)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
 #online-ov .wgx-av.wgx-full{width:100%;aspect-ratio:242/272;object-fit:contain}
+/* v381 상점·분장실 버튼 키움 */
+#wgav-shop .wgc .wgav-tabs button{height:48px!important;font-size:19px!important}
+#wgav-shop .wgc-chips button{height:42px!important;padding:0 18px!important;font-size:17px!important;border-radius:21px!important}
+#wgav-shop .wgc-pager button{width:64px!important;height:48px!important;font-size:21px!important}
+#wgav-shop button:not(.wgav-x):not([class*="close"]){min-height:44px}
+#wgav-shop .wgav-bt,#wgav-shop .wgav-act button,#wgav-shop .wgc-act button{min-height:52px!important;font-size:18px!important}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -25869,8 +25875,12 @@ window.OX_Q = [
         },
         /* 휘두르기: 내 화면에서 바로 보이고, 방장에게 시각을 알림. 공이 닿는 순간 근처에 휘두르면 강하게 침 */
         doSwing(kind){
-            const pn = performance.now(); if(pn - (this.lastSw || 0) < 380) return; this.lastSw = pn;
+            const pn = performance.now(); if(pn - (this.lastSw || 0) < 520) return; this.lastSw = pn;
             const d = Online.lastData; if(!d || !d.tt || d.status !== 'playing') return;
+            if(pn < (this.foulUntil || 0)) return;
+            { const bq = ballAt(d.tt.bl, srvNow());
+              if(!bq.wait){ const fl = this.flip(d), toward = fl ? bq.vy < 0 : bq.vy > 0, ly = fl ? AY : PY;
+                if(!toward || Math.abs(bq.y - ly) > 320){ this.foulUntil = pn + 1400; this.pops = this.pops || []; this.pops.push({ t: '반칙! 연타 금지', c: '#ffd23f', life: 1, s: 30 }); try{ WG.sfx('wrong'); }catch(e){} return; } } }
             const b = ballAt(d.tt.bl, srvNow()), meSide = this.flip(d) ? 'b' : 'a';
             const bx = this.flip(d) ? W - b.x : b.x, mv = this.flip(d) ? W - this.myX : this.myX;
             if(!kind) kind = bx >= W / 2 ? 'fh' : 'bh';

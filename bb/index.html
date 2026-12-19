@@ -289,14 +289,33 @@ function start(e,k){
   move(e);
   window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 }
+function dragLoop(){
+  if(!cur){return}
+  var k=cur.first?1:.38;cur.first=0;
+  cur.cx+=(cur.tx-cur.cx)*k;cur.cy+=(cur.ty-cur.cy)*k;
+  var sc=Math.min(1,.72+.28*Math.min(1,(performance.now()-cur.t0)/140));
+  drag.style.transform='translate('+cur.cx+'px,'+cur.cy+'px) scale('+sc+')';
+  drag.style.transformOrigin='50% 50%';
+  requestAnimationFrame(dragLoop);
+}
 function move(e){
   if(!cur)return;
   var lift=Math.max(64,cur.u*1.6);
   var px=e.clientX-cur.w*cur.u/2, py=e.clientY-cur.h*cur.u/2-lift;
-  drag.style.transform='translate('+px+'px,'+py+'px)';
+  if(cur.cx==null){cur.cx=px;cur.cy=py;cur.t0=performance.now();cur.first=1;cur.tx=px;cur.ty=py;requestAnimationFrame(dragLoop)}
+  cur.tx=px;cur.ty=py;
   var r=board.getBoundingClientRect();
-  var gx=Math.round((px-r.left)/cur.u), gy=Math.round((py-r.top)/cur.u);
-  if(gx<-1||gy<-1||gx>N||gy>N){ghost=null}else ghost={x:gx,y:gy,ok:ok(cur.p,gx,gy)};
+  var fx=(px-r.left)/cur.u, fy=(py-r.top)/cur.u;
+  var gx=Math.round(fx), gy=Math.round(fy);
+  if(gx<-1||gy<-1||gx>N||gy>N){ghost=null}else{
+    var best=null,bd=9;
+    for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++){var cx2=gx+ox,cy2=gy+oy;
+      if(cx2<0||cy2<0||cx2>N-cur.w||cy2>N-cur.h)continue;
+      if(!ok(cur.p,cx2,cy2))continue;
+      var dd=(fx-cx2)*(fx-cx2)+(fy-cy2)*(fy-cy2);
+      if(dd<bd&&dd<1.6){bd=dd;best={x:cx2,y:cy2,ok:true}}}
+    ghost=best||{x:gx,y:gy,ok:ok(cur.p,gx,gy)};
+  }
   kick();draw();
 }
 function up(){
