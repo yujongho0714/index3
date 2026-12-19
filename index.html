@@ -21235,6 +21235,17 @@ html body #online-ov .wgsc-ln .wgsc-l1,html body #online-ov .wgsc-ln .wgsc-l2,ht
 @keyframes wgscFade{to{opacity:0}}
 html body #online-ov .wgsc-nd{fill:#fff6c0;stroke:#ff9a1a;stroke-width:.05;transform-box:fill-box;transform-origin:center;opacity:0;animation:wgscNd .4s forwards}
 @keyframes wgscNd{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(2.2)}}
+
+/* [v378] 사천성 테마 타일: 스프라이트 시트(6프레임) 찰랑 */
+@keyframes wgthW{0%{background-position:0 0}17%{background-position:20% 0}34%{background-position:40% 0}51%{background-position:60% 0}68%{background-position:80% 0}85%{background-position:100% 0}100%{background-position:0 0}}
+html body #online-ov .wgsc-bd.thm .wgsc-t{background:none;box-shadow:none;border-radius:0;padding:12%;overflow:visible}
+html body #online-ov .wgsc-bd.thm .wgsc-t::before{content:"";position:absolute;left:-8.6%;top:-13.6%;width:118.5%;height:118.5%;border-radius:0;background:var(--ts) 0 0/600% 100% no-repeat;pointer-events:none;z-index:0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+html body #online-ov .wgsc-bd.thm .wgsc-t img{position:relative;z-index:1;width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+html body #online-ov .wgsc-bd.thm .wgsc-t.wb::before,html body #online-ov .wgsc-bd.thm .wgsc-t.hint::before{animation:wgthW .6s linear}
+html body #online-ov .wgsc-bd.thm .wgsc-t.hint::before{animation-iteration-count:infinite}
+html body #online-ov .wgsc-bd.thm .wgsc-t.sel{background:none;box-shadow:none;transform:translateY(-6px) scale(1.1)}
+html body #online-ov .wgsc-bd.thm .wgsc-t.sel::before{animation:wgthW .5s linear infinite;filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 3px #fff)}
+html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -22943,7 +22954,7 @@ window.OX_Q = [
                 <div class="wgp-sec"><b>퀴즈 서바이벌</b><small>다 같이 하는 퀴즈</small></div>
                 <div class="wgp-grid">${['olla', 'ot', 'bell', 'ox', 'tz', 'cw'].filter(k => GAMES[k]).map(tile).join('')}</div>
                 <div class="wgp-sec"><b>보드 · 액션</b><small>1대1 · 여럿이</small></div>
-                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'tt', 'sc'].filter(k => GAMES[k]).map(tile).join('')}</div>
+                <div class="wgp-grid">${['omok', 'blocks', 'cards', 'alkkagi', 'mem', 'tt', 'sc', 'bb'].filter(k => GAMES[k]).map(tile).join('')}</div>
             </div>
         </div>`;
         WG.fit();
@@ -23470,6 +23481,8 @@ window.OX_Q = [
                 ${window.WG_GAMES.ot ? cell('ot', `우승 <em>${s('ot').w || 0}</em> · 타수 평균 <em>${s('ot').avg || 0}</em> 최고 <em>${s('ot').mx || 0}</em>`) : ''}
                 ${window.WG_GAMES.tz ? cell('tz', `우승 <em>${s('tz').w || 0}</em> · 최고 <em>${s('tz').best || 0}</em>점`) : ''}
                 ${window.WG_GAMES.alkkagi ? cell('alkkagi', `<em>${s('alkkagi').w || 0}</em>승 · ${s('alkkagi').p || 0}판`) : ''}
+                ${window.WG_GAMES.sc ? cell('sc', `우승 <em>${s('sc').w || 0}</em> · 최고 <em>${s('sc').best || 0}</em>점`) : ''}
+                ${window.WG_GAMES.bb ? cell('bb', `우승 <em>${s('bb').w || 0}</em> · 최고 <em>${s('bb').best || 0}</em>점`) : ''}
                 ${window.WG_GAMES.cards ? cell('cards', `<em>${s('cards').w || 0}</em>승 · ${s('cards').p || 0}판`) : ''}
             </div>`;
         WG.profAvatar(name, r).catch(e => console.warn(e));
@@ -26145,6 +26158,10 @@ window.OX_Q = [
     };
 
     /* ---------- 진행 ---------- */
+    /* [v378] 블록 테마 (사천성·블록블라스트 공용): 젤리/과일/얼음/용암/보석 */
+    WG.THEMES = [['jelly', '기본'], ['fruit', '과일'], ['ice', '얼음'], ['lava', '용암'], ['gem', '보석']];
+    WG.theme = function(){ let t = 'jelly'; try{ t = localStorage.getItem('wg_theme') || 'jelly'; }catch(e){} return WG.THEMES.some(x => x[0] === t) ? t : 'jelly'; };
+    WG.themeNext = function(){ const i = WG.THEMES.findIndex(x => x[0] === WG.theme()); const n = WG.THEMES[(i + 1) % WG.THEMES.length][0]; try{ localStorage.setItem('wg_theme', n); }catch(e){} return n; };
     GM.sc = {
         unit: '점',
         start: async function(d){
@@ -26187,7 +26204,7 @@ window.OX_Q = [
                 <div class="wgsc-clock" id="wgsc-clock"><span class="ic"></span><b id="wgsc-time">0:00</b><div class="wgsc-bar"><i id="wgsc-fill"></i></div></div>
                 <div class="wgsc-info"><span id="wgsc-combo"></span><span id="wgsc-msg"></span></div><div class="wgsc-cg" id="wgsc-cg"><i id="wgsc-cgf"></i></div>
                 <div class="wgsc-bd" id="wgsc-bd"><svg class="wgsc-ln" id="wgsc-ln" viewBox="0 0 ${COLS} ${ROWS}" preserveAspectRatio="none"></svg><div class="wgsc-cd" id="wgsc-cd"></div></div>
-                <div class="wgsc-bt"><button type="button" id="wgsc-hint">힌트</button><button type="button" id="wgsc-shuf">섞기 <small id="wgsc-sn"></small></button></div>
+                <div class="wgsc-bt"><button type="button" id="wgsc-hint">힌트</button><button type="button" id="wgsc-shuf">섞기 <small id="wgsc-sn"></small></button><button type="button" id="wgsc-th">타일</button></div>
             </div>`;
             S.init(d); WG.fit();
         },
@@ -26220,6 +26237,10 @@ window.OX_Q = [
                 b.classList.toggle('hint', !!this.hint && this.hint.some(p => p[0] === r && p[1] === c));
                 const im = b.firstChild; if(k >= 0){ b.style.setProperty('--h', (k * 37 + 12) % 360); const u = SA + NAMES[k] + '.png'; if(im.getAttribute('src') !== u) im.setAttribute('src', u); } });
             $('wgsc-sn').textContent = this.shuf;
+            const th = WG.theme(); bd.classList.toggle('thm', th !== 'jelly'); bd.dataset.th = th;
+            const tb = $('wgsc-th'); if(tb){ tb.textContent = '타일 · ' + WG.THEMES.find(x => x[0] === th)[1]; if(!tb._b){ tb._b = 1; tb.onclick = () => { WG.themeNext(); this.draw(false); }; } }
+            if(th !== 'jelly') bd.querySelectorAll('button.wgsc-t').forEach(b => { const k = this.G[+b.dataset.r * PC + +b.dataset.c]; if(k >= 0) b.style.setProperty('--ts', `url(assets/arcade/th/${th}_${k % 7 + 1}.png)`); });
+            if(!bd._wb){ bd._wb = setInterval(() => { if(!document.body.contains(bd)){ clearInterval(bd._wb); return; } if(!bd.classList.contains('thm')) return; const a = [...bd.querySelectorAll('button.wgsc-t:not(.gone)')]; for(let i = 0; i < 3 && a.length; i++){ const t = a[Math.floor(Math.random() * a.length)]; t.classList.add('wb'); setTimeout(() => t.classList.remove('wb'), 650); } }, 1500); }
         },
         remain(){ let n = 0; for(let r = 1; r <= ROWS; r++) for(let c = 1; c <= COLS; c++) if(this.G[r * PC + c] >= 0) n++; return n; },
         tap(r, c){
@@ -26762,6 +26783,109 @@ class FixedStepper {
 }
 
 window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_TUNING };
+})();
+
+/* ===== [v378] 블록블라스트 (2~4명, 봇 가능) =====
+   각자 자기 판에서 8x8 블록을 놓아 줄을 지우고, 제한 시간 안에 점수가 가장 높은 사람이 우승 */
+(function(){
+    if(typeof Online === 'undefined' || typeof OnlineUI === 'undefined' || !window.WG || !window.WG.GM) return;
+    const WG = window.WG, GM = WG.GM, GAMES = window.WG_GAMES, esc = s => OnlineUI.esc(s), $ = id => document.getElementById(id);
+    const toast = m => { try{ OnlineUI.err(m); }catch(e){} };
+    const DURS = [90, 180, 300];
+    GAMES.bb = { nm: '블록블라스트', ic: 'assets/arcade/bb/ic.png', cat: 'board', ready: true, sub: '블록 놓아 줄 지우기 · 2~4명' };
+    const mmss = ms => { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
+    const _rqc = WG.renderQuizCreate;
+    WG.renderQuizCreate = function(){
+        const C = WG.qc;
+        if(C.game === 'bb') C.max = Math.min(4, Math.max(2, C.max || 4));
+        _rqc();
+        if(C.game !== 'bb') return;
+        const hero = document.querySelector('.wgq-hero small'); if(hero) hero.textContent = '조각을 8x8 판에 놓아 가로·세로 줄을 채우면 사라져요. 한 번에 여러 줄을 지우고 이어서 지우면 콤보 점수가 커져요. 제한 시간 안에 점수가 가장 높은 사람이 우승이에요.';
+        const row = document.querySelector('.wga-row2'); if(!row) return;
+        const dur = DURS.includes(C.bbt) ? C.bbt : 180;
+        row.innerHTML = `<div><div class="wg-lbl">최대 인원</div><div class="wga-step"><button type="button" aria-label="인원 줄이기" onclick="WG.qcSet('max',${Math.max(2, C.max - 1)})">-</button><b>${C.max}명</b><button type="button" aria-label="인원 늘리기" onclick="WG.qcSet('max',${Math.min(4, C.max + 1)})">+</button></div></div>`;
+        const th = document.createElement('div'); th.className = 'wgm2-th';
+        th.innerHTML = `<div class="wg-lbl">제한 시간</div><div class="wga-seg">${DURS.map(n => `<button type="button" class="${dur === n ? 'sel' : ''}" onclick="WG.qcSet('bbt',${n})">${n % 60 === 0 ? n / 60 + '분' : n + '초'}</button>`).join('')}</div>`;
+        row.parentNode.insertBefore(th, row);
+    };
+    const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
+    OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'bb'){ const ch = document.querySelector('.wga-chips'); if(ch){ const s = +data.bm || 180; ch.innerHTML = '<span class="k">블록블라스트</span><span>' + (s % 60 === 0 ? s / 60 + '분' : s + '초') + '</span><span>2~4명</span><span>봇 가능</span>'; } } };
+    const _qcGo = WG.qcGo;
+    WG.qcGo = async function(){
+        const C = WG.qc; if(C.game !== 'bb') return _qcGo();
+        const t = $('wga-title'), p = $('wga-pw'); if(t) C.title = t.value; if(p) C.pw = p.value;
+        if(C.pwOn && !String(C.pw || '').trim()) return toast('비밀번호를 넣어 주세요');
+        try{ Sound.unlock(); }catch(e){}
+        await Online.createRoom2({ name: WG.myName(), mode: 'shiri', noOnepan: false, rounds: 3, title: (C.title || '').trim().slice(0, 16) || '블록블라스트', pw: C.pwOn ? String(C.pw).trim().slice(0, 8) : '', max: C.max, bonus: false, game: 'bb', qn: null, bm: String(DURS.includes(C.bbt) ? C.bbt : 180) });
+    };
+
+    /* 내 판(iframe)이 점수를 알려 줌 */
+    window.addEventListener('message', e => {
+        const m = e.data; if(!m || !m.bb) return;
+        const d = Online.lastData; if(!d || d.game !== 'bb' || d.status !== 'playing' || !Online.roomRef) return;
+        const s = d.bb || {}, now = srvNow(); if(now < s.t0 || now >= s.t0 + s.dur * 1000) return;
+        const v = Math.max(0, Math.min(999999, +m.score || 0));
+        const up = { ['players/' + Online.myId + '/score']: v }; if(m.over) up['players/' + Online.myId + '/bbo'] = 1;
+        Online.roomRef.update(up).catch(() => {});
+    });
+
+    const _againB = WG.gmAgain;
+    WG.gmAgain = async function(){ try{ if(Online.isHost && Online.roomRef && (Online.lastData || {}).game === 'bb') await Online.roomRef.child('bb').remove(); }catch(e){} return _againB.apply(this, arguments); };
+    GM.bb = {
+        unit: '점',
+        start: async function(d){
+            const ord = (d.order || []).slice(0, 4);
+            if(ord.length < 2) return toast('블록블라스트는 2명부터 해요 (봇도 돼요)');
+            const now = srvNow(), dur = DURS.includes(+d.bm) ? +d.bm : 180;
+            const upd = { status: 'playing', seats: ord, bb: { seed: Math.floor(Math.random() * 1e9), t0: now + 3500, dur }, turnDeadline: null, pauseUntil: null, startedAt: now, endedAt: null, typing: null };
+            ord.forEach(id => { upd['players/' + id + '/score'] = 0; upd['players/' + id + '/ok'] = 0; upd['players/' + id + '/bbo'] = null; });
+            try{ await Online.roomRef.update(upd); }catch(e){ toast('시작 실패: ' + (e && e.message)); }
+        },
+        tick: function(d){
+            const s = d.bb; if(!s || !Online.isHost || d.status !== 'playing') return;
+            const now = srvNow(), pl = d.players || {}, seats = d.seats || [];
+            const humansDone = seats.filter(id => !(pl[id] || {}).cpu).every(id => (pl[id] || {}).bbo);
+            if(now >= s.t0 + s.dur * 1000 || (now > s.t0 + 5000 && humansDone)){
+                if(WG._bbEnd === s.seed) return; WG._bbEnd = s.seed;
+                let best = -1, win = null; seats.forEach(id => { const v = (pl[id] || {}).score || 0; if(v > best){ best = v; win = id; } });
+                const upd = { status: 'ended', endedAt: now }; if(win) upd['players/' + win + '/ok'] = 3;
+                Online.roomRef.update(upd).catch(() => {}); return;
+            }
+            if(now < s.t0) return;
+            const bt = WG._bbBot = (WG._bbBot && WG._bbBot.seed === s.seed) ? WG._bbBot : { seed: s.seed, nx: {} };
+            seats.forEach(id => { const p = pl[id]; if(!p || !p.cpu) return;
+                const lv = p.lv || 'normal', gap = lv === 'hard' ? 1500 : lv === 'easy' ? 3800 : 2400;
+                if(bt.nx[id] == null) bt.nx[id] = now + gap * (0.6 + Math.random() * 0.8);
+                if(now >= bt.nx[id]){ bt.nx[id] = now + gap * (0.6 + Math.random() * 0.8);
+                    const big = Math.random() < (lv === 'hard' ? .35 : lv === 'easy' ? .08 : .2);
+                    const add = 8 + (big ? 60 + Math.floor(Math.random() * 120) : 0);
+                    Online.roomRef.update({ ['players/' + id + '/score']: (p.score || 0) + add }).catch(() => {}); } });
+        },
+        rank: function(d){
+            const pl = d.players || {};
+            return (d.seats || []).map(id => ({ id, v: (pl[id] || {}).score || 0, sub: ((pl[id] || {}).score || 0).toLocaleString() + '점' })).sort((a, b) => b.v - a.v);
+        },
+        build: function(d){
+            OnlineUI._view = 'gm-bb';
+            const ov = $('online-ov'); ov.classList.remove('has-missions', 'wg3', 'wgraid'); ov.classList.add('wgq');
+            $('online-content').innerHTML = `<div class="wg-scr wgsc" id="wgbb" style="padding-top:46px;gap:4px">
+                <button type="button" class="wgb-ib pxbox wgo-x" onclick="OnlineUI.confirmLeave ? OnlineUI.confirmLeave() : Online.leave()" aria-label="나가기">X</button>
+                <div class="wgsc-ps" id="wgbb-ps"></div>
+                <div class="wgsc-clock" id="wgbb-clock"><span class="ic"></span><b id="wgbb-time">0:00</b><div class="wgsc-bar"><i id="wgbb-fill"></i></div></div>
+                <div style="position:relative;width:min(100%,420px);flex:1;min-height:420px"><iframe id="wgbb-fr" src="bb/index.html?embed=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#14102e" allow="autoplay"></iframe><div id="wgbb-cd" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,30,.82);color:#ffd23f;font:64px 'DotGothic16',sans-serif;text-shadow:3px 3px 0 #000"></div></div>
+            </div>`;
+            clearInterval(WG._bbT); WG._bbT = setInterval(() => { const d2 = Online.lastData; if(!d2 || d2.game !== 'bb' || d2.status !== 'playing' || !$('wgbb')){ clearInterval(WG._bbT); return; } GM.bb.update(d2); }, 400);
+            WG.fit(); GM.bb.update(d);
+        },
+        update: function(d){
+            const s = d.bb; if(!s || !$('wgbb')) return;
+            const now = srvNow(), pl = d.players || {}, me = Online.myId, total = s.dur * 1000, left = s.t0 + total - now, cd = $('wgbb-cd');
+            $('wgbb-ps').innerHTML = (d.seats || []).map(id => { const p = pl[id] || {}; return `<div class="wgsc-p ${id === me ? 'me' : ''}">${WG.avHTML(p, 'wgsc-av')}<span>${esc(p.name || '')}</span><b>${(p.score || 0).toLocaleString()}</b></div>`; }).join('');
+            if(now < s.t0){ $('wgbb-time').textContent = mmss(total); $('wgbb-fill').style.width = '100%'; cd.style.display = 'flex'; cd.textContent = Math.max(1, Math.ceil((s.t0 - now) / 1000)); }
+            else{ cd.style.display = 'none'; const L = Math.max(0, left); $('wgbb-time').textContent = mmss(L); $('wgbb-fill').style.width = (L / total * 100) + '%'; $('wgbb-clock').classList.toggle('low', L < 15000); }
+        }
+    };
 })();
 
 /* ===== [2026-12-18] 달리기 레이스 (1~4명, 봇 가능) =====
@@ -30311,11 +30435,15 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             const st = $('wg-rk-st'); if(st) st.textContent = `총 ${arr.length}명`;
             try{ if(sort === 'lv' && !sub){ const nm0 = WG.myName && WG.myName(), mi = arr.findIndex(x => x.n === nm0); if(mi >= 0 && mi < 3 && WG.cfGrant) WG.cfGrant('cf_rank' + (mi + 1)); } }catch(e){}
             const list = $('wg-rk-list'); if(!list) return;
-            if(sort === 'hof'){   /* [v376] 종목별 명예의 전당: 종목마다 승리 1~3등 */
+            if(sort === 'hof'){   /* [v376] 종목별 명예의 전당: 승리 TOP3 + [v378] 최고 기록 TOP3 */
                 const medal = ['#ffd84a', '#cfd6e4', '#d79a5c'];
+                const col = (ttl, arr2, f) => `<div style="flex:1;min-width:0"><small style="opacity:.7;display:block;margin-bottom:3px">${ttl}</small>${arr2.length ? arr2.map((o, i) => `<div data-prof="${esc(o.x.n)}" style="display:flex;align-items:center;gap:6px;padding:3px 0"><span style="width:18px;font-weight:700;color:${medal[i]}">${i + 1}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.x.n)}${o.x.n === me ? ' (나)' : ''}</span><span>${f(o)}</span></div>`).join('') : '<small style="opacity:.5">아직 없어요</small>'}</div>`;
                 const cards = GK().filter(t => t[0] !== 'all').map(t => {
                     const top = all.map(x => ({ x, r: rec(x, t[0]) })).filter(o => o.r.w > 0).sort((a, b) => b.r.w - a.r.w || a.r.l - b.r.l).slice(0, 3);
-                    return `<div class="wgr-row pxbox" style="display:block;padding:10px 12px"><b style="display:block;margin-bottom:6px">${esc(t[1])}</b>${top.length ? top.map((o, i) => `<div data-prof="${esc(o.x.n)}" style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;font-weight:700;color:${medal[i]}">${i + 1}</span><span style="flex:1">${esc(o.x.n)}${o.x.n === me ? ' (나)' : ''}</span><span>${o.r.w}승</span></div>`).join('') : '<small style="opacity:.6">아직 기록이 없어요</small>'}</div>`; }).join('');
+                    const un = (window.WG.GM && WG.GM[t[0]] && WG.GM[t[0]].unit) || '점';
+                    const hasBest = t[0] !== 'word' && un !== '승';
+                    const bs = hasBest ? all.map(x => ({ x, v: ((x.g || {})[t[0]] || {}).best || 0 })).filter(o => o.v > 0).sort((a, b) => b.v - a.v).slice(0, 3) : [];
+                    return `<div class="wgr-row pxbox" style="display:block;padding:10px 12px"><b style="display:block;margin-bottom:6px">${esc(t[1])}</b><div style="display:flex;gap:12px">${col('승리', top, o => o.r.w + '승')}${hasBest ? col('최고 기록', bs, o => o.v.toLocaleString() + esc(un)) : ''}</div></div>`; }).join('');
                 list.innerHTML = cards; return;
             }
             if(!arr.length){ list.innerHTML = '<div class="wgb-empty">아직 이 종목 기록이 없어요</div>'; return; }
