@@ -27056,7 +27056,7 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
             (d.seats || []).forEach((id, i) => { if(id === me) return; const t = (r.p || {})[id]; if(!t) return; const c = this.remote[id] || (this.remote[id] = { x: t.x, z: t.z, y: t.y, tx: t.x, tz: t.z, ty: t.y }); c.tx = t.x; c.tz = t.z; c.ty = t.y; c.s = t.s; c.rg = t.rg; c.v = t.v; });
             /* 아바타 */
             const layer = $('wgrn-avs');
-            (d.seats || []).forEach((id, i) => { if(this.avs[id]) return; const el = document.createElement('div'); el.className = 'wgrn-av' + (id === me ? ' me' : ''); el.style.setProperty('--c', COLORS[i % 4]); el.innerHTML = `${WG.avHTML(pl[id] || {}, 'wgrn-avi')}<b>${esc((pl[id] || {}).name || '')}</b>`; layer.appendChild(el); this.avs[id] = el; });
+            (d.seats || []).forEach((id, i) => { if(this.avs[id]) return; const el = document.createElement('div'); el.className = 'wgrn-av' + (id === me ? ' me' : ''); el.style.setProperty('--c', COLORS[i % 4]); el.innerHTML = `${WG.avHTMLFull(pl[id] || {}, 'wgrn-avi wgx-full')}<b>${esc((pl[id] || {}).name || '')}</b>`; layer.appendChild(el); this.avs[id] = el; });
             if(Online.isHost) this.hostRun(d);
         },
         /* ----- 방장: 봇 달리기 · 끝내기 ----- */
