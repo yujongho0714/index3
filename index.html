@@ -30707,7 +30707,7 @@ setTimeout(async () => { try{ const nm = WG.myName(); if(!nm || !WG._avNew) retu
                         <button type="button" class="q-btn q-blue2" onclick="WG.codePop()">번호로 입장</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.solo = true; WG.pickGame()">혼자 연습</button>
                         <button type="button" class="q-btn q-blue2" onclick="WG.sndPop && WG.sndPop()">소리</button>
-                        <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button>
+                        <button type="button" class="q-btn q-blue2" onclick="WG.attOpen && WG.attOpen()">출석 연결</button><button type="button" class="q-btn q-blue2 q-cardx" onclick="window.JDCX && JDCX.open()">정도 카드</button>
                         <button type="button" class="q-btn q-blue2 q-gm" onclick="WG.gmOpen && WG.gmOpen()">${WG.ISGM ? 'GM 메뉴' : '운영자'}</button>
                     </div>
                     <div class="q-me">
@@ -32143,7 +32143,5 @@ document.addEventListener('mousedown', e => { const b = e.target.closest && e.ta
 <!-- 정도 카드 골드 ↔ 오락실 골드 (12/19) -->
 <script src="https://yujongho0714.github.io/attack/cards/cardx.js?v=20261219b"></script>
 <script>(function(){var n=0;function go(){if(!(window.LOOT&&LOOT.goldOk&&window.JDCX)){if(n++<60)setTimeout(go,1500);return}
-JDCX.init({game:'word',name:'오락실 골드',button:false,get:function(){return LOOT.gold||0},add:function(v){LOOT.addGold(v)},spend:function(v){return LOOT.spendGold(v)}});
-function put(){var L=document.querySelectorAll('.q-left');for(var i=0;i<L.length;i++){if(L[i].querySelector('.q-cardx'))continue;var ref=[].slice.call(L[i].querySelectorAll('.q-btn')).find(function(b){return b.textContent.indexOf('출석 연결')>=0});if(!ref)continue;var b=document.createElement('button');b.type='button';b.className='q-btn q-blue2 q-cardx';b.textContent='정도 카드';b.onclick=function(){JDCX.open()};ref.after(b)}}
-put();setInterval(put,2500)}go()})();</script>
+JDCX.init({game:'word',name:'오락실 골드',button:false,get:function(){return LOOT.gold||0},add:function(v){LOOT.addGold(v)},spend:function(v){return LOOT.spendGold(v)}});}go()})();</script>
 </body></html>
