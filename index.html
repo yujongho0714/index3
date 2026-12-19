@@ -22913,17 +22913,18 @@ window.OX_Q = [
     /* [v226] 큐플레이 문제 묶음(어른 상식)은 아이들 수준이 아니라 안 불러옴 */ void load;
     /* 문제 고를 때 40%는 아이들용 기본 문제에서 */
     /* [v339] 최근에 나온 문제는 다음에 잘 안 나오게 (기기에 기록해 두고, 다 돌면 처음부터) */
-    window.qpIdx = (Q) => {
-        const R = () => Math.floor(Math.random() * Q.length);
-        if(!Q.length) return 0;
-        const key = 'wg_qs_' + String((Q[0] && Q[0][0]) || '').slice(0, 6) + '_' + Math.floor(Q.length / 50);
+    /* [v385] 안 나온 문제 중에서 무작위로 · 다 나오면 처음부터 다시 */
+    window.bagPick = (key, n, tagOf) => {
+        if(!n) return 0;
         let seen = []; try{ seen = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){}
-        const tag = q => String((q && q[0]) || '').slice(0, 10);
-        let k = R(); for(let t = 0; t < 60; t++){ const c = R(); if(!seen.includes(tag(Q[c]))){ k = c; break; } }
-        const h = tag(Q[k]); seen = seen.filter(x => x !== h); seen.push(h);
-        const cap = Math.max(20, Math.floor(Q.length * 0.7)); if(seen.length > cap) seen = seen.slice(-cap);
-        try{ localStorage.setItem(key, JSON.stringify(seen)); }catch(e){}
+        const ss = new Set(seen), un = []; for(let i = 0; i < n; i++) if(!ss.has(tagOf(i))) un.push(i);
+        let k; if(!un.length){ seen = []; k = Math.floor(Math.random() * n); } else k = un[Math.floor(Math.random() * un.length)];
+        seen.push(tagOf(k)); try{ localStorage.setItem(key, JSON.stringify(seen)); }catch(e){}
         return k;
+    };
+    window.qpIdx = (Q) => {
+        const key = 'wg_qb_' + String((Q[0] && Q[0][0]) || '').slice(0, 6) + '_' + Math.floor(Q.length / 50);
+        return window.bagPick(key, Q.length, i => String((Q[i] && Q[i][0]) || '').slice(0, 10));
     };
 })();
 
@@ -25185,7 +25186,7 @@ window.OX_Q = [
     const _wait = OnlineUI.renderWaiting.bind(OnlineUI);
     OnlineUI.renderWaiting = function(data){ _wait(data); if(data && data.game === 'ot'){ const ch = document.querySelector('.wga-chips'); if(ch) ch.innerHTML = `<span class="k">올라타자</span><span>문장 ${data.qn || 8}개</span><span>순위대로 올라가기</span>`; } };
 
-    function pick(used){ let k = 0; for(let t = 0; t < 60; t++){ k = Math.floor(Math.random() * OT_Q.length); if(!(used || []).includes(k)) break; } return k; }
+    function pick(used){ let k = 0; for(let t = 0; t < 60; t++){ k = window.bagPick('wg_qb_ot', OT_Q.length, i => String(OT_Q[i]).slice(0, 10)); if(!(used || []).includes(k)) break; } return k; }
     GM.ot = {
         unit: '칸',
         start: async function(d){
