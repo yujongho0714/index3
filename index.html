@@ -21246,6 +21246,7 @@ html body #online-ov .wgsc-bd.thm .wgsc-t.hint::before{animation-iteration-count
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel{background:none;box-shadow:none;transform:translateY(-6px) scale(1.1)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.sel::before{animation:wgthW .5s linear infinite;filter:drop-shadow(0 0 7px #ffd84a) drop-shadow(0 0 3px #fff)}
 html body #online-ov .wgsc-bd.thm .wgsc-t.hint{animation:none}
+#online-ov .wgx-av.wgx-full{width:100%;aspect-ratio:242/272;object-fit:contain}
 </style>
 <script id="wg-lobby-js">
 /* ============================================================================
@@ -23611,7 +23612,7 @@ window.OX_Q = [
                 const p = pl[id] || {}; let el = st.querySelector(`[data-pid="${CSS.escape(id)}"]`);
                 if(!el){ el = document.createElement('div'); el.className = 'wgx-p'; el.dataset.pid = id; st.appendChild(el); }
                 const side = op[id] || (reveal && p.lr != null ? null : null), h = hash(id);
-                const html = `${WG.avHTML(p, 'wgx-av')}<span class="wgx-n">${esc(p.name || '')}</span>`;
+                const html = `${WG.avHTMLFull(p, 'wgx-av wgx-full')}<span class="wgx-n">${esc(p.name || '')}</span>`;
                 if(el.dataset.h !== html){ el.dataset.h = html; el.innerHTML = html; }
                 const col = h % 3, row = Math.floor(h / 3) % 4;
                 const left = side === 'o' ? 6 + col * 14 : side === 'x' ? 56 + col * 14 : 42;
@@ -28406,6 +28407,21 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         if(RES[av]) return RES[av];
         kick(av); return TRANSP;
     };
+    /* [v379] 전신 아바타 (OX처럼 서서 움직이는 장면용): px:[...] 만 전신으로 그림 */
+    const RESF = {}, RUNF = {};
+    WG.avFullSrc = function(av){
+        if(RESF[av]) return RESF[av];
+        if(!RUNF[av]) RUNF[av] = (async () => { let a; try{ a = JSON.parse(String(av).slice(3)); }catch(e){ return; }
+            const c = await WG.avCompose5({ g: a[0] === 'f' ? 'f' : 'm', full: 1, eq: { v5: 1, p_face: a[1] || '', p_hair: a[2] || '', p_cloth: a[3] || '', p_dye: (a[4] || [])[0] || '', p_lens: (a[4] || [])[1] || '', p_odd: (a[4] || [])[2] || '', p_skin: (a[4] || [])[3] || '' } });
+            const url = c.toDataURL('image/png'); RESF[av] = url;
+            document.querySelectorAll('img[data-avf]').forEach(im => { if(im.dataset.avf === av) im.src = url; });
+        })().catch(() => { RUNF[av] = null; });
+        return TRANSP;
+    };
+    WG.avHTMLFull = function(p, cls){
+        if(p && !p.cpu && p.av && String(p.av).slice(0, 3) === 'px:') return `<img class="wg-av ${cls || ''}" data-avf="${String(p.av).replace(/"/g, '&quot;')}" src="${WG.avFullSrc(p.av)}" alt="">`;
+        return WG.avHTML(p, cls);
+    };
     WG.avSrcSeed = function(av, url){ if(av && url){ RES[av] = url; paint(av, url); } };
     WG.avSrcRefresh = function(){            /* 코드를 막 넣었을 때: 기본 아바타로 그려둔 것을 다시 그림 */
         for(const k in RES){ delete RES[k]; delete RUN[k]; }
@@ -28628,6 +28644,18 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_f72', 'p_face', '', 'f72', { nm: '오드아이', g: 'e' }],
         ['p_f73', 'p_face', '', 'f73', { nm: '송곳니 보라눈', g: 'r' }],
         ['p_f74', 'p_face', '', 'f74', { nm: '혀 내민 웃음', g: 'n' }],
+        ['p_f75', 'p_face', '', 'f75', { nm: '반짝 분홍눈', g: 'r' }],
+        ['p_f76', 'p_face', '', 'f76', { nm: '졸린 눈', g: 'n' }],
+        ['p_f77', 'p_face', '', 'f77', { nm: '쿨한 눈매', g: 'n' }],
+        ['p_f78', 'p_face', '', 'f78', { nm: '순둥이 눈', g: 'n' }],
+        ['p_f79', 'p_face', '', 'f79', { nm: '황금 고양이눈', g: 'r' }],
+        ['p_f80', 'p_face', '', 'f80', { nm: '하늘 미소', g: 'n' }],
+        ['p_f81', 'p_face', '', 'f81', { nm: '윙크 메롱', g: 'n' }],
+        ['p_f82', 'p_face', '', 'f82', { nm: '동그란 안경', g: 'e' }],
+        ['p_f83', 'p_face', '', 'f83', { nm: '버럭 소리', g: 'n' }],
+        ['p_f84', 'p_face', '', 'f84', { nm: '활짝 웃음', g: 'n' }],
+        ['p_f85', 'p_face', '', 'f85', { nm: '보랏빛 속눈썹', g: 'r' }],
+        ['p_f86', 'p_face', '', 'f86', { nm: '놀란 청록눈', g: 'r' }],
         ['p_h1', 'p_hair', '', 'h1', { nm: '검정 투블럭', g: 'n', free: 1 }],
         ['p_h2', 'p_hair', '', 'h2', { nm: '밤색 긴 생머리', g: 'n', free: 1 }],
         ['p_h3', 'p_hair', '', 'h3', { nm: '바람머리', g: 'e' }],
@@ -28764,6 +28792,18 @@ window.TR = { RunnerController, State, DT, FixedStepper, DEFAULT_STATS, DEFAULT_
         ['p_c61', 'p_cloth', '', 'c61', { nm: '분홍 토끼 잠옷', g: 'r' }],
         ['p_c62', 'p_cloth', '', 'c62', { nm: '보라 트레이닝복', g: 'n' }],
         ['p_c63', 'p_cloth', '', 'c63', { nm: '줄무늬 티셔츠', g: 'n' }],
+        ['p_c64', 'p_cloth', '', 'c64', { nm: '남색 교복', g: 'n' }],
+        ['p_c65', 'p_cloth', '', 'c65', { nm: '노란 우비', g: 'n' }],
+        ['p_c66', 'p_cloth', '', 'c66', { nm: '검정 후드티', g: 'n' }],
+        ['p_c67', 'p_cloth', '', 'c67', { nm: '빨간 축구복', g: 'r' }],
+        ['p_c68', 'p_cloth', '', 'c68', { nm: '요리사 옷', g: 'r' }],
+        ['p_c69', 'p_cloth', '', 'c69', { nm: '의사 가운', g: 'r' }],
+        ['p_c70', 'p_cloth', '', 'c70', { nm: '멜빵 청바지', g: 'n' }],
+        ['p_c71', 'p_cloth', '', 'c71', { nm: '별무늬 마법사 로브', g: 'e' }],
+        ['p_c72', 'p_cloth', '', 'c72', { nm: '닌자복', g: 'e' }],
+        ['p_c73', 'p_cloth', '', 'c73', { nm: '우주복', g: 'e' }],
+        ['p_c74', 'p_cloth', '', 'c74', { nm: '가죽 조끼', g: 'r' }],
+        ['p_c75', 'p_cloth', '', 'c75', { nm: '달별 잠옷', g: 'n' }],
         ['p_c1', 'p_cloth', '', 'c1', { nm: '흰 도복', g: 'n', free: 1 }],
         ['p_c2', 'p_cloth', '', 'c2', { nm: '보라 마법사 코트', g: 'e' }],
         ['p_c3', 'p_cloth', '', 'c3', { nm: '남색 선장 재킷', g: 'e' }]);
